@@ -607,6 +607,7 @@ export class MysticSceneEngine {
     this.selectedCard = null;
     this.inspectedCard = null;
     this.activeSpread = spread;
+    this.whitePigeon?.resetAttention();
     this.mysticRoom?.setNineLayout(spread.id === 'box_of_nine');
     this.nextSlotToFill = 0;
 
@@ -1140,7 +1141,7 @@ export class MysticSceneEngine {
       this.hoveredCard = null;
     }
 
-    // Trigger our Animated 3D White Pigeon Oracle to hop forward, peck-pick, and flutter its wings!
+    // Squiky watches the real flight from the safety of her perch.
     this.whitePigeon?.triggerCardPick(candidate.flightStartPos, destPos);
 
     void this.prefetchCardFront(candidate);
@@ -1221,8 +1222,8 @@ export class MysticSceneEngine {
       c.prepared.card.id === 'belline_00' ||
       c.prepared.card.correspondences.polarity === 'très_favorable';
     this.audio.playCardFlip([c.targetPos.x, c.targetPos.y, c.targetPos.z], isSpecial);
+    this.whitePigeon?.triggerCardReveal(c.targetPos, isSpecial);
     if (isSpecial) {
-      this.whitePigeon?.triggerCelebrate();
       this.audio.playPigeonCoo();
     }
 
@@ -1258,7 +1259,6 @@ export class MysticSceneEngine {
       .filter((c) => c.state === 'placed' && !c.revealed)
       .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0))[0];
     if (!next) return false;
-    this.whitePigeon?.triggerCardPick(next.mesh.position, next.mesh.position);
     this.revealCard(next);
     return true;
   }
@@ -1652,10 +1652,8 @@ export class MysticSceneEngine {
     this.mysticRoom?.update(t);
 
     if (this.whitePigeon) {
-      const focus = this.hoveredCard
-        ? this.hoveredCard.mesh.position
-        : new THREE.Vector3(this.pointerNdc.x * 0.35, 0.02, 0.25);
-      this.whitePigeon.update(dt, t, focus);
+      const focus = this.hoveredCard ?? this.selectedCard ?? this.inspectedCard;
+      this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null);
     }
 
     // 5. Madame Séléné subtle breathing & graceful idle motion

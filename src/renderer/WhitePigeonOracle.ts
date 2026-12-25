@@ -1,19 +1,11 @@
 /**
- * ARCANA RTX — Animated 3D White Pigeon Oracle ("Colombe de Rhosgobel")
- * Modeled faithfully on the user's 3 real white pigeon reference photos:
- *   - Plump sculpted snow-white rounded breast, graceful tapered neck & smooth curved head
- *   - High-resolution soft-feather PBR texture (albedo + delicate feather bump/normal + silk sheen)
- *   - Glossy jet-black eyes with warm dusty-pink bare orbital rings & tiny catchlights
- *   - Articulated dusty-pink beak + characteristic powdery-pink heart-shaped cere
- *   - Layered overlapping sculpted wing feathers (left/right flap joints) & 7-feather fan tail
- *   - Articulated coral-pink scaly legs with 3 forward toes + 1 rear hallux & delicate pale claws
- *   - Organic bird animation state machine:
- *       * Idle: curious real-pigeon head saccades tracking cursor, gentle breathing, blinking, tail bob
- *       * Pick & Carry: hops/leans gracefully toward fan, grasps card edge in beak, flutters wings cleanly
- *       * Celebrate: joyful wing flutter + head bow on major / Carte Bleue reveals
+ * Squiky — a procedural white domestic pigeon, based on the owner's photos.
+ * Anatomy and materials are local, with planted feet and a neck-led performance
+ * driven by SquikyMotion. No external model or animation downloads.
  */
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { SquikyMotion, SQUIKY_PERCH } from './SquikyMotion.ts';
 
 function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE.CanvasTexture; roughness: THREE.CanvasTexture } {
   const S = 512;
@@ -33,7 +25,7 @@ function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE
   const rCtx = rgh.getContext('2d')!;
 
   // Warm snowy-white plumage base (slightly ivory in recesses so firelight & sunlight look velvety, never flat!)
-  ctx.fillStyle = '#F7F4EE';
+  ctx.fillStyle = '#F4F2EE';
   ctx.fillRect(0, 0, S, S);
   nCtx.fillStyle = 'rgb(128,128,255)';
   nCtx.fillRect(0, 0, S, S);
@@ -43,38 +35,47 @@ function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE
   // Overlapping soft scalloped contour feathers (real pigeon neck & breast texture)
   const rows = 36;
   const cols = 25;
-  const rw = S / cols;
-  const rh = S / rows;
+  const rowY=(r:number)=>S*(.55*(r/rows)+.45*(r/rows)**2);
+  const rw=S/cols;
 
   for (let r = -1; r <= rows; r++) {
     for (let c = -1; c <= cols; c++) {
-      const cx = (c + (r % 2) * 0.5) * rw;
-      const cy = r * rh;
-      const tone = 245 + ((r * 7 + c * 13) % 7);
+      const seed = Math.sin(r*83.1+c*41.7)*43758.5453;
+      const rand = seed-Math.floor(seed);
+      const cx = (c + (r % 2) * 0.5 + (rand-.5)*.24) * rw;
+      const rh=rowY(r+1)-rowY(r);
+      const cy = rowY(r)+(rand-.5)*.29*rh;
+      const tone = 239 + Math.round(rand*11);
 
       // Soft shadowed feather scallop edge
       const g = ctx.createRadialGradient(cx, cy - rh * 0.15, rw * 0.1, cx, cy, rw * 0.68);
       g.addColorStop(0, `rgb(${tone}, ${tone - 2}, ${tone - 5})`);
       g.addColorStop(0.78, `rgb(${tone - 4}, ${tone - 5}, ${tone - 7})`);
-      g.addColorStop(1, `rgba(${tone - 9}, ${tone - 11}, ${tone - 14}, 0.42)`);
+      g.addColorStop(1, `rgba(${tone - 14}, ${tone - 16}, ${tone - 18}, 0.55)`);
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, rw * 0.62, rh * 0.85, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, rw * .58, rh * .87, (rand-.5)*.18, 0, Math.PI * 2);
       ctx.fill();
 
-      // Delicate central barbule quill highlight
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - rh * 0.5);
-      ctx.lineTo(cx, cy + rh * 0.65);
-      ctx.stroke();
+      // Very fine oblique barbs, softened toward the feather edge.
+      ctx.save();
+      ctx.clip();
+      ctx.lineWidth = r<10 ? .38 : .55;
+      for(let f=-4;f<=4;f++){
+        const fy=cy+f*rh*.17;
+        ctx.strokeStyle=f%2?'rgba(130,123,116,.10)':'rgba(255,255,255,.25)';
+        ctx.beginPath();ctx.moveTo(cx-rw*.49,fy-rh*.22);
+        ctx.quadraticCurveTo(cx-rw*.20,fy-rh*.10,cx,fy);
+        ctx.quadraticCurveTo(cx+rw*.20,fy-rh*.10,cx+rw*.49,fy-rh*.22);
+        ctx.stroke();
+      }
+      ctx.restore();
 
       // Corresponding normal-map scallop curvature
       const ng = nCtx.createLinearGradient(cx - rw * 0.5, cy - rh * 0.5, cx + rw * 0.5, cy + rh * 0.7);
-      ng.addColorStop(0, 'rgb(112, 146, 250)');
+      ng.addColorStop(0, 'rgb(115, 142, 252)');
       ng.addColorStop(0.5, 'rgb(128, 128, 255)');
-      ng.addColorStop(1, 'rgb(144, 108, 242)');
+      ng.addColorStop(1, 'rgb(141, 112, 250)');
       nCtx.fillStyle = ng;
       nCtx.beginPath();
       nCtx.ellipse(cx, cy, rw * 0.58, rh * 0.8, 0, 0, Math.PI * 2);
@@ -91,51 +92,93 @@ function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE
   const albedo = new THREE.CanvasTexture(alb);
   albedo.colorSpace = THREE.SRGBColorSpace;
   albedo.wrapS = albedo.wrapT = THREE.RepeatWrapping;
-  albedo.repeat.set(2, 2);
+  albedo.repeat.set(1, 1);
+  albedo.anisotropy=4;
 
   const normal = new THREE.CanvasTexture(norm);
   normal.colorSpace = THREE.NoColorSpace;
   normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
-  normal.repeat.set(2, 2);
+  normal.repeat.set(1, 1);
+  normal.anisotropy=4;
 
   const roughness = new THREE.CanvasTexture(rgh);
   roughness.colorSpace = THREE.NoColorSpace;
   roughness.wrapS = roughness.wrapT = THREE.RepeatWrapping;
-  roughness.repeat.set(2, 2);
+  roughness.repeat.set(1, 1);
+  roughness.anisotropy=4;
 
   return { albedo, normal, roughness };
 }
 
 /**
- * Builds a guaranteed watertight, closed-manifold sculpted plump white pigeon torso + smoothly
- * blended neck (zero open front seam, zero NaN vertices, faithful to the user's 3 real photos!).
+ * A single watertight loft from breast through crown, including the neck.
+ * The upper rings are deformed with the head joint, so the neck cannot
+ * separate from a rigid ball-shaped skull. CPU deformation touches only
+ * those rings, keeps the same material and avoids extra shader variants.
  */
-function buildSculptedPigeonTorsoGroup(featherMat: THREE.Material): THREE.Group {
-  const g = new THREE.Group();
+const NECK_JOINT=new THREE.Vector3(0,.144,.027);
+class PigeonSkin {
+  readonly mesh:THREE.Mesh;
+  private readonly base:Float32Array;
+  private readonly normals:Float32Array;
+  private readonly weights:Float32Array;
+  private readonly v=new THREE.Vector3();
+  private readonly n=new THREE.Vector3();
+  private readonly transformed=new THREE.Vector3();
+  private readonly warpedNormal=new THREE.Vector3();
 
-  // Single continuous contour from belly to nape. Each section gives
-  // height, lateral radius, front-to-back radius and forward shift in mm.
-  const profile = [
-    [0,0,0,-8],[6,24,35,-9],[17,41,57,-12],[34,53,76,-16],
-    [53,57,88,-18],[67,55,83,-16],[82,48,69,-6],[98,39,51,7],
-    [114,29,35,19],[128,24,27,25],[141,22,22,27],[150,18,18,27],[158,0,0,27],
-  ];
-  const curve = new THREE.CatmullRomCurve3(profile.map(([y,x,z])=>new THREE.Vector3(x,y,z)));
-  const shift = new THREE.CatmullRomCurve3(profile.map(([y,,,d])=>new THREE.Vector3(d,y,0)));
-  const geo = new THREE.SphereGeometry(1,48,48);
-  const pos = geo.attributes.position;
-  for(let i=0;i<pos.count;i++){
-    const u=1-Math.floor(i/49)/48;
-    const theta=(i%49)*Math.PI*2/48;
-    const r=curve.getPoint(u);
-    pos.setXYZ(i,-r.x*Math.cos(theta)*.001,r.y*.001,(r.z*Math.sin(theta)+shift.getPoint(u).x)*.001);
+  constructor(material:THREE.Material){
+    // Dimensions are in metres after conversion from mm. The uppermost
+    // rings describe the forehead, cheeks and round crown of Squiky.
+    const profile=[
+      [0,0,0,-8],[6,26,38,-10],[17,44,62,-13],[35,57,82,-17],
+      [54,61,92,-18],[68,59,87,-14],[84,53,71,-2],[100,42,52,10],
+      [116,31,35,22],[128,25,28,27],[139,24,28,29],
+      [148,25,31,29],[156,24.5,30,29],[164,22,25,28],
+      [171,17,19,27],[176,10,12,26],[178,0,0,26],
+    ];
+    const curve=new THREE.CatmullRomCurve3(profile.map(([y,x,z])=>new THREE.Vector3(x,y,z)));
+    const shift=new THREE.CatmullRomCurve3(profile.map(([y,,,d])=>new THREE.Vector3(d,y,0)));
+    const radial=48,vertical=52;
+    const geo=new THREE.SphereGeometry(1,radial,vertical);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const u=1-Math.floor(i/(radial+1))/vertical;
+      const theta=(i%(radial+1))*Math.PI*2/radial;
+      const r=curve.getPoint(u);
+      pos.setXYZ(i,-Math.max(0,r.x)*Math.cos(theta)*.001,r.y*.001,(Math.max(0,r.z)*Math.sin(theta)+shift.getPoint(u).x)*.001);
+    }
+    geo.computeVertexNormals();
+    this.base=new Float32Array(pos.array);
+    this.normals=new Float32Array(geo.attributes.normal.array);
+    this.weights=new Float32Array(pos.count);
+    for(let i=0;i<pos.count;i++){
+      const w=THREE.MathUtils.clamp((pos.getY(i)-.109)/.036,0,1);
+      this.weights[i]=w*w*(3-2*w);
+    }
+    (pos as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
+    (geo.attributes.normal as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
+    // Fixed conservative bounds accommodate every supported head pose.
+    geo.computeBoundingSphere();geo.boundingSphere!.radius+=.035;
+    this.mesh=new THREE.Mesh(geo,material);
+    this.mesh.name='Squiky.continuousPlumage';
+    this.mesh.castShadow=this.mesh.receiveShadow=true;
   }
-  geo.computeVertexNormals();
-  const breast=new THREE.Mesh(geo,featherMat);
-  breast.castShadow=breast.receiveShadow=true;
-  g.add(breast);
-
-  return g;
+  pose(joint:THREE.Group):void{
+    const p=this.mesh.geometry.attributes.position,n=this.mesh.geometry.attributes.normal;
+    for(let i=0;i<this.weights.length;i++){
+      const w=this.weights[i];if(w===0)continue;
+      this.v.fromArray(this.base,i*3);
+      this.transformed.copy(this.v).sub(NECK_JOINT).applyQuaternion(joint.quaternion).add(joint.position);
+      this.v.lerp(this.transformed,w);
+      p.setXYZ(i,this.v.x,this.v.y,this.v.z);
+      this.n.fromArray(this.normals,i*3);
+      this.warpedNormal.copy(this.n).applyQuaternion(joint.quaternion);
+      this.n.lerp(this.warpedNormal,w).normalize();
+      n.setXYZ(i,this.n.x,this.n.y,this.n.z);
+    }
+    p.needsUpdate=n.needsUpdate=true;
+  }
 }
 
 /**
@@ -240,7 +283,7 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
     plumes.push(buildVane(L,width,(_u,v,t)=>{
       const y=y0+dy*t+ny*v, z=z0+dz*t+nz*v;
       const root=-.0038*(1-Math.min(1,t*4));
-      const camber=.0015*Math.sin(Math.PI*t)*(1-Math.pow(Math.abs(v)/(width*.5),2));
+      const camber=.0008*Math.sin(Math.PI*t)*(1-Math.pow(Math.abs(v)/(width*.5),2));
       return new THREE.Vector3(side*(surfaceX(y,z)+level+root+camber),y,z);
     },seed));
   };
@@ -248,17 +291,17 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
   // progressively rather than making an arbitrary fan hanging off the body.
   for(let f=0;f<8;f++){
     const t=f/7;
-    plume(-.026+.037*t,.031-.021*t,-.041+.026*t,-.069-.049*t,.017,.0018,f);
+    plume(-.026+.037*t,.031-.021*t,-.041+.026*t,-.069-.049*t,.017,.0012,f);
   }
   // Secondary coverts hide the quills of the flight feathers.
   for(let f=0;f<7;f++){
     const t=f/6;
-    plume(.020+.005*Math.sin(t*Math.PI),.042-.076*t,-.016+.006*t,-.016-.067*t,.020,.0030,10+f);
+    plume(.020+.005*Math.sin(t*Math.PI),.042-.076*t,-.016+.006*t,-.016-.067*t,.020,.0019,10+f);
   }
   // Shorter overlapping scapulars on the curved shoulder.
   for(let f=0;f<6;f++){
     const t=f/5;
-    plume(.032-.007*t,.036-.071*t,.009-.002*t,.003-.067*t,.018,.0041,19+f);
+    plume(.032-.007*t,.036-.071*t,.009-.002*t,.003-.067*t,.018,.0025,19+f);
   }
   const combined=mergeGeometries(plumes);
   for(const geo of plumes)geo.dispose();
@@ -302,237 +345,258 @@ function buildBeak(upper:boolean):THREE.BufferGeometry {
   return shape;
 }
 
+/** Curved, tapered toe or nail with subtle transverse skin scales. */
+function taperedDigit(points: THREE.Vector3[], radius: number, tip: number, scales: boolean): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const segments=20, sides=8;
+  const geometry=new THREE.TubeGeometry(curve,segments,1,sides,false);
+  const pos=geometry.attributes.position;
+  const colors:number[]=[];
+  for(let i=0;i<=segments;i++){
+    const t=i/segments, center=curve.getPointAt(t);
+    const scaleBand=scales ? 1-.105*Math.pow(Math.max(0,Math.cos(t*Math.PI*22)),8) : 1;
+    const r=(radius+(tip-radius)*t)*scaleBand;
+    for(let j=0;j<=sides;j++){
+      const n=i*(sides+1)+j;
+      pos.setXYZ(n,center.x+(pos.getX(n)-center.x)*r,center.y+(pos.getY(n)-center.y)*r,center.z+(pos.getZ(n)-center.z)*r);
+      const tint=scales?.86+.14*scaleBand:1;
+      colors.push(tint,tint,tint);
+    }
+  }
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function buildPinkPigeonLeg(legMat: THREE.Material, clawMat: THREE.Material, featherMat: THREE.Material): THREE.Group {
   const leg = new THREE.Group();
-
-  // Soft white feathered thigh drumstick rooted solidly UP inside the lower belly (zero gap!)
-  const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.007, 0.036, 12), featherMat);
-  thigh.position.y = -0.004;
+  const thigh = new THREE.Mesh(new THREE.SphereGeometry(.014,16,12),featherMat);
+  thigh.scale.set(.78,1.42,.84);
+  thigh.position.set(0,-.006,-.003);
   leg.add(thigh);
-
-  // Slender rose-pink tarsus
-  const tarsus = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0034, 0.034, 10), legMat);
-  tarsus.position.set(0, -0.039, -0.002);
-  tarsus.rotation.x = 0.14;
-  tarsus.castShadow = true;
-  leg.add(tarsus);
-
-  // 3 forward coral-pink toes + 1 rear hallux gripping the oak tabletop
-  const toeAngles = [-0.46, 0.0, 0.46];
-  const toeLens = [0.022, 0.028, 0.022];
-  toeAngles.forEach((ang, idx) => {
-    const tl = toeLens[idx];
-    const toeGroup = new THREE.Group();
-    toeGroup.position.set(0, -0.055, 0.001);
-    toeGroup.rotation.y = ang;
-
-    const toe = new THREE.Mesh(new THREE.CylinderGeometry(0.0023, 0.0018, tl, 8), legMat);
-    toe.rotation.x = Math.PI / 2;
-    toe.position.z = tl * 0.5;
-    toeGroup.add(toe);
-
-    const claw = new THREE.Mesh(new THREE.ConeGeometry(0.0017, 0.006, 6), clawMat);
-    claw.rotation.x = Math.PI * 0.56;
-    claw.position.set(0, -0.001, tl + 0.0025);
-    toeGroup.add(claw);
-
-    leg.add(toeGroup);
-  });
-
-  // Rear hallux toe
-  const rearToe = new THREE.Mesh(new THREE.CylinderGeometry(0.0021, 0.0016, 0.015, 8), legMat);
-  rearToe.rotation.x = Math.PI / 2;
-  rearToe.position.set(0, -0.055, -0.008);
-  leg.add(rearToe);
-
+  const skin:THREE.BufferGeometry[]=[
+    taperedDigit([
+      new THREE.Vector3(0,-.012,-.003),new THREE.Vector3(0,-.027,-.005),
+      new THREE.Vector3(0,-.043,-.004),new THREE.Vector3(0,-.053,0),
+    ],.0040,.0029,true),
+  ];
+  const nails:THREE.BufferGeometry[]=[];
+  const digits=[[-.62,.023],[0,.028],[.62,.023],[Math.PI-.3,.017]];
+  for(const [angle,L] of digits){
+    const point=(d:number,y:number)=>new THREE.Vector3(Math.sin(angle)*d,y,Math.cos(angle)*d);
+    skin.push(taperedDigit([
+      point(0,-.0525),point(L*.28,-.053),point(L*.65,-.054),point(L,-.0534),
+    ],.0026,.00155,true));
+    nails.push(taperedDigit([
+      point(L-.001,-.053),point(L+.0025,-.0524),point(L+.005,-.054),point(L+.0055,-.055),
+    ],.00155,.00015,false));
+  }
+  for(const [geos,mat] of [[skin,legMat],[nails,clawMat]] as const){
+    const merged=mergeGeometries(geos)!;
+    for(const g of geos)g.dispose();
+    const mesh=new THREE.Mesh(merged,mat);
+    mesh.castShadow=mesh.receiveShadow=true;leg.add(mesh);
+  }
   return leg;
 }
 
-type PigeonActionState = 'idle' | 'approach_card' | 'peck_card' | 'carry_back' | 'celebrate';
+interface EyeRig { upper: THREE.Mesh; lower: THREE.Mesh; glint: THREE.Mesh }
+const LID_ROWS=8, LID_COLS=16;
+function lidGeometry():THREE.BufferGeometry {
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((LID_ROWS+1)*(LID_COLS+1)*3),3));
+  const indices:number[]=[];
+  for(let i=0;i<LID_ROWS;i++)for(let j=0;j<LID_COLS;j++){
+    const k=i*(LID_COLS+1)+j;
+    indices.push(k,k+1,k+LID_COLS+1,k+1,k+LID_COLS+2,k+LID_COLS+1);
+  }
+  g.setIndex(indices);return g;
+}
+/** Eyelid surfaces follow the actual curved black eye, rather than toggling
+ * a floating sphere. Upper and lower meet for a complete blink. */
+function poseLid(mesh:THREE.Mesh, from:number,to:number):void {
+  const g=mesh.geometry, p=g.attributes.position;
+  for(let i=0;i<=LID_ROWS;i++){
+    const theta=THREE.MathUtils.lerp(from,to,i/LID_ROWS);
+    for(let j=0;j<=LID_COLS;j++){
+      const phi=j/LID_COLS*Math.PI;
+      p.setXYZ(i*(LID_COLS+1)+j,.00489*Math.sin(theta)*Math.cos(phi),
+        .00461*Math.cos(theta),.00274*Math.sin(theta)*Math.sin(phi)+.00035);
+    }
+  }
+  p.needsUpdate=true;g.computeVertexNormals();
+}
+function updateEye(rig:EyeRig, closure:number):void {
+  const open=closure<.005;
+  rig.upper.visible=rig.lower.visible=!open;
+  rig.glint.visible=closure<.68;
+  if(open)return;
+  poseLid(rig.upper,0,Math.PI*.83*closure);
+  poseLid(rig.lower,Math.PI*(1-.17*closure),Math.PI);
+}
 
 export class WhitePigeonOracle {
   public readonly root = new THREE.Group();
   private readonly bodyPivot = new THREE.Group();
   private readonly shadow: THREE.Mesh;
+  private readonly skin:PigeonSkin;
   private readonly headGroup = new THREE.Group();
-  private readonly lowerBeak: THREE.Mesh;
+  private readonly lowerBeak: THREE.Group;
   private readonly leftWing: THREE.Group;
   private readonly rightWing: THREE.Group;
   private readonly tailGroup = new THREE.Group();
-  private readonly leftLeg: THREE.Group;
-  private readonly rightLeg: THREE.Group;
-  private readonly leftEyelid: THREE.Mesh;
-  private readonly rightEyelid: THREE.Mesh;
-
-  // Perch anchor on the far edge of the Rhosgobel oak tarot table (facing the user!)
-  private readonly homePos = new THREE.Vector3(-0.134, 0.002, -0.326);
-  private readonly currentPos = new THREE.Vector3(-0.134, 0.002, -0.326);
-  private readonly targetWorldPos = new THREE.Vector3(-0.134, 0.002, -0.326);
-
-  // State machine for organic, crisp, non-clipping pigeon card-picking choreography
-  private action: PigeonActionState = 'idle';
-  private actionTimer = 0;
-  private actionDuration = 0.5;
-  private targetCardPos = new THREE.Vector3(0, 0.01, 0.1);
-  private targetSlotPos = new THREE.Vector3(0, 0.01, 0.0);
-
-  // Curious bird head-saccade tracking
-  private gazeYaw = 0;
-  private gazePitch = 0;
-  private gazeRoll = 0;
-  private desiredGazeYaw = 0;
-  private desiredGazePitch = 0.08;
-  private desiredGazeRoll = 0;
-  private nextSaccadeTime = 0.6;
-  private nextBlinkTime = 2.4;
-  private blinkProgress = 0;
+  private readonly eyes: EyeRig[];
+  private readonly motion = new SquikyMotion();
 
   constructor() {
     const featherTex = buildFeatherPBRTextures();
     const featherMat = new THREE.MeshPhysicalNodeMaterial({
       map: featherTex.albedo,
       normalMap: featherTex.normal,
-      normalScale: new THREE.Vector2(0.27, 0.27),
+      normalScale: new THREE.Vector2(0.38, 0.38),
       roughnessMap: featherTex.roughness,
-      roughness: 0.78,
+      roughness: 0.91,
       metalness: 0.0,
-      sheen: 0.56,
-      sheenRoughness: 0.44,
+      sheen: 0.42,
+      sheenRoughness: 0.66,
       sheenColor: new THREE.Color('#FFF6E8'),
       side: THREE.DoubleSide,
     });
 
     const vaneMat = buildFlightFeatherMaterial();
     const pinkBeakMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#D89C94'),
-      roughness: 0.34,
-      clearcoat: 0.45,
+      color: new THREE.Color('#DBA69C'),
+      roughness: 0.48,
+      clearcoat: 0.20,
       clearcoatRoughness: 0.25,
     });
 
     const cereMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#EED1CC'),
+      color: new THREE.Color('#EAD6D1'),
       roughness: 0.62,
     });
 
     const pinkLegMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#D3727E'),
-      roughness: 0.58,
-      clearcoat: 0.15,
+      color: new THREE.Color('#B97175'),
+      roughness: 0.73,
+      clearcoat: 0.07,vertexColors:true,
     });
 
     const clawMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#DFCFC2'),
-      roughness: 0.4,
+      color: new THREE.Color('#D7C6B9'),
+      roughness: 0.54,vertexColors:true,
     });
 
     const eyeMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#090709'),
-      roughness: 0.03,
-      metalness: 0.05,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.02,
-      envMapIntensity: 1.8,
+      color: new THREE.Color('#100b0b'),
+      roughness: 0.16,
+      metalness: 0,
+      clearcoat: 0.68,
+      clearcoatRoughness: 0.10,
+      envMapIntensity: 0.85,
     });
 
     const eyeRingMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#CFA2A0'),
+      color: new THREE.Color('#C7A39F'),
       roughness: 0.65,
     });
 
     // Legs rooted solidly inside the lower belly (y = 0.056 -> thighs penetrate belly at y = 0.070, toes kiss table at y = 0.001!)
-    this.leftLeg = buildPinkPigeonLeg(pinkLegMat, clawMat, featherMat);
-    this.leftLeg.position.set(-0.021, 0.056, 0.002);
-    this.rightLeg = buildPinkPigeonLeg(pinkLegMat, clawMat, featherMat);
-    this.rightLeg.position.set(0.021, 0.056, 0.002);
-    this.root.add(this.leftLeg, this.rightLeg);
+    const leftLeg = buildPinkPigeonLeg(pinkLegMat, clawMat, featherMat);
+    leftLeg.name='Squiky.leftFoot';leftLeg.position.set(-.022,.056,.005);
+    leftLeg.rotation.y=-.12;
+    const rightLeg = buildPinkPigeonLeg(pinkLegMat, clawMat, featherMat);
+    rightLeg.name='Squiky.rightFoot';rightLeg.position.set(.022,.056,-.004);
+    rightLeg.rotation.y=.10;
+    this.root.add(leftLeg,rightLeg);
 
     // Body pivot lowered to y = 0.034 so the plump belly wraps seamlessly around the feathered thighs (ZERO gap!)
     this.bodyPivot.position.set(0, 0.024, 0);
     this.root.add(this.bodyPivot);
 
     // Watertight sculpted plump white torso + seamless curved neck
-    const torso = buildSculptedPigeonTorsoGroup(featherMat);
-    torso.scale.set(1.08,1.02,1.08);
-    this.bodyPivot.add(torso);
+    this.skin=new PigeonSkin(featherMat);
+    this.bodyPivot.add(this.skin.mesh);
 
     // Left & Right sculpted feathered wings tucked naturally along flanks
     this.leftWing = buildSculptedWing(-1, featherMat, vaneMat);
-    this.leftWing.position.set(-0.043, 0.067, 0.006);
+    this.leftWing.position.set(-0.041, 0.067, 0.006);
     this.rightWing = buildSculptedWing(1, featherMat, vaneMat);
-    this.rightWing.position.set(0.043, 0.067, 0.006);
+    this.rightWing.position.set(0.041, 0.067, 0.006);
     this.bodyPivot.add(this.leftWing, this.rightWing);
 
     this.tailGroup.position.set(0,0.036,-0.096);
     this.tailGroup.add(buildTail(vaneMat));
     this.bodyPivot.add(this.tailGroup);
 
-    // Articulated Round Head seated snugly atop the tapered neck
-    this.headGroup.position.set(0, 0.151, 0.029);
-    this.headGroup.scale.setScalar(1.16);
+    // Neck joint below the head preserves the soft silhouette during glances.
+    this.headGroup.name='Squiky.head';
+    this.headGroup.position.set(0,.144,.027);
+    this.headGroup.rotation.order='YXZ';
     this.bodyPivot.add(this.headGroup);
-
-    const skullGeo = new THREE.SphereGeometry(0.024, 32, 24);
-    skullGeo.scale(0.92, 0.96, 1.12);
-    const skull = new THREE.Mesh(skullGeo, featherMat);
-    skull.castShadow = true;
-    this.headGroup.add(skull);
-
-    // Glossy dark pigeon eyes + warm pink orbital eye-rings + animated white eyelids
-    const buildEye = (side: -1 | 1) => {
-      const eg = new THREE.Group();
-      eg.position.set(side * 0.0184, 0.0035, 0.014);
-
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0056, 0.00085, 8, 20), eyeRingMat);
-      ring.rotation.y = side * Math.PI * 0.42;
-      eg.add(ring);
-
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.0058, 16, 16), eyeMat);
-      eg.add(orb);
-      const glint = new THREE.Mesh(new THREE.SphereGeometry(.00075, 8, 6), new THREE.MeshBasicNodeMaterial({color:0xffffff}));
-      glint.position.set(side*.003, .0025, .0043);
-      eg.add(glint);
-
-      const lid = new THREE.Mesh(
-        new THREE.SphereGeometry(0.0057, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-        featherMat,
-      );
-      lid.rotation.x = -Math.PI * 0.55; // Open by default
-      lid.visible = false;
-      eg.add(lid);
-
-      this.headGroup.add(eg);
-      return lid;
+    const face=new THREE.Group();
+    face.position.set(0,.007*1.14,.002*1.14);
+    face.scale.setScalar(1.14);
+    this.headGroup.add(face);
+    const eyelidMat=new THREE.MeshStandardNodeMaterial({
+      color:'#CBB2AD',roughness:.78,side:THREE.DoubleSide,
+    });
+    const glintMat=new THREE.MeshBasicNodeMaterial({color:'#fff5e3'});
+    const buildEye=(side:-1|1):EyeRig=>{
+      const eg=new THREE.Group();
+      // Eye socket follows the lateral skull surface. Black eye and ring
+      // are shallow domes, not round beads projecting out of the head.
+      eg.position.set(side*.01815,.0033,.0142);
+      eg.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),
+        new THREE.Vector3(side*.85,.13,.51).normalize());
+      const socket=new THREE.Mesh(new THREE.SphereGeometry(.0053,16,12),eyeRingMat);
+      socket.scale.set(1,.95,.32);socket.position.z=-.00015;eg.add(socket);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.00474,.00050,8,24),eyeRingMat);
+      ring.scale.y=.94;ring.position.z=.00065;eg.add(ring);
+      const orb=new THREE.Mesh(new THREE.SphereGeometry(.00469,20,16),eyeMat);
+      orb.scale.set(1,.94,.52);orb.position.z=.00035;eg.add(orb);
+      const glint=new THREE.Mesh(new THREE.SphereGeometry(.00040,8,6),glintMat);
+      glint.scale.set(.78,1,.65);glint.position.set(-.0014,.0016,.00255);eg.add(glint);
+      const upper=new THREE.Mesh(lidGeometry(),eyelidMat);
+      const lower=new THREE.Mesh(lidGeometry(),eyelidMat);
+      upper.name='Squiky.upperLid';lower.name='Squiky.lowerLid';
+      upper.frustumCulled=lower.frustumCulled=false;
+      upper.visible=lower.visible=false;
+      eg.add(upper,lower);face.add(eg);
+      return {upper,lower,glint};
     };
-    this.leftEyelid = buildEye(-1);
-    this.rightEyelid = buildEye(1);
+    this.eyes=[buildEye(-1),buildEye(1)];
 
     // Signature soft powdery-pink heart-shaped cere at top of beak
     for (const s of [-1, 1]) {
       const cere = new THREE.Mesh(new THREE.SphereGeometry(0.0046, 10, 10), cereMat);
       cere.scale.set(0.95, 0.72, 1.15);
       cere.position.set(s * 0.0032, 0.0018, 0.0245);
-      this.headGroup.add(cere);
+      face.add(cere);
     }
 
     // Two anatomically tapered bill volumes with a dark narrow seam between.
     const upperBeak = new THREE.Mesh(buildBeak(true), pinkBeakMat);
     upperBeak.position.set(0,-.0005,.033);
     upperBeak.castShadow=true;
-    this.headGroup.add(upperBeak);
-    this.lowerBeak = new THREE.Mesh(buildBeak(false), pinkBeakMat);
-    this.lowerBeak.position.set(0,-.006,.032);
-    this.headGroup.add(this.lowerBeak);
+    face.add(upperBeak);
+    // The lower bill opens around its hinge, not its own centre.
+    this.lowerBeak=new THREE.Group();
+    this.lowerBeak.position.set(0,-.0055,.023);
+    const lower=new THREE.Mesh(buildBeak(false),pinkBeakMat);
+    lower.position.set(0,-.0005,.009);this.lowerBeak.add(lower);
+    face.add(this.lowerBeak);
     const nostrilMat=new THREE.MeshBasicNodeMaterial({color:'#8c625f'});
     for(const side of [-1,1]){
       const nostril=new THREE.Mesh(new THREE.SphereGeometry(.00085,8,6),nostrilMat);
       nostril.scale.set(.45,.7,1.3);
       nostril.position.set(side*.0038,.0016,.0282);
-      this.headGroup.add(nostril);
+      face.add(nostril);
     }
 
     // Slight natural warm-white size scaling (~24cm real domestic pigeon height on the oak table)
-    this.root.scale.setScalar(1.3);
+    this.root.scale.setScalar(SQUIKY_PERCH.scale);
+    this.root.name='Squiky';
     const canvas = document.createElement('canvas');
     canvas.width=canvas.height=96;
     const ctx=canvas.getContext('2d')!;
@@ -546,176 +610,40 @@ export class WhitePigeonOracle {
       new THREE.MeshBasicNodeMaterial({map:new THREE.CanvasTexture(canvas), transparent:true, depthWrite:false}));
     this.shadow.rotation.x=-Math.PI/2;
     this.root.add(this.shadow);
-    this.root.position.copy(this.homePos);
+    this.root.position.set(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
+    this.root.rotation.y=SQUIKY_PERCH.yaw;
+    this.shadow.position.y=(.0026-SQUIKY_PERCH.y)/SQUIKY_PERCH.scale;
   }
 
-  /**
-   * Called whenever a card is drawn: the white pigeon eagerly hops forward, leans down to pick
-   * the card in its pink beak with a crisp wing-flutter, follows it to its slot, then settles home!
-   */
+  /** Follow the card's actual flight from fan to slot without walking over the spread. */
   public triggerCardPick(cardWorldPos: THREE.Vector3, slotWorldPos: THREE.Vector3): void {
-    this.targetCardPos.copy(cardWorldPos);
-    this.targetSlotPos.copy(slotWorldPos);
-    this.action = 'approach_card';
-    this.actionTimer = 0;
-    this.actionDuration = 0.24;
-
-    // Step forward slightly toward the card while staying strictly clear of spread cards!
-    const stepX = THREE.MathUtils.clamp(cardWorldPos.x * 0.45, -0.22, 0.22);
-    this.targetWorldPos.set(stepX, 0.0, -0.25);
+    this.motion.draw(cardWorldPos,slotWorldPos);
   }
 
-  /**
-   * Joyful proud wing-flutter & gentle coo bow on major/favorable card reveals or Carte Bleue!
-   */
-  public triggerCelebrate(): void {
-    if (this.action !== 'idle') return;
-    this.action = 'celebrate';
-    this.actionTimer = 0;
-    this.actionDuration = 0.95;
+  public triggerCardReveal(position: THREE.Vector3, special: boolean): void {
+    this.motion.reveal(position,special);
   }
 
-  public setVisible(visible: boolean): void {
-    this.root.visible = visible;
+  public triggerCelebrate():void { this.motion.celebrate(); }
+  public resetAttention():void { this.motion.resetAttention(); }
+  public setVisible(visible:boolean):void {
+    if(!visible && this.root.visible)this.resetAttention();
+    this.root.visible=visible;
   }
 
-  public update(dt: number, elapsed: number, pointerWorldFocus: THREE.Vector3 | null): void {
-    if (!this.root.visible) return;
-    this.actionTimer += dt;
-
-    let bodyBow = 0;
-    let wingSpread = 0;
-    let wingFlap = 0;
-    let hopY = 0;
-    let beakOpen = 0;
-    let bodyYaw = .85;
-
-    if (this.action === 'idle') {
-      // Smooth return to perch home position
-      this.currentPos.lerp(this.homePos, 1 - Math.exp(-dt * 5.0));
-
-      // Authentic bird head saccades (curious pigeon tilts toward pointer / hovered card!)
-      if (elapsed > this.nextSaccadeTime) {
-        this.nextSaccadeTime = elapsed + 0.55 + Math.random() * 1.15;
-        if (pointerWorldFocus) {
-          const dx = pointerWorldFocus.x - this.currentPos.x;
-          const dz = pointerWorldFocus.z - this.currentPos.z;
-          this.desiredGazeYaw = THREE.MathUtils.clamp(Math.atan2(dx, Math.max(0.15, dz)), -0.68, 0.68);
-          this.desiredGazePitch = 0.14 + Math.random() * 0.08;
-          this.desiredGazeRoll = (Math.random() - 0.5) * 0.24; // Signature curious pigeon head tilt!
-        } else {
-          this.desiredGazeYaw = (Math.random() - 0.5) * 0.55;
-          this.desiredGazePitch = 0.05 + Math.random() * 0.12;
-          this.desiredGazeRoll = (Math.random() - 0.5) * 0.2;
-        }
-      }
-
-      // Gentle chest breathing & subtle tail counterweight
-      this.bodyPivot.position.y = 0.024 + Math.sin(elapsed * 2.4) * 0.002;
-      bodyYaw = .90 + this.desiredGazeYaw * .15;
-      this.tailGroup.rotation.x = Math.sin(elapsed * 1.8) * 0.035;
-    } else if (this.action === 'approach_card') {
-      const p = Math.min(1, this.actionTimer / this.actionDuration);
-      this.currentPos.lerp(this.targetWorldPos, 1 - Math.exp(-dt * 14));
-      hopY = Math.sin(p * Math.PI) * 0.026; // Cute dainty bird hop!
-      wingSpread = Math.sin(p * Math.PI) * 0.35;
-      bodyBow = p * 0.28;
-      const dx = this.targetCardPos.x - this.currentPos.x;
-      const dz = this.targetCardPos.z - this.currentPos.z;
-      bodyYaw = THREE.MathUtils.clamp(Math.atan2(dx, Math.max(0.1, dz)), -0.75, 0.75);
-      this.desiredGazeYaw = 0;
-      this.desiredGazePitch = 0.35;
-      this.desiredGazeRoll = 0.08;
-
-      if (p >= 1) {
-        this.action = 'peck_card';
-        this.actionTimer = 0;
-        this.actionDuration = 0.34;
-      }
-    } else if (this.action === 'peck_card') {
-      const p = Math.min(1, this.actionTimer / this.actionDuration);
-      const peckCurve = Math.sin(p * Math.PI);
-      // Graceful forward peck + pink beak grasp + joyful wing lift!
-      bodyBow = 0.28 + peckCurve * 0.34;
-      beakOpen = peckCurve * 0.28;
-      wingSpread = 0.25 + peckCurve * 0.55;
-      wingFlap = Math.sin(p * Math.PI * 3.0) * 0.35;
-      const dx = this.targetSlotPos.x - this.currentPos.x;
-      const dz = this.targetSlotPos.z - this.currentPos.z;
-      bodyYaw = THREE.MathUtils.clamp(Math.atan2(dx, Math.max(0.1, dz)), -0.7, 0.7);
-      this.desiredGazePitch = 0.22 - peckCurve * 0.1;
-
-      if (p >= 1) {
-        this.action = 'carry_back';
-        this.actionTimer = 0;
-        this.actionDuration = 0.42;
-      }
-    } else if (this.action === 'carry_back') {
-      const p = Math.min(1, this.actionTimer / this.actionDuration);
-      this.currentPos.lerp(this.homePos, 1 - Math.exp(-dt * 9.0));
-      hopY = Math.sin(p * Math.PI) * 0.018;
-      wingSpread = (1 - p) * 0.28;
-      bodyBow = (1 - p) * 0.16;
-      if (p >= 1) {
-        this.action = 'idle';
-        this.actionTimer = 0;
-      }
-    } else if (this.action === 'celebrate') {
-      const p = Math.min(1, this.actionTimer / this.actionDuration);
-      const env = Math.sin(p * Math.PI);
-      // Graceful double wing flutter + gentle coo head-nod!
-      wingSpread = env * 0.36;
-      wingFlap = Math.sin(p * Math.PI * 5.0) * 0.24 * env;
-      bodyBow = Math.sin(p * Math.PI * 2.0) * 0.12;
-      beakOpen = Math.max(0, Math.sin(p * Math.PI * 3.0)) * 0.14;
-      hopY = Math.max(0, Math.sin(p * Math.PI * 2.0)) * 0.012;
-      if (p >= 1) {
-        this.action = 'idle';
-        this.actionTimer = 0;
-      }
-    }
-
-    // Apply smooth crisp bird kinematics
-    this.root.position.set(this.currentPos.x, this.currentPos.y + hopY, this.currentPos.z);
-    this.shadow.position.y = (.0026-this.root.position.y)/this.root.scale.y;
-    this.root.rotation.y = THREE.MathUtils.lerp(this.root.rotation.y, bodyYaw, 1 - Math.exp(-dt * 9.0));
-
-    this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, bodyBow, 1 - Math.exp(-dt * 12.0));
-
-    // Snappy natural bird head tracking
-    const headLerp = 1 - Math.exp(-dt * 16.0);
-    this.gazeYaw = THREE.MathUtils.lerp(this.gazeYaw, this.desiredGazeYaw, headLerp);
-    this.gazePitch = THREE.MathUtils.lerp(this.gazePitch, this.desiredGazePitch, headLerp);
-    this.gazeRoll = THREE.MathUtils.lerp(this.gazeRoll, this.desiredGazeRoll, headLerp);
-    this.headGroup.rotation.set(this.gazePitch - .16, this.gazeYaw - this.root.rotation.y * .72, this.gazeRoll - .17);
-
-    // Articulated lower pink beak
-    this.lowerBeak.rotation.x = beakOpen;
-
-    // Articulated flapping wings
-    const wingLerp = 1 - Math.exp(-dt * 14.0);
-    this.leftWing.rotation.z = THREE.MathUtils.lerp(this.leftWing.rotation.z, -(wingSpread + wingFlap), wingLerp);
-    this.rightWing.rotation.z = THREE.MathUtils.lerp(this.rightWing.rotation.z, wingSpread + wingFlap, wingLerp);
-    this.leftWing.rotation.y = THREE.MathUtils.lerp(this.leftWing.rotation.y, -wingSpread * 0.32, wingLerp);
-    this.rightWing.rotation.y = THREE.MathUtils.lerp(this.rightWing.rotation.y, wingSpread * 0.32, wingLerp);
-
-    // Leg tuck on hop
-    const legSwing = hopY * 14.0;
-    this.leftLeg.rotation.x = legSwing;
-    this.rightLeg.rotation.x = -legSwing * 0.6;
-
-    // Natural eye blinking every 2.5–5 seconds
-    if (elapsed > this.nextBlinkTime) {
-      this.blinkProgress = 1.0;
-      this.nextBlinkTime = elapsed + 2.6 + Math.random() * 2.8;
-    }
-    if (this.blinkProgress > 0) {
-      this.blinkProgress = Math.max(0, this.blinkProgress - dt * 7.5);
-      const lidClose = Math.sin(this.blinkProgress * Math.PI);
-      const rot = -Math.PI * 0.55 + lidClose * 0.92;
-      this.leftEyelid.visible = this.rightEyelid.visible = lidClose > .45;
-      this.leftEyelid.rotation.x = rot;
-      this.rightEyelid.rotation.x = rot;
-    }
+  public update(dt:number, viewer:THREE.Vector3, card:THREE.Vector3|null):void {
+    if(!this.root.visible)return;
+    const p=this.motion.update(dt,viewer,card);
+    this.bodyPivot.position.y=.024+p.bodyLift;
+    this.bodyPivot.rotation.set(p.bodyPitch,p.bodyYaw,p.bodyRoll,'YXZ');
+    this.bodyPivot.scale.set(1+p.breastBreath*.65,1,1+p.breastBreath);
+    this.headGroup.position.set(0,.144+p.headLift,.027+p.headReach);
+    this.headGroup.rotation.set(p.headPitch,p.headYaw,p.headRoll,'YXZ');
+    this.skin.pose(this.headGroup);
+    this.lowerBeak.rotation.x=p.jaw;
+    this.leftWing.rotation.set(0,-p.leftWing*.32,-p.leftWing);
+    this.rightWing.rotation.set(0,p.rightWing*.32,p.rightWing);
+    this.tailGroup.rotation.x=p.tailPitch;
+    for(const eye of this.eyes)updateEye(eye,p.blink);
   }
 }
