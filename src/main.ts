@@ -132,7 +132,8 @@ type GrimoireSubTab = 'climat' | 'lames' | 'synergies' | 'conseil';
 const audio = new MysticAudioEngine();
 let storyStep: StoryStep = 'welcome';
 let activeDeckId: DeckId = 'belline';
-let activeSpreadId: SpreadId = 'french_cross';
+const DEFAULT_SPREAD: SpreadId = 'box_of_nine';
+let activeSpreadId: SpreadId = DEFAULT_SPREAD;
 let userQuestion = '';
 let dealLedger: DeckDealLedger | null = null;
 let drawnCards: DrawnCard[] = [];
@@ -409,7 +410,7 @@ function prepareFresh3DDeal(spreadId: SpreadId): void {
   const deck = getActiveDeck();
   let safeSpreadId = spreadId;
   if (getSpreadById(spreadId).cardCount > deck.cards.length) {
-    safeSpreadId = deck.meta.deckId === 'lenormand' ? 'grand_tableau' : 'french_cross';
+    safeSpreadId = DEFAULT_SPREAD;
   }
 
   activeSpreadId = safeSpreadId;
@@ -464,6 +465,11 @@ async function recomputeReadingReport(saveIfComplete: boolean): Promise<void> {
 }
 
 const sceneEngine = new MysticSceneEngine(viewportEl, audio, {
+  onNineSettled: () => {
+    if (activeSpreadId === 'box_of_nine' && drawnCards.length === 9 && storyStep === 'draw_cards') {
+      setStoryStep('reveal_guide');
+    }
+  },
   onCardDrawn: (slotIndex, prepared) => {
     const spread = getSpreadById(activeSpreadId);
     const slot = spread.slots[slotIndex];
@@ -474,7 +480,12 @@ const sceneEngine = new MysticSceneEngine(viewportEl, audio, {
       orientation: prepared.orientation,
     });
 
-    // Advance seamlessly from draw_cards -> reveal_guide as soon as all spread slots are filled!
+    if (activeSpreadId === 'box_of_nine' && drawnCards.length === 9) {
+      if (storyStep !== 'draw_cards') setStoryStep('draw_cards');
+      pigeonHeadingEl.textContent = 'Squiky pose les dernières cartes…';
+      pigeonActionsEl.replaceChildren();
+      return;
+    }
     if (spread.cardCount > 0 && drawnCards.length >= spread.cardCount) {
       setStoryStep('reveal_guide');
     } else if (storyStep !== 'draw_cards') {
@@ -601,6 +612,7 @@ function updateTopbarProgress(): void {
 
 function renderStoryStage(): void {
   updateTopbarProgress();
+  pigeonStageEl.dataset.step = storyStep;
   const isRevealOrSynth = storyStep === 'reveal_guide' || storyStep === 'synthesis';
   pigeonStageEl.classList.toggle('compact', storyStep === 'draw_cards');
   pigeonStageEl.classList.toggle('reveal-dock', isRevealOrSynth);
@@ -638,8 +650,7 @@ function renderStoryStage(): void {
     for (const btn of pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-story-deck]')) {
       btn.addEventListener('click', () => {
         activeDeckId = btn.dataset.storyDeck as DeckId;
-        const defaultSp: SpreadId = activeDeckId === 'lenormand' ? 'three_cards' : 'french_cross';
-        prepareFresh3DDeal(defaultSp);
+        prepareFresh3DDeal(DEFAULT_SPREAD);
         sceneEngine.triggerPigeonGreeting();
         setStoryStep('choose_spread');
       });
@@ -651,17 +662,11 @@ function renderStoryStage(): void {
   if (storyStep === 'choose_spread') {
     applySpeechCard(getChooseSpreadSpeech(deck.meta.nameFr));
     const quickSpreads: Array<{ id: SpreadId; label: string; desc: string; featured?: boolean }> =
-      activeDeckId === 'lenormand'
-        ? [
-            { id: 'daily_single', label: '1 Lame · Conseil du Jour', desc: 'Un éclairage immédiat et direct.' },
-            { id: 'three_cards', label: '3 Lames · Phrase directe', desc: 'Passé, Présent & Futur proche.', featured: true },
-            { id: 'box_of_nine', label: '9 Lames · Carré 3×3', desc: 'Portrait complet autour du cœur.' },
-          ]
-        : [
-            { id: 'daily_single', label: '1 Lame · Conseil du Jour', desc: 'L’énergie clé de ta journée.' },
-            { id: 'three_cards', label: '3 Lames · Passé / Futur', desc: 'Évolution rapide et limpide.' },
-            { id: 'french_cross', label: '5 Lames · Tirage en Croix', desc: 'Le grand classique complet.', featured: true },
-          ];
+      [
+        { id: DEFAULT_SPREAD, label: 'Carré de 9 · 3 × 3', desc: 'Une carte centrale et huit influences.', featured: true },
+        { id: 'three_cards', label: '3 cartes', desc: 'Passé, présent et futur.' },
+        { id: 'daily_single', label: 'Carte du jour', desc: 'Un conseil pour aujourd’hui.' },
+      ];
 
     pigeonActionsEl.innerHTML = `
       <div class="story-grid-2">
@@ -823,7 +828,7 @@ function renderStoryStage(): void {
       pigeonActionsEl.innerHTML = `
         <div class="btn-row spread-out">
           <button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout révéler</button>
-          <button type="button" class="btn-game btn-gold" id="btn-reveal-next">🕊 Retourner la 1re lame →</button>
+          <button type="button" class="btn-game btn-gold" id="btn-reveal-next">Avec Squiky</button>
         </div>
       `;
     } else {
@@ -980,7 +985,7 @@ function renderStoryStage(): void {
     });
     document.getElementById('btn-new-consultation')?.addEventListener('click', () => {
       userQuestion = '';
-      prepareFresh3DDeal('french_cross');
+      prepareFresh3DDeal(DEFAULT_SPREAD);
       setStoryStep('welcome');
     });
   }
@@ -997,12 +1002,12 @@ function renderSpreadPicker(): void {
   syncDeckPillsInModal();
   const deckSize = getActiveDeck().cards.length;
   const orderedIds: SpreadId[] = [
+    DEFAULT_SPREAD,
     'daily_single',
     'three_cards',
     'french_cross',
     'oracle_ge_six',
     'horseshoe_pyramid',
-    'box_of_nine',
     'celtic_cross',
     'astrological_wheel',
     'grand_tableau',
@@ -1163,8 +1168,7 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-deck]
     const nextDeck = btn.dataset.pickDeck as DeckId;
     if (nextDeck !== activeDeckId) {
       activeDeckId = nextDeck;
-      const defaultSpread: SpreadId = activeDeckId === 'lenormand' ? 'box_of_nine' : 'french_cross';
-      prepareFresh3DDeal(defaultSpread);
+      prepareFresh3DDeal(DEFAULT_SPREAD);
     }
     renderSpreadPicker();
   });
@@ -1194,7 +1198,7 @@ document.getElementById('btn-immersion-menu')?.addEventListener('click', () => {
 document.getElementById('btn-restart-menu')?.addEventListener('click', () => {
   settingsDialog.close();
   userQuestion = '';
-  prepareFresh3DDeal('french_cross');
+  prepareFresh3DDeal(DEFAULT_SPREAD);
   setStoryStep('welcome');
 });
 
@@ -1228,7 +1232,7 @@ window.addEventListener('keydown', (e) => {
 sceneEngine
   .init()
   .then(() => {
-    prepareFresh3DDeal('french_cross');
+    prepareFresh3DDeal(DEFAULT_SPREAD);
     setStoryStep('welcome');
   })
   .catch((err) => {
