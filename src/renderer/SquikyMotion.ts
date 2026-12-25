@@ -1,9 +1,10 @@
 /**
  * Squiky's performance, independent of Three.js and the divination RNG.
- * The pigeon stays on its perch while the cards move on the table.
+ * This controls idle and reactive gestures at the current world anchor.
  * Angles are radians, offsets metres in model space.
  */
 export interface GazePoint { x: number; y: number; z: number }
+export interface GazeAnchor extends GazePoint { yaw:number }
 export interface SquikyPose {
   bodyYaw: number; bodyPitch: number; bodyRoll: number; bodyLift: number;
   breastBreath: number; headYaw: number; headPitch: number; headRoll: number;
@@ -92,7 +93,7 @@ export class SquikyMotion {
     this.preenStart = -10;
   }
 
-  update(delta: number, viewer: GazePoint, card: GazePoint | null): SquikyPose {
+  update(delta: number, viewer: GazePoint, card: GazePoint | null, anchor:GazeAnchor=SQUIKY_PERCH): SquikyPose {
     const dt = clamp(Number.isFinite(delta) ? delta : 0, 0, .05);
     this.time += dt;
     const t = this.time, p = this.pose;
@@ -123,10 +124,10 @@ export class SquikyMotion {
     }
     this.attentionWasActive=attentive;
 
-    const dx=target.x-SQUIKY_PERCH.x, dz=target.z-SQUIKY_PERCH.z;
-    const relativeYaw=Math.atan2(dx,dz)-SQUIKY_PERCH.yaw;
+    const dx=target.x-anchor.x, dz=target.z-anchor.z;
+    const relativeYaw=Math.atan2(dx,dz)-anchor.yaw;
     const yaw=Math.atan2(Math.sin(relativeYaw),Math.cos(relativeYaw));
-    const pitch=clamp(Math.atan2(.229-target.y,Math.max(.09,Math.hypot(dx,dz))),-.38,.60);
+    const pitch=clamp(Math.atan2(anchor.y+.202-target.y,Math.max(.09,Math.hypot(dx,dz))),-.38,.60);
     let nod=0, delight=0, study=0, flutter=0, jaw=0;
     if (this.gesture !== 'none') {
       const duration=this.gesture==='delight' ? 1.12 : this.gesture==='study' ? .92 : .64;

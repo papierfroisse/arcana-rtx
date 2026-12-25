@@ -90,7 +90,12 @@ export class SquikyDeal {
         const gait=sampleGait(s.from,s.to,q);
         // Head stabilizes against the moving feet. The small bob is zero at
         // every stationary key, especially pickup and release.
-        const bob=gait.activity*(s.attached?.0018:.004)*Math.sin(gait.phase*2);
+        const translating=s.from.root.distanceToSquared(s.to.root)>.000016;
+        const bob=gait.activity*(s.attached?.0018:.003)*Math.sin(gait.phase*2);
+        // Pigeons alternate a head hold and a short forward thrust in a
+        // translating step. Reduce that travel when the bill holds paper,
+        // and don't thrust forward during a turn on the same spot.
+        const headStep=translating?-gait.activity*(s.attached?.0014:.0045)*Math.sin(gait.phase*2):0;
         const blinkCycle=(Math.max(0,time)+.27)%3.4;
         const blink=gait.activity>0&&blinkCycle<.18?Math.sin(PI*blinkCycle/.18)**2:0;
         // A held sheet hangs slightly under its weight. At each contact it
@@ -99,7 +104,7 @@ export class SquikyDeal {
           s.phase==='place'?.19*(1-q):0;
         return {phase:s.phase,root:s.from.root.clone().lerp(s.to.root,q),
           yaw:s.from.yaw+angle(s.from.yaw,s.to.yaw)*q,
-          forward:lerp(s.from.forward,s.to.forward)+bob*.55,gripY:lerp(s.from.gripY,s.to.gripY)+bob,
+          forward:lerp(s.from.forward,s.to.forward)+headStep+bob*.30,gripY:lerp(s.from.gripY,s.to.gripY)+bob,
           jaw:lerp(s.from.jaw,s.to.jaw),walk:gait.activity,feet:gait.feet,gaitPhase:gait.phase,blink,cardPitch:tilt,
           distance:s.distance+s.from.root.distanceTo(s.to.root)*q,
           attached:s.attached,placed:s.placed,done:last&&time>=this.duration-1e-8};
