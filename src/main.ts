@@ -135,6 +135,11 @@ type GrimoireSubTab = 'climat' | 'lames' | 'synergies' | 'conseil';
 const audio = new MysticAudioEngine();
 let storyStep: StoryStep = 'welcome';
 let activeDeckId: DeckId = 'belline';
+let pickerDeckId: DeckId = activeDeckId;
+let readingId = '';
+let journalSave: Promise<boolean> | null = null;
+const pendingJournalWrites = new Set<Promise<boolean>>();
+let journalStatus: 'idle' | 'saving' | 'saved' | 'failed' = 'idle';
 const DEFAULT_SPREAD: SpreadId = 'box_of_nine';
 let activeSpreadId: SpreadId = DEFAULT_SPREAD;
 let userQuestion = '';
@@ -154,9 +159,10 @@ let inMacroMode = false;
 let dialogueFolded = false;
 let currentSpeechText = '';
 
-function getActiveDeck(): OfficialDeckFile {
-  return AVAILABLE_DECKS[activeDeckId] ?? AVAILABLE_DECKS.belline!;
+function getDeck(id: DeckId): OfficialDeckFile {
+  return AVAILABLE_DECKS[id] ?? AVAILABLE_DECKS.belline!;
 }
+function getActiveDeck(): OfficialDeckFile { return getDeck(activeDeckId); }
 
 function escapeHtml(text: string): string {
   return text
@@ -414,11 +420,14 @@ function prepareFresh3DDeal(spreadId: SpreadId): void {
   drawRevision++;
   const deck = getActiveDeck();
   let safeSpreadId = spreadId;
-  if (getSpreadById(spreadId).cardCount > deck.cards.length) {
+  if (getSpreadById(spreadId).cardCount > deck.cards.length || !getSpreadById(spreadId).compatibleDecks.includes(activeDeckId)) {
     safeSpreadId = DEFAULT_SPREAD;
   }
 
   activeSpreadId = safeSpreadId;
+  readingId = activeDeckId + '_' + Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8, '0')).join('');
+  journalSave = null;
+  journalStatus = 'idle';
   drawnCards = [];
   revealedSlots.clear();
   latestReport = null;
@@ -441,7 +450,7 @@ function prepareFresh3DDeal(spreadId: SpreadId): void {
   renderGrimoire();
 }
 
-async function recomputeReadingReport(saveIfComplete: boolean): Promise<void> {
+function recomputeReadingReport(saveIfComplete: boolean): void {
   const revealedDrawn = drawnCards
     .filter((d) => revealedSlots.has(d.slotIndex))
     .sort((a, b) => a.slotIndex - b.slotIndex);
@@ -453,7 +462,7 @@ async function recomputeReadingReport(saveIfComplete: boolean): Promise<void> {
   }
 
   latestReport = analyzeReading({
-    readingId: `${activeDeckId}_${Date.now()}`,
+    readingId,
     deckId: activeDeckId,
     spreadId: activeSpreadId,
     question: userQuestion.trim(),
@@ -464,8 +473,20 @@ async function recomputeReadingReport(saveIfComplete: boolean): Promise<void> {
   renderGrimoire();
 
   const spread = getSpreadById(activeSpreadId);
-  if (saveIfComplete && spread.cardCount > 0 && revealedDrawn.length === spread.cardCount) {
-    await saveReadingToJournal(latestReport);
+  const total = spread.cardCount || drawnCards.length;
+  if (saveIfComplete && total > 0 && revealedDrawn.length === total && !journalSave) {
+    const id = readingId;
+    journalStatus = 'saving';
+    journalSave = saveReadingToJournal(latestReport).catch(() => false);
+    const write = journalSave;
+    pendingJournalWrites.add(write);
+    void write.then(saved => {
+      pendingJournalWrites.delete(write);
+      // The player may already have started a new consultation.
+      if (readingId !== id) return;
+      journalStatus = saved ? 'saved' : 'failed';
+      if (storyStep === 'synthesis') renderStoryStage();
+    });
   }
 }
 
@@ -500,19 +521,15 @@ const sceneCallbacks: EngineCallbacks = {
     }
   },
   onCardRevealed: (slotIndex) => {
+    if (switchingGraphics || storyStep !== 'reveal_guide' || !drawnCards.some(d => d.slotIndex === slotIndex) || revealedSlots.has(slotIndex)) return;
     revealedSlots.add(slotIndex);
     lastExplainedSlot = slotIndex;
     selectedSlotForSheet = slotIndex;
     activeCardDomainTab = 'essence';
     dialogueFolded = false;
     sceneEngine.selectCardBySlot(slotIndex);
-    void recomputeReadingReport(true).then(() => {
-      if (storyStep !== 'synthesis') {
-        storyStep = 'reveal_guide';
-        sceneEngine.setStoryCameraMode('reveal');
-      }
-      renderStoryStage();
-    });
+    recomputeReadingReport(true);
+    renderStoryStage();
   },
   onCardSelected: (slotIndex) => {
     lastExplainedSlot = slotIndex;
@@ -810,7 +827,7 @@ function renderStoryStage(): void {
     const isFree = spread.cardCount === 0;
     pigeonActionsEl.innerHTML = isFree
       ? `
-        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-one">🕊 +1 Lame</button>
+        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-one" ${remainingDeck === 0 ? 'disabled' : ''}>🕊 +1 Lame</button>
         ${drawnCards.length > 0 ? '<button type="button" class="btn-game" id="btn-free-to-reveal">Révéler →</button>' : ''}
       `
       : `
@@ -992,6 +1009,10 @@ function renderStoryStage(): void {
       title: 'Synthèse de la Colombe',
       text: synthText,
     });
+    if (journalStatus === 'failed') {
+      pigeonSubtextEl.textContent = 'Tirage terminé, mais le navigateur n’a pas autorisé sa sauvegarde.';
+      pigeonSubtextEl.hidden = false;
+    }
     pigeonActionsEl.innerHTML = `
       <div class="reveal-actions-row">
         <button type="button" class="btn-game" id="btn-open-full-grimoire">📖 Grimoire</button>
@@ -1012,13 +1033,13 @@ function renderStoryStage(): void {
 // ================= MODALS: SPREAD CATALOGUE & JOURNAL =================
 function syncDeckPillsInModal(): void {
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-deck]')) {
-    btn.classList.toggle('active', btn.dataset.pickDeck === activeDeckId);
+    btn.classList.toggle('active', btn.dataset.pickDeck === pickerDeckId);
   }
 }
 
 function renderSpreadPicker(): void {
   syncDeckPillsInModal();
-  const deckSize = getActiveDeck().cards.length;
+  const deckSize = getDeck(pickerDeckId).cards.length;
   const orderedIds: SpreadId[] = [
     DEFAULT_SPREAD,
     'daily_single',
@@ -1033,12 +1054,12 @@ function renderSpreadPicker(): void {
   ];
 
   spreadGridEl.innerHTML = orderedIds
-    .filter((id) => SPREAD_CATALOG[id].cardCount <= deckSize)
+    .filter((id) => SPREAD_CATALOG[id].cardCount <= deckSize && SPREAD_CATALOG[id].compatibleDecks.includes(pickerDeckId))
     .map((id) => {
       const s = SPREAD_CATALOG[id];
       const countText = s.cardCount === 0 ? 'Libre' : `${s.cardCount} carte${s.cardCount > 1 ? 's' : ''}`;
       return `
-        <button type="button" class="spread-card ${id === activeSpreadId ? 'active' : ''}" data-pick-spread="${id}">
+        <button type="button" class="spread-card ${pickerDeckId === activeDeckId && id === activeSpreadId ? 'active' : ''}" data-pick-spread="${id}">
           ${buildSpreadMiniSvg(id)}
           <div class="spread-card-top">
             <h2 class="spread-card-title">${escapeHtml(s.nameFr)}</h2>
@@ -1054,6 +1075,8 @@ function renderSpreadPicker(): void {
     btn.addEventListener('click', () => {
       const chosen = btn.dataset.pickSpread as SpreadId;
       spreadPickerDialog.close();
+      if (drawnCards.length > 0) userQuestion = '';
+      activeDeckId = pickerDeckId;
       prepareFresh3DDeal(chosen);
       setStoryStep('ask_question');
     });
@@ -1061,11 +1084,13 @@ function renderSpreadPicker(): void {
 }
 
 function openSpreadPicker(): void {
+  pickerDeckId = activeDeckId;
   renderSpreadPicker();
   spreadPickerDialog.showModal();
 }
 
 async function renderJournalModal(): Promise<void> {
+  await Promise.all([...pendingJournalWrites]);
   const items = await listJournalReadings();
   if (items.length === 0) {
     journalListEl.innerHTML = '<p class="empty-hint">Aucune consultation sauvegardée pour le moment.</p>';
@@ -1083,7 +1108,7 @@ async function renderJournalModal(): Promise<void> {
             <strong>${escapeHtml(r.question || 'Consultation silencieuse')}</strong>
             <button type="button" class="btn-game" data-del-reading="${escapeHtml(r.readingId)}">Supprimer</button>
           </div>
-          <div class="journal-meta">${escapeHtml(dateStr)} · ${escapeHtml(getSpreadById(r.spreadId).nameFr)} · Climat ${escapeHtml(r.polaritySummary.overallClimate)}</div>
+          <div class="journal-meta">${escapeHtml(dateStr)} · ${escapeHtml((SPREAD_CATALOG[r.spreadId]?.nameFr ?? r.spreadId))} · Climat ${escapeHtml(r.polaritySummary.overallClimate)}</div>
           <p style="margin:6px 0 0;font-size:0.82rem;">${escapeHtml(cardsLine)}</p>
         </article>
       `;
@@ -1092,8 +1117,16 @@ async function renderJournalModal(): Promise<void> {
 
   for (const btn of journalListEl.querySelectorAll<HTMLButtonElement>('[data-del-reading]')) {
     btn.addEventListener('click', async () => {
-      await deleteJournalReading(btn.dataset.delReading!);
+      btn.disabled = true;
+      const deleted = await deleteJournalReading(btn.dataset.delReading!);
       await renderJournalModal();
+      if (!deleted) {
+        const warning = document.createElement('p');
+        warning.className = 'empty-hint';
+        warning.textContent = 'Impossible de confirmer la suppression dans le navigateur.';
+        warning.setAttribute('role', 'status');
+        journalListEl.prepend(warning);
+      }
     });
   }
 }
@@ -1131,7 +1164,7 @@ btnStepBack.addEventListener('click', () => {
   if (storyStep === 'choose_spread') setStoryStep('welcome');
   else if (storyStep === 'ask_question') setStoryStep('choose_spread');
   else if (storyStep === 'ritual_shuffle') setStoryStep('ask_question');
-  else if (storyStep === 'reveal_guide') setStoryStep('welcome');
+  else if (storyStep === 'reveal_guide') settingsDialog.showModal();
   else if (storyStep === 'synthesis') setStoryStep('reveal_guide');
 });
 
@@ -1185,10 +1218,7 @@ for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-quali
 for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-deck]')) {
   btn.addEventListener('click', () => {
     const nextDeck = btn.dataset.pickDeck as DeckId;
-    if (nextDeck !== activeDeckId) {
-      activeDeckId = nextDeck;
-      prepareFresh3DDeal(DEFAULT_SPREAD);
-    }
+    pickerDeckId = nextDeck;
     renderSpreadPicker();
   });
 }
@@ -1198,10 +1228,11 @@ document.getElementById('btn-open-grimoire-menu')?.addEventListener('click', () 
   openGrimoire('reading');
 });
 
-document.getElementById('btn-open-journal-menu')?.addEventListener('click', async () => {
+document.getElementById('btn-open-journal-menu')?.addEventListener('click', () => {
   settingsDialog.close();
-  await renderJournalModal();
+  journalListEl.innerHTML = '<p class="empty-hint">Lecture du journal…</p>';
   journalDialog.showModal();
+  void renderJournalModal();
 });
 
 document.getElementById('btn-open-spreads-menu')?.addEventListener('click', () => {
@@ -1269,6 +1300,12 @@ let switchingGraphics=false;
 async function activateCompatibilityMode(error:unknown):Promise<void>{
   if(switchingGraphics||document.body.dataset.graphicsMode==='lite')return;
   switchingGraphics=true;
+  drawRevision++;
+  setBootControls(false);
+  pigeonStageEl.inert=true;
+  macroBarEl.inert=true;
+  settingsDialog.close();
+  spreadPickerDialog.close();
   console.warn('[SQUIKY] Passage en mode compatibilité 2D :',error);
   try{
     // The full engine may have failed before it could finish construction.
@@ -1293,7 +1330,7 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
     document.body.dataset.renderState='ready';
     setBootControls(true);
   }catch(fallbackError){showGraphicsFailure(fallbackError)}
-  finally{switchingGraphics=false}
+  finally{switchingGraphics=false;pigeonStageEl.inert=false;macroBarEl.inert=false}
 }
 function showGraphicsFailure(error:unknown):void{
   console.error('[SQUIKY] Graphics error:',error);
