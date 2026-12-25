@@ -69,3 +69,13 @@ Exemple de prompt à construire après vérification : **Découverte (Belline 14
 Le concept maître est [Squiky, révélation en cours](docs/concept-squiky-revelation.png),
 approuvé par Novelastre. Voir [la bible de production et les critères
 d'acceptation](docs/direction-artistique-squiky.md).
+
+### Éclairage intérieur — passe cinéma (25 décembre 2026)
+
+- Remplacement de la sphère HDRI extérieure et des lampes de studio fictives par une sonde HDR intérieure linéaire et déterministe, construite à partir de la fenêtre à croisillons, de l'ouverture réelle du foyer et de la bougie. Le bois et la pierre ne reçoivent plus des reflets de ciel dans toutes les directions. Cette sonde est statique et approximative : ni capture dynamique de toute la pièce, ni ray tracing.
+- Sonde préfiltrée par PMREM (512×256 desktop, 256×128 mobile) sans requête HDRI supplémentaire. Les ressources d'origine restent dans le pack de déploiement ; la géométrie et les textures de la cabane sont inchangées.
+- Éclairage direct : foyer plus présent, bougie rapprochée de la flamme, variation lumineuse bornée, suppression du second projecteur directionnel de studio. Une seule lumière avec carte d'ombres, comme précédemment. Exposition et rebonds ajustés pour conserver la lisibilité du papier.
+- Chêne et lin mat rééquilibrés ; cristal plus transparent et moins verni. À chaque révélation, brève lueur chaude sans information de polarité, retour au verre clair en deux secondes.
+- Diagnostic reproductible hors GPU : `node tools/inspect_cabin_probe.mjs /tmp/cabin-probe.png` exporte la **sonde**, pas une capture du jeu. Contrôles automatisés : couleurs et directions des trois sources, ombres de croisillons, échantillonnage et continuité de la sonde, stabilité des variations.
+- Le look final doit encore être étalonné sur un GPU réel et vérifié sur Safari iOS et Chrome Android en paysage. Ne pas considérer les tests CPU comme une validation des shaders ou du rendu photoréaliste.
+- Validation de cette passe : 52 tests réussis, `npm run build:deploy` réussi, 150 ressources de cabane vérifiées ; entrée 409 kB, total JavaScript 1 408 kB (minifié). Aucun nouveau fichier réseau pour la sonde.

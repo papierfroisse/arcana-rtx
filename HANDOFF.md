@@ -75,7 +75,7 @@ Navigateur requis : Chrome/Edge récent (WebGPU ; repli automatique WebGL2).
 | `src/renderer/RhosgobelCabin3D.ts` | Cabane 3D : murs pierre moussue, poutres, fenêtre ouverte sur forêt, cheminée, table en chêne, tapis, props Poly Haven |
 | `src/renderer/RhosgobelShadersTSL.ts` | Feu volumétrique animé TSL, flammes de bougies, verre optique (boule de cristal) + caustiques, gobo de feuillage |
 | `src/renderer/WhitePigeonOracle.ts` | Pigeon blanc procédural (sculpté en code) : regard qui suit le curseur, sautille, picore, bat des ailes |
-| `src/renderer/ProceduralHDRI.ts` | Charge le HDRI forêt via `RGBELoader` → `PMREMGenerator.fromSceneAsync` |
+| `src/renderer/ProceduralHDRI.ts` | Construit une sonde HDR intérieure métrique (fenêtre, cheminée, bougie) en demi-flottants → PMREM ; mêmes sources desktop et mobile |
 | `src/renderer/CardTextureFactory.ts` | Génère les faces de cartes en canvas (albedo + normal + ORM) ou charge les PNG de `assets/pbr_pilots/` |
 | `src/audio/MysticAudioEngine.ts` | Audio procédural WebAudio : feu qui crépite, battage, retournement, roucoulement du pigeon |
 | `src/storage/ReadingJournal.ts` | Sauvegarde des tirages (IndexedDB) |
