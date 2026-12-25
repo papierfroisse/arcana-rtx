@@ -193,3 +193,57 @@ test('guided entry blends from the actual idle rig, then inspects laterally with
     assert.ok(inspected&&checked);
   }finally{delete globalThis.document}
 });
+
+test('bow uses a single continuous skin, keeps its UV seam welded and normals unit length',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle();
+    const skin=bird.root.getObjectByName('Squiky.continuousPlumage');
+    const p=skin.geometry.attributes.position,n=skin.geometry.attributes.normal;
+    const rest=p.array.slice();
+    assert.equal(bird.root.getObjectByName('Squiky.neckUnderplumage'),undefined);
+    // Both flexion and extension incl. extreme card contact, then return.
+    for(const gripY of [.155,.12,.08,.04,.018,.002,.018,.06,.12,.155]){
+      bird.applyDealPose({phase:'place',root:new THREE.Vector3(0,.002,0),yaw:.72,
+        forward:THREE.MathUtils.lerp(.147,.128,gripY/.155),gripY,jaw:0,walk:0,distance:0,attached:true,placed:false,done:false});
+      for(let row=0;row<=52;row++){
+        const a=row*49,b=a+48;
+        assert.ok(new THREE.Vector3().fromBufferAttribute(p,a).distanceTo(new THREE.Vector3().fromBufferAttribute(p,b))<1e-7);
+        assert.ok(new THREE.Vector3().fromBufferAttribute(n,a).distanceTo(new THREE.Vector3().fromBufferAttribute(n,b))<1e-6);
+      }
+      for(let i=0;i<p.count;i++){
+        assert.ok(Math.abs(new THREE.Vector3().fromBufferAttribute(n,i).length()-1)<1e-5,'normal length');
+        if(rest[i*3+1]<.085)assert.equal(p.getY(i),rest[i*3+1]);
+      }
+    }
+  }finally{delete globalThis.document}
+});
+
+test('feather fibre maps are deterministic, lightweight, correctly encoded and not baked dark',async()=>{
+  const {buildVaneMaps}=await import('../src/renderer/FeatherSurface.ts');
+  const a=buildVaneMaps(),b=buildVaneMaps();
+  for(const key of ['albedo','normal','roughness']){
+    const t=a[key];
+    assert.notEqual(t,b[key],'independent texture lifetime');
+    assert.equal(t.image.width,128);
+    assert.equal(t.image.height,256);
+    assert.equal(t.image.data.length,128*256*4);
+    assert.deepEqual(t.image.data,b[key].image.data);
+    assert.equal(t.generateMipmaps,true);
+    assert.equal(t.minFilter,THREE.LinearMipmapLinearFilter);
+    assert.equal(t.colorSpace,key==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace);
+    const data=t.image.data,values=new Set();
+    for(let i=0;i<data.length;i+=4){
+      assert.equal(data[i+3],255);
+      if(key==='albedo')assert.ok(data[i+2]>=220);
+      if(key==='normal'){
+        const v=new THREE.Vector3(data[i]/127.5-1,data[i+1]/127.5-1,data[i+2]/127.5-1);
+        assert.ok(Math.abs(v.length()-1)<.012);
+        assert.ok(v.z>.91);
+      }
+      values.add(data[i]);
+    }
+    assert.ok(values.size>10,'map has actual microvariation');
+    t.dispose();b[key].dispose();
+  }
+});
