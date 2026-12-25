@@ -1,7 +1,8 @@
 /**
  * CPU diagnostic for the actual procedural rig, independent of WebGPU.
  * node tools/export_squiky_geometry.mjs /tmp/squiky-geometry
- * Outputs mesh samples with exact world-space vertices, no renderer textures.
+ * Outputs mesh samples with exact world-space vertices. Optional --maps adds
+ * CPU-readable vane textures and UVs (canvas maps are not exported).
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -26,7 +27,7 @@ const metrics=cardMetrics([58,98]);
 function serialize(object,offset,canonicalYaw=0){
   const rotation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),canonicalYaw);
   object.updateMatrixWorld(true);
-  const items=[];
+  const items=[],writtenMaps=new Set();
   object.traverse(o=>{
     if(!o.isMesh||!o.visible||o.geometry.type==='PlaneGeometry')return;
     if(Array.isArray(o.material))throw new Error('Compound diagnostic material');
@@ -37,9 +38,26 @@ function serialize(object,offset,canonicalYaw=0){
       normals.push(...new THREE.Vector3().fromBufferAttribute(nn,i).applyMatrix3(normalMatrix).normalize().applyQuaternion(rotation).toArray());
     }
     const index=g.index?Array.from(g.index.array):Array.from({length:pp.count},(_,i)=>i);
-    items.push({name:o.name||g.type,positions,normals,index,color:o.material.color?.toArray()??[1,1,1],
+    const item={name:o.name||g.type,positions,normals,index,color:o.material.color?.toArray()??[1,1,1],
       roughness:o.material.roughness??.7,emissive:o.material.isMeshBasicMaterial,
-      vertexColors:o.material.vertexColors?Array.from(g.attributes.color?.array??[]):null});
+      vertexColors:o.material.vertexColors?Array.from(g.attributes.color?.array??[]):null};
+    if(process.argv.includes('--maps')&&g.attributes.uv&&o.material.map?.isDataTexture){
+      item.uvs=Array.from(g.attributes.uv.array);
+      item.maps={};
+      for(const field of ['map','normalMap','roughnessMap']){
+        const t=o.material[field];if(!t?.isDataTexture)continue;
+        const id=t.uuid;
+        item.maps[field]={id};
+        if(!writtenMaps.has(id)){
+          item.maps[field].pixels=Buffer.from(t.image.data).toString('base64');
+          item.maps[field].width=t.image.width;item.maps[field].height=t.image.height;
+          item.maps[field].srgb=t.colorSpace===THREE.SRGBColorSpace;
+          writtenMaps.add(id);
+        }
+      }
+      item.normalScale=o.material.normalScale?.x??1;
+    }
+    items.push(item);
   });
   return items;
 }
