@@ -4,7 +4,7 @@
 
 Simulateur 3D de tarots & oracles dans le navigateur (Three.js 0.180 WebGPU/TSL).
 
-![Squiky Voyance, capture réelle du rendu 3D en paysage (844 × 390)](docs/squiky-heure-bleue-mobile.png)
+![Squiky Voyance, capture réelle du rendu 3D en paysage (844 × 390)](docs/squiky-cabane-mobile.png)
 
 ## Déploiement et développement
 
@@ -38,7 +38,7 @@ Les assets CC0 haute définition restent disponibles pour le mode ordinateur. Le
 - `assets/pbr_pilots/` — cartes générées (Nano Banana) + maps PBR
 
 ## Développement artistique en cours
-La branche de développement est plus récente que la préversion VPS figée. Le modèle de Squiky utilise maintenant des ailes à plumes de couverture et rémiges sculptées, une queue effilée, un bec courbé et des matières spécifiques. Les cartes ont des ombres de contact instanciées, utilisables sans post-traitement sur mobile. La bougie a une géométrie de cire fondue et le verre du cristal a été recalibré. La capture ci-dessus vient du jeu (WebGL2 simulé), pas d'une image de concept.
+La branche de développement est plus récente que la préversion VPS figée. Le modèle de Squiky utilise maintenant des ailes à plumes de couverture et rémiges sculptées, une queue effilée, un bec courbé et des matières spécifiques. Les cartes ont des ombres de contact instanciées, utilisables sans post-traitement sur mobile. La bougie a une géométrie de cire fondue et le verre du cristal a été recalibré. La cabane possède désormais une cheminée à claveaux sculptés et foyer maçonné, des bûches de charbon avec fissures incandescentes, des étagères en retrait bordées de bois courbe, des poteries et des bouquets d'herbes, ainsi qu'un tapis olive frangé. Les détails sont générés avec des géométries regroupées et de petites textures locales. La capture ci-dessus vient du jeu (WebGL2 simulé), pas d'une image de concept.
 
 ## À reprendre après le déploiement de l’aperçu
 - [ ] Affiner l’animation et le contact des cartes avec le tapis ; le parcours 9 cartes est passé jusqu’à la synthèse et au redémarrage en émulation mobile WebGL2.

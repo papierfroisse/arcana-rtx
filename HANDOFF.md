@@ -15,6 +15,8 @@
 
 **Itération artistique post-release :** ailes de Squiky composées de fines rémiges et couvertures courbes, texture duveteuse plus fine, bec en deux volumes, queue visible ; ombres de contact instanciées des cartes ; cire fondue et mèche de bougie ; matériau et caustique du cristal ajustés. Même cadrage et tirage 3×3. Capture réelle : `docs/squiky-heure-bleue-mobile.png`. Charge réseau initiale mobile mesurée à 18,6 Mo. La préversion VPS taguée est inchangée et le pack CC0 reste compatible. Le rendu est encore stylisé, notamment la tête et les pattes de Squiky, les matériaux et la lumière de la cabane ; viser une prochaine passe plus détaillée.
 
+**Itération architecture et ambiance post-release :** `src/renderer/CabinArtDetails.ts` produit les pierres et claveaux de la cheminée, leur grain et normal map, les poutres courbes, les flacons, les herbes et les franges. `RhosgobelCabin3D.ts` positionne l'arche et le foyer pour rendre visibles le feu et les bûches au-dessus de la table, sans modifier la caméra. Le matériau des bûches conserve des fissures incandescentes fines sur du charbon sombre ; le meuble d'herboriste présente de la profondeur et le lin est teinté olive après neutralisation du scan bleu. Aucun nouvel asset externe : même pack release, 150 fichiers vérifiés. Capture réelle : `docs/squiky-cabane-mobile.png`. Le rendu reste stylisé ; améliorer la richesse des matières, la qualité des éclairages et leur adaptation au matériel réel.
+
 Les sections historiques ci-dessous donnent le contexte et les choix techniques initiaux ; en cas de divergence, appliquer l'état actuel ci-dessus.
 
 ---
