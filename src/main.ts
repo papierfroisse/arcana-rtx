@@ -39,13 +39,13 @@ import {
   type StoryStep,
 } from './engine/PigeonStoryGuide.ts';
 import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
-import { GraphicsUnavailableError } from './renderer/GraphicsSupport.ts';
+import { GraphicsUnavailableError, canAttempt3D } from './renderer/GraphicsSupport.ts';
 import { AccessibleTableEngine } from './renderer/AccessibleTableEngine.ts';
-import {
+import type {
   MysticSceneEngine,
-  type EngineCallbacks,
-  type CameraPreset,
-  type QualityPreset,
+  EngineCallbacks,
+  CameraPreset,
+  QualityPreset,
 } from './renderer/MysticSceneEngine.ts';
 import {
   deleteJournalReading,
@@ -578,8 +578,8 @@ type SceneController = Pick<MysticSceneEngine,
   'showGrandTableauRelations3D'|'selectCardBySlot'|'setStoryCameraMode'|
   'triggerPigeonGreeting'|'playShuffleAnimation'|'syncRemainingOrderFromLedger'|'playCutAnimation'|
   'revealNextPlacedCard'|'revealAllPlaced'|'inspectCardBySlot'|'exitMacroInspection'> & {drawCardIntoNextSlot():boolean};
-const fullScene = new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
-let sceneEngine:SceneController=fullScene;
+let fullScene: MysticSceneEngine | null = null;
+let sceneEngine: SceneController;
 
 // ================= INTERACTIVE 7-STEP WHITE PIGEON STORY MACHINE =================
 const STEP_PROGRESS_INDEX: Record<StoryStep, number> = {
@@ -1309,7 +1309,7 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
   console.warn('[SQUIKY] Passage en mode compatibilité 2D :',error);
   try{
     // The full engine may have failed before it could finish construction.
-    try{fullScene.dispose()}catch{/* A missing context may not be disposable. */}
+    try{fullScene?.dispose()}catch{/* A missing context may not be disposable. */}
     viewportEl.replaceChildren();
     const lite=new AccessibleTableEngine(viewportEl,audio,sceneCallbacks);
     await lite.init();
@@ -1359,13 +1359,20 @@ document.body.dataset.renderState='loading';
 setBootControls(false);
 pigeonHeadingEl.textContent='Ouverture du refuge…';
 pigeonTextEl.textContent='Chargement de la cabane et des cartes.';
-fullScene
-  .init()
-  .then(() => {
+async function bootRenderer(): Promise<void> {
+  try {
+    if (!canAttempt3D()) throw new GraphicsUnavailableError();
+    const { MysticSceneEngine } = await import('./renderer/MysticSceneEngine.ts');
+    fullScene = new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
+    sceneEngine = fullScene;
+    await fullScene.init();
     prepareFresh3DDeal(DEFAULT_SPREAD);
     setStoryStep('welcome');
     document.body.dataset.graphicsMode='3d';
     document.body.dataset.renderState='ready';
     setBootControls(true);
-  })
-  .catch(activateCompatibilityMode);
+  } catch(error) {
+    await activateCompatibilityMode(error);
+  }
+}
+void bootRenderer();
