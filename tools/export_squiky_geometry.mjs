@@ -61,8 +61,30 @@ function serialize(object,offset,canonicalYaw=0){
   });
   return items;
 }
-// Opt-in: sample the real executed plan (not handcrafted demo poses).
-if(process.argv.includes('--deal')){
+// Reproduce four idle/reactive moments through the actual motion controller.
+if(process.argv.includes('--expressions')){
+  const slot=nineSlot(1,metrics);
+  const target=new THREE.Vector3(slot.x,slot.y,slot.z);
+  for(const name of ['rest','study','delight','preen']){
+    const bird=new WhitePigeonOracle(()=>.5),scene=new THREE.Group();
+    scene.add(bird.root);
+    const step=(seconds,focus=null,mode='live')=>{
+      for(let i=0;i<Math.round(seconds*60);i++)bird.update(1/60,viewer,focus,mode);
+    };
+    step(.9);
+    if(name==='study'){bird.triggerCardStudy(target);step(.49,target,'passive');}
+    if(name==='delight'){bird.triggerCardReveal(target,true);step(.53,target,'passive');}
+    if(name==='preen')step(27.9-.9); // second, opposite-side groom
+    if(name==='study'||name==='delight'){
+      const card=new THREE.Mesh(buildCardGeometry(metrics),new THREE.MeshStandardMaterial({color:'#bfa782',roughness:.8}));
+      card.name='Observed card';card.position.copy(target);card.rotation.y=slot.yaw;scene.add(card);
+    }
+    const filename=path.join(out,'expression-'+name+'.json');
+    const data=serialize(scene,new THREE.Vector3(bird.root.position.x,0,bird.root.position.z),.72-bird.root.rotation.y);
+    await fs.writeFile(filename,JSON.stringify(data));
+    console.log(name,data.length,'meshes',filename);
+  }
+}else if(process.argv.includes('--deal')){
   const pile=new THREE.Vector3(NINE_STACK.x,stackLayerY(40,metrics.thickness),NINE_STACK.z);
   const slot=nineSlot(8,metrics),target=new THREE.Vector3(slot.x,slot.y,slot.z);
   const sr=cardRotationForYaw(NINE_STACK.yaw),dr=cardRotationForYaw(slot.yaw);
