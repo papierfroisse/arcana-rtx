@@ -1328,3 +1328,26 @@ dialog.modal-dialog::backdrop {
   .reveal-actions-right {max-width:100%;flex-wrap:wrap;justify-content:center}
   .pigeon-stage.reveal-dock .reveal-actions-right .btn-game {padding-inline:6px;min-height:44px}
 }
+
+/* A missing graphics context is an actionable state, not an empty game. */
+body[data-render-state="unsupported"],
+body[data-render-state="error"] {
+  background: radial-gradient(ellipse at 50% 44%, #33271c 0%, #17130e 65%);
+}
+body[data-render-state="unsupported"] .game-topbar,
+body[data-render-state="error"] .game-topbar {
+  display:none;
+}
+body[data-render-state="unsupported"] .pigeon-stage,
+body[data-render-state="error"] .pigeon-stage {
+  top:50%;
+  bottom:auto;
+  left:50%;
+  width:min(92vw,540px);
+  transform:translate(-50%,-50%);
+}
+body[data-render-state="unsupported"] .pigeon-actions,
+body[data-render-state="error"] .pigeon-actions {
+  display:flex;
+  justify-content:flex-end;
+}
