@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "edition": "L’Herbier solaire — Squiky",
+  "cards": [
+    "belline_01",
+    "belline_04",
+    "belline_05",
+    "belline_06",
+    "belline_07",
+    "belline_08",
+    "belline_09",
+    "belline_10"
+  ],
+  "faceWidth": 580,
+  "faceHeight": 980,
+  "bytes": 1224298
+}
