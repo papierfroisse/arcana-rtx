@@ -98,3 +98,16 @@ test('motion is stable at 30 and 60 Hz and clamps long or invalid deltas',()=>{
   }
   for(const dt of [0,-1,NaN,Infinity,20])finite(a.update(dt,viewer,null));
 });
+
+test('studying a card produces a lateral curiosity tilt that settles naturally',()=>{
+  const rig=new SquikyMotion(random);
+  const base=advance(rig,1,right);
+  rig.study(right);
+  const curious=advance(rig,.46,right);
+  assert.ok(curious.headRoll-base.headRoll>.09,'curiosity uses a lateral head tilt');
+  assert.ok(curious.headReach>.001);
+  assert.ok(curious.leftWing<.001);
+  const settled=advance(rig,1.3,right);
+  assert.ok(Math.abs(settled.headRoll)<.08);
+  assert.ok(settled.headReach<.0001);
+});
