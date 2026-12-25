@@ -192,7 +192,7 @@ export const SPREAD_CATALOG: Record<SpreadId, SpreadDefinition> = {
     descriptionFr: 'Grille croisée de 9 cartes lue par lignes, colonnes, diagonales et carte centrale pivot (Lenormand & Belline).',
     compatibleDecks: ['lenormand', 'belline', 'oracle_ge', 'marseille', 'rws'],
     cardCount: 9,
-    recommendedCamera: 'zenith',
+    recommendedCamera: 'seer',
     slots: buildBoxOfNineSlots(),
   },
 
