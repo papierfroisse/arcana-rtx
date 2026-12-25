@@ -70,6 +70,21 @@ npm run capture:game -- --url=https://adresse-de-ton-vps --keep-open
 
 Le navigateur de contrôle distant de cette session n'a exposé aucun contexte WebGPU ni WebGL2 utilisable. Le nouveau mode compatibilité a été réellement joué jusqu’à la synthèse, dans les deux cadres paysage 844×390 et 667×375 : neuf lames posées, choix tactile simulé, agrandissement, retour, rotation portrait/paysage conservant l’état. Le fond WebP de secours (187 Kio environ) est illustré à partir du cadrage précédent ; il n’est pas une capture du rendu 3D. **La nouvelle lumière et les performances réelles 3D restent à vérifier sur un ordinateur et un téléphone physique.**
 
+### Recette continue du navigateur
+
+La branche de développement déclenche le workflow [Squiky — recette navigateur 3D](https://github.com/papierfroisse/arcana-rtx/actions/workflows/squiky-browser.yml) lors d'une modification du code ou des outils. Le job compile le projet, installe Chromium et exécute le parcours dans le **vrai moteur 3D** en rendu logiciel (SwANGLE/SwiftShader), sans accepter le secours DOM. Les captures et `report.json` sont téléchargeables dans ses artefacts pendant 14 jours, y compris si un scénario échoue après leur création. Il utilise la préférence mouvements réduits pour tester rapidement les trois formats ; il ne valide ni les performances GPU ni la distribution guidée complète.
+
+Pour le reproduire sur une machine de recette sans GPU, uniquement avec le build local :
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run build:deploy
+npm run capture:game -- --channel=chromium --headless --software --reduced-motion --out=qa-browser
+```
+
+Sur un PC équipé d'un GPU, conserver la commande sans `--software` ni `--reduced-motion` pour la distribution animée. Aucun réglage du navigateur des joueurs ou du VPS n'est modifié par ce workflow.
+
 ## À reprendre après le déploiement de l’aperçu
 - [ ] Affiner l’animation et le contact des cartes avec le tapis ; le parcours 9 cartes est passé jusqu’à la synthèse et au redémarrage en émulation mobile WebGL2.
 - [ ] Tester sur téléphones physiques / WebGPU et affiner les onglets, les libellés tronqués sur petits écrans et le mode Macro 360°.
