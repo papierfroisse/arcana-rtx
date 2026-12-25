@@ -118,3 +118,40 @@ test('articulated feet follow actual world anchors during stance and turn',async
     bird.resetAttention();bird.update(1/60,new THREE.Vector3(0,.5,.94),null);checkFinite(bird.root);
   }finally{delete globalThis.document}
 });
+
+test('folded wings have fine overlapping vanes within the mesh budget; bill meets its contact',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(),root=bird.root;
+    root.updateMatrixWorld(true);
+    let triangles=0;
+    const featherMeshes=[];
+    root.traverse(o=>{
+      if(!o.isMesh)return;
+      triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+      if(o.name==='Squiky.foldedWingFeathers')featherMeshes.push(o);
+    });
+    assert.equal(featherMeshes.length,2);
+    assert.ok(featherMeshes.every(o=>o.geometry.attributes.position.count>=4500));
+    assert.ok(triangles<60_000,'bird triangle budget '+triangles);
+    const nearest=(mesh,point)=>{
+      const vertex=new THREE.Vector3();let distance=Infinity;
+      const pos=mesh.geometry.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        vertex.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+        distance=Math.min(distance,vertex.distanceTo(point));
+      }
+      return distance;
+    };
+    const pose={phase:'grasp',root:new THREE.Vector3(0,.002,0),yaw:.72,forward:.147,
+      gripY:.003,jaw:0,walk:0,distance:0,attached:true,placed:false,done:false};
+    bird.applyDealPose(pose);
+    const grip=bird.getBillGrip(),upper=root.getObjectByName('Squiky.upperBill'),lower=root.getObjectByName('Squiky.lowerBill');
+    const upperGap=nearest(upper,grip),lowerGap=nearest(lower,grip);
+    assert.ok(upperGap<.0025,'upper bill gap '+upperGap);
+    assert.ok(lowerGap<.0025,'lower bill gap '+lowerGap);
+    bird.applyDealPose({...pose,jaw:.24});
+    assert.ok(nearest(lower,bird.getBillGrip())>lowerGap+.002,'lower mandible opens away from contact');
+    assert.ok(Math.abs(nearest(upper,bird.getBillGrip())-upperGap)<1e-8);
+  }finally{delete globalThis.document}
+});

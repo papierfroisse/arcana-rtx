@@ -111,3 +111,19 @@ test('studying a card produces a lateral curiosity tilt that settles naturally',
   assert.ok(Math.abs(settled.headRoll)<.08);
   assert.ok(settled.headReach<.0001);
 });
+
+test('gaze is relative to Squiky’s actual position after a delivery, not a fixed perch',()=>{
+  const a=new SquikyMotion(random),b=new SquikyMotion(random),c=new SquikyMotion(random);
+  const localAnchor={x:0,y:.002,z:0,yaw:0};
+  const movedAnchor={x:.28,y:.002,z:-.22,yaw:0};
+  const local={x:.09,y:.004,z:.30};
+  const moved={x:local.x+.28,y:local.y,z:local.z-.22};
+  for(let i=0;i<90;i++){
+    a.update(1/60,viewer,local,localAnchor);
+    b.update(1/60,viewer,moved,movedAnchor);
+    c.update(1/60,viewer,moved,{...movedAnchor,yaw:.70});
+  }
+  assert.ok(Math.abs(a.pose.headYaw-b.pose.headYaw)<1e-8);
+  assert.ok(Math.abs(a.pose.headPitch-b.pose.headPitch)<1e-8);
+  assert.ok(c.pose.headYaw<b.pose.headYaw-.45);
+});
