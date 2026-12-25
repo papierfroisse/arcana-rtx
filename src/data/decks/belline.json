@@ -149,23 +149,23 @@
         "timingIndication": "Point de bascule immédiat ou déclenchement d'une nouvelle étape"
       },
       "visualSymbolism": {
-        "summary": "Une grande clé ouvragée suspendue sous une étoile guide, symbole du libre arbitre qui ouvre les portes de la destinée.",
+        "summary": "Une grande clé ancienne ouvre symboliquement un chemin et évoque la liberté de choisir.",
         "keySymbols": [
           {
-            "symbol": "Clé d'or",
-            "meaning": "Solution concrète, accès ouvert, pouvoir de décision entre vos mains"
+            "symbol": "Clé ancienne",
+            "meaning": "Accès, solution ou décision"
           },
           {
-            "symbol": "Étoile conductrice",
-            "meaning": "Direction juste et vocation alignée"
+            "symbol": "Anneau ouvragé",
+            "meaning": "Possibilité à saisir"
           },
           {
-            "symbol": "Absence d'astre planétaire",
-            "meaning": "Événement charnière qui structure l'ensemble du tirage"
+            "symbol": "Chemin forestier (réinterprétation)",
+            "meaning": "Direction personnelle"
           },
           {
-            "symbol": "Nombre 1",
-            "meaning": "Initiation d'un cycle neuf"
+            "symbol": "Absence de planète",
+            "meaning": "Carte hors-série"
           }
         ]
       },
@@ -218,10 +218,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_01_albedo.ktx2",
-        "normal": "decks/belline/belline_01_normal.ktx2",
-        "orm": "decks/belline/belline_01_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/belline_01_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
@@ -425,23 +425,23 @@
         "timingIndication": "Début imminent (quelques semaines à 3 mois) ; printemps / matinée"
       },
       "visualSymbolism": {
-        "summary": "Première lame solaire : une étoile naissante éclaire un berceau ou une aube nouvelle, symbole de genèse, de création et de commencement béni.",
+        "summary": "Un parchemin astrologique déployé évoque le thème natal et un nouveau commencement.",
         "keySymbols": [
           {
-            "symbol": "Glyphe du Soleil ☉",
-            "meaning": "Chaleur vitale, clarté et promesse de croissance"
+            "symbol": "Parchemin du thème natal",
+            "meaning": "Naissance ou apparition d'une situation"
           },
           {
-            "symbol": "Étoile du matin",
-            "meaning": "Annonce d'une naissance ou d'un projet lumineux"
+            "symbol": "Roue zodiacale (réinterprétation)",
+            "meaning": "Cycle et départ"
           },
           {
-            "symbol": "Aube féconde",
-            "meaning": "Renouveau complet et terrain neuf"
+            "symbol": "Diagramme astrologique",
+            "meaning": "Fonder un nouveau projet"
           },
           {
-            "symbol": "Nombre 4",
-            "meaning": "Incarner une idée dans la matière"
+            "symbol": "Soleil ☉",
+            "meaning": "Vitalité et élan"
           }
         ]
       },
@@ -493,10 +493,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_04_albedo.ktx2",
-        "normal": "decks/belline/belline_04_normal.ktx2",
-        "orm": "decks/belline/belline_04_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_04_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
@@ -516,23 +516,23 @@
         "timingIndication": "Aboutissement rapide et visible dans le cycle en cours"
       },
       "visualSymbolism": {
-        "summary": "Un calice couronné de lauriers et surmonté d'emblèmes de triomphe rayonne sous le Soleil : l'accomplissement mérité et la victoire claire.",
+        "summary": "Une médaille suspendue par un ruban à une couronne de lauriers symbolise les efforts récompensés.",
         "keySymbols": [
           {
             "symbol": "Couronne de lauriers",
-            "meaning": "Victoire, mérite reconnu et succès durable"
+            "meaning": "Victoire et reconnaissance"
           },
           {
-            "symbol": "Calice doré",
-            "meaning": "Plénitude et récolte des efforts passés"
+            "symbol": "Médaille",
+            "meaning": "Rétribution d'un effort"
           },
           {
-            "symbol": "Rameau d'olivier ailé",
-            "meaning": "Triomphe pacifique et élévation rapide"
+            "symbol": "Ruban noué",
+            "meaning": "Distinction acquise"
           },
           {
-            "symbol": "Glyphe Soleil ☉",
-            "meaning": "Lumière totale et absence d'ambiguïté"
+            "symbol": "Soleil ☉",
+            "meaning": "Mise en lumière"
           }
         ]
       },
@@ -584,10 +584,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_05_albedo.ktx2",
-        "normal": "decks/belline/belline_05_normal.ktx2",
-        "orm": "decks/belline/belline_05_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/belline_05_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
@@ -607,23 +607,23 @@
         "timingIndication": "Ascension progressive par paliers réguliers"
       },
       "visualSymbolism": {
-        "summary": "Une pyramide lumineuse dont les degrés montent vers le ciel solaire, image de l'ascension sociale, professionnelle et intérieure.",
+        "summary": "Une pyramide et une échelle représentent l'ascension progressive et la construction d'une base solide.",
         "keySymbols": [
           {
-            "symbol": "Pyramide à degrés",
-            "meaning": "Progression méthodique, solide et durable"
+            "symbol": "Pyramide",
+            "meaning": "Progression fondée sur une assise solide"
           },
           {
-            "symbol": "Sommet éclairé",
-            "meaning": "Prise de hauteur, vision globale et ambition réalisée"
+            "symbol": "Échelle",
+            "meaning": "Étapes à franchir"
           },
           {
-            "symbol": "Base large",
-            "meaning": "Réussite fondée sur des compétences réelles"
+            "symbol": "Sommet",
+            "meaning": "Prise de hauteur"
           },
           {
             "symbol": "Soleil ☉",
-            "meaning": "Rayonnement croissant"
+            "meaning": "Rayonnement et volonté"
           }
         ]
       },
@@ -675,10 +675,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_06_albedo.ktx2",
-        "normal": "decks/belline/belline_06_normal.ktx2",
-        "orm": "decks/belline/belline_06_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_06_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
@@ -698,23 +698,23 @@
         "timingIndication": "Reconnaissance visible à moyen terme"
       },
       "visualSymbolism": {
-        "summary": "Blason héraldique, épée de noblesse, sceptre et couronne solaire célébrant l'estime, la récompense et la considération sociale.",
+        "summary": "Une couronne, deux sceptres croisés et une main levée représentent la distinction et la responsabilité.",
         "keySymbols": [
           {
-            "symbol": "Couronne & Sceptre",
-            "meaning": "Autorité légitime et respect obtenu"
+            "symbol": "Couronne",
+            "meaning": "Reconnaissance et dignité"
           },
           {
-            "symbol": "Blason",
-            "meaning": "Réputation honorable et intégrité reconnue"
+            "symbol": "Sceptres croisés",
+            "meaning": "Autorité et responsabilité"
           },
           {
-            "symbol": "Rayons solaires",
-            "meaning": "Mise en lumière publique des talents"
+            "symbol": "Main pointée vers le haut",
+            "meaning": "Aspiration à une conduite honorable"
           },
           {
-            "symbol": "Palmes",
-            "meaning": "Récompense officielle ou diplôme"
+            "symbol": "Soleil ☉",
+            "meaning": "Visibilité publique"
           }
         ]
       },
@@ -766,10 +766,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_07_albedo.ktx2",
-        "normal": "decks/belline/belline_07_normal.ktx2",
-        "orm": "decks/belline/belline_07_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_07_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
@@ -789,23 +789,23 @@
         "timingIndication": "Nouvelles ou geste amical à très court terme"
       },
       "visualSymbolism": {
-        "summary": "Un chien fidèle accompagné de fleurs de pensée sous le Soleil : la loyauté sincère, l'affection désintéressée et les pensées bienveillantes.",
+        "summary": "Un chien fidèle et une fleur au visage humain évoquent les pensées bienveillantes et l'amitié.",
         "keySymbols": [
           {
-            "symbol": "Chien loyal",
-            "meaning": "Amitié indéfectible, confiance et fidélité"
+            "symbol": "Chien",
+            "meaning": "Loyauté et confiance"
           },
           {
-            "symbol": "Fleur de pensée",
-            "meaning": "Quelqu'un pense tendrement à vous"
+            "symbol": "Fleur à visage humain",
+            "meaning": "Pensées et affection"
+          },
+          {
+            "symbol": "Posture paisible (réinterprétation)",
+            "meaning": "Soutien et tranquillité"
           },
           {
             "symbol": "Soleil ☉",
-            "meaning": "Transparence et chaleur relationnelle"
-          },
-          {
-            "symbol": "Posture sereine",
-            "meaning": "Soutien constant dans le temps"
+            "meaning": "Chaleur relationnelle"
           }
         ]
       },
@@ -857,10 +857,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_08_albedo.ktx2",
-        "normal": "decks/belline/belline_08_normal.ktx2",
-        "orm": "decks/belline/belline_08_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_08_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
@@ -880,23 +880,23 @@
         "timingIndication": "Période calme, vacances ou printemps/été propice au repos"
       },
       "visualSymbolism": {
-        "summary": "Un paysage champêtre paisible baigné de soleil, avec chaumière, arbres et prairies : la nature qui ressource, l'équilibre et la convalescence.",
+        "summary": "Une maison de campagne, un arbre et une prairie évoquent la retraite paisible et le ressourcement.",
         "keySymbols": [
           {
-            "symbol": "Prairie ensoleillée",
-            "meaning": "Repos réparateur et respiration loin du stress"
+            "symbol": "Maison",
+            "meaning": "Refuge et repos"
           },
           {
-            "symbol": "Arbres verdoyants",
-            "meaning": "Vitalité organique et ancrage naturel"
+            "symbol": "Arbre",
+            "meaning": "Ancrage et croissance"
           },
           {
-            "symbol": "Maison de campagne",
-            "meaning": "Simplicité heureuse et retraite salutaire"
+            "symbol": "Prairie",
+            "meaning": "Détente et espace"
           },
           {
             "symbol": "Soleil ☉",
-            "meaning": "Énergie vitale douce et constante"
+            "meaning": "Élan vital symbolique"
           }
         ]
       },
@@ -948,10 +948,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_09_albedo.ktx2",
-        "normal": "decks/belline/belline_09_normal.ktx2",
-        "orm": "decks/belline/belline_09_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_09_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
@@ -971,23 +971,23 @@
         "timingIndication": "Surprise agréable ou gratification à court terme"
       },
       "visualSymbolism": {
-        "summary": "Un coffret précieux débordant de bijoux et de présents sous les rayons solaires : générosité, dons de la vie et récompenses inattendues.",
+        "summary": "Une main offre des objets précieux, dont des pièces, une couronne et un sceptre, image d'une générosité matérielle.",
         "keySymbols": [
           {
-            "symbol": "Coffret ouvert",
-            "meaning": "Abondance partagée et heureuse surprise"
+            "symbol": "Main ouverte",
+            "meaning": "Geste de don"
           },
           {
-            "symbol": "Joyaux dorés",
-            "meaning": "Valeur reçue, cadeau ou avantage matériel"
+            "symbol": "Pièces et joyaux",
+            "meaning": "Valeur offerte"
+          },
+          {
+            "symbol": "Couronne et sceptre",
+            "meaning": "Objets précieux et distinction"
           },
           {
             "symbol": "Soleil ☉",
-            "meaning": "Générosité sincère sans arrière-pensée"
-          },
-          {
-            "symbol": "Nombre 10",
-            "meaning": "Plénitude d'une récompense"
+            "meaning": "Générosité et abondance symbolique"
           }
         ]
       },
@@ -1039,10 +1039,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_10_albedo.ktx2",
-        "normal": "decks/belline/belline_10_normal.ktx2",
-        "orm": "decks/belline/belline_10_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_10_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0.0
       }
     },
     {
