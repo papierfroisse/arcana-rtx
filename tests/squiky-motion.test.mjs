@@ -127,3 +127,16 @@ test('gaze is relative to Squiky’s actual position after a delivery, not a fix
   assert.ok(Math.abs(a.pose.headPitch-b.pose.headPitch)<1e-8);
   assert.ok(c.pose.headYaw<b.pose.headYaw-.45);
 });
+
+test('watches the actual rising paper before reacting, without premature celebratory movement',()=>{
+  const a=new SquikyMotion(random),b=new SquikyMotion(random);
+  const card={x:.015,y:.003,z:-.05};
+  advance(a,.5,card);advance(b,.5,card);
+  a.watchFlip(card,.64);b.watchFlip(card,.64);
+  const raised={...card,y:.068};
+  const lookedUp=advance(a,.30,raised),lookedDown=advance(b,.30,card);
+  assert.ok(lookedUp.headPitch<lookedDown.headPitch-.08,'gaze follows actual card height');
+  assert.ok(lookedUp.leftWing<.001&&lookedUp.rightWing<.001);
+  a.reveal(card,true);
+  assert.ok(advance(a,.55,card).leftWing>.1,'reaction occurs only after reveal');
+});

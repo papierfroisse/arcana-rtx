@@ -155,3 +155,41 @@ test('folded wings have fine overlapping vanes within the mesh budget; bill meet
     assert.ok(Math.abs(nearest(upper,bird.getBillGrip())-upperGap)<1e-8);
   }finally{delete globalThis.document}
 });
+
+test('guided entry blends from the actual idle rig, then inspects laterally without moving feet',async()=>{
+  const {SquikyDeal,cardRotationForYaw,gripForCard}=await import('../src/renderer/SquikyDeal.ts');
+  const {cardMetrics,stackLayerY,NINE_STACK,nineSlot}=await import('../src/renderer/TableLayout.ts');
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle();
+    const m=cardMetrics([58,98]),s=nineSlot(8,m);
+    const viewer=new THREE.Vector3(.2,.35,.7),pile=new THREE.Vector3(NINE_STACK.x,stackLayerY(40,m.thickness),NINE_STACK.z);
+    const target=new THREE.Vector3(s.x,s.y,s.z);
+    for(let i=0;i<60;i++)bird.update(1/60,viewer,null);
+    const head=bird.root.getObjectByName('Squiky.head'),before=head.quaternion.clone(),tip=bird.getBillGrip();
+    const plan=new SquikyDeal(bird.root.position,bird.root.rotation.y,gripForCard(pile,cardRotationForYaw(NINE_STACK.yaw),m.height),
+      NINE_STACK.yaw,gripForCard(target,cardRotationForYaw(s.yaw),m.height),s.yaw,false,m.height);
+    bird.beginDeal();
+    bird.applyDealPose(plan.sample(0));
+    assert.ok(head.quaternion.angleTo(before)<1e-7);
+    assert.ok(bird.getBillGrip().distanceTo(tip)<1e-7,'no first frame teleport of the bill');
+    bird.applyDealPose(plan.sample(.09));
+    assert.ok(head.quaternion.angleTo(before)>0);
+    let inspected=false,checked=false;
+    for(let t=0;t<plan.duration;t+=.015){
+      const p=plan.sample(t);
+      if((p.phase==='inspect'||p.phase==='check')&&Math.abs(p.lookYaw)>.10){
+        bird.applyDealPose(p);
+        assert.ok(Math.abs(head.rotation.z)>.08,'lateral examination pose');
+        for(let i=0;i<2;i++){
+          const foot=bird.root.getObjectByName(i===0?'Squiky.leftFoot':'Squiky.rightFoot');
+          assert.ok(p.feet[i].planted);
+          assert.ok(foot.getWorldPosition(new THREE.Vector3()).distanceTo(p.feet[i].position)<1e-7);
+        }
+        checkFinite(bird.root);
+        if(p.phase==='inspect')inspected=true;else checked=true;
+      }
+    }
+    assert.ok(inspected&&checked);
+  }finally{delete globalThis.document}
+});

@@ -36,7 +36,7 @@ test('all nine guided deals are sequential, grip is exact at pickup and placemen
       const target=nineSlot(nineDealSlot(i),m);
       const sourceGrip=gripForCard(source,cardRotationForYaw(NINE_STACK.yaw),m.height);
       const targetGrip=gripForCard(center(target),cardRotationForYaw(target.yaw),m.height);
-      const plan=new SquikyDeal(root,yaw,sourceGrip,NINE_STACK.yaw,targetGrip,target.yaw,i===8);
+      const plan=new SquikyDeal(root,yaw,sourceGrip,NINE_STACK.yaw,targetGrip,target.yaw,i===8,m.height);
       total+=plan.duration;
       let attached=false,placed=false;
       for(let t=0;t<=plan.duration+.005;t+=.005){
@@ -116,5 +116,39 @@ test('footfall anchors lock throughout stance, even while pivoting in place',asy
       assert.ok(start.feet[f].position.distanceTo(restFoot(from,f).position)<1e-10);
       assert.ok(last.feet[f].position.distanceTo(restFoot(end,f).position)<1e-10);
     }
+  }
+});
+
+test('bill closes before pickup; peel and deposit hold the opposite edge fixed for every deck',()=>{
+  for(const mm of decks){
+    const m=cardMetrics(mm);
+    const origin=new THREE.Vector3(NINE_STACK.x,stackLayerY(40,m.thickness),NINE_STACK.z);
+    const slot=nineSlot(8,m),dest=center(slot);
+    const sr=cardRotationForYaw(NINE_STACK.yaw),dr=cardRotationForYaw(slot.yaw);
+    const a=gripForCard(origin,sr,m.height),b=gripForCard(dest,dr,m.height);
+    const plan=new SquikyDeal(center(SQUIKY_PERCH),SQUIKY_PERCH.yaw,a,NINE_STACK.yaw,b,slot.yaw,false,m.height);
+    let sawPeel=false,sawSettle=false,sawInspect=false,sawCheck=false;
+    const edge=(g,q)=>new THREE.Vector3(0,0,m.height*.5).applyQuaternion(q).add(g);
+    const farSource=edge(origin,sr),farDest=edge(dest,dr);
+    for(let t=0;t<=plan.duration;t+=.002){
+      const p=plan.sample(t);
+      if(p.phase==='grasp')assert.ok(!p.attached,'paper stays on pile while mandible closes');
+      if(p.phase==='inspect'){sawInspect=true;assert.ok(!p.attached);}
+      if(p.phase==='check'){sawCheck=true;assert.ok(p.placed&&!p.attached);}
+      if(p.phase==='peel'||p.phase==='settle'){
+        assert.equal(p.jaw,0);
+        const tip=p.root.clone().add(new THREE.Vector3(Math.sin(p.yaw)*p.forward,p.gripY-p.root.y,Math.cos(p.yaw)*p.forward));
+        const q=cardRotationForYaw(p.yaw,p.cardPitch);
+        const c=tip.clone().sub(cardGripLocal(m.height).applyQuaternion(q));
+        const far=edge(c,q);
+        if(p.phase==='peel'){
+          sawPeel=true;assert.ok(far.distanceTo(farSource)<1e-8,'far edge moved on pile');
+        }else{
+          sawSettle=true;assert.ok(far.distanceTo(farDest)<1e-8,'far edge moved on linen');
+        }
+      }
+      if(p.attached){assert.equal(p.lookYaw,0);assert.equal(p.lookRoll,0);}
+    }
+    assert.ok(sawPeel&&sawSettle&&sawInspect&&sawCheck);
   }
 });
