@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.log
+.vite/
+
+# Poly Haven CC0 assets (re-downloadable: node tools/fetch_polyhaven_assets.mjs)
+assets/rhosgobel/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

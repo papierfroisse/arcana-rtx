@@ -1,0 +1,939 @@
+[
+  {
+    "id": "belline_00",
+    "deckId": "belline",
+    "number": null,
+    "displayNumeral": "",
+    "nameFr": "La Carte Bleue",
+    "nameOriginal": "La Carte Bleue",
+    "category": "talisman",
+    "groupOrSuit": null,
+    "correspondences": {
+      "element": "Éther",
+      "planetOrSign": "Hors planète (Protection suprême)",
+      "numerology": "Hors numérotation — Unité céleste et grâce protectrice",
+      "polarity": "très_favorable",
+      "timingIndication": "Protection immédiate et durable sur l'ensemble du cycle du tirage"
+    },
+    "visualSymbolism": {
+      "summary": "Lame talismanique entièrement baignée d'un bleu lapis-lazuli profond, dépourvue de numéro, de planète et de titre, rayonnant une sérénité protectrice absolue.",
+      "keySymbols": [
+        { "symbol": "Bleu lapis-lazuli profond", "meaning": "Paix céleste, vérité spirituelle et bouclier vibratoire" },
+        { "symbol": "Absence de numéro", "meaning": "Dépasse les limites du destin matériel et des cycles planétaires" },
+        { "symbol": "Absence de planète", "meaning": "Grâce libre qui transcende les tensions astrales" },
+        { "symbol": "Filigrane stellaire discret", "meaning": "Bienveillance invisible guidant les choix du consultant" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["protection suprême", "grâce", "apaisement", "chance miraculeuse", "bouclier", "issue lumineuse"],
+        "generalEssence": "Carte la plus bénéfique de l'Oracle de Belline, La Carte Bleue agit comme un talisman de haute protection. Elle garantit une issue favorable, adoucit considérablement les cartes éprouvantes qui l'entourent et démultiplie la puissance des cartes fastes.",
+        "love": "Relation protégée, réconciliation sereine, apaisement des malentendus et sentiment profond de sécurité affective.",
+        "work": "Déblocage providentiel d'une situation professionnelle, soutien discret décisif et réussite consolidée.",
+        "finances": "Sécurité matérielle préservée, sortie d'une période de tension ou opportunité salvatrice inattendue.",
+        "energyWellbeing": "Grand calme intérieur, récupération douce et confiance restaurée.",
+        "spirituality": "Alignement intuitif fort, sentiment d'être accompagné et protégé dans son cheminement.",
+        "advice": "Avancez avec confiance et lâchez prise sur l'angoisse : les événements tournent en votre faveur.",
+        "warning": "Ne négligez pas pour autant votre propre responsabilité : la protection accompagne l'action juste."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": false,
+        "keywords": ["toujours droite", "protection constante"],
+        "generalEssence": "Selon la tradition officielle de l'Oracle de Belline, La Carte Bleue ne se lit jamais à l'envers.",
+        "blockedOrShadowExpression": "Même entourée de lames saturniennes ou martiennes, elle ne devient pas négative ; elle sert de filet de sécurité qui amortit le choc.",
+        "correctiveAdvice": "S'appuyer sur sa présence comme point d'ancrage lumineux pour traverser la zone de turbulence."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_48", "partnerName": "Fatalité", "combinedMeaning": "Changement brutal fortement amorti, retournement finalement salutaire." },
+      { "partnerCardId": "belline_50", "partnerName": "Ruine", "combinedMeaning": "Effondrement évité de justesse, reconstruction rapide et protégée." },
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Triomphe éclatant, succès total et durable dans le domaine visé." },
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Amour sincère, lien profondément béni et harmonie sentimentale." }
+    ],
+    "pbrAssets": { "albedo": "pbr_pilots/belline_00_carte_bleue/belline_00_carte_bleue_albedo.png", "normal": "pbr_pilots/belline_00_carte_bleue/belline_00_carte_bleue_normal.png", "orm": "pbr_pilots/belline_00_carte_bleue/belline_00_carte_bleue_orm.png", "iridescence": 0.95 }
+  },
+  {
+    "id": "belline_01",
+    "deckId": "belline",
+    "number": 1,
+    "displayNumeral": "1",
+    "nameFr": "La Destinée",
+    "nameOriginal": "La Destinée",
+    "category": "hors_serie",
+    "groupOrSuit": "Hors-Série",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Hors planète (Clé du jeu)",
+      "numerology": "1 — Commencements, impulsion initiale, ouverture",
+      "polarity": "très_favorable",
+      "timingIndication": "Point de bascule immédiat ou déclenchement d'une nouvelle étape"
+    },
+    "visualSymbolism": {
+      "summary": "Une grande clé ouvragée suspendue sous une étoile guide, symbole du libre arbitre qui ouvre les portes de la destinée.",
+      "keySymbols": [
+        { "symbol": "Clé d'or", "meaning": "Solution concrète, accès ouvert, pouvoir de décision entre vos mains" },
+        { "symbol": "Étoile conductrice", "meaning": "Direction juste et vocation alignée" },
+        { "symbol": "Absence d'astre planétaire", "meaning": "Événement charnière qui structure l'ensemble du tirage" },
+        { "symbol": "Nombre 1", "meaning": "Initiation d'un cycle neuf" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["clé", "solution", "opportunité", "tournant", "libre arbitre", "ouverture"],
+        "generalEssence": "La Destinée marque un carrefour décisif : vous détenez la clé de la situation. Une porte s'ouvre, une réponse attendue arrive et l'initiative personnelle permet de réorienter favorablement le cours des choses.",
+        "love": "Rencontre marquante ou clarification essentielle qui fait franchir un cap au couple.",
+        "work": "Nouvelle opportunité, poste clé, solution trouvée à un dossier bloqué.",
+        "finances": "Ouverture d'une piste lucrative ou résolution concrète d'une question matérielle.",
+        "energyWellbeing": "Regain de clarté mentale et dynamisme renouvelé.",
+        "spirituality": "Compréhension d'une leçon de vie et alignement avec sa voie personnelle.",
+        "advice": "Saisissez la clé : osez prendre la décision qui débloque l'étape suivante.",
+        "warning": "Ne laissez pas l'hésitation refermer une porte qui vient de s'ouvrir."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["hésitation", "porte close provisoire", "peur d'agir"],
+        "generalEssence": "La solution existe mais reste encore non utilisée par crainte du changement ou manque d'audace.",
+        "blockedOrShadowExpression": "Sentiment de subir son destin au lieu d'en reprendre les rênes.",
+        "correctiveAdvice": "Identifier l'action simple et immédiate que l'on repousse."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_18", "partnerName": "Changement", "combinedMeaning": "Tournant de vie majeur ouvrant un chapitre radicalement neuf." },
+      { "partnerCardId": "belline_27", "partnerName": "Union", "combinedMeaning": "Engagement déterminant ou alliance porteuse d'avenir." },
+      { "partnerCardId": "belline_51", "partnerName": "Retard", "combinedMeaning": "La solution est acquise mais son activation demande encore de la patience." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_01_albedo.ktx2", "normal": "decks/belline/belline_01_normal.ktx2", "orm": "decks/belline/belline_01_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "belline_02",
+    "deckId": "belline",
+    "number": 2,
+    "displayNumeral": "2",
+    "nameFr": "L'Étoile de l'Homme",
+    "nameOriginal": "Étoile de l'Homme",
+    "category": "hors_serie",
+    "groupOrSuit": "Hors-Série",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Hors planète (Polarité masculine / Consultant)",
+      "numerology": "2 — Polarité, altérité, présence active",
+      "polarity": "favorable",
+      "timingIndication": "Intervention proche d'une figure masculine ou passage à l'action"
+    },
+    "visualSymbolism": {
+      "summary": "Un profil masculin classique surmonté d'une étoile rayonnante, incarnant le consultant masculin, un partenaire, un proche ou l'énergie d'action.",
+      "keySymbols": [
+        { "symbol": "Profil masculin", "meaning": "Le consultant homme ou un interlocuteur masculin central" },
+        { "symbol": "Étoile à six branches", "meaning": "Protection, rayonnement et force constructive" },
+        { "symbol": "Cadre hors planète", "meaning": "Rôle de significateur humain majeur dans le tirage" },
+        { "symbol": "Regard affirmé", "meaning": "Volonté, structure et initiative" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["consultant", "homme clé", "action", "volonté", "soutien masculin", "initiative"],
+        "generalEssence": "Représente le consultant lui-même s'il s'agit d'un homme, ou un homme déterminant (conjoint, associé, supérieur, père, ami) pour une consultante. Sur le plan symbolique, elle invite à l'énergie yang : agir, trancher et bâtir.",
+        "love": "Place centrale d'un partenaire masculin, rencontre importante ou affirmation de ses sentiments.",
+        "work": "Collaborateur influent, décideur ou nécessité de défendre activement ses projets.",
+        "finances": "Gestion pragmatique et prise d'initiative matérielle payante.",
+        "energyWellbeing": "Vitalité active, besoin de canaliser son énergie par le mouvement.",
+        "spirituality": "Développement de la confiance en soi et de la souveraineté personnelle.",
+        "advice": "Prenez l'initiative avec clarté ou comptez sur l'homme désigné par les cartes voisines.",
+        "warning": "Observez attentivement les cartes adjacentes pour qualifier les intentions de cet homme."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["manque d'initiative", "tension avec un homme", "passivité"],
+        "generalEssence": "Énergie d'action freinée ou incompréhension avec une figure masculine de l'entourage.",
+        "blockedOrShadowExpression": "Autoritarisme excessif ou au contraire difficulté à s'affirmer.",
+        "correctiveAdvice": "Clarifier le dialogue et équilibrer fermeté et écoute."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_03", "partnerName": "L'Étoile de la Femme", "combinedMeaning": "Rencontre équilibrée, couple harmonieux ou binôme complémentaire." },
+      { "partnerCardId": "belline_39", "partnerName": "Appui", "combinedMeaning": "Soutien loyal et influent venant d'un homme bien placé." },
+      { "partnerCardId": "belline_11", "partnerName": "Trahison", "combinedMeaning": "Vigilance recommandée vis-à-vis d'un interlocuteur masculin peu sincère." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_02_albedo.ktx2", "normal": "decks/belline/belline_02_normal.ktx2", "orm": "decks/belline/belline_02_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "belline_03",
+    "deckId": "belline",
+    "number": 3,
+    "displayNumeral": "3",
+    "nameFr": "L'Étoile de la Femme",
+    "nameOriginal": "Étoile de la Femme",
+    "category": "hors_serie",
+    "groupOrSuit": "Hors-Série",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Hors planète (Polarité féminine / Consultante)",
+      "numerology": "3 — Réceptivité créatrice, harmonie, lien",
+      "polarity": "favorable",
+      "timingIndication": "Influence immédiate d'une figure féminine ou écoute intuitive"
+    },
+    "visualSymbolism": {
+      "summary": "Un visage féminin serein couronné d'une étoile lumineuse, incarnant la consultante, une partenaire, une alliée ou la sensibilité intuitive.",
+      "keySymbols": [
+        { "symbol": "Portrait féminin", "meaning": "La consultante ou une femme influente dans le sujet" },
+        { "symbol": "Étoile radieuse", "meaning": "Intuition juste, bienveillance et finesse relationnelle" },
+        { "symbol": "Douceur des traits", "meaning": "Diplomatie, écoute et créativité" },
+        { "symbol": "Nombre 3", "meaning": "Expression fertile et communication" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["consultante", "femme clé", "intuition", "sensibilité", "diplomatie", "réceptivité"],
+        "generalEssence": "Désigne la consultante elle-même ou une femme importante dans la situation (compagne, mère, amie, collègue, conseillère). Symboliquement, elle valorise l'intelligence émotionnelle, l'écoute et la créativité.",
+        "love": "Présence féminine centrale, tendresse, complicité et finesse du cœur.",
+        "work": "Alliance précieuse avec une collègue ou approche diplomatique qui porte ses fruits.",
+        "finances": "Gestion avisée, intuition fiable dans une négociation.",
+        "energyWellbeing": "Besoin de douceur, d'équilibre émotionnel et d'écoute de son corps.",
+        "spirituality": "Intuition très affûtée : faites confiance à vos ressentis immédiats.",
+        "advice": "Privilégiez la souplesse, l'intuition et la diplomatie plutôt que la force.",
+        "warning": "Les cartes voisines précisent le rôle exact de cette femme : alliée ou rivale."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["hypersensibilité", "doute intuitif", "rivalité féminine"],
+        "generalEssence": "Émotions envahissantes qui brouillent le discernement ou tension relationnelle avec une femme.",
+        "blockedOrShadowExpression": "Tendance à s'effacer ou à ignorer sa propre intuition.",
+        "correctiveAdvice": "Prendre du recul émotionnel avant de répondre."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_02", "partnerName": "L'Étoile de l'Homme", "combinedMeaning": "Complémentarité affective ou partenariat équilibré." },
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Sentiments profonds portés par ou envers une femme aimante." },
+      { "partnerCardId": "belline_32", "partnerName": "Méchanceté", "combinedMeaning": "Jalousie ou médisance provenant d'une femme dans l'entourage." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_03_albedo.ktx2", "normal": "decks/belline/belline_03_normal.ktx2", "orm": "decks/belline/belline_03_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "belline_04",
+    "deckId": "belline",
+    "number": 4,
+    "displayNumeral": "4",
+    "nameFr": "La Nativité",
+    "nameOriginal": "La Nativité",
+    "category": "planet",
+    "groupOrSuit": "Soleil",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Soleil (☉)",
+      "numerology": "4 — Fondation concrète d'une naissance",
+      "polarity": "très_favorable",
+      "timingIndication": "Début imminent (quelques semaines à 3 mois) ; printemps / matinée"
+    },
+    "visualSymbolism": {
+      "summary": "Première lame solaire : une étoile naissante éclaire un berceau ou une aube nouvelle, symbole de genèse, de création et de commencement béni.",
+      "keySymbols": [
+        { "symbol": "Glyphe du Soleil ☉", "meaning": "Chaleur vitale, clarté et promesse de croissance" },
+        { "symbol": "Étoile du matin", "meaning": "Annonce d'une naissance ou d'un projet lumineux" },
+        { "symbol": "Aube féconde", "meaning": "Renouveau complet et terrain neuf" },
+        { "symbol": "Nombre 4", "meaning": "Incarner une idée dans la matière" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["naissance", "nouveau projet", "création", "renouveau", "démarrage", "fécondité"],
+        "generalEssence": "La Nativité annonce un commencement lumineux : naissance d'un enfant, lancement d'un projet de cœur, nouvelle relation ou seconde jeunesse dans un domaine de vie.",
+        "love": "Début d'une histoire prometteuse, renouveau complice ou projet de parentalité.",
+        "work": "Création d'entreprise, nouveau poste, lancement d'une initiative porteuse.",
+        "finances": "Nouvelle source de revenus qui commence à germer sainement.",
+        "energyWellbeing": "Regain vital, fraîcheur et belle énergie de régénération.",
+        "spirituality": "Éveil d'une nouvelle conscience et confiance dans le renouveau.",
+        "advice": "Nourrissez avec soin ce qui vient de naître : le terrain est particulièrement fertile.",
+        "warning": "Un début reste fragile ; protégez votre projet des impatiences prématurées."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["démarrage lent", "projet encore immature"],
+        "generalEssence": "L'élan créatif est là mais nécessite davantage de préparation avant de voir le jour.",
+        "blockedOrShadowExpression": "Peur de se lancer ou gestation prolongée.",
+        "correctiveAdvice": "Consolider les bases pratiques avant d'officialiser le lancement."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_28", "partnerName": "Famille", "combinedMeaning": "Agrandissement du foyer, naissance ou événement familial heureux." },
+      { "partnerCardId": "belline_22", "partnerName": "Entreprise", "combinedMeaning": "Création officielle d'une activité ou démarrage d'un grand projet pro." },
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Un nouveau projet appelé à rencontrer un plein succès." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_04_albedo.ktx2", "normal": "decks/belline/belline_04_normal.ktx2", "orm": "decks/belline/belline_04_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "belline_05",
+    "deckId": "belline",
+    "number": 5,
+    "displayNumeral": "5",
+    "nameFr": "La Réussite",
+    "nameOriginal": "Réussite",
+    "category": "planet",
+    "groupOrSuit": "Soleil",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Soleil (☉)",
+      "numerology": "5 — Accomplissement dynamique et rayonnement",
+      "polarity": "très_favorable",
+      "timingIndication": "Aboutissement rapide et visible dans le cycle en cours"
+    },
+    "visualSymbolism": {
+      "summary": "Un calice couronné de lauriers et surmonté d'emblèmes de triomphe rayonne sous le Soleil : l'accomplissement mérité et la victoire claire.",
+      "keySymbols": [
+        { "symbol": "Couronne de lauriers", "meaning": "Victoire, mérite reconnu et succès durable" },
+        { "symbol": "Calice doré", "meaning": "Plénitude et récolte des efforts passés" },
+        { "symbol": "Rameau d'olivier ailé", "meaning": "Triomphe pacifique et élévation rapide" },
+        { "symbol": "Glyphe Soleil ☉", "meaning": "Lumière totale et absence d'ambiguïté" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["succès", "victoire", "aboutissement", "triomphe", "accomplissement", "mérite"],
+        "generalEssence": "Lame solaire majeure de l'Oracle de Belline, La Réussite confirme un oui franc et lumineux. Les efforts consentis portent leurs fruits et l'objectif visé se concrétise pleinement.",
+        "love": "Épanouissement affectif, conquête réciproque ou concrétisation heureuse d'un projet à deux.",
+        "work": "Succès d'un examen, promotion, signature gagnante ou aboutissement exemplaire d'un projet.",
+        "finances": "Rentabilité confirmée, gain mérité et progression solide.",
+        "energyWellbeing": "Excellente forme, vitalité solaire et optimisme communicatif.",
+        "spirituality": "Sentiment d'accomplissement aligné avec ses valeurs profondes.",
+        "advice": "Poursuivez votre lancée avec assurance et célébrez votre avancée.",
+        "warning": "Restez humble dans le succès afin d'en préserver la durée."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["succès partiel", "effort supplémentaire requis"],
+        "generalEssence": "La réussite reste accessible mais demande un dernier ajustement ou davantage de persévérance.",
+        "blockedOrShadowExpression": "Syndrome de l'imposteur ou précipitation juste avant la ligne d'arrivée.",
+        "correctiveAdvice": "Soigner les derniers détails sans relâcher la vigilance."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Réussite exceptionnelle et protégée au-delà des espérances." },
+      { "partnerCardId": "belline_19", "partnerName": "Argent", "combinedMeaning": "Prospérité financière remarquable et rentrée d'argent conséquente." },
+      { "partnerCardId": "belline_33", "partnerName": "Procès", "combinedMeaning": "Gain de cause dans une démarche administrative ou juridique." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_05_albedo.ktx2", "normal": "decks/belline/belline_05_normal.ktx2", "orm": "decks/belline/belline_05_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "belline_06",
+    "deckId": "belline",
+    "number": 6,
+    "displayNumeral": "6",
+    "nameFr": "L'Élévation",
+    "nameOriginal": "Élévation",
+    "category": "planet",
+    "groupOrSuit": "Soleil",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Soleil (☉)",
+      "numerology": "6 — Progression harmonieuse et ascension",
+      "polarity": "très_favorable",
+      "timingIndication": "Ascension progressive par paliers réguliers"
+    },
+    "visualSymbolism": {
+      "summary": "Une pyramide lumineuse dont les degrés montent vers le ciel solaire, image de l'ascension sociale, professionnelle et intérieure.",
+      "keySymbols": [
+        { "symbol": "Pyramide à degrés", "meaning": "Progression méthodique, solide et durable" },
+        { "symbol": "Sommet éclairé", "meaning": "Prise de hauteur, vision globale et ambition réalisée" },
+        { "symbol": "Base large", "meaning": "Réussite fondée sur des compétences réelles" },
+        { "symbol": "Soleil ☉", "meaning": "Rayonnement croissant" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["progression", "promotion", "ascension", "prise de hauteur", "ambition", "évolution"],
+        "generalEssence": "L'Élévation indique une montée en puissance constante. Vous franchissez un palier supérieur sur le plan matériel, professionnel ou spirituel grâce à la régularité de votre travail.",
+        "love": "Relation qui gagne en maturité, en profondeur et en noblesse.",
+        "work": "Promotion hiérarchique, responsabilités accrues, montée en expertise reconnue.",
+        "finances": "Amélioration progressive et stable du niveau de vie.",
+        "energyWellbeing": "Amélioration continue de la vitalité et clarté d'esprit.",
+        "spirituality": "Élévation de conscience, dépassement des petits conflits d'ego.",
+        "advice": "Visez plus haut et avancez marche après marche sans brûler les étapes.",
+        "warning": "Ne perdez pas le contact avec vos bases ni avec la simplicité."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["plafond temporaire", "ambition freinée"],
+        "generalEssence": "L'ascension marque une pause le temps de consolider une compétence ou de revoir la stratégie.",
+        "blockedOrShadowExpression": "Orgueil ou découragement face à la lenteur de la montée.",
+        "correctiveAdvice": "Consolider la marche actuelle avant de viser la suivante."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_07", "partnerName": "Honneurs", "combinedMeaning": "Promotion prestigieuse accompagnée d'une reconnaissance publique." },
+      { "partnerCardId": "belline_20", "partnerName": "Intelligence", "combinedMeaning": "Succès académique, formation qualifiante ou expertise saluée." },
+      { "partnerCardId": "belline_42", "partnerName": "Sagesse", "combinedMeaning": "Grande élévation intérieure et maturité exemplaire." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_06_albedo.ktx2", "normal": "decks/belline/belline_06_normal.ktx2", "orm": "decks/belline/belline_06_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "belline_07",
+    "deckId": "belline",
+    "number": 7,
+    "displayNumeral": "7",
+    "nameFr": "Honneurs",
+    "nameOriginal": "Honneurs",
+    "category": "planet",
+    "groupOrSuit": "Soleil",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Soleil (☉)",
+      "numerology": "7 — Distinction, accomplissement reconnu",
+      "polarity": "très_favorable",
+      "timingIndication": "Reconnaissance visible à moyen terme"
+    },
+    "visualSymbolism": {
+      "summary": "Blason héraldique, épée de noblesse, sceptre et couronne solaire célébrant l'estime, la récompense et la considération sociale.",
+      "keySymbols": [
+        { "symbol": "Couronne & Sceptre", "meaning": "Autorité légitime et respect obtenu" },
+        { "symbol": "Blason", "meaning": "Réputation honorable et intégrité reconnue" },
+        { "symbol": "Rayons solaires", "meaning": "Mise en lumière publique des talents" },
+        { "symbol": "Palmes", "meaning": "Récompense officielle ou diplôme" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["reconnaissance", "prestige", "récompense", "estime", "légitimité", "distinction"],
+        "generalEssence": "Vos qualités, votre loyauté ou votre savoir-faire sont officiellement salués. Honneurs annonce une gratification, un diplôme, des félicitations ou une place respectée dans votre milieu.",
+        "love": "Relation valorisante où chacun est fier de l'autre ; engagement respectueux.",
+        "work": "Gratification, titre, distinction, nomination ou forte crédibilité professionnelle.",
+        "finances": "Prime, revalorisation ou retombées financières liées à votre réputation.",
+        "energyWellbeing": "Fierté saine qui stimule la confiance et le tonus.",
+        "spirituality": "Intégrité morale et fidélité à son code d'honneur intérieur.",
+        "advice": "Acceptez pleinement la reconnaissance que vous avez méritée.",
+        "warning": "Évitez la vanité ou la dépendance au regard extérieur."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["manque de reconnaissance", "ego froissé"],
+        "generalEssence": "Impression que vos efforts ne sont pas encore évalués à leur juste valeur.",
+        "blockedOrShadowExpression": "Susceptibilité excessive ou recherche maladroite de validation.",
+        "correctiveAdvice": "Rendre vos réalisations plus visibles avec calme et factualité."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_43", "partnerName": "Renommée", "combinedMeaning": "Rayonnement public remarquable et notoriété durable." },
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Consécration complète d'un parcours ou d'une candidature." },
+      { "partnerCardId": "belline_10", "partnerName": "Présents", "combinedMeaning": "Récompense concrète, prime ou cadeau honorifique." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_07_albedo.ktx2", "normal": "decks/belline/belline_07_normal.ktx2", "orm": "decks/belline/belline_07_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "belline_08",
+    "deckId": "belline",
+    "number": 8,
+    "displayNumeral": "8",
+    "nameFr": "Pensée-Amitié",
+    "nameOriginal": "Pensée-Amitié",
+    "category": "planet",
+    "groupOrSuit": "Soleil",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Soleil (☉)",
+      "numerology": "8 — Réciprocité fidèle et équilibre",
+      "polarity": "favorable",
+      "timingIndication": "Nouvelles ou geste amical à très court terme"
+    },
+    "visualSymbolism": {
+      "summary": "Un chien fidèle accompagné de fleurs de pensée sous le Soleil : la loyauté sincère, l'affection désintéressée et les pensées bienveillantes.",
+      "keySymbols": [
+        { "symbol": "Chien loyal", "meaning": "Amitié indéfectible, confiance et fidélité" },
+        { "symbol": "Fleur de pensée", "meaning": "Quelqu'un pense tendrement à vous" },
+        { "symbol": "Soleil ☉", "meaning": "Transparence et chaleur relationnelle" },
+        { "symbol": "Posture sereine", "meaning": "Soutien constant dans le temps" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["amitié sincère", "loyauté", "pensées affectueuses", "confiance", "soutien", "complicité"],
+        "generalEssence": "Vous êtes entouré de personnes fidèles qui pensent à vous avec bienveillance. Pensée-Amitié annonce une main tendue, une amitié précieuse ou un climat de confiance mutuelle.",
+        "love": "Complicité tendre, amour fondé sur une profonde amitié, pensées réciproques.",
+        "work": "Esprit d'équipe sain, collègue fiable ou recommandation d'un ami.",
+        "finances": "Entraide honnête ou conseil désintéressé et judicieux.",
+        "energyWellbeing": "Sérénité affective favorisée par des échanges nourrissants.",
+        "spirituality": "Lien d'âme fraternel et gratitude envers ses proches.",
+        "advice": "Entretenez vos liens sincères et n'hésitez pas à accepter l'aide d'un proche.",
+        "warning": "Sachez distinguer amitié sincère et sentiment amoureux si votre question est affective."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["malentendu amical", "distance passagère"],
+        "generalEssence": "Un lien de confiance demande à être ravivé par un appel ou une explication franche.",
+        "blockedOrShadowExpression": "Isolement volontaire ou crainte de déranger ses amis.",
+        "correctiveAdvice": "Reprendre contact simplement sans attendre."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_24", "partnerName": "Nouvelle", "combinedMeaning": "Message chaleureux ou prise de nouvelles d'un ami cher." },
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Amitié qui évolue en amour sincère ou couple très complice." },
+      { "partnerCardId": "belline_11", "partnerName": "Trahison", "combinedMeaning": "Déception amicale : un proche n'est pas aussi loyal qu'il y paraît." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_08_albedo.ktx2", "normal": "decks/belline/belline_08_normal.ktx2", "orm": "decks/belline/belline_08_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_09",
+    "deckId": "belline",
+    "number": 9,
+    "displayNumeral": "9",
+    "nameFr": "Campagne-Santé",
+    "nameOriginal": "Campagne-Santé",
+    "category": "planet",
+    "groupOrSuit": "Soleil",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Soleil (☉)",
+      "numerology": "9 — Régénération et retour à l'essentiel",
+      "polarity": "favorable",
+      "timingIndication": "Période calme, vacances ou printemps/été propice au repos"
+    },
+    "visualSymbolism": {
+      "summary": "Un paysage champêtre paisible baigné de soleil, avec chaumière, arbres et prairies : la nature qui ressource, l'équilibre et la convalescence.",
+      "keySymbols": [
+        { "symbol": "Prairie ensoleillée", "meaning": "Repos réparateur et respiration loin du stress" },
+        { "symbol": "Arbres verdoyants", "meaning": "Vitalité organique et ancrage naturel" },
+        { "symbol": "Maison de campagne", "meaning": "Simplicité heureuse et retraite salutaire" },
+        { "symbol": "Soleil ☉", "meaning": "Énergie vitale douce et constante" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["repos", "nature", "vitalité", "convalescence", "calme", "équilibre"],
+        "generalEssence": "Campagne-Santé invite à ralentir, respirer et revenir à un rythme naturel. Elle annonce un mieux-être, une pause salutaire, un séjour au vert ou une atmosphère apaisée.",
+        "love": "Relation douce, simple et rassurante, loin des drames ; escapade apaisante à deux.",
+        "work": "Rythme plus serein, projet lié à la nature/bien-être ou congés mérités.",
+        "finances": "Gestion sobre et équilibrée, investissement immobilier rural ou durable.",
+        "energyWellbeing": "Très bonne récupération, hygiène de vie bénéfique et vitalité retrouvée.",
+        "spirituality": "Ressourcement par le silence, la nature et la gratitude simple.",
+        "advice": "Accordez-vous un vrai temps de pause loin de l'agitation urbaine ou numérique.",
+        "warning": "Ne confondez pas repos salutaire et immobilisme prolongé."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["fatigue nerveuse", "besoin urgent de repos"],
+        "generalEssence": "Surmenage discret qui réclame une meilleure hygiène de sommeil et de déconnexion.",
+        "blockedOrShadowExpression": "Difficulté à lever le pied malgré les signaux de fatigue.",
+        "correctiveAdvice": "Planifier dès cette semaine un vrai temps de récupération."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_17", "partnerName": "Maladie", "combinedMeaning": "Convalescence favorable et amélioration progressive du bien-être." },
+      { "partnerCardId": "belline_16", "partnerName": "Les Pénates", "combinedMeaning": "Achat ou installation dans une maison paisible au vert." },
+      { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "Sérénité totale, vacances idéales et harmonie intérieure." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_09_albedo.ktx2", "normal": "decks/belline/belline_09_normal.ktx2", "orm": "decks/belline/belline_09_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_10",
+    "deckId": "belline",
+    "number": 10,
+    "displayNumeral": "10",
+    "nameFr": "Présents",
+    "nameOriginal": "Présents",
+    "category": "planet",
+    "groupOrSuit": "Soleil",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Soleil (☉)",
+      "numerology": "10 — Abondance offerte et cycle complet",
+      "polarity": "très_favorable",
+      "timingIndication": "Surprise agréable ou gratification à court terme"
+    },
+    "visualSymbolism": {
+      "summary": "Un coffret précieux débordant de bijoux et de présents sous les rayons solaires : générosité, dons de la vie et récompenses inattendues.",
+      "keySymbols": [
+        { "symbol": "Coffret ouvert", "meaning": "Abondance partagée et heureuse surprise" },
+        { "symbol": "Joyaux dorés", "meaning": "Valeur reçue, cadeau ou avantage matériel" },
+        { "symbol": "Soleil ☉", "meaning": "Générosité sincère sans arrière-pensée" },
+        { "symbol": "Nombre 10", "meaning": "Plénitude d'une récompense" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["cadeau", "générosité", "gratification", "bonne surprise", "abondance", "attention"],
+        "generalEssence": "Dernière carte de la série solaire, Présents annonce une marque d'attention, un cadeau, une prime, un coup de pouce généreux ou un don de la vie qui réchauffe le cœur.",
+        "love": "Délicates attentions, gestes romantiques, générosité affective mutuelle.",
+        "work": "Prime, avantage négocié, reconnaissance concrète ou client généreux.",
+        "finances": "Rentrée inattendue, don, remboursement ou belle opportunité avantageuse.",
+        "energyWellbeing": "Joie simple qui nourrit le moral et l'élan vital.",
+        "spirituality": "Apprendre à recevoir avec grâce autant qu'à donner.",
+        "advice": "Accueillez ce qui vous est offert sans culpabilité et cultivez la gratitude.",
+        "warning": "Vérifiez avec les cartes voisines qu'un cadeau ne masque pas une attente cachée si la Lune ou Mars dominent."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["gêne à recevoir", "cadeau retardé"],
+        "generalEssence": "Difficulté à accepter l'aide ou attente d'une gratification qui tarde légèrement.",
+        "blockedOrShadowExpression": "Donner trop sans jamais s'autoriser à recevoir.",
+        "correctiveAdvice": "Rééquilibrer le donner et le recevoir dans vos échanges."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_19", "partnerName": "Argent", "combinedMeaning": "Gain financier notable, prime ou don d'argent." },
+      { "partnerCardId": "belline_41", "partnerName": "Héritage", "combinedMeaning": "Transmission familiale, legs ou bien de valeur reçu." },
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Preuve d'amour concrète, cadeau symbolique ou demande officielle." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_10_albedo.ktx2", "normal": "decks/belline/belline_10_normal.ktx2", "orm": "decks/belline/belline_10_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "belline_11",
+    "deckId": "belline",
+    "number": 11,
+    "displayNumeral": "11",
+    "nameFr": "Trahison",
+    "nameOriginal": "Trahison",
+    "category": "planet",
+    "groupOrSuit": "Lune",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Lune (☽)",
+      "numerology": "11 — Révélation d'une dualité cachée",
+      "polarity": "difficile",
+      "timingIndication": "Zone d'ombre présente à clarifier avant de s'engager"
+    },
+    "visualSymbolism": {
+      "summary": "Première lame lunaire : un chat noir guette dans la pénombre sous un croissant de lune, évoquant les non-dits, la dissimulation ou la rupture de confiance.",
+      "keySymbols": [
+        { "symbol": "Chat noir dans l'ombre", "meaning": "Dissimulation, indépendance rusée ou sournoiserie" },
+        { "symbol": "Croissant lunaire ☽", "meaning": "Choses cachées, illusions et apparences trompeuses" },
+        { "symbol": "Draperie sombre", "meaning": "Manœuvre en coulisses ou secret mal gardé" },
+        { "symbol": "Regard perçant", "meaning": "Nécessité d'une lucidité sans naïveté" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["manque de loyauté", "non-dits", "hypocrisie", "vigilance", "secret", "désillusion"],
+        "generalEssence": "Trahison met en garde contre un manque de franchise, une promesse non tenue, une rumeur ou un double jeu dans l'entourage — parfois aussi le fait de se trahir soi-même en n'écoutant pas son intuition.",
+        "love": "Manque de transparence, jalousie cachée, infidélité affective ou doute à éclaircir franchement.",
+        "work": "Concurrence déloyale, promesse verbale fragile, collègues peu discrets : mettez tout par écrit.",
+        "finances": "Vérifiez scrupuleusement chaque clause avant de signer ; méfiez-vous des offres trop belles.",
+        "energyWellbeing": "Tension psychologique liée à la méfiance ; protégez votre paix intérieure.",
+        "spirituality": "Invitation à cesser de se mentir à soi-même et à écouter son discernement.",
+        "advice": "Restez discret sur vos projets et vérifiez les faits concrets plutôt que les paroles flatteuses.",
+        "warning": "Ne basculez pas dans la paranoïa : la carte avertit pour vous permettre d'anticiper."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["vérité dévoilée", "piège évité"],
+        "generalEssence": "Un double jeu est démasqué à temps, permettant de se protéger efficacement.",
+        "blockedOrShadowExpression": "Auto-sabotage ou refus de voir un signal d'alerte évident.",
+        "correctiveAdvice": "Poser des limites fermes et claires."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Manœuvre déjouée à temps ; vous sortez indemne de l'épreuve." },
+      { "partnerCardId": "belline_14", "partnerName": "Découverte", "combinedMeaning": "Un secret ou un mensonge éclate au grand jour." },
+      { "partnerCardId": "belline_35", "partnerName": "Ennemis", "combinedMeaning": "Hostilité cachée dans l'entourage exigeant une grande prudence." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_11_albedo.ktx2", "normal": "decks/belline/belline_11_normal.ktx2", "orm": "decks/belline/belline_11_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "belline_12",
+    "deckId": "belline",
+    "number": 12,
+    "displayNumeral": "12",
+    "nameFr": "Départ",
+    "nameOriginal": "Départ",
+    "category": "planet",
+    "groupOrSuit": "Lune",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Lune (☽)",
+      "numerology": "12 — Fin d'un cycle, envol vers l'inconnu",
+      "polarity": "favorable",
+      "timingIndication": "Mouvement rapide, voyage ou transition dans les prochaines semaines"
+    },
+    "visualSymbolism": {
+      "summary": "Des oiseaux migrateurs s'envolent au-dessus d'un paysage ouvert sous la Lune : mobilité, libération, voyage ou changement d'horizon.",
+      "keySymbols": [
+        { "symbol": "Oiseaux en vol", "meaning": "Liberté, déplacement et nouvel élan" },
+        { "symbol": "Horizon dégagé", "meaning": "Perspectives neuves au-delà du cadre habituel" },
+        { "symbol": "Glyphe Lune ☽", "meaning": "Désir d'évasion et appel intuitif d'ailleurs" },
+        { "symbol": "Mouvement ascendant", "meaning": "Laisser derrière soi ce qui est dépassé" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["voyage", "déménagement", "nouveau départ", "évasion", "mobilité", "libération"],
+        "generalEssence": "Départ annonce un mouvement libérateur : voyage, déménagement, changement de poste ou décision de tourner une page pour respirer un air plus libre.",
+        "love": "Voyage à deux, nouvelle étape de vie ou prise de distance nécessaire pour y voir clair.",
+        "work": "Déplacement professionnel, mutation, changement d'entreprise ou nouveau cap de carrière.",
+        "finances": "Dépense liée à un voyage ou réorientation budgétaire vers un nouveau projet.",
+        "energyWellbeing": "Besoin d'air frais et de changement de décor pour relancer le moral.",
+        "spirituality": "Détachement sain des anciennes attaches.",
+        "advice": "Accueillez le mouvement sans regretter le passé : l'horizon vous appelle.",
+        "warning": "Assurez-vous de partir vers un projet choisi et non par simple fuite."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["départ différé", "peur de quitter sa zone de confort"],
+        "generalEssence": "L'envie de bouger est présente mais des attaches pratiques ou émotionnelles retardent le pas.",
+        "blockedOrShadowExpression": "Hésitation à clore un chapitre pourtant achevé.",
+        "correctiveAdvice": "Préparer concrètement les étapes pratiques de la transition."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_15", "partnerName": "Eau", "combinedMeaning": "Voyage lointain, séjour maritime ou déplacement à l'étranger." },
+      { "partnerCardId": "belline_16", "partnerName": "Les Pénates", "combinedMeaning": "Déménagement concret ou changement de lieu de résidence." },
+      { "partnerCardId": "belline_18", "partnerName": "Changement", "combinedMeaning": "Réorientation globale de vie rapide et salvatrice." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_12_albedo.ktx2", "normal": "decks/belline/belline_12_normal.ktx2", "orm": "decks/belline/belline_12_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_13",
+    "deckId": "belline",
+    "number": 13,
+    "displayNumeral": "13",
+    "nameFr": "Inconstance",
+    "nameOriginal": "Inconstance",
+    "category": "planet",
+    "groupOrSuit": "Lune",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Lune (☽)",
+      "numerology": "13 — Fluctuation et instabilité passagère",
+      "polarity": "défi",
+      "timingIndication": "Période mouvante et incertaine ; attendre la stabilisation"
+    },
+    "visualSymbolism": {
+      "summary": "Un ciel traversé de nuages changeants et de vents contraires sous la Lune : doutes, indécision, variations d'humeur et manque d'ancrage.",
+      "keySymbols": [
+        { "symbol": "Nuages mouvants", "meaning": "Confusion passagère et manque de visibilité" },
+        { "symbol": "Girouette / vents", "meaning": "Indécision, promesses fluctuantes" },
+        { "symbol": "Phases lunaires ☽", "meaning": "Émotions en dents de scie" },
+        { "symbol": "Lumière voilée", "meaning": "La clarté reviendra une fois le brouillard dissipé" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["doute", "fluctuation", "indécision", "instabilité", "hésitation", "brouillard"],
+        "generalEssence": "Inconstance reflète un climat mouvant où les décisions, les humeurs ou les engagements manquent encore de solidité. Le moment est peu propice aux choix définitifs dans la précipitation.",
+        "love": "Hésitations affectives, relation en chaud-froid ou besoin de clarifier les attentes mutuelles.",
+        "work": "Changements d'avis de la direction, mission floue ou dispersion dans trop de tâches.",
+        "finances": "Revenus irréguliers ou dépenses impulsives à recadrer.",
+        "energyWellbeing": "Fatigue mentale liée aux ruminations ; besoin d'ancrage corporel.",
+        "spirituality": "Apprendre à rester calme au centre même quand l'extérieur fluctue.",
+        "advice": "Différez les décisions irréversibles de quelques jours et fixez-vous une seule priorité claire.",
+        "warning": "Évitez de compter uniquement sur une personne connue pour changer souvent d'avis."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["retour progressif au calme", "besoin de cadre"],
+        "generalEssence": "Les turbulences commencent à se tasser si vous posez un cadre concret.",
+        "blockedOrShadowExpression": "Procrastination chronique nourrie par le doute.",
+        "correctiveAdvice": "Écrire ses critères objectifs pour trancher sereinement."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "Fin des doutes et retour d'une stabilité rassurante." },
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Sentiments encore hésitants nécessitant patience et dialogue." },
+      { "partnerCardId": "belline_51", "partnerName": "Retard", "combinedMeaning": "Flou prolongé qui ralentit la concrétisation du dossier." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_13_albedo.ktx2", "normal": "decks/belline/belline_13_normal.ktx2", "orm": "decks/belline/belline_13_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "belline_14",
+    "deckId": "belline",
+    "number": 14,
+    "displayNumeral": "14",
+    "nameFr": "Découverte",
+    "nameOriginal": "Découverte",
+    "category": "planet",
+    "groupOrSuit": "Lune",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Lune (☽)",
+      "numerology": "14 — Révélation, exploration et compréhension",
+      "polarity": "favorable",
+      "timingIndication": "Révélation ou information déterminante très proche"
+    },
+    "visualSymbolism": {
+      "summary": "Une longue-vue astronomique braquée sur les astres sous la Lune : observation fine, révélation d'une vérité, recherche fructueuse et prise de conscience.",
+      "keySymbols": [
+        { "symbol": "Longue-vue", "meaning": "Voir loin, discerner ce qui échappait au regard" },
+        { "symbol": "Voûte céleste", "meaning": "Nouvelles connaissances et compréhension profonde" },
+        { "symbol": "Glyphe Lune ☽", "meaning": "Mise en lumière de ce qui était caché" },
+        { "symbol": "Lentille claire", "meaning": "Lucidité analytique et intuition alliées" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["révélation", "vérité", "recherche", "lucidité", "trouvaille", "compréhension"],
+        "generalEssence": "Découverte lève le voile sur un élément capital. Vous obtenez une information clé, percez un mystère, trouvez une idée brillante ou réalisez une prise de conscience libératrice.",
+        "love": "Découverte d'une facette attachante ou mise au jour d'une vérité qui clarifie la relation.",
+        "work": "Trouvaille ingénieuse, étude approfondie payante, veille stratégique réussie.",
+        "finances": "Détection d'une piste intéressante ou d'une anomalie corrigée à temps.",
+        "energyWellbeing": "Meilleure compréhension de ce dont votre corps a besoin.",
+        "spirituality": "Développement de la clairvoyance et exploration intérieure féconde.",
+        "advice": "Creusez le sujet, posez les bonnes questions et observez les détails.",
+        "warning": "Soyez prêt à accueillir la vérité telle qu'elle est, même si elle surprend."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["indice négligé", "vérité incomplète"],
+        "generalEssence": "Toutes les pièces du puzzle ne sont pas encore réunies.",
+        "blockedOrShadowExpression": "Refus de regarder en face une information disponible.",
+        "correctiveAdvice": "Compléter vos recherches avant de conclure."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_20", "partnerName": "Intelligence", "combinedMeaning": "Percée intellectuelle, recherche brillante ou solution géniale." },
+      { "partnerCardId": "belline_11", "partnerName": "Trahison", "combinedMeaning": "Découverte d'un non-dit ou d'une dissimulation permettant d'agir." },
+      { "partnerCardId": "belline_44", "partnerName": "Hasard", "combinedMeaning": "Trouvaille fortuite et heureuse sérendipité." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_14_albedo.ktx2", "normal": "decks/belline/belline_14_normal.ktx2", "orm": "decks/belline/belline_14_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "belline_15",
+    "deckId": "belline",
+    "number": 15,
+    "displayNumeral": "15",
+    "nameFr": "Eau",
+    "nameOriginal": "Eau",
+    "category": "planet",
+    "groupOrSuit": "Lune",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Lune (☽)",
+      "numerology": "15 — Fluidité, sensibilité, horizons lointains",
+      "polarity": "favorable",
+      "timingIndication": "Écoulement progressif et fluide ; voyage au bord de l'eau ou étranger"
+    },
+    "visualSymbolism": {
+      "summary": "Un voilier glissant sur les flots paisibles éclairés par la Lune : les émotions profondes, la fluidité, l'inconscient et les voyages lointains.",
+      "keySymbols": [
+        { "symbol": "Voilier sur mer", "meaning": "Voyage lointain, étranger, commerce international" },
+        { "symbol": "Flots mouvants", "meaning": "Vie émotionnelle, intuition et capacité d'adaptation" },
+        { "symbol": "Reflet lunaire", "meaning": "Rêves prémonitoires et profondeur psychique" },
+        { "symbol": "Horizons ouverts", "meaning": "Ouverture vers l'ailleurs" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["fluidité", "émotions", "intuition", "voyage maritime", "étranger", "adaptation"],
+        "generalEssence": "Eau parle de sensibilité, d'écoute intérieure et d'ouverture au large. Les événements s'écoulent naturellement si vous accompagnez le courant au lieu de lutter contre lui.",
+        "love": "Profondeur sentimentale, tendresse intuitive, voyages romantiques ou amour à distance.",
+        "work": "Activité créative, relation d'aide, échanges avec l'étranger ou flux d'affaires fluide.",
+        "finances": "Circulation d'argent vivante ; veillez à ne pas laisser filer les dépenses.",
+        "energyWellbeing": "Bienfaits de l'eau, hydratation, thermalisme et apaisement émotionnel.",
+        "spirituality": "Très grande réceptivité intuitive et richesse des rêves.",
+        "advice": "Faites preuve de souplesse et laissez les émotions circuler sans rigidité.",
+        "warning": "Évitez de vous laisser submerger par une émotivité excessive."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["stagnation émotionnelle", "hypersensibilité"],
+        "generalEssence": "Émotions retenues ou sensation de naviguer sans boussole.",
+        "blockedOrShadowExpression": "Nostalgie excessive ou confusion sentimentale.",
+        "correctiveAdvice": "Exprimer ce que vous ressentez et fixer un cap clair."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_12", "partnerName": "Départ", "combinedMeaning": "Grand voyage outre-mer ou expatriation." },
+      { "partnerCardId": "belline_23", "partnerName": "Trafic", "combinedMeaning": "Commerce international, import-export ou échanges à distance fructueux." },
+      { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "Sérénité émotionnelle absolue et guérison du cœur." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_15_albedo.ktx2", "normal": "decks/belline/belline_15_normal.ktx2", "orm": "decks/belline/belline_15_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "belline_16",
+    "deckId": "belline",
+    "number": 16,
+    "displayNumeral": "16",
+    "nameFr": "Les Pénates",
+    "nameOriginal": "Les Pénates",
+    "category": "planet",
+    "groupOrSuit": "Lune",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Lune (☽)",
+      "numerology": "16 — Foyer, racines, refuge protecteur",
+      "polarity": "favorable",
+      "timingIndication": "Ancre durable ; affaires immobilières ou domestiques en cours"
+    },
+    "visualSymbolism": {
+      "summary": "Un foyer chaleureux protégé par les dieux domestiques antiques (les Pénates) : la maison, l'immobilier, le cocon familial et la sécurité intérieure.",
+      "keySymbols": [
+        { "symbol": "Demeure accueillante", "meaning": "Logement, achat immobilier, cadre de vie" },
+        { "symbol": "Âtre protégé", "meaning": "Chaleur familiale et sécurité intime" },
+        { "symbol": "Colonnes domestiques", "meaning": "Stabilité des fondations et patrimoine" },
+        { "symbol": "Glyphe Lune ☽", "meaning": "Vie privée, mémoire familiale et racines" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["foyer", "maison", "immobilier", "sécurité", "intimité", "racines"],
+        "generalEssence": "Les Pénates mettent l'accent sur le chez-soi, le patrimoine immobilier et le besoin d'un sanctuaire sûr. Elle annonce une installation harmonieuse, des travaux réussis ou un retour apaisant aux racines.",
+        "love": "Vie commune, emménagement à deux, cocon affectif rassurant.",
+        "work": "Télétravail, activité indépendante à domicile ou secteur de l'immobilier/architecture.",
+        "finances": "Investissement dans la pierre, sécurité patrimoniale et dépenses liées au foyer.",
+        "energyWellbeing": "Besoin de confort domestique et de calme dans son espace personnel.",
+        "spirituality": "Cultiver son sanctuaire intérieur et honorer ses racines.",
+        "advice": "Prenez soin de votre cadre de vie : votre équilibre rayonne depuis votre foyer.",
+        "warning": "Veillez à ne pas vous replier à l'excès dans votre cocon."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["tensions domestiques", "travaux imprévus"],
+        "generalEssence": "Petits tracas matériels à la maison ou besoin de réaménager son espace.",
+        "blockedOrShadowExpression": "Sentiment de ne pas se sentir pleinement chez soi.",
+        "correctiveAdvice": "Désencombrer et clarifier les règles de vie commune."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_18", "partnerName": "Changement", "combinedMeaning": "Déménagement, achat immobilier ou transformation importante du logement." },
+      { "partnerCardId": "belline_28", "partnerName": "Famille", "combinedMeaning": "Foyer uni, chaleureux et solide." },
+      { "partnerCardId": "belline_41", "partnerName": "Héritage", "combinedMeaning": "Bien immobilier familial reçu ou transmis." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_16_albedo.ktx2", "normal": "decks/belline/belline_16_normal.ktx2", "orm": "decks/belline/belline_16_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "belline_17",
+    "deckId": "belline",
+    "number": 17,
+    "displayNumeral": "17",
+    "nameFr": "Maladie",
+    "nameOriginal": "Maladie",
+    "category": "planet",
+    "groupOrSuit": "Lune",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Lune (☽)",
+      "numerology": "17 — Signal de fragilité appelant au soin",
+      "polarity": "difficile",
+      "timingIndication": "Phase de ralentissement passagère demandant repos et soin"
+    },
+    "visualSymbolism": {
+      "summary": "Un serpent enroulé autour d'une coupe ou d'un bâton médical sous la Lune : baisse de régime, dysfonctionnement à soigner ou besoin de guérison.",
+      "keySymbols": [
+        { "symbol": "Serpent d'Esculape", "meaning": "Symptôme mais aussi capacité de soin et de guérison" },
+        { "symbol": "Atmosphère assombrie", "meaning": "Fatigue, usure ou climat malsain" },
+        { "symbol": "Glyphe Lune ☽", "meaning": "Somatisation liée au stress ou aux émotions" },
+        { "symbol": "Coupe médicinale", "meaning": "Nécessité d'un remède adapté et d'écoute" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["fatigue", "dysfonctionnement", "soin requis", "ralentissement", "fragilité", "vigilance"],
+        "generalEssence": "Sur le plan symbolique, Maladie signale avant tout une baisse d'énergie, un surmenage ou un « malaise » dans une situation (relation essoufflée, organisation grippée) qu'il faut soigner plutôt que négliger.",
+        "love": "Relation fatiguée, communication altérée ou blessure ancienne demandant attention et bienveillance.",
+        "work": "Surmenage professionnel, climat pesant ou projet mal équilibré à réajuster.",
+        "finances": "Budget fragilisé exigeant un assainissement méthodique.",
+        "energyWellbeing": "Baisse de tonus et stress : prenez soin de vous, reposez-vous et consultez un professionnel de santé en cas de besoin.",
+        "spirituality": "Écouter les signaux de son corps et purifier ce qui draine votre énergie.",
+        "advice": "Ralentissez immédiatement et traitez la cause profonde du déséquilibre.",
+        "warning": "Cette carte symbolique ne remplace jamais un avis médical ; privilégiez le repos et le suivi adapté."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["guérison amorcée", "rétablissement"],
+        "generalEssence": "Sortie progressive d'une période de fatigue ou d'un dysfonctionnement.",
+        "blockedOrShadowExpression": "Négligence des signaux d'épuisement.",
+        "correctiveAdvice": "Poursuivre la convalescence sans reprendre trop vite."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_09", "partnerName": "Campagne-Santé", "combinedMeaning": "Guérison rapide et retour solide de la vitalité grâce au repos." },
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Épreuve fortement adoucie, rétablissement protégé." },
+      { "partnerCardId": "belline_51", "partnerName": "Retard", "combinedMeaning": "Convalescence ou assainissement qui demande davantage de temps." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_17_albedo.ktx2", "normal": "decks/belline/belline_17_normal.ktx2", "orm": "decks/belline/belline_17_orm.ktx2", "iridescence": 0.2 }
+  }
+]

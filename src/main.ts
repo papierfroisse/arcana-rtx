@@ -1,0 +1,1238 @@
+/**
+ * ARCANA RTX — Narrative Game Entry Point ("La Colombe de Rhosgobel")
+ * Clean video-game story flow guided step-by-step by the Animated 3D White Pigeon Oracle:
+ *   welcome (choose deck) -> choose_spread -> ask_question -> ritual_shuffle ->
+ *   draw_cards (compact banner, >86% open 3D table!) -> reveal_guide (card-by-card explanation!) ->
+ *   synthesis (complete reading, Grimoire & French read-aloud).
+ * All technical settings (Camera, Quality RTX, Journal, Immersion) stay cleanly tucked in the ⚙ Menu!
+ */
+import bellineJson from './data/decks/belline.json';
+import lenormandJson from './data/decks/lenormand.json';
+import marseilleJson from './data/decks/marseille.json';
+import type {
+  DeckId,
+  DrawnCard,
+  OfficialDeckFile,
+  ReadingAnalysisReport,
+  SpreadId,
+} from './data/schema.ts';
+import {
+  createRitualDeal,
+  globalRitualEntropyPool,
+  type DeckDealLedger,
+} from './engine/divination/CryptoShuffler.ts';
+import { getSpreadById, SPREAD_CATALOG } from './engine/divination/SpreadDefinitions.ts';
+import { analyzeReading } from './engine/divination/EsotericAnalyzer.ts';
+import { composeSeerReading } from './engine/SeerNarratorLocal.ts';
+import {
+  getAskQuestionSpeech,
+  getCardRevealSpeech,
+  getChooseSpreadSpeech,
+  getDrawPromptSpeech,
+  getReadyToRevealSpeech,
+  getRitualShuffleSpeech,
+  getWelcomeSpeech,
+  isOracleSpeaking,
+  speakOracleFrench,
+  stopOracleSpeech,
+  type PigeonSpeech,
+  type StoryStep,
+} from './engine/PigeonStoryGuide.ts';
+import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
+import {
+  MysticSceneEngine,
+  type CameraPreset,
+  type QualityPreset,
+} from './renderer/MysticSceneEngine.ts';
+import {
+  deleteJournalReading,
+  listJournalReadings,
+  saveReadingToJournal,
+} from './storage/ReadingJournal.ts';
+
+const AVAILABLE_DECKS: Partial<Record<DeckId, OfficialDeckFile>> = {
+  belline: bellineJson as unknown as OfficialDeckFile,
+  marseille: marseilleJson as unknown as OfficialDeckFile,
+  lenormand: lenormandJson as unknown as OfficialDeckFile,
+};
+
+const DECK_SHORT: Record<DeckId, string> = {
+  belline: 'Belline',
+  marseille: 'Marseille',
+  lenormand: 'Lenormand',
+  rws: 'Rider-Waite',
+  thoth: 'Thoth',
+  oracle_ge: 'Oracle Gé',
+};
+
+const SPREAD_SHORT: Record<SpreadId, string> = {
+  daily_single: 'Jour · 1',
+  three_cards: '3 Lames',
+  french_cross: 'Croix · 5',
+  oracle_ge_six: '6 Lames',
+  horseshoe_pyramid: 'Fer à Cheval · 7',
+  box_of_nine: 'Carré · 9',
+  celtic_cross: 'Croix Celtique · 10',
+  astrological_wheel: 'Roue Astro · 13',
+  grand_tableau: 'Grand Tableau · 36',
+  free_table: 'Table Libre · ∞',
+};
+
+// Core DOM Elements
+const viewportEl = document.getElementById('viewport')!;
+const btnHomePill = document.getElementById('btn-home-pill')!;
+const stepDotsEl = document.getElementById('step-dots')!;
+const sessionChipEl = document.getElementById('session-chip')!;
+const btnAudio = document.getElementById('btn-audio')!;
+const btnSettings = document.getElementById('btn-settings')!;
+const techBadgeEl = document.getElementById('tech-badge')!;
+
+// Pigeon Story Stage Elements
+const cardFloatTagEl = document.getElementById('card-float-tag')!;
+const cardFloatNameEl = document.getElementById('card-float-name')!;
+const cardFloatSubEl = document.getElementById('card-float-sub')!;
+const pigeonStageEl = document.getElementById('pigeon-stage')!;
+const pigeonAvatarEl = document.getElementById('pigeon-avatar')!;
+const pigeonKickerEl = document.getElementById('pigeon-kicker')!;
+const pigeonHeadingEl = document.getElementById('pigeon-heading')!;
+const pigeonMiniTabsEl = document.getElementById('pigeon-mini-tabs')!;
+const pigeonTextEl = document.getElementById('pigeon-text')!;
+const pigeonSubtextEl = document.getElementById('pigeon-subtext')!;
+const pigeonActionsEl = document.getElementById('pigeon-actions')!;
+const btnStepBack = document.getElementById('btn-step-back')!;
+const btnSpeak = document.getElementById('btn-speak')!;
+const btnToggleFold = document.getElementById('btn-toggle-fold')!;
+
+// Macro Inspection Bar
+const macroBarEl = document.getElementById('macro-bar')!;
+const btnMacroSheet = document.getElementById('btn-macro-sheet')!;
+const btnMacroExit = document.getElementById('btn-macro-exit')!;
+
+// Dialogs
+const settingsDialog = document.getElementById('settings-dialog') as HTMLDialogElement;
+const spreadPickerDialog = document.getElementById('spread-picker-dialog') as HTMLDialogElement;
+const spreadGridEl = document.getElementById('spread-grid')!;
+const grimoireDialog = document.getElementById('grimoire-panel') as HTMLDialogElement & {
+  showPopover(): void;
+  hidePopover(): void;
+};
+const grimoireCloseBtn = document.getElementById('grimoire-close')!;
+const grimoireTitleEl = document.getElementById('grimoire-title')!;
+const grimoireTabsEl = document.getElementById('grimoire-tabs')!;
+const grimoireBodyEl = document.getElementById('grimoire-body')!;
+const journalDialog = document.getElementById('journal-dialog') as HTMLDialogElement;
+const journalListEl = document.getElementById('journal-list')!;
+const btnExitImmersion = document.getElementById('btn-exit-immersion')!;
+
+type CardDomainTab = 'essence' | 'love' | 'work' | 'advice' | 'symbols';
+type SynthesisMiniTab = 'climat' | 'liens' | 'conseil';
+type GrimoireSubTab = 'climat' | 'lames' | 'synergies' | 'conseil';
+
+// Game State
+const audio = new MysticAudioEngine();
+let storyStep: StoryStep = 'welcome';
+let activeDeckId: DeckId = 'belline';
+let activeSpreadId: SpreadId = 'french_cross';
+let userQuestion = '';
+let dealLedger: DeckDealLedger | null = null;
+let drawnCards: DrawnCard[] = [];
+let revealedSlots = new Set<number>();
+let latestReport: ReadingAnalysisReport | null = null;
+let lastExplainedSlot: number | null = null;
+let selectedSlotForSheet: number | null = null;
+let activeCardDomainTab: CardDomainTab = 'essence';
+let activeSynthMiniTab: SynthesisMiniTab = 'climat';
+let activeGrimoireMode: 'reading' | 'card' = 'reading';
+let activeGrimoireSubTab: GrimoireSubTab = 'climat';
+let grimoireOpen = false;
+let inMacroMode = false;
+let dialogueFolded = false;
+let currentSpeechText = '';
+
+function getActiveDeck(): OfficialDeckFile {
+  return AVAILABLE_DECKS[activeDeckId] ?? AVAILABLE_DECKS.belline!;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function buildSpreadMiniSvg(spreadId: SpreadId, mini = false): string {
+  const spread = SPREAD_CATALOG[spreadId];
+  const vw = 200;
+  const vh = 78;
+  const cls = mini ? 'spread-diagram-mini' : 'spread-diagram';
+  if (spread.slots.length === 0) {
+    const rects = [
+      [42, 22, -10],
+      [78, 18, 4],
+      [114, 24, -4],
+      [148, 20, 12],
+    ];
+    return `<svg class="${cls}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">${rects
+      .map(
+        ([x, y, rot]) =>
+          `<rect x="${x - 8}" y="${y}" width="16" height="26" rx="2" fill="rgba(228,188,98,0.24)" stroke="#e4bc62" stroke-width="1.3" transform="rotate(${rot} ${x} ${y + 13})"/>`,
+      )
+      .join('')}</svg>`;
+  }
+
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const s of spread.slots) {
+    minX = Math.min(minX, s.position3D[0]);
+    maxX = Math.max(maxX, s.position3D[0]);
+    minZ = Math.min(minZ, s.position3D[2]);
+    maxZ = Math.max(maxZ, s.position3D[2]);
+  }
+  const spanX = Math.max(0.18, maxX - minX);
+  const spanZ = Math.max(0.18, maxZ - minZ);
+  const scale = Math.min((vw - 44) / spanX, (vh - 26) / spanZ);
+  const cw = spread.cardCount >= 36 ? 9 : spread.cardCount >= 10 ? 11 : 16;
+  const ch = spread.cardCount >= 36 ? 13 : spread.cardCount >= 10 ? 17 : 25;
+
+  const shapes = spread.slots
+    .map((s) => {
+      const cx = vw / 2 + (s.position3D[0] - (minX + maxX) / 2) * scale;
+      const cy = vh / 2 + (s.position3D[2] - (minZ + maxZ) / 2) * scale;
+      const deg = Math.round((s.rotationYRad * 180) / Math.PI);
+      const fill = s.isComputedSynthesis ? 'rgba(90,154,255,0.42)' : 'rgba(228,188,98,0.26)';
+      return `<rect x="${(cx - cw / 2).toFixed(1)}" y="${(cy - ch / 2).toFixed(1)}" width="${cw}" height="${ch}" rx="2" fill="${fill}" stroke="#e4bc62" stroke-width="1.2" transform="rotate(${deg} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`;
+    })
+    .join('');
+
+  return `<svg class="${cls}" viewBox="0 0 ${vw} ${vh}" aria-hidden="true">${shapes}</svg>`;
+}
+
+// ================= COMPACT TABBED GRIMOIRE MINI-CARD =================
+function syncGrimoireTabs(): void {
+  const tabs: Array<{ id: GrimoireSubTab; label: string }> =
+    activeGrimoireMode === 'card'
+      ? [
+          { id: 'climat', label: 'Essentiel' },
+          { id: 'lames', label: 'Domaines' },
+          { id: 'synergies', label: 'Symboles' },
+          { id: 'conseil', label: 'Repères' },
+        ]
+      : [
+          { id: 'climat', label: 'Climat' },
+          { id: 'lames', label: 'Lames' },
+          { id: 'synergies', label: 'Liens' },
+          { id: 'conseil', label: 'Conseil' },
+        ];
+
+  grimoireTabsEl.innerHTML = tabs
+    .map(
+      (t) =>
+        `<button type="button" class="tab-btn ${activeGrimoireSubTab === t.id ? 'active' : ''}" data-gtab="${t.id}" role="tab" aria-selected="${activeGrimoireSubTab === t.id}">${t.label}</button>`,
+    )
+    .join('');
+
+  for (const btn of grimoireTabsEl.querySelectorAll<HTMLButtonElement>('[data-gtab]')) {
+    btn.addEventListener('click', () => {
+      activeGrimoireSubTab = btn.dataset.gtab as GrimoireSubTab;
+      syncGrimoireTabs();
+      renderGrimoire();
+    });
+  }
+}
+
+function openGrimoire(mode?: 'reading' | 'card'): void {
+  if (mode) {
+    activeGrimoireMode = mode;
+    activeGrimoireSubTab = 'climat';
+  }
+  syncGrimoireTabs();
+  if (!grimoireOpen) {
+    if (typeof grimoireDialog.showPopover === 'function') {
+      grimoireDialog.showPopover();
+    } else {
+      grimoireDialog.setAttribute('open', '');
+    }
+    grimoireOpen = true;
+  }
+  renderGrimoire();
+}
+
+function closeGrimoire(): void {
+  if (!grimoireOpen) return;
+  if (typeof grimoireDialog.hidePopover === 'function') {
+    grimoireDialog.hidePopover();
+  } else {
+    grimoireDialog.removeAttribute('open');
+  }
+  grimoireOpen = false;
+}
+
+function renderGrimoire(): void {
+  if (activeGrimoireMode === 'card') {
+    const entry = drawnCards.find((d) => d.slotIndex === selectedSlotForSheet);
+    grimoireTitleEl.textContent = entry ? entry.card.nameFr : 'Fiche Carte';
+    if (!entry) {
+      grimoireBodyEl.innerHTML =
+        '<p class="empty-hint">Touchez une lame révélée sur la table pour afficher ses détails.</p>';
+      return;
+    }
+    const c = entry.card;
+    const u = c.meanings.upright;
+    const rev = c.meanings.reversedOrIllDignified;
+    const isBlue = c.id === 'belline_00';
+
+    if (activeGrimoireSubTab === 'climat') {
+      grimoireBodyEl.innerHTML = `
+        <div class="pill-row">
+          <span class="pill ${isBlue ? 'pill-blue' : ''}">${escapeHtml(c.displayNumeral ? `n°${c.displayNumeral}` : 'Talisman')}</span>
+          <span class="pill">${escapeHtml(c.groupOrSuit ?? 'Protection Suprême')}</span>
+          <span class="pill">${escapeHtml(entry.orientation === 'reversed' ? 'Renversée' : 'Droite')}</span>
+        </div>
+        <p>${escapeHtml(u.generalEssence)}</p>
+        ${
+          entry.orientation === 'reversed' && rev.applicableAsReversed
+            ? `<div class="domain-box"><b>Sens Renversé</b>${escapeHtml(rev.generalEssence)}</div>`
+            : `<div class="domain-box"><b>Conseil de l’Oracle</b>${escapeHtml(u.advice)}</div>`
+        }
+      `;
+    } else if (activeGrimoireSubTab === 'lames') {
+      grimoireBodyEl.innerHTML = `
+        <div class="domain-grid">
+          <div class="domain-box"><b>Amour</b>${escapeHtml(u.love)}</div>
+          <div class="domain-box"><b>Travail</b>${escapeHtml(u.work)}</div>
+          <div class="domain-box"><b>Finances</b>${escapeHtml(u.finances)}</div>
+          <div class="domain-box"><b>Vigilance</b>${escapeHtml(u.warning)}</div>
+        </div>
+      `;
+    } else if (activeGrimoireSubTab === 'synergies') {
+      grimoireBodyEl.innerHTML = `
+        <p>${escapeHtml(c.visualSymbolism.summary)}</p>
+        <ul>
+          ${c.visualSymbolism.keySymbols
+            .map((s) => `<li><strong>${escapeHtml(s.symbol)}</strong> : ${escapeHtml(s.meaning)}</li>`)
+            .join('')}
+        </ul>
+      `;
+    } else {
+      grimoireBodyEl.innerHTML = `
+        <div class="domain-grid">
+          <div class="domain-box"><b>Planète / Repère</b>${escapeHtml(c.correspondences.planetOrSign ?? 'Hors planète')}</div>
+          <div class="domain-box"><b>Numérologie</b>${escapeHtml(c.correspondences.numerology)}</div>
+          <div class="domain-box"><b>Temporalité</b>${escapeHtml(c.correspondences.timingIndication)}</div>
+          <div class="domain-box"><b>Spiritualité</b>${escapeHtml(u.spirituality)}</div>
+        </div>
+      `;
+    }
+    return;
+  }
+
+  grimoireTitleEl.textContent = 'Synthèse du Tirage';
+  if (!latestReport || revealedSlots.size === 0) {
+    grimoireBodyEl.innerHTML =
+      '<p class="empty-hint">Dévoilez au moins une carte sur le lin pour consulter la lecture de la Colombe.</p>';
+    return;
+  }
+
+  const narrative = composeSeerReading(latestReport);
+  const bm = latestReport.bellineMetrics;
+  const telemetry = dealLedger?.telemetry;
+  const totalDeckCards = getActiveDeck().cards.length;
+
+  if (activeGrimoireSubTab === 'climat') {
+    grimoireBodyEl.innerHTML = `
+      <div class="pill-row">
+        ${bm?.hasCarteBleue ? '<span class="pill pill-blue">✦ Carte Bleue</span>' : ''}
+        ${bm?.dominantPlanet ? `<span class="pill">${escapeHtml(bm.dominantPlanet)}</span>` : ''}
+        <span class="pill">Climat : ${escapeHtml(latestReport.polaritySummary.overallClimate)}</span>
+      </div>
+      <p>${escapeHtml(narrative.act1Opening).replaceAll('**', '')}</p>
+    `;
+  } else if (activeGrimoireSubTab === 'lames') {
+    grimoireBodyEl.innerHTML = narrative.act2CardInsights
+      .map(
+        (item) => `
+        <button type="button" class="card-summary-btn" data-inspect-slot="${item.slotIndex}">
+          <strong>${escapeHtml(item.heading)}</strong>
+          <span>${escapeHtml(item.body)}</span>
+        </button>
+      `,
+      )
+      .join('');
+    for (const btn of grimoireBodyEl.querySelectorAll<HTMLButtonElement>('[data-inspect-slot]')) {
+      btn.addEventListener('click', () => {
+        const slot = Number(btn.dataset.inspectSlot);
+        sceneEngine.selectCardBySlot(slot);
+        lastExplainedSlot = slot;
+        selectedSlotForSheet = slot;
+        closeGrimoire();
+        setStoryStep('reveal_guide');
+      });
+    }
+  } else if (activeGrimoireSubTab === 'synergies') {
+    grimoireBodyEl.innerHTML = `
+      <ul>
+        ${narrative.act3Synergies.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+      </ul>
+    `;
+  } else {
+    const entropyBanner = telemetry
+      ? `<div class="domain-box" style="margin-top:8px;">
+          <b>Tirage Certifié Sans Remise</b>
+          SHA-256 <code>#${escapeHtml(telemetry.entropyFingerprintHex)}</code> · ${telemetry.gsrPassesApplied} GSR · Reste ${dealLedger?.getRemainingCount() ?? 0}/${totalDeckCards}
+        </div>`
+      : '';
+    grimoireBodyEl.innerHTML = `
+      <p>${escapeHtml(narrative.act4Synthesis)}</p>
+      ${entropyBanner}
+    `;
+  }
+}
+
+// ================= CORE 3D SESSION ENGINE =================
+function syncCameraPills(active: CameraPreset): void {
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-cam]')) {
+    btn.classList.toggle('active', btn.dataset.cam === active);
+  }
+}
+
+function setQualityMode(q: QualityPreset): void {
+  sceneEngine.setQuality(q);
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-quality]')) {
+    btn.classList.toggle('active', btn.dataset.pickQuality === q);
+  }
+}
+
+function prepareFresh3DDeal(spreadId: SpreadId): void {
+  const deck = getActiveDeck();
+  let safeSpreadId = spreadId;
+  if (getSpreadById(spreadId).cardCount > deck.cards.length) {
+    safeSpreadId = deck.meta.deckId === 'lenormand' ? 'grand_tableau' : 'french_cross';
+  }
+
+  activeSpreadId = safeSpreadId;
+  drawnCards = [];
+  revealedSlots.clear();
+  latestReport = null;
+  lastExplainedSlot = null;
+  selectedSlotForSheet = null;
+  closeGrimoire();
+
+  globalRitualEntropyPool.feedTextEntropy(userQuestion.trim());
+  const spread = getSpreadById(safeSpreadId);
+
+  dealLedger = createRitualDeal(deck.cards, deck.meta, {
+    allowReversed: deck.meta.supportsReversed,
+    reversedProbability: 0.22,
+  });
+
+  sceneEngine.configureDeckVisuals(deck.meta);
+  sceneEngine.loadPreparedDeck(dealLedger, spread);
+  sceneEngine.setCameraPreset(spread.recommendedCamera);
+  syncCameraPills(spread.recommendedCamera);
+  renderGrimoire();
+}
+
+async function recomputeReadingReport(saveIfComplete: boolean): Promise<void> {
+  const revealedDrawn = drawnCards
+    .filter((d) => revealedSlots.has(d.slotIndex))
+    .sort((a, b) => a.slotIndex - b.slotIndex);
+
+  if (revealedDrawn.length === 0) {
+    latestReport = null;
+    renderGrimoire();
+    return;
+  }
+
+  latestReport = analyzeReading({
+    readingId: `${activeDeckId}_${Date.now()}`,
+    deckId: activeDeckId,
+    spreadId: activeSpreadId,
+    question: userQuestion.trim(),
+    drawnCards: revealedDrawn,
+  });
+
+  sceneEngine.showGrandTableauRelations3D(latestReport.lenormandMetrics?.grandTableau);
+  renderGrimoire();
+
+  const spread = getSpreadById(activeSpreadId);
+  if (saveIfComplete && spread.cardCount > 0 && revealedDrawn.length === spread.cardCount) {
+    await saveReadingToJournal(latestReport);
+  }
+}
+
+const sceneEngine = new MysticSceneEngine(viewportEl, audio, {
+  onCardDrawn: (slotIndex, prepared) => {
+    const spread = getSpreadById(activeSpreadId);
+    const slot = spread.slots[slotIndex];
+    drawnCards.push({
+      slotIndex,
+      slotLabel: slot ? slot.labelFr : `Carte ${slotIndex + 1}`,
+      card: prepared.card,
+      orientation: prepared.orientation,
+    });
+
+    // Advance seamlessly from draw_cards -> reveal_guide as soon as all spread slots are filled!
+    if (spread.cardCount > 0 && drawnCards.length >= spread.cardCount) {
+      setStoryStep('reveal_guide');
+    } else if (storyStep !== 'draw_cards') {
+      setStoryStep('draw_cards');
+    } else {
+      renderStoryStage();
+    }
+  },
+  onCardRevealed: (slotIndex) => {
+    revealedSlots.add(slotIndex);
+    lastExplainedSlot = slotIndex;
+    selectedSlotForSheet = slotIndex;
+    activeCardDomainTab = 'essence';
+    dialogueFolded = false;
+    sceneEngine.selectCardBySlot(slotIndex);
+    void recomputeReadingReport(true).then(() => {
+      if (storyStep !== 'synthesis') {
+        storyStep = 'reveal_guide';
+        sceneEngine.setStoryCameraMode('reveal');
+      }
+      renderStoryStage();
+    });
+  },
+  onCardSelected: (slotIndex) => {
+    lastExplainedSlot = slotIndex;
+    selectedSlotForSheet = slotIndex;
+    activeCardDomainTab = 'essence';
+    dialogueFolded = false;
+    if (storyStep === 'synthesis' || storyStep === 'reveal_guide') {
+      storyStep = 'reveal_guide';
+      sceneEngine.setStoryCameraMode('reveal');
+      renderStoryStage();
+    }
+  },
+  onCardInspected: (slotIndex) => {
+    selectedSlotForSheet = slotIndex;
+    lastExplainedSlot = slotIndex;
+    inMacroMode = true;
+    cardFloatTagEl.hidden = true;
+    pigeonStageEl.hidden = true;
+    macroBarEl.hidden = false;
+    closeGrimoire(); // Keep 360° Macro view 100% open & unobstructed — open Fiche only on demand!
+  },
+  onFloatingTagUpdate: (tag) => {
+    if (!tag || inMacroMode || document.body.classList.contains('immersion')) {
+      cardFloatTagEl.hidden = true;
+      return;
+    }
+    const padX = 86;
+    const clampedX = Math.max(padX, Math.min(window.innerWidth - padX, tag.x));
+    const clampedY = Math.max(76, Math.min(window.innerHeight - 190, tag.y));
+    cardFloatNameEl.textContent = tag.label;
+    cardFloatSubEl.textContent = tag.sublabel;
+    cardFloatTagEl.classList.toggle('is-blue', tag.isBlue);
+    cardFloatTagEl.style.left = `${clampedX}px`;
+    cardFloatTagEl.style.top = `${clampedY}px`;
+    cardFloatTagEl.hidden = false;
+  },
+  onFpsUpdate: (fps, backendLabel) => {
+    techBadgeEl.textContent = `${backendLabel} · ${fps} FPS`;
+  },
+});
+
+// ================= INTERACTIVE 7-STEP WHITE PIGEON STORY MACHINE =================
+const STEP_PROGRESS_INDEX: Record<StoryStep, number> = {
+  welcome: 0,
+  choose_spread: 1,
+  ask_question: 2,
+  ritual_shuffle: 2,
+  draw_cards: 3,
+  reveal_guide: 4,
+  synthesis: 4,
+};
+
+function setStoryStep(next: StoryStep): void {
+  stopOracleSpeech();
+  pigeonAvatarEl.classList.remove('speaking');
+  btnSpeak.classList.remove('active');
+  storyStep = next;
+  dialogueFolded = false;
+  inMacroMode = false;
+  macroBarEl.hidden = true;
+  pigeonStageEl.hidden = false;
+  sceneEngine.setStoryCameraMode(
+    next === 'reveal_guide' || next === 'synthesis'
+      ? 'reveal'
+      : next === 'draw_cards'
+        ? 'draw'
+        : 'intro',
+  );
+  renderStoryStage();
+}
+
+function applySpeechCard(speech: PigeonSpeech): void {
+  pigeonHeadingEl.textContent = speech.title;
+  pigeonTextEl.textContent = speech.text;
+  if (speech.subtext) {
+    pigeonSubtextEl.textContent = speech.subtext;
+    pigeonSubtextEl.hidden = false;
+  } else {
+    pigeonSubtextEl.hidden = true;
+  }
+  currentSpeechText = speech.subtext ? `${speech.text} ${speech.subtext}` : speech.text;
+}
+
+function updateTopbarProgress(): void {
+  const activeIdx = STEP_PROGRESS_INDEX[storyStep];
+  const dots = stepDotsEl.querySelectorAll<HTMLElement>('.dot');
+  dots.forEach((d, idx) => {
+    d.classList.toggle('done', idx < activeIdx);
+    d.classList.toggle('active', idx === activeIdx);
+  });
+
+  if (storyStep === 'welcome') {
+    sessionChipEl.hidden = true;
+  } else if (storyStep === 'choose_spread') {
+    sessionChipEl.textContent = DECK_SHORT[activeDeckId];
+    sessionChipEl.hidden = false;
+  } else {
+    sessionChipEl.textContent = `${DECK_SHORT[activeDeckId]} · ${SPREAD_SHORT[activeSpreadId]}`;
+    sessionChipEl.hidden = false;
+  }
+}
+
+function renderStoryStage(): void {
+  updateTopbarProgress();
+  const isRevealOrSynth = storyStep === 'reveal_guide' || storyStep === 'synthesis';
+  pigeonStageEl.classList.toggle('compact', storyStep === 'draw_cards');
+  pigeonStageEl.classList.toggle('reveal-dock', isRevealOrSynth);
+  pigeonStageEl.classList.toggle('folded', isRevealOrSynth && dialogueFolded);
+  btnStepBack.hidden = storyStep === 'welcome' || storyStep === 'draw_cards';
+  btnToggleFold.hidden = !isRevealOrSynth;
+  btnToggleFold.textContent = dialogueFolded ? '⌃' : '⌄';
+  pigeonKickerEl.textContent = 'LA COLOMBE DE RHOSGOBEL';
+  pigeonMiniTabsEl.hidden = true;
+  pigeonMiniTabsEl.innerHTML = '';
+  pigeonActionsEl.innerHTML = '';
+
+  const deck = getActiveDeck();
+  const spread = getSpreadById(activeSpreadId);
+
+  // STEP 0: WELCOME & CHOOSE DECK
+  if (storyStep === 'welcome') {
+    applySpeechCard(getWelcomeSpeech());
+    pigeonActionsEl.innerHTML = `
+      <div class="story-grid-3">
+        <button type="button" class="story-choice featured" data-story-deck="belline">
+          <strong>L’Oracle de Belline</strong>
+          <span>53 lames planétaires &amp; La Carte Bleue — réponses précises.</span>
+        </button>
+        <button type="button" class="story-choice" data-story-deck="marseille">
+          <strong>Tarot de Marseille</strong>
+          <span>22 Arcanes Majeurs — grande profondeur &amp; synthèse.</span>
+        </button>
+        <button type="button" class="story-choice" data-story-deck="lenormand">
+          <strong>Petit Lenormand</strong>
+          <span>36 lames concrètes — combinaisons directes du quotidien.</span>
+        </button>
+      </div>
+    `;
+    for (const btn of pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-story-deck]')) {
+      btn.addEventListener('click', () => {
+        activeDeckId = btn.dataset.storyDeck as DeckId;
+        const defaultSp: SpreadId = activeDeckId === 'lenormand' ? 'three_cards' : 'french_cross';
+        prepareFresh3DDeal(defaultSp);
+        sceneEngine.triggerPigeonGreeting();
+        setStoryStep('choose_spread');
+      });
+    }
+    return;
+  }
+
+  // STEP 1: CHOOSE SPREAD (4 friendly direct cards + access to all 10 spreads!)
+  if (storyStep === 'choose_spread') {
+    applySpeechCard(getChooseSpreadSpeech(deck.meta.nameFr));
+    const quickSpreads: Array<{ id: SpreadId; label: string; desc: string; featured?: boolean }> =
+      activeDeckId === 'lenormand'
+        ? [
+            { id: 'daily_single', label: '1 Lame · Conseil du Jour', desc: 'Un éclairage immédiat et direct.' },
+            { id: 'three_cards', label: '3 Lames · Phrase directe', desc: 'Passé, Présent & Futur proche.', featured: true },
+            { id: 'box_of_nine', label: '9 Lames · Carré 3×3', desc: 'Portrait complet autour du cœur.' },
+          ]
+        : [
+            { id: 'daily_single', label: '1 Lame · Conseil du Jour', desc: 'L’énergie clé de ta journée.' },
+            { id: 'three_cards', label: '3 Lames · Passé / Futur', desc: 'Évolution rapide et limpide.' },
+            { id: 'french_cross', label: '5 Lames · Tirage en Croix', desc: 'Le grand classique complet.', featured: true },
+          ];
+
+    pigeonActionsEl.innerHTML = `
+      <div class="story-grid-2">
+        ${quickSpreads
+          .map(
+            (qs) => `
+          <button type="button" class="story-choice ${qs.featured ? 'featured' : ''}" data-story-spread="${qs.id}">
+            <div class="story-choice-row">
+              <strong>${escapeHtml(qs.label)}</strong>
+              ${buildSpreadMiniSvg(qs.id, true)}
+            </div>
+            <span>${escapeHtml(qs.desc)}</span>
+          </button>
+        `,
+          )
+          .join('')}
+        <button type="button" class="story-choice" id="btn-story-all-spreads">
+          <div class="story-choice-row">
+            <strong>❖ Tous les tirages (10)</strong>
+          </div>
+          <span>Croix Celtique, Roue Astrologique, Grand Tableau 36, Table Libre…</span>
+        </button>
+      </div>
+    `;
+
+    for (const btn of pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-story-spread]')) {
+      btn.addEventListener('click', () => {
+        prepareFresh3DDeal(btn.dataset.storySpread as SpreadId);
+        setStoryStep('ask_question');
+      });
+    }
+    document.getElementById('btn-story-all-spreads')?.addEventListener('click', () => {
+      openSpreadPicker();
+    });
+    return;
+  }
+
+  // STEP 2: ASK QUESTION / INTENTION
+  if (storyStep === 'ask_question') {
+    applySpeechCard(getAskQuestionSpeech(deck.meta.nameFr, spread.nameFr));
+    pigeonActionsEl.innerHTML = `
+      <input id="story-question-input" class="story-input" type="text" maxlength="180"
+        value="${escapeHtml(userQuestion)}"
+        placeholder="Écris ta question (ex. Comment va évoluer mon projet ?)" />
+      <div class="chip-row">
+        <button type="button" class="quick-chip" data-q="Quelle énergie éclaire ma vie sentimentale ?">♡ Amour</button>
+        <button type="button" class="quick-chip" data-q="Comment vont évoluer mon travail et mes projets ?">✦ Travail &amp; Projets</button>
+        <button type="button" class="quick-chip" data-q="Quel conseil précieux dois-je entendre aujourd’hui ?">🌿 Conseil du moment</button>
+      </div>
+      <div class="btn-row spread-out">
+        <button type="button" class="btn-game btn-ghost" id="btn-skip-q">Passer (silence)</button>
+        <button type="button" class="btn-game btn-gold" id="btn-submit-q">✦ Battre les cartes →</button>
+      </div>
+    `;
+
+    const qInput = document.getElementById('story-question-input') as HTMLInputElement;
+    qInput.addEventListener('input', () => {
+      userQuestion = qInput.value;
+    });
+    qInput.addEventListener('keydown', (e) => {
+      globalRitualEntropyPool.feedHumanEvent(qInput.value.length, e.key.charCodeAt(0) || 0, e.keyCode);
+      if (e.key === 'Enter') {
+        goToRitualShuffle();
+      }
+    });
+
+    for (const chip of pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-q]')) {
+      chip.addEventListener('click', () => {
+        userQuestion = chip.dataset.q ?? '';
+        qInput.value = userQuestion;
+        qInput.focus();
+      });
+    }
+
+    const goToRitualShuffle = () => {
+      prepareFresh3DDeal(activeSpreadId);
+      sceneEngine.playShuffleAnimation();
+      setStoryStep('ritual_shuffle');
+    };
+
+    document.getElementById('btn-submit-q')?.addEventListener('click', goToRitualShuffle);
+    document.getElementById('btn-skip-q')?.addEventListener('click', () => {
+      userQuestion = '';
+      goToRitualShuffle();
+    });
+    return;
+  }
+
+  // STEP 3: RITUAL SHUFFLE & CUT
+  if (storyStep === 'ritual_shuffle') {
+    applySpeechCard(getRitualShuffleSpeech(userQuestion));
+    pigeonActionsEl.innerHTML = `
+      <div class="btn-row spread-out">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn-game" id="btn-ritual-shuffle">⟳ Mélanger</button>
+          <button type="button" class="btn-game" id="btn-ritual-cut">✂ Couper</button>
+        </div>
+        <button type="button" class="btn-game btn-gold" id="btn-start-picking">✦ Choisir mes cartes →</button>
+      </div>
+    `;
+
+    document.getElementById('btn-ritual-shuffle')?.addEventListener('click', (e) => {
+      globalRitualEntropyPool.feedHumanEvent(e.clientX, e.clientY, 101);
+      prepareFresh3DDeal(activeSpreadId);
+      sceneEngine.playShuffleAnimation();
+    });
+    document.getElementById('btn-ritual-cut')?.addEventListener('click', (e) => {
+      if (!dealLedger || dealLedger.getRemainingCount() <= 1) return;
+      globalRitualEntropyPool.feedHumanEvent(e.clientX, e.clientY, 202);
+      dealLedger.cutRemainingShoe(globalRitualEntropyPool);
+      sceneEngine.syncRemainingOrderFromLedger();
+      sceneEngine.playCutAnimation();
+    });
+    document.getElementById('btn-start-picking')?.addEventListener('click', () => {
+      setStoryStep('draw_cards');
+    });
+    return;
+  }
+
+  // STEP 4: COMPACT INTERACTIVE DRAW BANNER (>86% open 3D table for picking cards!)
+  if (storyStep === 'draw_cards') {
+    const remainingDeck = dealLedger?.getRemainingCount() ?? 0;
+    const speech = getDrawPromptSpeech(drawnCards.length, spread.cardCount, remainingDeck);
+    applySpeechCard(speech);
+
+    const isFree = spread.cardCount === 0;
+    pigeonActionsEl.innerHTML = isFree
+      ? `
+        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-one">🕊 +1 Lame</button>
+        ${drawnCards.length > 0 ? '<button type="button" class="btn-game" id="btn-free-to-reveal">Révéler →</button>' : ''}
+      `
+      : `
+        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-all">🕊 Laisser la Colombe tirer</button>
+      `;
+
+    document.getElementById('btn-pigeon-pick-one')?.addEventListener('click', () => {
+      sceneEngine.drawCardIntoNextSlot();
+    });
+    document.getElementById('btn-free-to-reveal')?.addEventListener('click', () => {
+      setStoryStep('reveal_guide');
+    });
+    document.getElementById('btn-pigeon-pick-all')?.addEventListener('click', () => {
+      const remaining = Math.max(0, spread.cardCount - drawnCards.length);
+      const stepMs = remaining > 13 ? 45 : remaining > 7 ? 110 : 210;
+      for (let i = 0; i < remaining; i++) {
+        setTimeout(() => sceneEngine.drawCardIntoNextSlot(), i * stepMs);
+      }
+    });
+    return;
+  }
+
+  // STEP 5: GUIDED CARD-BY-CARD REVEAL & EXPLANATION BY THE WHITE PIGEON ORACLE!
+  if (storyStep === 'reveal_guide') {
+    const totalToReveal = spread.cardCount > 0 ? spread.cardCount : drawnCards.length;
+    const unrevealedCount = Math.max(0, drawnCards.length - revealedSlots.size);
+
+    if (revealedSlots.size === 0 || lastExplainedSlot === null) {
+      applySpeechCard(getReadyToRevealSpeech(totalToReveal));
+      pigeonActionsEl.innerHTML = `
+        <div class="btn-row spread-out">
+          <button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout révéler</button>
+          <button type="button" class="btn-game btn-gold" id="btn-reveal-next">🕊 Retourner la 1re lame →</button>
+        </div>
+      `;
+    } else {
+      const explained = drawnCards.find((d) => d.slotIndex === lastExplainedSlot) ?? drawnCards[0];
+      const baseSpeech = getCardRevealSpeech(explained, revealedSlots.size, totalToReveal);
+      const cardObj = explained.card;
+      const u = cardObj.meanings.upright;
+      const rev = cardObj.meanings.reversedOrIllDignified;
+      const isRev = explained.orientation === 'reversed' && rev.applicableAsReversed;
+
+      // Render instant micro-tabs inside the ultra-slim bar so ALL card info fits in ~155px without ever filling the screen!
+      const domainTabs: Array<{ id: CardDomainTab; label: string }> = [
+        { id: 'essence', label: '✦ Essentiel' },
+        { id: 'love', label: '♡ Amour' },
+        { id: 'work', label: '⚒ Travail' },
+        { id: 'advice', label: '🌿 Conseil' },
+        { id: 'symbols', label: '🔮 Symboles' },
+      ];
+      pigeonMiniTabsEl.hidden = false;
+      pigeonMiniTabsEl.innerHTML = domainTabs
+        .map(
+          (t) =>
+            `<button type="button" class="mini-domain-tab ${activeCardDomainTab === t.id ? 'active' : ''}" data-card-tab="${t.id}" role="tab" aria-selected="${activeCardDomainTab === t.id}">${t.label}</button>`,
+        )
+        .join('');
+      for (const tabBtn of pigeonMiniTabsEl.querySelectorAll<HTMLButtonElement>('[data-card-tab]')) {
+        tabBtn.addEventListener('click', () => {
+          activeCardDomainTab = tabBtn.dataset.cardTab as CardDomainTab;
+          renderStoryStage();
+        });
+      }
+
+      let tabBody = baseSpeech.text;
+      if (activeCardDomainTab === 'love') {
+        tabBody = u.love;
+      } else if (activeCardDomainTab === 'work') {
+        tabBody = `${u.work} ${u.finances}`;
+      } else if (activeCardDomainTab === 'advice') {
+        tabBody = `${isRev ? rev.correctiveAdvice : u.advice} Vigilance : ${u.warning}`;
+      } else if (activeCardDomainTab === 'symbols') {
+        const syms = cardObj.visualSymbolism.keySymbols
+          .slice(0, 3)
+          .map((s) => `${s.symbol} (${s.meaning})`)
+          .join(' · ');
+        tabBody = `${syms || cardObj.visualSymbolism.summary} · Timing : ${cardObj.correspondences.timingIndication}`;
+      }
+
+      applySpeechCard({
+        mood: baseSpeech.mood,
+        title: baseSpeech.title,
+        text: tabBody,
+      });
+
+      const revealedOrdered = drawnCards
+        .filter((d) => revealedSlots.has(d.slotIndex))
+        .sort((a, b) => a.slotIndex - b.slotIndex);
+      const curPos = revealedOrdered.findIndex((d) => d.slotIndex === explained.slotIndex);
+
+      const nextBtnHtml =
+        unrevealedCount > 0
+          ? `<button type="button" class="btn-game btn-gold" id="btn-reveal-next">🕊 Suivante (${revealedSlots.size + 1}/${totalToReveal}) →</button>`
+          : `<button type="button" class="btn-game btn-gold" id="btn-go-synthesis">✦ Synthèse →</button>`;
+
+      pigeonActionsEl.innerHTML = `
+        <div class="reveal-actions-row">
+          <div class="reveal-actions-right">
+            ${revealedOrdered.length > 1 ? '<button type="button" class="btn-game" id="btn-prev-card" title="Lame précédente">‹</button>' : ''}
+            <button type="button" class="btn-game" id="btn-macro-current">🔍 360°</button>
+            ${revealedOrdered.length > 1 && curPos < revealedOrdered.length - 1 ? '<button type="button" class="btn-game" id="btn-next-revealed" title="Lame révélée suivante">›</button>' : ''}
+          </div>
+          <div class="reveal-actions-right">
+            ${unrevealedCount > 1 ? '<button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout</button>' : ''}
+            ${nextBtnHtml}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-prev-card')?.addEventListener('click', () => {
+        if (revealedOrdered.length <= 1) return;
+        const prev = revealedOrdered[(curPos - 1 + revealedOrdered.length) % revealedOrdered.length];
+        lastExplainedSlot = prev.slotIndex;
+        selectedSlotForSheet = prev.slotIndex;
+        sceneEngine.selectCardBySlot(prev.slotIndex);
+        renderStoryStage();
+      });
+      document.getElementById('btn-next-revealed')?.addEventListener('click', () => {
+        if (revealedOrdered.length <= 1) return;
+        const next = revealedOrdered[(curPos + 1) % revealedOrdered.length];
+        lastExplainedSlot = next.slotIndex;
+        selectedSlotForSheet = next.slotIndex;
+        sceneEngine.selectCardBySlot(next.slotIndex);
+        renderStoryStage();
+      });
+    }
+
+    document.getElementById('btn-reveal-next')?.addEventListener('click', () => {
+      sceneEngine.revealNextPlacedCard();
+    });
+    document.getElementById('btn-reveal-all-fast')?.addEventListener('click', () => {
+      sceneEngine.revealAllPlaced();
+    });
+    document.getElementById('btn-macro-current')?.addEventListener('click', () => {
+      if (lastExplainedSlot !== null) sceneEngine.inspectCardBySlot(lastExplainedSlot);
+    });
+    document.getElementById('btn-go-synthesis')?.addEventListener('click', () => {
+      sceneEngine.triggerPigeonGreeting();
+      setStoryStep('synthesis');
+    });
+    return;
+  }
+
+  // STEP 6: FINAL SYNTHESIS & CLOSING (Ultra-Slim Tabbed Bar — NEVER fills the screen!)
+  if (storyStep === 'synthesis' && latestReport) {
+    const n = composeSeerReading(latestReport);
+    const synthTabs: Array<{ id: SynthesisMiniTab; label: string }> = [
+      { id: 'climat', label: '✦ Climat' },
+      { id: 'liens', label: '❖ Liens' },
+      { id: 'conseil', label: '🌿 Conseil' },
+    ];
+    pigeonMiniTabsEl.hidden = false;
+    pigeonMiniTabsEl.innerHTML = synthTabs
+      .map(
+        (t) =>
+          `<button type="button" class="mini-domain-tab ${activeSynthMiniTab === t.id ? 'active' : ''}" data-synth-tab="${t.id}" role="tab" aria-selected="${activeSynthMiniTab === t.id}">${t.label}</button>`,
+      )
+      .join('');
+    for (const tabBtn of pigeonMiniTabsEl.querySelectorAll<HTMLButtonElement>('[data-synth-tab]')) {
+      tabBtn.addEventListener('click', () => {
+        activeSynthMiniTab = tabBtn.dataset.synthTab as SynthesisMiniTab;
+        renderStoryStage();
+      });
+    }
+
+    const synthText =
+      activeSynthMiniTab === 'liens'
+        ? n.act3Synergies.join(' · ')
+        : activeSynthMiniTab === 'conseil'
+          ? n.act4Synthesis
+          : n.act1Opening.replaceAll('**', '');
+
+    applySpeechCard({
+      mood: 'joyful',
+      title: 'Synthèse de la Colombe',
+      text: synthText,
+    });
+    pigeonActionsEl.innerHTML = `
+      <div class="reveal-actions-row">
+        <button type="button" class="btn-game" id="btn-open-full-grimoire">📖 Grimoire</button>
+        <button type="button" class="btn-game btn-gold" id="btn-new-consultation">✦ Nouveau tirage</button>
+      </div>
+    `;
+    document.getElementById('btn-open-full-grimoire')?.addEventListener('click', () => {
+      openGrimoire('reading');
+    });
+    document.getElementById('btn-new-consultation')?.addEventListener('click', () => {
+      userQuestion = '';
+      prepareFresh3DDeal('french_cross');
+      setStoryStep('welcome');
+    });
+  }
+}
+
+// ================= MODALS: SPREAD CATALOGUE & JOURNAL =================
+function syncDeckPillsInModal(): void {
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-deck]')) {
+    btn.classList.toggle('active', btn.dataset.pickDeck === activeDeckId);
+  }
+}
+
+function renderSpreadPicker(): void {
+  syncDeckPillsInModal();
+  const deckSize = getActiveDeck().cards.length;
+  const orderedIds: SpreadId[] = [
+    'daily_single',
+    'three_cards',
+    'french_cross',
+    'oracle_ge_six',
+    'horseshoe_pyramid',
+    'box_of_nine',
+    'celtic_cross',
+    'astrological_wheel',
+    'grand_tableau',
+    'free_table',
+  ];
+
+  spreadGridEl.innerHTML = orderedIds
+    .filter((id) => SPREAD_CATALOG[id].cardCount <= deckSize)
+    .map((id) => {
+      const s = SPREAD_CATALOG[id];
+      const countText = s.cardCount === 0 ? 'Libre' : `${s.cardCount} carte${s.cardCount > 1 ? 's' : ''}`;
+      return `
+        <button type="button" class="spread-card ${id === activeSpreadId ? 'active' : ''}" data-pick-spread="${id}">
+          ${buildSpreadMiniSvg(id)}
+          <div class="spread-card-top">
+            <h2 class="spread-card-title">${escapeHtml(s.nameFr)}</h2>
+            <span class="pill">${escapeHtml(countText)}</span>
+          </div>
+          <p class="spread-card-desc">${escapeHtml(s.descriptionFr)}</p>
+        </button>
+      `;
+    })
+    .join('');
+
+  for (const btn of spreadGridEl.querySelectorAll<HTMLButtonElement>('[data-pick-spread]')) {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.pickSpread as SpreadId;
+      spreadPickerDialog.close();
+      prepareFresh3DDeal(chosen);
+      setStoryStep('ask_question');
+    });
+  }
+}
+
+function openSpreadPicker(): void {
+  renderSpreadPicker();
+  spreadPickerDialog.showModal();
+}
+
+async function renderJournalModal(): Promise<void> {
+  const items = await listJournalReadings();
+  if (items.length === 0) {
+    journalListEl.innerHTML = '<p class="empty-hint">Aucune consultation sauvegardée pour le moment.</p>';
+    return;
+  }
+  journalListEl.innerHTML = items
+    .map((r) => {
+      const dateStr = new Date(r.timestampIso).toLocaleString('fr-FR');
+      const cardsLine = r.drawnCards
+        .map((d) => `${d.card.displayNumeral ? `${d.card.displayNumeral} ` : ''}${d.card.nameFr}`)
+        .join(' · ');
+      return `
+        <article class="journal-item">
+          <div class="journal-item-head">
+            <strong>${escapeHtml(r.question || 'Consultation silencieuse')}</strong>
+            <button type="button" class="btn-game" data-del-reading="${escapeHtml(r.readingId)}">Supprimer</button>
+          </div>
+          <div class="journal-meta">${escapeHtml(dateStr)} · ${escapeHtml(getSpreadById(r.spreadId).nameFr)} · Climat ${escapeHtml(r.polaritySummary.overallClimate)}</div>
+          <p style="margin:6px 0 0;font-size:0.82rem;">${escapeHtml(cardsLine)}</p>
+        </article>
+      `;
+    })
+    .join('');
+
+  for (const btn of journalListEl.querySelectorAll<HTMLButtonElement>('[data-del-reading]')) {
+    btn.addEventListener('click', async () => {
+      await deleteJournalReading(btn.dataset.delReading!);
+      await renderJournalModal();
+    });
+  }
+}
+
+function toggleImmersion(force?: boolean): void {
+  const on = force ?? !document.body.classList.contains('immersion');
+  document.body.classList.toggle('immersion', on);
+  btnExitImmersion.hidden = !on;
+  if (on) closeGrimoire();
+}
+
+// ================= WIRE MINIMAL TOPBAR, OPTIONS MENU & ACCESSIBILITY =================
+btnHomePill.addEventListener('click', () => {
+  if (storyStep === 'welcome') return;
+  if (drawnCards.length === 0) {
+    setStoryStep('welcome');
+  } else {
+    settingsDialog.showModal();
+  }
+});
+
+btnAudio.addEventListener('click', () => {
+  const next = !audio.isEnabled();
+  audio.setEnabled(next);
+  btnAudio.setAttribute('aria-pressed', String(next));
+  btnAudio.textContent = next ? '🔊' : '🔇';
+  if (!next) stopOracleSpeech();
+});
+
+btnSettings.addEventListener('click', () => {
+  settingsDialog.showModal();
+});
+
+btnStepBack.addEventListener('click', () => {
+  if (storyStep === 'choose_spread') setStoryStep('welcome');
+  else if (storyStep === 'ask_question') setStoryStep('choose_spread');
+  else if (storyStep === 'ritual_shuffle') setStoryStep('ask_question');
+  else if (storyStep === 'reveal_guide') setStoryStep('welcome');
+  else if (storyStep === 'synthesis') setStoryStep('reveal_guide');
+});
+
+btnSpeak.addEventListener('click', () => {
+  if (isOracleSpeaking()) {
+    stopOracleSpeech();
+    pigeonAvatarEl.classList.remove('speaking');
+    btnSpeak.classList.remove('active');
+    return;
+  }
+  if (!currentSpeechText) return;
+  pigeonAvatarEl.classList.add('speaking');
+  btnSpeak.classList.add('active');
+  speakOracleFrench(currentSpeechText, () => {
+    pigeonAvatarEl.classList.remove('speaking');
+    btnSpeak.classList.remove('active');
+  });
+});
+
+btnToggleFold.addEventListener('click', () => {
+  dialogueFolded = !dialogueFolded;
+  renderStoryStage();
+});
+
+// Macro Bar Controls
+btnMacroSheet.addEventListener('click', () => openGrimoire('card'));
+btnMacroExit.addEventListener('click', () => {
+  sceneEngine.exitMacroInspection();
+  inMacroMode = false;
+  macroBarEl.hidden = true;
+  pigeonStageEl.hidden = false;
+  closeGrimoire();
+});
+
+// Options Dialog Controls
+for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-cam]')) {
+  btn.addEventListener('click', () => {
+    const cam = btn.dataset.cam as CameraPreset;
+    sceneEngine.setCameraPreset(cam);
+    syncCameraPills(cam);
+  });
+}
+
+for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-quality]')) {
+  btn.addEventListener('click', () => {
+    setQualityMode(btn.dataset.pickQuality as QualityPreset);
+  });
+}
+
+for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-deck]')) {
+  btn.addEventListener('click', () => {
+    const nextDeck = btn.dataset.pickDeck as DeckId;
+    if (nextDeck !== activeDeckId) {
+      activeDeckId = nextDeck;
+      const defaultSpread: SpreadId = activeDeckId === 'lenormand' ? 'box_of_nine' : 'french_cross';
+      prepareFresh3DDeal(defaultSpread);
+    }
+    renderSpreadPicker();
+  });
+}
+
+document.getElementById('btn-open-grimoire-menu')?.addEventListener('click', () => {
+  settingsDialog.close();
+  openGrimoire('reading');
+});
+
+document.getElementById('btn-open-journal-menu')?.addEventListener('click', async () => {
+  settingsDialog.close();
+  await renderJournalModal();
+  journalDialog.showModal();
+});
+
+document.getElementById('btn-open-spreads-menu')?.addEventListener('click', () => {
+  settingsDialog.close();
+  openSpreadPicker();
+});
+
+document.getElementById('btn-immersion-menu')?.addEventListener('click', () => {
+  settingsDialog.close();
+  toggleImmersion(true);
+});
+
+document.getElementById('btn-restart-menu')?.addEventListener('click', () => {
+  settingsDialog.close();
+  userQuestion = '';
+  prepareFresh3DDeal('french_cross');
+  setStoryStep('welcome');
+});
+
+btnExitImmersion.addEventListener('click', () => toggleImmersion(false));
+grimoireCloseBtn.addEventListener('click', () => closeGrimoire());
+
+// Modern Web Guidance light-dismiss fallback when `closedby="any"` is unsupported
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  const isOutside = (e: PointerEvent, dlg: HTMLDialogElement) => {
+    const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  for (const dlg of [journalDialog, spreadPickerDialog, settingsDialog]) {
+    let pressedOutside = false;
+    dlg.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e, dlg); });
+    dlg.addEventListener('pointerup', (e) => {
+      if (pressedOutside && isOutside(e, dlg)) dlg.close();
+    });
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (document.activeElement?.tagName === 'INPUT') return;
+  if (e.key === 'h' || e.key === 'H') toggleImmersion();
+  if (e.key === 'Escape' && inMacroMode) {
+    btnMacroExit.click();
+  }
+});
+
+// Boot the 100% Real 3D Rhosgobel Sanctuary & Greet the Player via the White Pigeon Oracle!
+sceneEngine
+  .init()
+  .then(() => {
+    prepareFresh3DDeal('french_cross');
+    setStoryStep('welcome');
+  })
+  .catch((err) => {
+    console.error('[ARCANA RTX] Boot error:', err);
+    pigeonHeadingEl.textContent = 'Erreur d’initialisation 3D';
+    pigeonTextEl.textContent = String(err);
+  });

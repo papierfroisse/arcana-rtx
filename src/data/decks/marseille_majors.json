@@ -1,0 +1,904 @@
+[
+  {
+    "id": "marseille_00",
+    "deckId": "marseille",
+    "number": null,
+    "displayNumeral": "",
+    "nameFr": "Le Mat",
+    "nameOriginal": "LE MAT",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "Le Mat marche résolument vers la droite (l'avenir) en portant son baluchon sur l'épaule." },
+    "correspondences": { "element": "Air", "planetOrSign": "Uranus / Air primordial", "kabbalah": "Aleph / Souffle libre", "numerology": "Sans numéro (0 / 22) — Liberté absolue, énergie pure hors cycle", "polarity": "favorable", "timingIndication": "Départ spontané, imprévu libérateur" },
+    "visualSymbolism": {
+      "summary": "Un marcheur barbu en habit de fou à grelots d'or s'avance vers la droite, bâton en main et baluchon sur l'épaule, stimulé par un petit animal couleur chair qui pousse sa jambe.",
+      "keySymbols": [
+        { "symbol": "Absence de numéro", "meaning": "Énergie libre qui circule partout sans être enfermée" },
+        { "symbol": "Baluchon rouge/or", "meaning": "Expérience passée portée légèrement vers l'inconnu" },
+        { "symbol": "Animal couleur chair", "meaning": "Instinct vital qui pousse vers l'avant" },
+        { "symbol": "Grelots d'or", "meaning": "Légèreté, détachement et confiance dans la route" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["liberté", "départ spontané", "énergie neuve", "audace", "aventure", "lâcher-prise"],
+        "generalEssence": "Le Mat est la force vitale pure qui quitte les sentiers battus pour ouvrir un chemin neuf. Il invite à faire confiance à l'élan créatif et à se libérer des cadres trop étroits.",
+        "love": "Rencontre imprévue, relation libre et fraîche ou besoin d'air neuf.",
+        "work": "Reconversion audacieuse, projet original, indépendance ou voyage pro.",
+        "finances": "Dépense spontanée ou gestion détachée ; gardez un minimum de cap.",
+        "energyWellbeing": "Élan vital puissant, envie de marcher et de changer d'horizon.",
+        "spirituality": "Confiance absolue du pèlerin qui avance sans peur.",
+        "advice": "Osez faire le premier pas vers l'inconnu avec légèreté.",
+        "warning": "Ne confondez pas liberté créatrice et fuite de vos responsabilités."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["dispersion", "fuite", "imprudence"], "generalEssence": "Énergie désordonnée qui peine à se fixer ou peur de sauter le pas.", "blockedOrShadowExpression": "S'agiter sans but précis ou refuser tout engagement concret.", "correctiveAdvice": "Donner une direction claire à votre besoin de nouveauté." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_01", "partnerName": "Le Bateleur", "combinedMeaning": "Nouveau départ créatif très dynamique et plein de potentiel." },
+      { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Voyage accompli, liberté totale et rayonnement international." },
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Élan joyeux et aventure bénie par la réussite." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_00_albedo.ktx2", "normal": "decks/marseille/marseille_00_normal.ktx2", "orm": "decks/marseille/marseille_00_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "marseille_01",
+    "deckId": "marseille",
+    "number": 1,
+    "displayNumeral": "I",
+    "nameFr": "Le Bateleur",
+    "nameOriginal": "LE BATELEUR",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "Le Bateleur regarde vers la gauche (le passé/ses ressources) tandis que sa main agit dans le présent." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Mercure", "kabbalah": "Beth", "numerology": "1 — Commencement, potentiel, initiative", "polarity": "très_favorable", "timingIndication": "Démarrage immédiat ; tout est prêt pour agir" },
+    "visualSymbolism": {
+      "summary": "Un jeune magicien coiffé d'un chapeau en forme de lemniscate (infini) se tient devant une table à trois pieds chargée d'outils symbolisant les 4 éléments.",
+      "keySymbols": [
+        { "symbol": "Chapeau lemniscate ∞", "meaning": "Potentiel illimité de l'esprit créatif" },
+        { "symbol": "Table aux 4 éléments", "meaning": "Vous avez déjà tous les outils en main (denier, coupe, couteau, baguette)" },
+        { "symbol": "Baguette levée", "meaning": "Volonté active et pouvoir de manifestation" },
+        { "symbol": "Pieds ouverts", "meaning": "Disponibilité totale pour commencer" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["commencement", "talent", "initiative", "habileté", "potentiel", "action"],
+        "generalEssence": "Le Bateleur ouvre le jeu : vous possédez déjà toutes les ressources, la créativité et l'habileté nécessaires pour lancer votre projet. C'est le temps de l'initiative concrète.",
+        "love": "Début prometteur, séduction vive, fraîcheur et jeu complice.",
+        "work": "Lancement d'activité, nouveau poste, démonstration brillante de vos talents.",
+        "finances": "Nouvelle opportunité lucrative et débrouillardise payante.",
+        "energyWellbeing": "Jeunesse d'esprit, vivacité et belle impulsion vitale.",
+        "spirituality": "Prendre conscience de son pouvoir créateur au présent.",
+        "advice": "Passez de l'intention à l'acte : vos outils sont déjà sur la table.",
+        "warning": "Évitez l'esbroufe ou la dispersion dans trop d'idées simultanées."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["doute de ses talents", "hésitation", "manipulation"], "generalEssence": "Syndrome de l'imposteur qui retient l'action ou manque de sincérité.", "blockedOrShadowExpression": "Procrastination devant le démarrage d'un projet.", "correctiveAdvice": "Choisir une seule action simple et la réaliser aujourd'hui." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Initiative lancée à pleine vitesse vers un triomphe rapide." },
+      { "partnerCardId": "marseille_03", "partnerName": "L'Impératrice", "combinedMeaning": "Explosion créative fertile et projet très productif." },
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Début couronné d'un succès lumineux." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_01_albedo.ktx2", "normal": "decks/marseille/marseille_01_normal.ktx2", "orm": "decks/marseille/marseille_01_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "marseille_02",
+    "deckId": "marseille",
+    "number": 2,
+    "displayNumeral": "II",
+    "nameFr": "La Papesse",
+    "nameOriginal": "LA PAPESSE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "La Papesse regarde vers la gauche : elle médite, étudie et couve en silence avant d'agir." },
+    "correspondences": { "element": "Eau", "planetOrSign": "Lune", "kabbalah": "Guimel", "numerology": "2 — Gestation, intuition, savoir secret", "polarity": "favorable", "timingIndication": "Maturation lente et discrète ; patience féconde" },
+    "visualSymbolism": {
+      "summary": "Une figure féminine couronnée de la tiare tient sur ses genoux un livre ouvert devant un voile tendu : savoir intérieur, gestation silencieuse et intuition.",
+      "keySymbols": [
+        { "symbol": "Livre ouvert", "meaning": "Étude approfondie, connaissance cachée et mémoire" },
+        { "symbol": "Voile derrière le trône", "meaning": "Mystère protégé, discrétion et sagesse voilée" },
+        { "symbol": "Tiare dorée", "meaning": "Autorité spirituelle calme et lucidité" },
+        { "symbol": "Manteau bleu", "meaning": "Réceptivité intuitive et profondeur émotionnelle" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["intuition", "gestation", "savoir", "discrétion", "patience", "mystère"],
+        "generalEssence": "La Papesse invite au silence fertile, à l'étude et à l'écoute de votre intuition profonde. Un projet mûrit secrètement avant d'être dévoilé au grand jour.",
+        "love": "Sentiments profonds mais réservés, lien d'âme discret et fidèle.",
+        "work": "Recherche, études, préparation confidentielle ou expertise solide.",
+        "finances": "Épargne prudente, gestion discrète et réfléchie.",
+        "energyWellbeing": "Besoin de calme, d'écoute corporelle et de sommeil réparateur.",
+        "spirituality": "Haute intuition, connaissance ésotérique et méditation profonde.",
+        "advice": "Gardez vos projets secrets le temps de leur maturation et fiez-vous à vos ressentis.",
+        "warning": "Ne laissez pas la prudence excessive tourner en passivité ou froideur."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["secret pesant", "intuition ignorée"], "generalEssence": "Retenue excessive qui bloque la communication ou doute de sa voix intérieure.", "blockedOrShadowExpression": "Cacher ses vrais besoins derrière un silence distant.", "correctiveAdvice": "Partager l'essentiel avec une personne de confiance." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_09", "partnerName": "L'Ermite", "combinedMeaning": "Sagesse profonde, recherche érudite et quête spirituelle majeure." },
+      { "partnerCardId": "marseille_18", "partnerName": "La Lune", "combinedMeaning": "Intuition visionnaire, rêves révélateurs et grande créativité." },
+      { "partnerCardId": "marseille_05", "partnerName": "Le Pape", "combinedMeaning": "Union harmonieuse du savoir intérieur et de l'enseignement officiel." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_02_albedo.ktx2", "normal": "decks/marseille/marseille_02_normal.ktx2", "orm": "decks/marseille/marseille_02_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "marseille_03",
+    "deckId": "marseille",
+    "number": 3,
+    "displayNumeral": "III",
+    "nameFr": "L'Impératrice",
+    "nameOriginal": "L'IMPÉRATRICE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "L'Impératrice regarde vers la droite (l'avenir), rayonnant sa créativité vers le monde." },
+    "correspondences": { "element": "Terre", "planetOrSign": "Vénus", "kabbalah": "Daleth", "numerology": "3 — Création féconde, expression, abondance", "polarity": "très_favorable", "timingIndication": "Éclosion rapide et abondante ; printemps" },
+    "visualSymbolism": {
+      "summary": "Souveraine couronnée tenant un sceptre d'or et un écu à l'aigle, vêtue de rouge et de bleu : intelligence créatrice, fécondité, communication brillante et charme.",
+      "keySymbols": [
+        { "symbol": "Sceptre d'or", "meaning": "Puissance créatrice qui donne vie aux idées" },
+        { "symbol": "Écu à l'aigle", "meaning": "Protection noble, vision élevée et autonomie" },
+        { "symbol": "Couronne solaire", "meaning": "Rayonnement intellectuel et élégance" },
+        { "symbol": "Robe rouge et bleue", "meaning": "Alliance d'action chaleureuse et de sensibilité" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["créativité", "fécondité", "abondance", "communication", "charme", "éclosion"],
+        "generalEssence": "L'Impératrice fait jaillir la vie, les idées et l'abondance. C'est l'arcane de l'expression brillante, de la grâce féminine, de la fertilité créative et des projets qui s'épanouissent.",
+        "love": "Charme radieux, tendresse sensuelle, communication fluide ou naissance.",
+        "work": "Idées fertiles, communication, création artistique, écriture ou croissance commerciale.",
+        "finances": "Abondance croissante, prospérité et investissement productif.",
+        "energyWellbeing": "Belle vitalité sensuelle et plaisir de prendre soin de soi.",
+        "spirituality": "Célébrer la beauté vivante de la création.",
+        "advice": "Exprimez vos idées haut et fort : votre créativité séduit et fructifie.",
+        "warning": "Veillez à structurer votre abondance d'idées pour qu'elles aboutissent."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["blocage créatif", "dispersion"], "generalEssence": "Créativité freinée par le doute ou excès de bavardage sans réalisation.", "blockedOrShadowExpression": "S'éparpiller ou douter de son pouvoir d'attraction.", "correctiveAdvice": "Revenir au plaisir simple de créer sans jugement." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_04", "partnerName": "L'Empereur", "combinedMeaning": "Couple souverain équilibré ou projet à la fois créatif et parfaitement structuré." },
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Grand rayonnement, bonheur familial et succès créatif total." },
+      { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Grâce artistique exceptionnelle et inspiration bénie." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_03_albedo.ktx2", "normal": "decks/marseille/marseille_03_normal.ktx2", "orm": "decks/marseille/marseille_03_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "marseille_04",
+    "deckId": "marseille",
+    "number": 4,
+    "displayNumeral": "IIII",
+    "nameFr": "L'Empereur",
+    "nameOriginal": "L'EMPEREUR",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "L'Empereur regarde vers la gauche (souvent face à L'Impératrice), veillant sur ses acquis et sa structure." },
+    "correspondences": { "element": "Terre", "planetOrSign": "Bélier / Jupiter", "kabbalah": "Hé", "numerology": "4 — Stabilité matérielle, ordre, autorité bâtisseuse", "polarity": "favorable", "timingIndication": "Consolidation durable et ancrage concret" },
+    "visualSymbolism": {
+      "summary": "Un souverain de profil assis sur un trône solide, jambes croisées en forme de chiffre 4, tenant sceptre et globe : maîtrise matérielle, protection et stabilité.",
+      "keySymbols": [
+        { "symbol": "Jambes en chiffre 4", "meaning": "Domination équilibrée de la matière et des quatre éléments" },
+        { "symbol": "Sceptre au globe", "meaning": "Pouvoir constructif, leadership et responsabilité" },
+        { "symbol": "Trône massif", "meaning": "Stabilité professionnelle, immobilière et financière" },
+        { "symbol": "Aigle au sol", "meaning": "Force ancrée dans la réalité concrète" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["stabilité", "autorité", "structure", "protection", "réalisation", "solidité"],
+        "generalEssence": "L'Empereur incarne la force bâtisseuse, l'ordre et la maîtrise concrète. Il sécurise durablement un projet, un patrimoine ou un foyer grâce à la rigueur et au sens des responsabilités.",
+        "love": "Partenaire fiable et protecteur, engagement stable et durable.",
+        "work": "Direction, poste d'autorité, entreprise solide et carrière structurée.",
+        "finances": "Assise financière ferme, gestion maîtrisée et patrimoine durable.",
+        "energyWellbeing": "Constitution robuste, discipline physique et ancrage.",
+        "spirituality": "Souveraineté intérieure et capacité à concrétiser sa vision.",
+        "advice": "Structurez votre action avec méthode, posez des règles claires et assumez votre leadership.",
+        "warning": "Veillez à ce que la fermeté ne glisse pas vers la rigidité ou le contrôle excessif."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["rigidité", "manque de cadre", "autoritarisme"], "generalEssence": "Excès de contrôle ou au contraire difficulté à poser des limites concrètes.", "blockedOrShadowExpression": "Entêtement face à une évolution nécessaire.", "correctiveAdvice": "Allier solidité de cadre et souplesse d'écoute." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_03", "partnerName": "L'Impératrice", "combinedMeaning": "Complémentarité souveraine idéale en amour comme en affaires." },
+      { "partnerCardId": "marseille_08", "partnerName": "La Justice", "combinedMeaning": "Contrat officiel solide, loi respectée et cadre légal irréprochable." },
+      { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Conquête maîtrisée et grande réussite professionnelle." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_04_albedo.ktx2", "normal": "decks/marseille/marseille_04_normal.ktx2", "orm": "decks/marseille/marseille_04_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "marseille_05",
+    "deckId": "marseille",
+    "number": 5,
+    "displayNumeral": "V",
+    "nameFr": "Le Pape",
+    "nameOriginal": "LE PAPE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "Le Pape bénit vers la droite (l'avenir), servant de pont entre l'idéal et le concret." },
+    "correspondences": { "element": "Air", "planetOrSign": "Taureau / Jupiter", "kabbalah": "Vav", "numerology": "5 — Pont, transmission, conseil sage et union", "polarity": "favorable", "timingIndication": "Conseil précieux, accord officiel ou mariage" },
+    "visualSymbolism": {
+      "summary": "Un sage vénérable bénissant deux disciples face à lui, tenant la croix triple d'or : transmission, médiation bienveillante, éthique et union sacrée.",
+      "keySymbols": [
+        { "symbol": "Main bénissante", "meaning": "Protection morale, bénédiction et médiation" },
+        { "symbol": "Croix triple", "meaning": "Pont entre le corps, le cœur et l'esprit" },
+        { "symbol": "Deux disciples", "meaning": "Enseignement, conseil et réconciliation" },
+        { "symbol": "Gants blancs", "meaning": "Intégrité, diplomatie et droiture" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["sagesse", "conseil", "transmission", "union", "éthique", "médiation"],
+        "generalEssence": "Le Pape est le pont bienveillant qui relie les êtres et les idées. Il annonce un conseil éclairé, une formation, une réconciliation, un mariage ou une démarche guidée par l'éthique.",
+        "love": "Union officielle, fidélité profonde, dialogue apaisé et valeurs partagées.",
+        "work": "Enseignement, mentorat, conseil, médiation ou cadre institutionnel fiable.",
+        "finances": "Gestion honnête, conseil avisé et engagement contractuel respecté.",
+        "energyWellbeing": "Paix morale et recherche d'un bon spécialiste si besoin.",
+        "spirituality": "Transmission spirituelle, foi sereine et alignement éthique.",
+        "advice": "Faites-vous conseiller par un expert bienveillant et privilégiez la voie du dialogue.",
+        "warning": "Fuyez le dogmatisme ou les conventions qui étouffent votre vérité."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["conformisme", "mauvais conseil"], "generalEssence": "Poids des conventions ou refus d'écouter un avis pertinent.", "blockedOrShadowExpression": "Jugement moral trop rigide.", "correctiveAdvice": "Écouter votre propre conscience éclairée." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_06", "partnerName": "L'Amoureux", "combinedMeaning": "Mariage d'amour ou choix du cœur pleinement béni." },
+      { "partnerCardId": "marseille_14", "partnerName": "Tempérance", "combinedMeaning": "Grande harmonie, guérison et réconciliation douce." },
+      { "partnerCardId": "marseille_02", "partnerName": "La Papesse", "combinedMeaning": "Couple spirituel ou maîtrise totale d'un savoir." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_05_albedo.ktx2", "normal": "decks/marseille/marseille_05_normal.ktx2", "orm": "decks/marseille/marseille_05_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "marseille_06",
+    "deckId": "marseille",
+    "number": 6,
+    "displayNumeral": "VI",
+    "nameFr": "L'Amoureux",
+    "nameOriginal": "L'AMOUREUX",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "Le jeune homme hésite au centre entre deux figures féminines : la carte interroge le choix du cœur." },
+    "correspondences": { "element": "Air", "planetOrSign": "Gémeaux / Vénus", "kabbalah": "Zaïn", "numerology": "6 — Choix du cœur, harmonie affective, libre arbitre", "polarity": "favorable", "timingIndication": "Décision affective ou créative imminente" },
+    "visualSymbolism": {
+      "summary": "Un jeune homme entouré de deux figures féminines sous un ange ailé bandant son arc dans un soleil rayonnant : le choix dicté par l'amour vrai et la joie.",
+      "keySymbols": [
+        { "symbol": "Ange solaire à l'arc", "meaning": "Flèche de l'amour vrai et intuition du cœur" },
+        { "symbol": "Position centrale", "meaning": "Carrefour décisionnel fondé sur vos désirs authentiques" },
+        { "symbol": "Trois personnages", "meaning": "Alliance harmonieuse ou arbitrage entre devoir et désir" },
+        { "symbol": "Rayons d'or", "meaning": "Bénédiction des choix sincères" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["choix du cœur", "amour", "attirance", "union", "libre arbitre", "joie"],
+        "generalEssence": "Dans le Tarot de Marseille, L'Amoureux est à la fois l'arcane des sentiments sincères et celui du choix libre. Il vous invite à choisir non par obligation, mais par véritable amour.",
+        "love": "Coup de cœur, union joyeuse, affinité sincère ou décision sentimentale clé.",
+        "work": "Choisir un projet qui vous passionne ; collaboration harmonieuse.",
+        "finances": "Décision financière à prendre entre deux options ; écoutez vos valeurs.",
+        "energyWellbeing": "Épanouissement lié au plaisir de faire ce que l'on aime.",
+        "spirituality": "Unifier désir du cœur et choix conscient.",
+        "advice": "Choisissez la voie qui fait réellement vibrer votre cœur.",
+        "warning": "Ne restez pas indéfiniment paralysé entre deux options."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["indécision", "dilemme affectif"], "generalEssence": "Hésitation prolongée ou choix fait pour plaire aux autres plutôt qu'à soi.", "blockedOrShadowExpression": "Peur de renoncer qui empêche d'avancer.", "correctiveAdvice": "Clarifier votre désir profond et trancher sereinement." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Grand amour partagé, joie lumineuse et choix gagnant." },
+      { "partnerCardId": "marseille_05", "partnerName": "Le Pape", "combinedMeaning": "Engagement officiel, mariage ou alliance durable." },
+      { "partnerCardId": "marseille_15", "partnerName": "Le Diable", "combinedMeaning": "Passion magnétique irrésistible mais exigeant de la lucidité." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_06_albedo.ktx2", "normal": "decks/marseille/marseille_06_normal.ktx2", "orm": "decks/marseille/marseille_06_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "marseille_07",
+    "deckId": "marseille",
+    "number": 7,
+    "displayNumeral": "VII",
+    "nameFr": "Le Chariot",
+    "nameOriginal": "LE CHARIOT",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "Le conducteur avance droit devant lui avec détermination tout en maîtrisant ses deux chevaux opposés." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Cancer / Mars", "kabbalah": "Heth", "numerology": "7 — Triomphe actif, conquête, mouvement rapide", "polarity": "très_favorable", "timingIndication": "Avancée rapide, voyage ou victoire proche" },
+    "visualSymbolism": {
+      "summary": "Un prince couronné debout dans son char étoilé tiré par deux chevaux bleu et rouge regardant en sens opposés : maîtrise des contraires, voyage et triomphe.",
+      "keySymbols": [
+        { "symbol": "Deux chevaux bleu et rouge", "meaning": "Alignement de la raison et de la passion vers un seul but" },
+        { "symbol": "Dais étoilé", "meaning": "Protection céleste sur votre trajectoire" },
+        { "symbol": "Sceptre & couronne", "meaning": "Victoire méritée et confiance souveraine" },
+        { "symbol": "Roues en marche", "meaning": "Voyage, déménagement ou progression fulgurante" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["triomphe", "progression rapide", "voyage", "volonté", "conquête", "maîtrise"],
+        "generalEssence": "Le Chariot est l'arcane de l'action victorieuse. Vous prenez les rênes, unifiez vos forces contradictoires et avancez rapidement vers le succès, un voyage ou un cap ambitieux.",
+        "love": "Conquête réussie, élan passionné, voyage à deux ou relation qui franchit un grand cap.",
+        "work": "Promotion rapide, succès d'un projet, déplacement pro ou leadership brillant.",
+        "finances": "Progression dynamique, affaire conclue rapidement.",
+        "energyWellbeing": "Très forte vitalité conquérante et détermination.",
+        "spirituality": "Maîtriser son véhicule intérieur pour accomplir sa mission.",
+        "advice": "Foncez avec confiance et gardez fermement le cap sans vous laisser distraire.",
+        "warning": "Évitez la précipitation qui oublierait d'écouter vos proches."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["dispersion", "retard de transport", "perte de cap"], "generalEssence": "Les deux chevaux tirent en sens inverse : objectif flou ou impatience excessive.", "blockedOrShadowExpression": "Vouloir aller vite sans avoir vérifié la direction.", "correctiveAdvice": "Recentrer vos priorités avant d'accélérer." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Succès éclatant à grande échelle, voyages lointains et accomplissement." },
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Victoire radieuse et réussite sans obstacle." },
+      { "partnerCardId": "marseille_10", "partnerName": "La Roue de Fortune", "combinedMeaning": "Accélération soudaine et très heureux tournant de destin." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_07_albedo.ktx2", "normal": "decks/marseille/marseille_07_normal.ktx2", "orm": "decks/marseille/marseille_07_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "marseille_08",
+    "deckId": "marseille",
+    "number": 8,
+    "displayNumeral": "VIII",
+    "nameFr": "La Justice",
+    "nameOriginal": "LA JUSTICE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "La Justice regarde strictement de face : impartialité totale et face-à-face avec la vérité (strictement n° VIII au Tarot de Marseille)." },
+    "correspondences": { "element": "Air", "planetOrSign": "Balance (♎)", "kabbalah": "Lamed", "numerology": "8 — Équilibre parfait, loi, vérité et rigueur", "polarity": "favorable", "timingIndication": "Signature, décision officielle ou rééquilibrage précis" },
+    "visualSymbolism": {
+      "summary": "Souveraine assise de face portant couronne d'or, glaive droit dans la main droite et balance équilibrée dans la main gauche : justesse, contrat et loi de cause à effet.",
+      "keySymbols": [
+        { "symbol": "Balance en équilibre", "meaning": "Équité, mesure juste et pesée objective des faits" },
+        { "symbol": "Épée verticale", "meaning": "Vérité tranchante, décision claire et intégrité" },
+        { "symbol": "Regard frontal fixe", "meaning": "Impartialité absolue sans complaisance" },
+        { "symbol": "Numéro VIII (Marseille)", "meaning": "Perfection géométrique et harmonie cosmique" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["équilibre", "vérité", "contrat", "équité", "décision claire", "intégrité"],
+        "generalEssence": "Strictement placée au rang VIII dans le Tarot de Marseille, La Justice rétablit l'équilibre exact. Vous récoltez ce que vous avez semé avec droiture ; les contrats, signatures et décisions légales avancent dans la clarté.",
+        "love": "Relation équitable et sincère, mariage civil ou mise au point juste.",
+        "work": "Signature de contrat officiel, évaluation juste, rigueur administrative.",
+        "finances": "Comptes équilibrés, régularisation fiscale ou notariale favorable.",
+        "energyWellbeing": "Recherche d'équilibre sain entre effort et repos.",
+        "spirituality": "Alignement avec la vérité intérieure et responsabilité consciente.",
+        "advice": "Soyez rigoureux, honnête et objectif : la vérité joue en votre faveur.",
+        "warning": "Évitez l'intransigeance froide ou le jugement excessif envers vous-même."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["déséquilibre", "retard administratif", "sévérité"], "generalEssence": "Situation momentanément déséquilibrée ou dossier administratif qui traîne.", "blockedOrShadowExpression": "Refus d'assumer sa part de responsabilité ou auto-jugement sévère.", "correctiveAdvice": "Rétablir l'équité par des faits concrets et calmes." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_04", "partnerName": "L'Empereur", "combinedMeaning": "Contrat très solide, victoire juridique ou cadre professionnel inébranlable." },
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Verdict très favorable et justice pleinement rendue." },
+      { "partnerCardId": "marseille_13", "partnerName": "L'Arcane Sans Nom", "combinedMeaning": "Décision juridique définitive qui clôt proprement le passé." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_08_albedo.ktx2", "normal": "decks/marseille/marseille_08_normal.ktx2", "orm": "decks/marseille/marseille_08_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "marseille_09",
+    "deckId": "marseille",
+    "number": 9,
+    "displayNumeral": "VIIII",
+    "nameFr": "L'Ermite",
+    "nameOriginal": "L'ERMITE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "L'Ermite éclaire de sa lanterne vers la gauche (le passé/l'expérience) pour comprendre avant d'avancer." },
+    "correspondences": { "element": "Terre", "planetOrSign": "Vierge / Saturne", "kabbalah": "Yod", "numerology": "9 — Sagesse mûrie, solitude féconde, lumière intérieure", "polarity": "neutre", "timingIndication": "Rythme lent, maturation profonde et patience" },
+    "visualSymbolism": {
+      "summary": "Un sage barbu enveloppé d'un manteau sombre marche lentement en levant une lanterne lumineuse et s'appuyant sur un bâton : introspection, prudence et sagesse.",
+      "keySymbols": [
+        { "symbol": "Lanterne levée", "meaning": "Lumière intérieure guidant pas à pas dans la nuit" },
+        { "symbol": "Bâton de marche", "meaning": "Sagesse acquise par l'expérience" },
+        { "symbol": "Manteau protecteur", "meaning": "Recueillement, indépendance et discrétion" },
+        { "symbol": "Regard vers le passé", "meaning": "Tirer la leçon du vécu pour avancer plus sagement" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["sagesse", "introspection", "patience", "recul", "recherche", "lumière intérieure"],
+        "generalEssence": "L'Ermite invite à ralentir et à éclairer la situation avec votre propre sagesse. Une phase de recul, d'étude ou de solitude choisie révèle la réponse la plus authentique.",
+        "love": "Besoin de recul sincère, amour profond et discret ou maturité sentimentale.",
+        "work": "Expertise solitaire, recherche, écriture, travail indépendant ou bilan de carrière.",
+        "finances": "Sobriété volontaire, prudence avisée et économies durables.",
+        "energyWellbeing": "Besoin de silence, de repos et d'écoute lente du corps.",
+        "spirituality": "Voie initiatique majeure : devenir son propre guide lumineux.",
+        "advice": "Ne précipitez rien ; prenez le temps de la réflexion solitaire.",
+        "warning": "Veillez à ne pas transformer la retraite sage en isolement fermé."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["isolement subi", "entêtement"], "generalEssence": "Repli excessif ou impatience face à une lenteur nécessaire.", "blockedOrShadowExpression": "Refuser l'aide extérieure par méfiance.", "correctiveAdvice": "Ouvrir sa lanterne pour partager un échange sincère." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Guidance spirituelle pure et sérénité profonde." },
+      { "partnerCardId": "marseille_02", "partnerName": "La Papesse", "combinedMeaning": "Haute sagesse, secret protégé et recherche féconde." },
+      { "partnerCardId": "marseille_10", "partnerName": "La Roue de Fortune", "combinedMeaning": "Fin d'une longue période de recul : le cycle repart !" }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_09_albedo.ktx2", "normal": "decks/marseille/marseille_09_normal.ktx2", "orm": "decks/marseille/marseille_09_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "marseille_10",
+    "deckId": "marseille",
+    "number": 10,
+    "displayNumeral": "X",
+    "nameFr": "La Roue de Fortune",
+    "nameOriginal": "LA ROUE DE FORTUNE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "La roue tourne vers un nouveau cycle : fin d'une étape, ouverture d'un tournant de chance." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Jupiter", "kabbalah": "Kaph", "numerology": "10 — Fin de cycle, destin en mouvement, opportunité", "polarity": "très_favorable", "timingIndication": "Changement rapide et imprévu ; saisir l'instant" },
+    "visualSymbolism": {
+      "summary": "Une grande roue à six rayons flanquée de deux animaux (l'un montant, l'autre descendant) et couronnée d'un sphinx ailé tenant une épée : cycles du destin et chance mobile.",
+      "keySymbols": [
+        { "symbol": "Roue tournante", "meaning": "Impernance heureuse, mouvement et renouvellement" },
+        { "symbol": "Sphinx au sommet", "meaning": "Rester centré et lucide pendant que les circonstances changent" },
+        { "symbol": "Manivelle", "meaning": "Une impulsion extérieure ou votre choix relance le cycle" },
+        { "symbol": "Nombre X", "meaning": "Passage à une octave supérieure" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["tournant", "chance", "changement rapide", "cycle neuf", "opportunité", "destin"],
+        "generalEssence": "La Roue de Fortune débloque l'immobilisme : la chance tourne, un cycle s'achève et un concours de circonstances dynamique ouvre une nouvelle étape prometteuse.",
+        "love": "Rencontre inattendue, tournant heureux ou renouveau dans le couple.",
+        "work": "Opportunité soudaine, changement de poste ou relance dynamique d'un projet.",
+        "finances": "Coup de chance financier, flux en mouvement positif.",
+        "energyWellbeing": "Regain d'élan et sortie de la routine.",
+        "spirituality": "Comprendre les cycles du temps et rester calme au moyeu de la roue.",
+        "advice": "Saisissez le mouvement au vol : la roue tourne en votre faveur.",
+        "warning": "Ce qui tourne demande de l'agilité : consolidez ensuite votre avancée."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["blocage cyclique", "répétition"], "generalEssence": "Impression de tourner en rond ou résistance à un changement inévitable.", "blockedOrShadowExpression": "Répéter un ancien schéma en attendant un résultat différent.", "correctiveAdvice": "Introduire un acte neuf pour relancer la roue." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Coup de chance éclatant et grand succès." },
+      { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Accélération fulgurante vers la victoire." },
+      { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Tournant de destin menant à un plein accomplissement." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_10_albedo.ktx2", "normal": "decks/marseille/marseille_10_normal.ktx2", "orm": "decks/marseille/marseille_10_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "marseille_11",
+    "deckId": "marseille",
+    "number": 11,
+    "displayNumeral": "XI",
+    "nameFr": "La Force",
+    "nameOriginal": "LA FORCE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "La femme au chapeau lemniscate regarde avec douceur vers le lion (à droite) : maîtrise calme de la puissance vitale (strictement n° XI au Tarot de Marseille)." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Lion (♌)", "kabbalah": "Teth", "numerology": "11 — Maître nombre, puissance maîtrisée par la douceur", "polarity": "très_favorable", "timingIndication": "Courage actif et victoire par la constance" },
+    "visualSymbolism": {
+      "summary": "Une femme sereine coiffée du chapeau infini ouvre calmement la gueule d'un lion doré sans violence : courage intérieur, maîtrise des instincts et créativité puissante.",
+      "keySymbols": [
+        { "symbol": "Chapeau lemniscate ∞", "meaning": "Maîtrise consciente unie à l'énergie vitale" },
+        { "symbol": "Lion apaisé", "meaning": "Instincts, passion et force brute domptés par l'amour" },
+        { "symbol": "Mains douces et fermes", "meaning": "La douceur persévérante l'emporte sur la force brutale" },
+        { "symbol": "Numéro XI (Marseille)", "meaning": "Début du second cycle : énergie intérieure puissante" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["courage", "maîtrise douce", "vitalité", "persévérance", "charisme", "confiance"],
+        "generalEssence": "Strictement au rang XI dans le Tarot de Marseille, La Force célèbre le courage tranquille et la maîtrise bienveillante de soi. Vous avez toute la puissance intérieure pour apprivoiser le défi.",
+        "love": "Passion profonde et tendre, magnétisme fort et générosité du cœur.",
+        "work": "Leadership charismatique, maîtrise d'un défi complexe et endurance exemplaire.",
+        "finances": "Gestion maîtrisée et capacité à redresser ou consolider ses affaires.",
+        "energyWellbeing": "Excellente vitalité, force physique et récupération puissante.",
+        "spirituality": "Réconciliation harmonieuse entre l'esprit et l'énergie instinctive.",
+        "advice": "Osez affronter le défi avec calme, fermeté et bienveillance.",
+        "warning": "Évitez l'emportement ou l'épreuve de force inutile : votre calme est votre arme."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["fatigue", "impulsivité", "doute de sa force"], "generalEssence": "Colère retenue ou baisse momentanée d'assurance.", "blockedOrShadowExpression": "Forcer au lieu de canaliser son énergie.", "correctiveAdvice": "Recharger vos batteries et agir avec calme." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Rayonnement exceptionnel, vitalité maximale et triomphe." },
+      { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Puissance maîtrisée conduisant à une victoire totale." },
+      { "partnerCardId": "marseille_15", "partnerName": "Le Diable", "combinedMeaning": "Énergie magnétique et créative colossale à canaliser." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_11_albedo.ktx2", "normal": "decks/marseille/marseille_11_normal.ktx2", "orm": "decks/marseille/marseille_11_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "marseille_12",
+    "deckId": "marseille",
+    "number": 12,
+    "displayNumeral": "XII",
+    "nameFr": "Le Pendu",
+    "nameOriginal": "LE PENDU",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "Suspendu calmement par un pied face au consultant : renversement salutaire du point de vue." },
+    "correspondences": { "element": "Eau", "planetOrSign": "Neptune", "kabbalah": "Mem", "numerology": "12 — Pause initiatique, lâcher-prise, autre regard", "polarity": "défi", "timingIndication": "Temps suspendu ; ne pas forcer, observer autrement" },
+    "visualSymbolism": {
+      "summary": "Un jeune homme au visage parfaitement serein pend par un pied à une poutre de bois vivant entre deux arbres élagués : arrêt volontaire, don de soi et vision inversée.",
+      "keySymbols": [
+        { "symbol": "Position inversée sereine", "meaning": "Voir le monde sous un angle totalement neuf" },
+        { "symbol": "Pied attaché sans souffrance", "meaning": "Pause temporaire porteuse d'une révélation" },
+        { "symbol": "Deux arbres à 12 branches", "meaning": "Sève vivante même pendant l'immobilisation apparente" },
+        { "symbol": "Mains derrière le dos", "meaning": "Lâcher-prise sur le contrôle et accueil" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["lâcher-prise", "autre perspective", "pause féconde", "patience", "dévouement", "attente"],
+        "generalEssence": "Le Pendu suspend l'action extérieure pour provoquer un déclic intérieur. Ce qui semble bloqué vous invite en réalité à renverser votre regard et à lâcher l'acharnement.",
+        "love": "Période d'attente ou besoin de comprendre le point de vue de l'autre autrement.",
+        "work": "Projet en attente ; profitez-en pour imaginer une approche originale hors normes.",
+        "finances": "Gel temporaire ou investissement qui exige patience avant de porter fruit.",
+        "energyWellbeing": "Repos indispensable ; lâchez la pression mentale.",
+        "spirituality": "Haute initiation du détachement et de la vision nouvelle.",
+        "advice": "Cessez de tirer sur la corde : changez d'angle de vue et laissez décanter.",
+        "warning": "Ne tombez pas dans le sacrifice inutile ou la posture de victime."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["déblocage proche", "remise en mouvement"], "generalEssence": "La période d'attente s'achève ; vous remettez enfin les pieds sur terre.", "blockedOrShadowExpression": "S'obstiner dans une attente stérile.", "correctiveAdvice": "Reprendre l'initiative avec la lucidité acquise." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_13", "partnerName": "L'Arcane Sans Nom", "combinedMeaning": "Sortie nette d'une longue attente grâce à une transformation radicale." },
+      { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Lâcher-prise menant à une guérison et une inspiration lumineuse." },
+      { "partnerCardId": "marseille_10", "partnerName": "La Roue de Fortune", "combinedMeaning": "Fin du blocage et remise en mouvement rapide." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_12_albedo.ktx2", "normal": "decks/marseille/marseille_12_normal.ktx2", "orm": "decks/marseille/marseille_12_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "marseille_13",
+    "deckId": "marseille",
+    "number": 13,
+    "displayNumeral": "XIII",
+    "nameFr": "L'Arcane Sans Nom",
+    "nameOriginal": "",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "Le squelette fauche résolument vers la droite (l'avenir), labourant la terre noire pour la renaissance (cartouche titre vierge au Tarot de Marseille)." },
+    "correspondences": { "element": "Eau", "planetOrSign": "Scorpion / Pluton", "kabbalah": "Noun", "numerology": "13 — Transformation radicale, nettoyage, renaissance", "polarity": "défi", "timingIndication": "Mutation rapide et irréversible ouvrant une page neuve" },
+    "visualSymbolism": {
+      "summary": "Une figure squelettique couleur chair manie une grande faux sur une terre sombre d'où jaillissent des herbes neuves, têtes couronnées et mains : métamorphose profonde et renouveau.",
+      "keySymbols": [
+        { "symbol": "Cartouche inférieur sans nom", "meaning": "Transformation trop profonde pour être figée dans un seul mot" },
+        { "symbol": "Faux qui coupe", "meaning": "Élaguer radicalement le passé devenu stérile" },
+        { "symbol": "Herbes vertes qui poussent", "meaning": "Renaissance immédiate sur un terrain assaini" },
+        { "symbol": "Os couleur chair", "meaning": "Force vivante de restructuration essentielle" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["transformation radicale", "page blanche", "nettoyage", "mue", "renaissance", "vérité nue"],
+        "generalEssence": "Loin de tout sens morbide, l'Arcane XIII est la grande faucheuse des illusions et des vieux schémas. Elle tranche ce qui est fini pour labourer la terre d'une renaissance authentique.",
+        "love": "Métamorphose profonde du couple ou clôture libératrice d'un passé usé.",
+        "work": "Reconversion radicale, fin d'un contrat ouvrant un nouveau chapitre essentiel.",
+        "finances": "Assainissement radical, fin d'une ancienne charge et nouveau départ.",
+        "energyWellbeing": "Détoxification, mue salutaire et allègement d'un vieux poids.",
+        "spirituality": "Grande transformation intérieure, lâcher de l'ego et renaissance.",
+        "advice": "Acceptez la mue sans peur : ce qui tombe fait place à une vie bien plus juste.",
+        "warning": "Résister à une transformation déjà mûre ne ferait que la rendre plus brusque."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["résistance au changement", "transformation lente"], "generalEssence": "Difficulté à lâcher un ancien chapitre pourtant révolu.", "blockedOrShadowExpression": "Inertie par peur de la nouveauté.", "correctiveAdvice": "Faire un premier tri concret pour accompagner la transition." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Transformation profonde suivie d'une renaissance radieuse." },
+      { "partnerCardId": "marseille_14", "partnerName": "Tempérance", "combinedMeaning": "Mutation en douceur et guérison harmonieuse." },
+      { "partnerCardId": "marseille_20", "partnerName": "Le Jugement", "combinedMeaning": "Renaissance totale et nouvel appel de vie." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_13_albedo.ktx2", "normal": "decks/marseille/marseille_13_normal.ktx2", "orm": "decks/marseille/marseille_13_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "marseille_14",
+    "deckId": "marseille",
+    "number": 14,
+    "displayNumeral": "XIIII",
+    "nameFr": "Tempérance",
+    "nameOriginal": "TEMPÉRANCE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "L'ange transvase harmonieusement le fluide entre deux vases : guérison, circulation et juste mesure." },
+    "correspondences": { "element": "Eau", "planetOrSign": "Sagittaire / Verseau", "kabbalah": "Samekh", "numerology": "14 — Alchimie douce, guérison, équilibre vivant", "polarity": "très_favorable", "timingIndication": "Apaisement progressif et harmonisation durable" },
+    "visualSymbolism": {
+      "summary": "Un ange ailé vêtu de bleu et rouge fait circuler un flux vivant d'un vase bleu vers un vase rouge sans en perdre une goutte : guérison, modération et protection douce.",
+      "keySymbols": [
+        { "symbol": "Deux vases communicants", "meaning": "Circulation fluide, communication apaisée et alchimie intérieure" },
+        { "symbol": "Ailes déployées", "meaning": "Protection angélique, sérénité et grâce" },
+        { "symbol": "Flux vivant", "meaning": "Guérison émotionnelle et adaptation harmonieuse" },
+        { "symbol": "Fleur sur le front", "meaning": "Sagesse douce et clarté apaisée" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["harmonie", "guérison", "modération", "communication fluide", "protection", "patience"],
+        "generalEssence": "Tempérance apporte un souffle d'apaisement et de guérison. Elle marie les contraires avec tact, restaure la fluidité dans les échanges et protège votre équilibre.",
+        "love": "Complicité tendre, réconciliation douce, écoute mutuelle et sérénité.",
+        "work": "Excellente entente d'équipe, diplomatie payante, métiers du soin ou de la médiation.",
+        "finances": "Budget équilibré et gestion mesurée sans excès.",
+        "energyWellbeing": "Convalescence très favorable, détente nerveuse et équilibre global.",
+        "spirituality": "Alchimie intérieure, présence d'ange gardien et paix du cœur.",
+        "advice": "Cultivez la juste mesure, la douceur et la patience : tout s'harmonise.",
+        "warning": "Évitez l'excès de tiédeur ou la peur de vous positionner."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["impatience", "excès", "manque d'harmonie"], "generalEssence": "Déséquilibre passager entre deux extrêmes ou communication tendue.", "blockedOrShadowExpression": "Aller trop vite au lieu de laisser le temps apaiser.", "correctiveAdvice": "Retrouver un rythme plus modéré et respirer." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Guérison profonde, grâce douce et sérénité absolue." },
+      { "partnerCardId": "marseille_05", "partnerName": "Le Pape", "combinedMeaning": "Réconciliation sincère et entente bénie." },
+      { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Harmonie accomplie dans tous les plans de vie." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_14_albedo.ktx2", "normal": "decks/marseille/marseille_14_normal.ktx2", "orm": "decks/marseille/marseille_14_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "marseille_15",
+    "deckId": "marseille",
+    "number": 15,
+    "displayNumeral": "XV",
+    "nameFr": "Le Diable",
+    "nameOriginal": "LE DIABLE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "Le Diable fait face directement au consultant avec son flambeau : miroir puissant du désir, de la matière et des attachements." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Capricorne / Pluton", "kabbalah": "Ayin", "numerology": "15 — Magnétisme, passion, ambition matérielle et ombre", "polarity": "défi", "timingIndication": "Attraction puissante ou test de liberté immédiat" },
+    "visualSymbolism": {
+      "summary": "Une figure ailée androgyne perchée sur un piédestal tient un flambeau tandis que deux petits diablotins sont reliés par une corde lâche : désir intense, puissance créative et attachements.",
+      "keySymbols": [
+        { "symbol": "Flambeau ardent", "meaning": "Feu créateur, magnétisme et passion irrésistible" },
+        { "symbol": "Liens autour du cou", "meaning": "Attachements, dépendances ou pactes matériels à examiner" },
+        { "symbol": "Piédestal doré", "meaning": "Ambition financière et réussite matérielle puissante" },
+        { "symbol": "Regard frontal", "meaning": "Confrontation lucide avec son ombre et ses désirs" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["passion", "magnétisme", "ambition", "désir", "attachement", "puissance matérielle"],
+        "generalEssence": "Le Diable libère une énergie tellurique immense : charisme magnétique, passion ardente et grande réussite financière, mais il met aussi en lumière nos attachements ou jeux de pouvoir.",
+        "love": "Attraction sensuelle volcanique ; vigilance envers jalousie ou possessivité.",
+        "work": "Forte ambition, pouvoir de persuasion, succès financier ou rivalité intense.",
+        "finances": "Gros enjeux d'argent, gains importants possibles mais prudence face aux clauses piégeuses.",
+        "energyWellbeing": "Énergie vitale débordante ; modérez les excès et les addictions.",
+        "spirituality": "Intégrer son ombre avec lucidité pour retrouver sa liberté.",
+        "advice": "Utilisez cette force créative puissante en restant pleinement maître de vos choix.",
+        "warning": "Vérifiez si un lien ou un désir vous grandit ou vous enchaîne."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["libération d'emprise", "prise de conscience"], "generalEssence": "Vous voyez enfin le piège et reprenez votre liberté face à une dépendance.", "blockedOrShadowExpression": "Refoulement du désir ou peur de sa propre puissance.", "correctiveAdvice": "Couper net avec ce qui vous manipule ou vous épuise." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_16", "partnerName": "La Maison Dieu", "combinedMeaning": "Rupture explosive mais finalement libératrice d'une emprise." },
+      { "partnerCardId": "marseille_06", "partnerName": "L'Amoureux", "combinedMeaning": "Coup de foudre passionnel très magnétique." },
+      { "partnerCardId": "marseille_11", "partnerName": "La Force", "combinedMeaning": "Puissance créative et sexuelle brillamment maîtrisée." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_15_albedo.ktx2", "normal": "decks/marseille/marseille_15_normal.ktx2", "orm": "decks/marseille/marseille_15_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "marseille_16",
+    "deckId": "marseille",
+    "number": 16,
+    "displayNumeral": "XVI",
+    "nameFr": "La Maison Dieu",
+    "nameOriginal": "LA MAISON DIEU",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "up", "directionalRule": "La tour s'ouvre vers le ciel : libération soudaine, éclair de vérité et jaillissement de joie hors d'un enfermement." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Mars / Uranus", "kabbalah": "Pé", "numerology": "16 — Éclair de vérité, ouverture soudaine, libération", "polarity": "défi", "timingIndication": "Événement soudain et libérateur à très court terme" },
+    "visualSymbolism": {
+      "summary": "Une tour couronnée s'ouvre au sommet sous un rayon de lumière céleste coloré tandis que deux personnages sortent en cabriole au milieu de sphères d'énergie : éclatement d'un cadre trop étroit.",
+      "keySymbols": [
+        { "symbol": "Couronne qui saute", "meaning": "Chute de l'orgueil ou d'une fausse structure trop rigide" },
+        { "symbol": "Feu céleste", "meaning": "Révélation fulgurante, prise de conscience soudaine" },
+        { "symbol": "Deux personnages sortant", "meaning": "Libération hors de l'enfermement (lecture Jodorowsky : sortie de prison vers la fête !)" },
+        { "symbol": "Sphères colorées", "meaning": "Grâce et abondance libérées après le choc" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["révélation soudaine", "libération", "éclatement", "vérité", "déménagement", "coup de foudre"],
+        "generalEssence": "La Maison Dieu brise ce qui était trop étroit ou fondé sur de fausses bases. Le choc initial débouche sur une immense bouffée d'air, une révélation libératrice ou un grand changement de vie.",
+        "love": "Coup de foudre fulgurant ou vérité qui éclate pour rebâtir sur du vrai.",
+        "work": "Changement brusque salutaire, sortie d'un poste étouffant ou idée révolutionnaire.",
+        "finances": "Dépense soudaine ou réorganisation radicale nécessaire ; évitez les montages fragiles.",
+        "energyWellbeing": "Décharge d'une tension accumulée depuis trop longtemps.",
+        "spirituality": "Éveil soudain, chute des illusions de l'ego.",
+        "advice": "Accueillez la vérité qui éclate : elle vous libère d'une tour devenue prison.",
+        "warning": "Ne vous accrochez pas aux murs qui s'ouvrent ; sortez vers le plein air."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["choc amorti", "crise retardée"], "generalEssence": "Un changement inévitable est retenu de l'intérieur, créant une pression sourde.", "blockedOrShadowExpression": "Peur de tout remettre en question malgré l'étouffement.", "correctiveAdvice": "Ouvrir volontairement la fenêtre avant que l'orage ne le fasse." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Après la secousse, une paix magnifique et un renouveau béni." },
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Libération soudaine ouvrant sur une grande joie." },
+      { "partnerCardId": "marseille_15", "partnerName": "Le Diable", "combinedMeaning": "Sortie spectaculaire d'une emprise ou d'une situation toxique." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_16_albedo.ktx2", "normal": "decks/marseille/marseille_16_normal.ktx2", "orm": "decks/marseille/marseille_16_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "marseille_17",
+    "deckId": "marseille",
+    "number": 17,
+    "displayNumeral": "XVII",
+    "nameFr": "L'Étoile",
+    "nameOriginal": "L'ÉTOILE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "La jeune femme nue verse généreusement l'eau pure dans la rivière sous huit étoiles : grâce, espoir et juste place." },
+    "correspondences": { "element": "Eau", "planetOrSign": "Verseau (♒) / Vénus", "kabbalah": "Tsadé", "numerology": "17 — Espoir pur, protection céleste, vocation", "polarity": "très_favorable", "timingIndication": "Période lumineuse, apaisement et réalisation douce" },
+    "visualSymbolism": {
+      "summary": "Une femme nue agenouillée au bord de l'eau verse deux amphores d'eau vive sous un ciel parsemé de huit étoiles rayonnantes et un oiseau perché : confiance, pureté et grâce.",
+      "keySymbols": [
+        { "symbol": "Grande étoile centrale à 16 rayons", "meaning": "Protection céleste, chance pure et guidance sûre" },
+        { "symbol": "Deux amphores versées", "meaning": "Don généreux, guérison et abondance qui se renouvelle" },
+        { "symbol": "Nudité sereine", "meaning": "Authenticité totale, vérité sans masque" },
+        { "symbol": "Oiseau noir sur l'arbre", "meaning": "Messager spirituel et harmonie avec la nature" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["espoir", "grâce", "protection", "inspiration", "authenticité", "guérison"],
+        "generalEssence": "L'Étoile est l'un des plus beaux arcanes du Tarot : vous êtes à votre juste place, protégé et inspiré. Les blessures se ferment, la confiance revient et un vœu sincère s'éclaire.",
+        "love": "Amour pur, tendre, sincère et profondément harmonieux.",
+        "work": "Vocation trouvée, inspiration artistique, projet béni et succès doux.",
+        "finances": "Flux sain et généreux, sortie sereine d'une inquiétude.",
+        "energyWellbeing": "Régénération profonde, calme et espoir lumineux.",
+        "spirituality": "Alignement parfait avec son étoile et grâce protectrice.",
+        "advice": "Restez authentique, faites confiance à votre bonne étoile et donnez sans crainte.",
+        "warning": "Aucun nuage : prenez simplement soin de ne pas vous épuiser à trop donner."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["doute passager", "découragement"], "generalEssence": "Fatigue morale momentanée qui vous fait oublier votre valeur.", "blockedOrShadowExpression": "Manque de foi dans vos talents naturels.", "correctiveAdvice": "Revenir à la simplicité et rallumer votre confiance." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Bonheur absolu, espoir exaucé et grand succès." },
+      { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Accomplissement magistral d'une vocation." },
+      { "partnerCardId": "marseille_14", "partnerName": "Tempérance", "combinedMeaning": "Guérison totale et paix profonde." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_17_albedo.ktx2", "normal": "decks/marseille/marseille_17_normal.ktx2", "orm": "decks/marseille/marseille_17_orm.ktx2", "iridescence": 0.5 }
+  },
+  {
+    "id": "marseille_18",
+    "deckId": "marseille",
+    "number": 18,
+    "displayNumeral": "XVIII",
+    "nameFr": "La Lune",
+    "nameOriginal": "LA LUNE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "La Lune regarde vers la gauche (le passé, la mémoire, l'inconscient) tandis que l'écrevisse monte des profondeurs." },
+    "correspondences": { "element": "Eau", "planetOrSign": "Poissons (♓) / Lune", "kabbalah": "Qoph", "numerology": "18 — Inconscient, rêves, foyer, mystère et intuition", "polarity": "neutre", "timingIndication": "Cycle lunaire (~1 mois) ; zone encore voilée demandant intuition" },
+    "visualSymbolism": {
+      "summary": "Un grand astre lunaire rayonne sur deux tours, deux chiens hurlant et un bassin d'où remonte une écrevisse : imaginaire fertile, profondeurs psychiques, foyer et illusions à traverser.",
+      "keySymbols": [
+        { "symbol": "Écrevisse dans le bassin", "meaning": "Mémoires anciennes ou vérités enfouies remontant à la conscience" },
+        { "symbol": "Deux chiens", "meaning": "Instincts fidèles veillant au seuil de l'inconnu" },
+        { "symbol": "Deux tours", "meaning": "Portail vers le foyer, le mystère ou l'imaginaire" },
+        { "symbol": "Gouttes ascendantes", "meaning": "Réceptivité magnétique et fécondité artistique" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["intuition", "rêves", "inconscient", "imagination", "foyer", "mystère"],
+        "generalEssence": "La Lune éclaire la nuit intérieure : grande fécondité poétique et intuitive, lien fort au foyer et au passé, mais aussi mise en garde contre les mirages ou les peurs amplifiées par la pénombre.",
+        "love": "Romantisme intense, lien psychique fort ; clarifiez les non-dits pour éviter les quiproquos.",
+        "work": "Art, psychologie, écriture, nuit ou travail en coulisses ; vérifiez les contrats flous.",
+        "finances": "Climat encore flou ; attendez le plein jour avant un engagement risqué.",
+        "energyWellbeing": "Sensibilité accrue, rêves vivaces ; soignez la qualité de votre sommeil.",
+        "spirituality": "Exploration profonde de l'inconscient et dons intuitifs puissants.",
+        "advice": "Écoutez vos rêves et votre intuition tout en vérifiant les faits à la lumière du jour.",
+        "warning": "Ne prenez pas vos inquiétudes imaginaires pour des certitudes."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["illusions dissipées", "vérité qui remonte"], "generalEssence": "Un malentendu ou une peur nocturne se dissipe enfin.", "blockedOrShadowExpression": "Confusion émotionnelle ou nostalgie envahissante.", "correctiveAdvice": "Poser des questions franches pour sortir du flou." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "La clarté triomphe des doutes ; harmonie parfaite du féminin et du masculin." },
+      { "partnerCardId": "marseille_02", "partnerName": "La Papesse", "combinedMeaning": "Intuition remarquable et révélation d'un secret." },
+      { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Créativité artistique sublime et paix émotionnelle." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_18_albedo.ktx2", "normal": "decks/marseille/marseille_18_normal.ktx2", "orm": "decks/marseille/marseille_18_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "marseille_19",
+    "deckId": "marseille",
+    "number": 19,
+    "displayNumeral": "XVIIII",
+    "nameFr": "Le Soleil",
+    "nameOriginal": "LE SOLEIL",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "Le Soleil rayonne frontalement sur deux jeunes jumeaux unis devant un mur construit : amour fraternel, clarté totale et triomphe." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Soleil (☉)", "kabbalah": "Resh", "numerology": "19 — Bonheur radieux, réussite, vérité et fraternité", "polarity": "très_favorable", "timingIndication": "Été ; réussite rapide, visible et chaleureuse" },
+    "visualSymbolism": {
+      "summary": "Un grand soleil anthropomorphe aux rayons d'or et vermillon réchauffe deux enfants harmonieux qui s'entraident devant un muret de briques : joie, réussite et amour sincère.",
+      "keySymbols": [
+        { "symbol": "Soleil rayonnant", "meaning": "Clarté absolue, triomphe et chaleur de vie" },
+        { "symbol": "Deux jumeaux unis", "meaning": "Amour réciproque, amitié vraie et entraide fraternelle" },
+        { "symbol": "Mur bas construit", "meaning": "Nouvelle construction solide et protection saine" },
+        { "symbol": "Gouttes d'énergie", "meaning": "Abondance généreuse et bénédiction" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["bonheur", "réussite", "clarté", "amour sincère", "rayonnement", "fraternité"],
+        "generalEssence": "Le Soleil dissipe tous les nuages : réussite brillante, vérité limpide, amour chaleureux et construction solide. C'est un grand « oui » radieux du Tarot de Marseille.",
+        "love": "Amour comblé, complicité joyeuse, mariage heureux ou foyer lumineux.",
+        "work": "Succès éclatant, reconnaissance publique, partenariat solide et épanouissement.",
+        "finances": "Prospérité claire, abondance et réussite matérielle méritée.",
+        "energyWellbeing": "Vitalité solaire maximale, optimisme et guérison.",
+        "spirituality": "Joie pure de l'être et rayonnement généreux.",
+        "advice": "Rayonnez pleinement, partagez votre joie et construisez au grand jour.",
+        "warning": "Restez généreux et modeste dans la lumière du succès."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["succès légèrement retardé", "excès d'ego"], "generalEssence": "La lumière est bien là mais un nuage passager ou un excès d'orgueil l'atténue.", "blockedOrShadowExpression": "Douter de mériter le bonheur.", "correctiveAdvice": "Revenir à la chaleur simple et authentique." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Triomphe absolu, gloire et bonheur accompli." },
+      { "partnerCardId": "marseille_06", "partnerName": "L'Amoureux", "combinedMeaning": "Grand amour réciproque et union heureuse." },
+      { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Grâce, chance totale et vœu exaucé." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_19_albedo.ktx2", "normal": "decks/marseille/marseille_19_normal.ktx2", "orm": "decks/marseille/marseille_19_orm.ktx2", "iridescence": 0.5 }
+  },
+  {
+    "id": "marseille_20",
+    "deckId": "marseille",
+    "number": 20,
+    "displayNumeral": "XX",
+    "nameFr": "Le Jugement",
+    "nameOriginal": "LE JUGEMENT",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "up", "directionalRule": "Les personnages s'élèvent vers l'appel céleste de la trompette : réveil, renaissance et vocation irrésistible." },
+    "correspondences": { "element": "Air", "planetOrSign": "Pluton / Feu spirituel", "kabbalah": "Shin", "numerology": "20 — Renaissance, appel vocationnel, grande nouvelle", "polarity": "très_favorable", "timingIndication": "Annonce décisive et réveil soudain" },
+    "visualSymbolism": {
+      "summary": "Un ange dans les nuées sonne de la trompette d'or au-dessus d'une famille qui renaît joyeusement d'un tombeau : appel profond, délivrance, nouvelle retentissante et résurrection.",
+      "keySymbols": [
+        { "symbol": "Trompette de l'ange", "meaning": "Annonce décisive, appel de vocation et révélation" },
+        { "symbol": "Personnage qui s'élève", "meaning": "Renaissance personnelle et délivrance du passé" },
+        { "symbol": "Union familiale", "meaning": "Réconciliation profonde et pardon" },
+        { "symbol": "Nuées rayonnantes", "meaning": "Grâce soudaine qui renouvelle la vie" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["renaissance", "appel", "grande nouvelle", "réveil", "délivrance", "vocation"],
+        "generalEssence": "Le Jugement sonne l'heure d'un réveil libérateur : grande nouvelle attendue, renaissance d'un projet, pardon qui allège le passé ou appel clair de votre véritable vocation.",
+        "love": "Renouveau spectaculaire du couple, réconciliation sincère ou rencontre décisive.",
+        "work": "Offre majeure, promotion retentissante, découverte de sa vraie vocation.",
+        "finances": "Excellente nouvelle financière, résolution définitive d'un ancien dossier.",
+        "energyWellbeing": "Véritable second souffle vital et légèreté retrouvée.",
+        "spirituality": "Éveil spirituel majeur et libération karmique.",
+        "advice": "Répondez « oui » à l'appel qui réveille votre enthousiasme profond.",
+        "warning": "Laissez derrière vous les anciens regrets pour embrasser la nouvelle étape."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["hésitation devant l'appel", "autocritique"], "generalEssence": "Peur de répondre à un grand changement pourtant prêt.", "blockedOrShadowExpression": "Se juger trop durement sur le passé.", "correctiveAdvice": "Se pardonner et saisir la seconde chance offerte." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Consécration complète, renommée et accomplissement de vie." },
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Excellente nouvelle apportant un grand bonheur." },
+      { "partnerCardId": "marseille_13", "partnerName": "L'Arcane Sans Nom", "combinedMeaning": "Clôture totale suivie d'une renaissance spectaculaire." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_20_albedo.ktx2", "normal": "decks/marseille/marseille_20_normal.ktx2", "orm": "decks/marseille/marseille_20_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "marseille_21",
+    "deckId": "marseille",
+    "number": 21,
+    "displayNumeral": "XXI",
+    "nameFr": "Le Monde",
+    "nameOriginal": "LE MONDE",
+    "category": "major",
+    "groupOrSuit": "Arcane Majeur",
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "La danseuse au centre de la couronne de lauriers rayonne dans les quatre directions du cosmos : accomplissement total." },
+    "correspondences": { "element": "Éther", "planetOrSign": "Saturne accompli / Cosmos", "kabbalah": "Tav", "numerology": "21 — Couronnement, unité, accomplissement absolu", "polarity": "très_favorable", "timingIndication": "Aboutissement final heureux et ouverture internationale" },
+    "visualSymbolism": {
+      "summary": "Une figure radieuse danse librement au cœur d'une mandorle de lauriers entourée aux quatre coins des 4 Vivants (Ange, Aigle, Lion, Taureau) : plénitude, succès total et ouverture sur le monde.",
+      "keySymbols": [
+        { "symbol": "Mandorle de lauriers", "meaning": "Couronnement, victoire finale et harmonie totale" },
+        { "symbol": "Les 4 Vivants aux angles", "meaning": "Équilibre parfait des 4 éléments (Air, Eau, Feu, Terre)" },
+        { "symbol": "Danseuse libre", "meaning": "Réalisation de soi pleine et joyeuse" },
+        { "symbol": "Numéro XXI", "meaning": "Sommet glorieux du cycle des Arcanes Majeurs" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["accomplissement", "succès total", "plénitude", "ouverture internationale", "harmonie", "couronnement"],
+        "generalEssence": "Apogée du Tarot de Marseille, Le Monde couronne vos efforts d'un succès complet et durable. Le cycle s'achève en beauté, ouvrant sur la reconnaissance, les voyages et la plénitude.",
+        "love": "Bonheur amoureux total, union harmonieuse et épanouissement partagé.",
+        "work": "Consécration professionnelle, succès international, projet achevé avec brio.",
+        "finances": "Abondance consolidée, réussite matérielle pleine.",
+        "energyWellbeing": "Plénitude physique, émotionnelle et mentale.",
+        "spirituality": "Sentiment d'unité profonde avec l'univers et réalisation de soi.",
+        "advice": "Célébrez votre accomplissement et ouvrez-vous sereinement au vaste monde.",
+        "warning": "Savourez ce sommet avant d'entamer, le moment venu, un tout nouveau cycle."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": true, "keywords": ["dernière étape à boucler", "peur de réussir"], "generalEssence": "Le succès est à 95 % accompli ; il manque juste la dernière finition pour boucler la boucle.", "blockedOrShadowExpression": "Hésiter à clôturer et publier son œuvre.", "correctiveAdvice": "Poser la dernière pierre et célébrer le résultat." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Sommet absolu de réussite, de gloire et de bonheur." },
+      { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Voyages internationaux réussis et expansion brillante." },
+      { "partnerCardId": "marseille_00", "partnerName": "Le Mat", "combinedMeaning": "Un cycle accompli en gloire ouvre une nouvelle aventure libre." }
+    ],
+    "pbrAssets": { "albedo": "decks/marseille/marseille_21_albedo.ktx2", "normal": "decks/marseille/marseille_21_normal.ktx2", "orm": "decks/marseille/marseille_21_orm.ktx2", "iridescence": 0.5 }
+  }
+]

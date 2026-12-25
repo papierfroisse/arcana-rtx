@@ -1,0 +1,265 @@
+/**
+ * ARCANA RTX — Procedural 3D Spatial Audio Engine (Web Audio API HRTF)
+ * Synthesizes realistic tactile card rustles on velvet, crisp card flips, riffle shuffle cascades,
+ * subtle candle hearth ambience, and mystical celestial chimes on Carte Bleue / Solar reveals.
+ */
+
+export class MysticAudioEngine {
+  private ctx: AudioContext | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
+  private ambientGain: GainNode | null = null;
+  private enabled = true;
+
+  public isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  public setEnabled(on: boolean): void {
+    this.enabled = on;
+    if (this.ambientGain && this.ctx) {
+      this.ambientGain.gain.setTargetAtTime(on ? 0.045 : 0.0001, this.ctx.currentTime, 0.2);
+    }
+  }
+
+  private ensureContext(): AudioContext | null {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtor) return null;
+      this.ctx = new AudioCtor();
+      this.noiseBuffer = this.createNoiseBuffer(this.ctx);
+      this.startSubtleAmbience(this.ctx);
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume();
+    }
+    return this.ctx;
+  }
+
+  private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    const length = ctx.sampleRate * 1.2;
+    const buf = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < length; i++) {
+      const white = Math.random() * 2 - 1;
+      // Soft pink-ish paper texture noise
+      last = last * 0.72 + white * 0.28;
+      data[i] = last * 2.2;
+    }
+    return buf;
+  }
+
+  private startSubtleAmbience(ctx: AudioContext): void {
+    // Cozy Rhosgobel crackling wood-fireplace hearth ambience (warm low rumble + gentle random wood pops!)
+    const master = ctx.createGain();
+    master.gain.value = 0.055;
+    master.connect(ctx.destination);
+    this.ambientGain = master;
+
+    if (this.noiseBuffer) {
+      const rumble = ctx.createBufferSource();
+      rumble.buffer = this.noiseBuffer;
+      rumble.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 185;
+      const rg = ctx.createGain();
+      rg.gain.value = 0.55;
+      rumble.connect(lp);
+      lp.connect(rg);
+      rg.connect(master);
+      rumble.start();
+    }
+
+    // Periodic gentle hearth fire crackles
+    const scheduleCrackle = () => {
+      if (this.ctx && this.enabled && this.noiseBuffer && this.ambientGain) {
+        const now = this.ctx.currentTime;
+        const pop = this.ctx.createBufferSource();
+        pop.buffer = this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1400 + Math.random() * 2400;
+        bp.Q.value = 2.8;
+        const pg = this.ctx.createGain();
+        pg.gain.setValueAtTime(0.0001, now);
+        pg.gain.exponentialRampToValueAtTime(0.18 + Math.random() * 0.22, now + 0.004);
+        pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.025 + Math.random() * 0.03);
+        pop.connect(bp);
+        bp.connect(pg);
+        pg.connect(this.ambientGain);
+        pop.start(now, Math.random() * 0.8, 0.06);
+      }
+      setTimeout(scheduleCrackle, 180 + Math.random() * 680);
+    };
+    setTimeout(scheduleCrackle, 400);
+  }
+
+  /**
+   * Gentle authentic woodland white-pigeon coo (warm 3-syllable frequency-modulated purr in 3D space!)
+   */
+  public playPigeonCoo(pos: [number, number, number] = [0, 0.14, -0.35]): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const panner = this.createPanner(ctx, pos);
+
+    const syllables: Array<{ offset: number; dur: number; fStart: number; fPeak: number }> = [
+      { offset: 0.0, dur: 0.24, fStart: 420, fPeak: 515 },
+      { offset: 0.28, dur: 0.16, fStart: 465, fPeak: 430 },
+      { offset: 0.48, dur: 0.34, fStart: 445, fPeak: 485 },
+    ];
+
+    for (const s of syllables) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(s.fStart, now + s.offset);
+      osc.frequency.exponentialRampToValueAtTime(s.fPeak, now + s.offset + s.dur * 0.45);
+      osc.frequency.exponentialRampToValueAtTime(s.fStart * 0.92, now + s.offset + s.dur);
+
+      // Soft throat vibrato (authentic pigeon coo warble ~26 Hz)
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 26;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 14;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now + s.offset);
+      g.gain.exponentialRampToValueAtTime(0.048, now + s.offset + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + s.offset + s.dur);
+
+      osc.connect(g);
+      g.connect(panner);
+      osc.start(now + s.offset);
+      lfo.start(now + s.offset);
+      osc.stop(now + s.offset + s.dur + 0.02);
+      lfo.stop(now + s.offset + s.dur + 0.02);
+    }
+  }
+
+  private createPanner(ctx: AudioContext, pos: [number, number, number]): PannerNode {
+    const panner = ctx.createPanner();
+    panner.panningModel = 'HRTF';
+    panner.distanceModel = 'inverse';
+    panner.refDistance = 0.6;
+    panner.positionX.value = pos[0];
+    panner.positionY.value = pos[1];
+    panner.positionZ.value = pos[2];
+    panner.connect(ctx.destination);
+    return panner;
+  }
+
+  public playHoverRustle(pos: [number, number, number] = [0, 0, 0]): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.playbackRate.value = 0.95 + Math.random() * 0.14;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1800 + Math.random() * 500;
+    filter.Q.value = 1.6;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.createPanner(ctx, pos));
+    src.start(now);
+    src.stop(now + 0.09);
+  }
+
+  public playCardSlide(pos: [number, number, number] = [0, 0, 0]): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(2200, now + 0.14);
+    filter.Q.value = 1.1;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.createPanner(ctx, pos));
+    src.start(now);
+    src.stop(now + 0.24);
+  }
+
+  public playCardFlip(pos: [number, number, number] = [0, 0, 0], isSpecial = false): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer) return;
+    const now = ctx.currentTime;
+
+    // Crisp parchment snap
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 1200;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.22, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.createPanner(ctx, pos));
+    src.start(now);
+    src.stop(now + 0.12);
+
+    if (isSpecial) {
+      this.playMysticChime(pos);
+    }
+  }
+
+  public playRiffleShuffle(): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    // Rapid cascade of 14 crisp card ticks
+    for (let i = 0; i < 14; i++) {
+      setTimeout(() => {
+        this.playHoverRustle([(i - 7) * 0.015, 0.02, 0.1]);
+      }, i * 34);
+    }
+  }
+
+  public playMysticChime(pos: [number, number, number] = [0, 0.05, 0]): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const panner = this.createPanner(ctx, pos);
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // Luminous C major shimmer
+
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      const g = ctx.createGain();
+      const t0 = now + idx * 0.055;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.055 / (idx + 1), t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.4);
+      osc.connect(g);
+      g.connect(panner);
+      osc.start(t0);
+      osc.stop(t0 + 1.45);
+    });
+  }
+}

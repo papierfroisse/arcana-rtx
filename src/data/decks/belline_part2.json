@@ -1,0 +1,1094 @@
+[
+  {
+    "id": "belline_18",
+    "deckId": "belline",
+    "number": 18,
+    "displayNumeral": "18",
+    "nameFr": "Changement",
+    "nameOriginal": "Changement",
+    "category": "planet",
+    "groupOrSuit": "Mercure",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Mercure (☿)",
+      "numerology": "18 — Mutation rapide et cycle renouvelé",
+      "polarity": "favorable",
+      "timingIndication": "Transformation rapide dans les jours ou semaines à venir"
+    },
+    "visualSymbolism": {
+      "summary": "Première lame de Mercure : une roue en mouvement entourée de flèches ascendantes et descendantes illustre l'évolution incontournable et la souplesse d'adaptation.",
+      "keySymbols": [
+        { "symbol": "Roue dynamique", "meaning": "Renouvellement rapide des circonstances" },
+        { "symbol": "Glyphe Mercure ☿", "meaning": "Vivacité, mouvement et adaptabilité" },
+        { "symbol": "Double courbe", "meaning": "Transition d'un ancien état vers un nouveau" },
+        { "symbol": "Élan fluide", "meaning": "Opportunité de réinventer sa trajectoire" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["évolution", "transition", "renouveau", "adaptation", "virage", "mouvement"],
+        "generalEssence": "Changement annonce une transformation nette et souvent salutaire. Les lignes bougent rapidement ; s'adapter avec souplesse permet de transformer cette mutation en véritable tremplin.",
+        "love": "Évolution importante de la relation, nouvelle dynamique ou rencontre qui change les habitudes.",
+        "work": "Nouveau poste, reconversion, réorganisation ou méthode innovante.",
+        "finances": "Modification des revenus ou restructuration budgétaire dynamique.",
+        "energyWellbeing": "Changement salutaire d'habitudes de vie qui relance la vitalité.",
+        "spirituality": "Acceptation sereine de l'impermanence.",
+        "advice": "Accompagnez la transition avec agilité au lieu de vous crisper sur l'ancien.",
+        "warning": "Les cartes voisines précisent la nature exacte de ce virage."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["résistance au changement", "transition ralentie"],
+        "generalEssence": "Mutation nécessaire mais freinée par l'attachement aux habitudes.",
+        "blockedOrShadowExpression": "Immobilisme inconfortable alors que le contexte a déjà évolué.",
+        "correctiveAdvice": "Engager une première petite modification concrète."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_01", "partnerName": "La Destinée", "combinedMeaning": "Virage majeur qui ouvre la bonne porte de vie." },
+      { "partnerCardId": "belline_16", "partnerName": "Les Pénates", "combinedMeaning": "Déménagement ou transformation complète du cadre de vie." },
+      { "partnerCardId": "belline_22", "partnerName": "Entreprise", "combinedMeaning": "Reconversion professionnelle ou pivot stratégique réussi." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_18_albedo.ktx2", "normal": "decks/belline/belline_18_normal.ktx2", "orm": "decks/belline/belline_18_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_19",
+    "deckId": "belline",
+    "number": 19,
+    "displayNumeral": "19",
+    "nameFr": "Argent",
+    "nameOriginal": "Argent",
+    "category": "planet",
+    "groupOrSuit": "Mercure",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Mercure (☿)",
+      "numerology": "19 — Prospérité matérielle et flux concret",
+      "polarity": "très_favorable",
+      "timingIndication": "Rentrée ou mouvement financier à court terme"
+    },
+    "visualSymbolism": {
+      "summary": "Une corne d'abondance déversant des pièces d'or sous le signe de Mercure : prospérité, récompense financière et valeur tangible.",
+      "keySymbols": [
+        { "symbol": "Corne d'abondance", "meaning": "Flux financier généreux et aisance matérielle" },
+        { "symbol": "Pièces d'or", "meaning": "Gains concrets, capital et rémunération" },
+        { "symbol": "Glyphe Mercure ☿", "meaning": "Commerce, négoce et circulation d'argent" },
+        { "symbol": "Éclat métallique", "meaning": "Valorisation de votre travail" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["prospérité", "gains", "abondance", "revenus", "aisance", "rentrée financière"],
+        "generalEssence": "Argent est la carte phare de l'aisance matérielle dans l'Oracle de Belline. Elle signale une rentrée financière, une augmentation, un contrat lucratif ou une situation économique florissante.",
+        "love": "Confort matériel rassurant pour le couple ; attention à ne pas confondre amour et intérêt.",
+        "work": "Augmentation, affaire très rentable, valorisation salariale ou prime.",
+        "finances": "Flux très favorable, investissement fructueux, trésorerie consolidée.",
+        "energyWellbeing": "Allègement du stress matériel apportant sérénité.",
+        "spirituality": "Rapport sain et confiant à l'abondance et à sa propre valeur.",
+        "advice": "Négociez votre juste valeur et faites fructifier vos ressources intelligemment.",
+        "warning": "Ne laissez pas les préoccupations matérielles éclipser l'essentiel humain."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["dépense imprévue", "rentrée décalée"],
+        "generalEssence": "Ralentissement temporaire de trésorerie ou gestion à resserrer.",
+        "blockedOrShadowExpression": "Rapport anxieux à l'argent ou achats compensatoires.",
+        "correctiveAdvice": "Établir un budget clair et sécuriser une réserve."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Grand succès financier et enrichissement durable." },
+      { "partnerCardId": "belline_21", "partnerName": "Vol-Perte", "combinedMeaning": "Vigilance urgente : risque de perte financière ou mauvaise affaire." },
+      { "partnerCardId": "belline_44", "partnerName": "Hasard", "combinedMeaning": "Gain inattendu, coup de chance matériel." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_19_albedo.ktx2", "normal": "decks/belline/belline_19_normal.ktx2", "orm": "decks/belline/belline_19_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "belline_20",
+    "deckId": "belline",
+    "number": 20,
+    "displayNumeral": "20",
+    "nameFr": "Intelligence",
+    "nameOriginal": "Intelligence",
+    "category": "planet",
+    "groupOrSuit": "Mercure",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Mercure (☿)",
+      "numerology": "20 — Esprit vif, discernement et stratégie",
+      "polarity": "favorable",
+      "timingIndication": "Résolution rapide par la réflexion, l'étude ou la négociation"
+    },
+    "visualSymbolism": {
+      "summary": "Un livre ouvert, une plume, un flambeau et des lauriers sous Mercure : savoir, esprit analytique, apprentissage et habileté stratégique.",
+      "keySymbols": [
+        { "symbol": "Livre ouvert", "meaning": "Études, connaissances, expertise et contrats" },
+        { "symbol": "Flambeau de raison", "meaning": "Clarté d'esprit et discernement lucide" },
+        { "symbol": "Plume", "meaning": "Écrits, communication précise et éloquence" },
+        { "symbol": "Glyphe Mercure ☿", "meaning": "Vivacité mentale et ingéniosité" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["discernement", "savoir", "stratégie", "études", "ingéniosité", "lucidité"],
+        "generalEssence": "Intelligence privilégie la tête froide, l'analyse et la compétence. C'est par la réflexion, l'apprentissage ou une stratégie fine que vous trouverez la meilleure issue.",
+        "love": "Complicité intellectuelle forte, dialogue constructif et besoin de compréhension mutuelle.",
+        "work": "Formation, concours, expertise technique reconnue, stratégie gagnante.",
+        "finances": "Décision raisonnée, placement réfléchi et gestion optimisée.",
+        "energyWellbeing": "Esprit alerte ; pensez à reposer le mental pour éviter la surcharge cognitive.",
+        "spirituality": "Quête de connaissance lucide et compréhension des symboles.",
+        "advice": "Fiez-vous à la logique, documentez-vous et préparez vos arguments.",
+        "warning": "Évitez de tout intellectualiser au détriment de l'écoute du cœur."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["surmenage mental", "excès de calcul"],
+        "generalEssence": "Trop de réflexion tue l'action ou manque d'information sur un dossier.",
+        "blockedOrShadowExpression": "Froideur excessive ou ruse contre-productive.",
+        "correctiveAdvice": "Simplifier le raisonnement et passer à l'action concrète."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_14", "partnerName": "Découverte", "combinedMeaning": "Invention, recherche fructueuse ou éclair de génie." },
+      { "partnerCardId": "belline_07", "partnerName": "Honneurs", "combinedMeaning": "Réussite brillante à un examen, diplôme ou distinction académique." },
+      { "partnerCardId": "belline_22", "partnerName": "Entreprise", "combinedMeaning": "Projet magistralement structuré et viable." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_20_albedo.ktx2", "normal": "decks/belline/belline_20_normal.ktx2", "orm": "decks/belline/belline_20_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_21",
+    "deckId": "belline",
+    "number": 21,
+    "displayNumeral": "21",
+    "nameFr": "Vol-Perte",
+    "nameOriginal": "Vol-Perte",
+    "category": "planet",
+    "groupOrSuit": "Mercure",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Mercure (☿)",
+      "numerology": "21 — Soustraction, fuite d'énergie ou de biens",
+      "polarity": "difficile",
+      "timingIndication": "Alerte immédiate nécessitant vigilance et sécurisation"
+    },
+    "visualSymbolism": {
+      "summary": "Un oiseau de proie ou une silhouette fuyante emportant un bien sous Mercure : perte matérielle, abus de confiance, fuite d'énergie ou manque à gagner.",
+      "keySymbols": [
+        { "symbol": "Oiseau voleur / main furtive", "meaning": "Spéculation malhonnête, abus ou soustraction" },
+        { "symbol": "Bien emporté", "meaning": "Perte financière, d'objet ou de temps précieux" },
+        { "symbol": "Glyphe Mercure ☿", "meaning": "Escroquerie, erreur contractuelle ou négligence" },
+        { "symbol": "Ombres rapides", "meaning": "Nécessité de sécuriser sans délai" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["perte", "vigilance", "abus", "fuite d'énergie", "vol", "imprudence"],
+        "generalEssence": "Vol-Perte avertit d'un risque de perte matérielle, d'erreur coûteuse, d'abus de confiance ou simplement d'une personne qui pompe votre temps et votre énergie sans réciprocité.",
+        "love": "Sentiment de donner sans recevoir, peur de perdre l'autre ou manque de sincérité.",
+        "work": "Idée récupérée par autrui, contrat déséquilibré ou perte d'un client par manque de suivi.",
+        "finances": "Sécurisez vos comptes, relisez les factures et évitez les prêts risqués.",
+        "energyWellbeing": "Fuite énergétique liée à des engagements trop lourds.",
+        "spirituality": "Apprendre à poser des frontières saines et à se détacher du superflu.",
+        "advice": "Protégez vos biens, vos idées et vos contrats par des garanties écrites.",
+        "warning": "Vérifiez attentivement ce que vous prêtez ou signez actuellement."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["perte limitée", "objet ou dû retrouvé"],
+        "generalEssence": "Une erreur est repérée à temps ou un bien égaré finit par être récupéré.",
+        "blockedOrShadowExpression": "Négligence personnelle facilitant une perte évitable.",
+        "correctiveAdvice": "Auditer vos engagements et sécuriser vos accès."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_19", "partnerName": "Argent", "combinedMeaning": "Perte financière à prévenir d'urgence ; éviter tout placement risqué." },
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Perte évitée de justesse ou compensation rapide." },
+      { "partnerCardId": "belline_11", "partnerName": "Trahison", "combinedMeaning": "Abus de confiance caractérisé ; coupez court aux personnes douteuses." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_21_albedo.ktx2", "normal": "decks/belline/belline_21_normal.ktx2", "orm": "decks/belline/belline_21_orm.ktx2", "iridescence": 0.2 }
+  },
+  {
+    "id": "belline_22",
+    "deckId": "belline",
+    "number": 22,
+    "displayNumeral": "22",
+    "nameFr": "Entreprise",
+    "nameOriginal": "Entreprise",
+    "category": "planet",
+    "groupOrSuit": "Mercure",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Mercure (☿)",
+      "numerology": "22 — Maître bâtisseur, construction d'envergure",
+      "polarity": "favorable",
+      "timingIndication": "Mise en chantier concrète à court et moyen terme"
+    },
+    "visualSymbolism": {
+      "summary": "Un compas, une équerre et des plans d'architecte sous Mercure : bâtir avec méthode, structurer un projet et entreprendre durablement.",
+      "keySymbols": [
+        { "symbol": "Équerre & Compas", "meaning": "Rigueur, planification et construction solide" },
+        { "symbol": "Plans déployés", "meaning": "Stratégie structurée et vision concrète" },
+        { "symbol": "Glyphe Mercure ☿", "meaning": "Esprit d'initiative et sens des affaires" },
+        { "symbol": "Nombre 22", "meaning": "Capacité à matérialiser une grande ambition" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["projet", "construction", "travail", "organisation", "entrepreneuriat", "méthode"],
+        "generalEssence": "Entreprise valorise l'action méthodique et la construction concrète. Vos plans sont sérieux et viables : c'est le moment idéal pour lancer un chantier, structurer une activité ou bâtir sur du solide.",
+        "love": "Construction durable du couple, projets communs concrets (logement, avenir).",
+        "work": "Création d'entreprise, gestion de projet d'envergure, contrat professionnel structurant.",
+        "finances": "Investissement productif et rentable à moyen terme.",
+        "energyWellbeing": "Énergie endurante et constructive ; organisez vos temps de pause.",
+        "spirituality": "Incarner ses idéaux dans des actes tangibles.",
+        "advice": "Posez un plan d'action chiffré, étape par étape, et passez à la réalisation.",
+        "warning": "Ne négligez pas l'humain derrière la logique d'efficacité."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["plan à revoir", "manque d'organisation"],
+        "generalEssence": "Le projet a du potentiel mais ses fondations pratiques ou son calendrier restent incomplets.",
+        "blockedOrShadowExpression": "Dispersions qui empêchent d'achever ce qui est commencé.",
+        "correctiveAdvice": "Prioriser trois jalons essentiels et s'y tenir."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Entreprise ou projet professionnel couronné d'un franc succès." },
+      { "partnerCardId": "belline_39", "partnerName": "Appui", "combinedMeaning": "Financement, partenaire ou mentor solide soutenant votre projet." },
+      { "partnerCardId": "belline_23", "partnerName": "Trafic", "combinedMeaning": "Développement commercial dynamique et flux clients en hausse." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_22_albedo.ktx2", "normal": "decks/belline/belline_22_normal.ktx2", "orm": "decks/belline/belline_22_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_23",
+    "deckId": "belline",
+    "number": 23,
+    "displayNumeral": "23",
+    "nameFr": "Trafic",
+    "nameOriginal": "Trafic",
+    "category": "planet",
+    "groupOrSuit": "Mercure",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Mercure (☿)",
+      "numerology": "23 — Échanges, commerce et circulation",
+      "polarity": "favorable",
+      "timingIndication": "Activité intense, rendez-vous et échanges rapides"
+    },
+    "visualSymbolism": {
+      "summary": "Le caducée ailé de Mercure entouré de marchandises, de routes et de lettres : commerce, transactions, déplacements et réseau actif.",
+      "keySymbols": [
+        { "symbol": "Caducée de Mercure", "meaning": "Négoce, médiation, transactions fluides" },
+        { "symbol": "Échanges & colis", "meaning": "Activité commerciale, ventes et partenariats" },
+        { "symbol": "Ailes rapides", "meaning": "Circulation vive d'informations et de clients" },
+        { "symbol": "Carrefour", "meaning": "Réseau relationnel fructueux" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["commerce", "échanges", "négociation", "réseau", "transactions", "dynamisme"],
+        "generalEssence": "Dans le vocabulaire classique du XIXe siècle, Trafic signifie commerce et échanges (sans connotation péjorative, sauf entourage difficile). La lame annonce des tractations actives, des déplacements utiles et un carnet de contacts très vivant.",
+        "love": "Nombreux échanges, rencontres sociales animées ou relation stimulée par le dialogue.",
+        "work": "Commerce, ventes, communication, marketing, signatures et déplacements professionnels.",
+        "finances": "Transactions favorables, achats-reventes dynamiques et chiffre d'affaires en mouvement.",
+        "energyWellbeing": "Rythme soutenu ; gardez du temps pour souffler entre deux rendez-vous.",
+        "spirituality": "Art de la juste circulation et du partage équilibré.",
+        "advice": "Activez votre réseau, négociez avec souplesse et multipliez les prises de contact.",
+        "warning": "Entourée de Trahison ou Vol-Perte, vérifiez l'honnêteté d'une transaction."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["échanges ralentis", "négociation laborieuse"],
+        "generalEssence": "Des pourparlers commerciaux traînent ou manquent de clarté.",
+        "blockedOrShadowExpression": "Agitation stérile sans conclusion concrète.",
+        "correctiveAdvice": "Clarifier les conditions de l'échange par écrit."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_19", "partnerName": "Argent", "combinedMeaning": "Affaires commerciales particulièrement lucratives." },
+      { "partnerCardId": "belline_15", "partnerName": "Eau", "combinedMeaning": "Commerce international ou activité tournée vers l'étranger." },
+      { "partnerCardId": "belline_24", "partnerName": "Nouvelle", "combinedMeaning": "Proposition commerciale ou réponse attendue arrivant très vite." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_23_albedo.ktx2", "normal": "decks/belline/belline_23_normal.ktx2", "orm": "decks/belline/belline_23_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_24",
+    "deckId": "belline",
+    "number": 24,
+    "displayNumeral": "24",
+    "nameFr": "Nouvelle",
+    "nameOriginal": "Nouvelle",
+    "category": "planet",
+    "groupOrSuit": "Mercure",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Mercure (☿)",
+      "numerology": "24 — Message imminent et communication",
+      "polarity": "favorable",
+      "timingIndication": "Très rapide : quelques heures à quelques jours"
+    },
+    "visualSymbolism": {
+      "summary": "Un pigeon voyageur ou messager ailé portant une lettre cachetée sous Mercure : courrier, appel, courriel, annonce imminente.",
+      "keySymbols": [
+        { "symbol": "Oiseau messager", "meaning": "Nouvelle rapide arrivant de manière imminente" },
+        { "symbol": "Lettre scellée", "meaning": "Document officiel, appel, message ou invitation" },
+        { "symbol": "Glyphe Mercure ☿", "meaning": "Rapidité de transmission" },
+        { "symbol": "Ciel clair", "meaning": "Clarification attendue" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["message", "appel", "courrier", "réponse rapide", "annonce", "communication"],
+        "generalEssence": "Dernière carte de Mercure, Nouvelle annonce l'arrivée imminente d'un message, d'un appel, d'un e-mail ou d'un document attendu. Les cartes qui l'encadrent indiquent le contenu exact de cette annonce.",
+        "love": "Message tendre, prise de contact attendue, déclaration ou invitation.",
+        "work": "Réponse à une candidature, validation par mail, convocation à un entretien.",
+        "finances": "Courrier bancaire, confirmation de paiement ou offre chiffrée.",
+        "energyWellbeing": "Soulagement mental dès la réception de l'information attendue.",
+        "spirituality": "Synchronicité ou signe subtil répondant à votre questionnement.",
+        "advice": "Restez joignable et réactif, ou prenez vous-même l'initiative d'écrire.",
+        "warning": "Ne réagissez pas à chaud avant d'avoir lu tous les détails du message."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["message retardé", "malentendu écrit"],
+        "generalEssence": "Une réponse attendue met un peu plus de temps que prévu ou manque de précision.",
+        "blockedOrShadowExpression": "Silence radio qui alimente l'imagination.",
+        "correctiveAdvice": "Relancer poliment et clairement votre interlocuteur."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_08", "partnerName": "Pensée-Amitié", "combinedMeaning": "Nouvelles très chaleureuses d'un ami ou d'un proche." },
+      { "partnerCardId": "belline_45", "partnerName": "Bonheur", "combinedMeaning": "Excellente nouvelle apportant une grande joie." },
+      { "partnerCardId": "belline_33", "partnerName": "Procès", "combinedMeaning": "Courrier juridique, administratif ou officiel à traiter avec soin." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_24_albedo.ktx2", "normal": "decks/belline/belline_24_normal.ktx2", "orm": "decks/belline/belline_24_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_25",
+    "deckId": "belline",
+    "number": 25,
+    "displayNumeral": "25",
+    "nameFr": "Plaisirs",
+    "nameOriginal": "Plaisirs",
+    "category": "planet",
+    "groupOrSuit": "Vénus",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Vénus (♀)",
+      "numerology": "25 — Joie sensible, art et légèreté",
+      "polarity": "favorable",
+      "timingIndication": "Moments agréables, sorties ou festivités très proches"
+    },
+    "visualSymbolism": {
+      "summary": "Première lame de Vénus : instruments de musique, fleurs et rubans festifs célèbrent les arts, les loisirs, la légèreté et la joie de vivre.",
+      "keySymbols": [
+        { "symbol": "Lyre & instruments", "meaning": "Harmonie artistique, musique et détente" },
+        { "symbol": "Guirlandes florales", "meaning": "Fête, insouciance heureuse et charme" },
+        { "symbol": "Glyphe Vénus ♀", "meaning": "Sensualité, esthétique et bien-être" },
+        { "symbol": "Couleurs douces", "meaning": "Climat léger et bienveillant" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["loisirs", "arts", "détente", "charme", "joie de vivre", "sorties"],
+        "generalEssence": "Plaisirs invite à savourer la vie, la créativité et les moments de détente. Elle annonce des sorties agréables, des activités artistiques ou une ambiance légère et charmante.",
+        "love": "Séduction joyeuse, rendez-vous complices, tendresse légère et plaisir partagé.",
+        "work": "Métier artistique/créatif, ambiance conviviale ou projet mené avec enthousiasme.",
+        "finances": "Dépenses plaisir et loisirs — profitez-en avec mesure.",
+        "energyWellbeing": "Très bon moral, détente bénéfique qui chasse la pression.",
+        "spirituality": "Célébrer la beauté du présent sans culpabilité.",
+        "advice": "Offrez-vous des moments de créativité et de plaisir partagé.",
+        "warning": "Veillez à ne pas privilégier uniquement la légèreté si une situation réclame du sérieux."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["manque de légèreté", "excès de frivolité"],
+        "generalEssence": "Routine trop austère ou au contraire dispersion dans les distractions.",
+        "blockedOrShadowExpression": "S'interdire de profiter du présent.",
+        "correctiveAdvice": "Réintroduire un loisir créatif équilibré dans la semaine."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_30", "partnerName": "La Table", "combinedMeaning": "Fête, dîner joyeux, célébration conviviale réussie." },
+      { "partnerCardId": "belline_40", "partnerName": "Beauté", "combinedMeaning": "Épanouissement artistique remarquable et grand raffinement." },
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Amour joyeux, séduction réciproque et moments délicieux." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_25_albedo.ktx2", "normal": "decks/belline/belline_25_normal.ktx2", "orm": "decks/belline/belline_25_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "belline_26",
+    "deckId": "belline",
+    "number": 26,
+    "displayNumeral": "26",
+    "nameFr": "Paix",
+    "nameOriginal": "Paix",
+    "category": "planet",
+    "groupOrSuit": "Vénus",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Vénus (♀)",
+      "numerology": "26 — Harmonie profonde et réconciliation",
+      "polarity": "très_favorable",
+      "timingIndication": "Apaisement durable s'installant progressivement"
+    },
+    "visualSymbolism": {
+      "summary": "Une colombe blanche portant un rameau d'olivier au-dessus d'eaux calmes sous Vénus : sérénité, trêve, pardon et harmonie retrouvée.",
+      "keySymbols": [
+        { "symbol": "Colombe blanche", "meaning": "Paix du cœur, réconciliation et innocence retrouvée" },
+        { "symbol": "Rameau d'olivier", "meaning": "Fin d'un conflit et accord amiable" },
+        { "symbol": "Glyphe Vénus ♀", "meaning": "Concorde affective et douceur" },
+        { "symbol": "Ciel limpide", "meaning": "Quiétude et absence de menaces" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["sérénité", "réconciliation", "harmonie", "calme", "accord", "apaisement"],
+        "generalEssence": "Paix apporte un baume profond sur tout le tirage. Les tensions s'effacent, un conflit trouve un dénouement amiable et la tranquillité d'esprit s'installe durablement.",
+        "love": "Réconciliation sincère, couple apaisé, complicité douce et confiance tranquille.",
+        "work": "Climat de travail harmonieux, médiation réussie, stabilité sereine.",
+        "finances": "Équilibre financier rassurant et fin d'une inquiétude matérielle.",
+        "energyWellbeing": "Détente nerveuse profonde, sommeil apaisé et harmonie intérieure.",
+        "spirituality": "Paix de l'âme, pardon libérateur et acceptation sereine.",
+        "advice": "Choisissez la voie de la conciliation et préservez votre calme intérieur.",
+        "warning": "Ne sacrifiez pas vos limites essentielles pour une paix de façade."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["paix fragile", "non-dit à apaiser"],
+        "generalEssence": "Le calme revient mais une petite discussion sincère reste nécessaire pour solder le passé.",
+        "blockedOrShadowExpression": "Évitement du conflit qui laisse couver un malaise.",
+        "correctiveAdvice": "Parler avec douceur et franchise pour sceller la trêve."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_33", "partnerName": "Procès", "combinedMeaning": "Accord à l'amiable mettant fin heureusement à un litige." },
+      { "partnerCardId": "belline_27", "partnerName": "Union", "combinedMeaning": "Couple profondément harmonieux, stable et serein." },
+      { "partnerCardId": "belline_36", "partnerName": "Pourparlers", "combinedMeaning": "Discussion constructive aboutissant à une entente durable." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_26_albedo.ktx2", "normal": "decks/belline/belline_26_normal.ktx2", "orm": "decks/belline/belline_26_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "belline_27",
+    "deckId": "belline",
+    "number": 27,
+    "displayNumeral": "27",
+    "nameFr": "Union",
+    "nameOriginal": "Union",
+    "category": "planet",
+    "groupOrSuit": "Vénus",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Vénus (♀)",
+      "numerology": "27 — Alliance scellée et engagement mutuel",
+      "polarity": "très_favorable",
+      "timingIndication": "Signature, engagement ou rapprochement concret à moyen terme"
+    },
+    "visualSymbolism": {
+      "summary": "Deux anneaux entrelacés ou deux mains unies entourées de roses sous Vénus : mariage, pacte sincère, association officielle et fidélité.",
+      "keySymbols": [
+        { "symbol": "Anneaux unis", "meaning": "Engagement durable, mariage ou PACS" },
+        { "symbol": "Mains jointes", "meaning": "Partenariat équilibré et promesse tenue" },
+        { "symbol": "Glyphe Vénus ♀", "meaning": "Accord du cœur et affinité profonde" },
+        { "symbol": "Roses enlacées", "meaning": "Beauté du lien partagé" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["engagement", "mariage", "association", "contrat", "alliance", "complémentarité"],
+        "generalEssence": "Union scelle une alliance sincère et durable : mariage, vie commune, signature de contrat solide ou association professionnelle fructueuse fondée sur le respect mutuel.",
+        "love": "Engagement officiel, rapprochement décisif, union harmonieuse et durable.",
+        "work": "Association réussie, signature de CDI ou partenariat stratégique gagnant-gagnant.",
+        "finances": "Mise en commun avantageuse, contrat équilibré et solide.",
+        "energyWellbeing": "Équilibre renforcé par le soutien mutuel.",
+        "spirituality": "Harmonisation de ses propres polarités intérieures.",
+        "advice": "Engagez-vous pleinement là où les valeurs sont réellement partagées.",
+        "warning": "Définissez clairement les attentes de chaque partie avant de signer."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["engagement reporté", "désaccord d'association"],
+        "generalEssence": "Hésitation à officialiser ou besoin de renégocier les termes d'une alliance.",
+        "blockedOrShadowExpression": "Peur de perdre sa liberté en s'engageant.",
+        "correctiveAdvice": "Clarifier les termes de l'accord sans précipitation."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Mariage d'amour, union passionnée et durable." },
+      { "partnerCardId": "belline_22", "partnerName": "Entreprise", "combinedMeaning": "Signature d'une association professionnelle solide." },
+      { "partnerCardId": "belline_28", "partnerName": "Famille", "combinedMeaning": "Fondation d'un foyer uni et heureux." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_27_albedo.ktx2", "normal": "decks/belline/belline_27_normal.ktx2", "orm": "decks/belline/belline_27_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "belline_28",
+    "deckId": "belline",
+    "number": 28,
+    "displayNumeral": "28",
+    "nameFr": "Famille",
+    "nameOriginal": "Famille",
+    "category": "planet",
+    "groupOrSuit": "Vénus",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Vénus (♀)",
+      "numerology": "28 — Filiation, clan et solidarité",
+      "polarity": "favorable",
+      "timingIndication": "Réunion familiale ou cycle lié aux proches"
+    },
+    "visualSymbolism": {
+      "summary": "Un arbre généalogique fécond ou un nid abritant ses petits sous Vénus : la lignée, la solidarité familiale, les proches et le cercle protecteur.",
+      "keySymbols": [
+        { "symbol": "Arbre fécond / Nid", "meaning": "Protection des siens, lignée et solidarité" },
+        { "symbol": "Branches entrelacées", "meaning": "Liens durables entre générations" },
+        { "symbol": "Glyphe Vénus ♀", "meaning": "Tendresse et appartenance" },
+        { "symbol": "Fruits mûrs", "meaning": "Transmission et continuité" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["famille", "proches", "solidarité", "transmission", "clan", "appartenance"],
+        "generalEssence": "Famille place les liens du sang, les proches ou le cercle de cœur au centre de la scène. Elle évoque entraide, réunion chaleureuse, fondation d'un foyer ou entreprise familiale.",
+        "love": "Vie de famille épanouie, présentation aux proches, projet d'enfant ou couple soudé.",
+        "work": "Entreprise familiale, équipe soudée comme un clan ou métier lié à la famille/enfance.",
+        "finances": "Soutien familial, gestion patrimoniale pensée pour les siens.",
+        "energyWellbeing": "Réconfort émotionnel puisé auprès des personnes aimées.",
+        "spirituality": "Pacification de l'histoire familiale et gratitude envers ses ancêtres.",
+        "advice": "Appuyez-vous sur votre cercle proche et cultivez l'esprit de solidarité.",
+        "warning": "Préservez votre autonomie personnelle si l'entourage devient trop intrusif."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["tensions familiales", "poids des attentes"],
+        "generalEssence": "Divergences de point de vue avec certains proches demandant diplomatie.",
+        "blockedOrShadowExpression": "Loyauté familiale qui freine un choix personnel.",
+        "correctiveAdvice": "Affirmer ses choix avec respect tout en gardant le lien."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_04", "partnerName": "La Nativité", "combinedMeaning": "Naissance heureuse ou agrandissement de la famille." },
+      { "partnerCardId": "belline_16", "partnerName": "Les Pénates", "combinedMeaning": "Maison familiale chaleureuse et achat immobilier solide." },
+      { "partnerCardId": "belline_41", "partnerName": "Héritage", "combinedMeaning": "Transmission patrimoniale ou valeurs léguées par la lignée." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_28_albedo.ktx2", "normal": "decks/belline/belline_28_normal.ktx2", "orm": "decks/belline/belline_28_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_29",
+    "deckId": "belline",
+    "number": 29,
+    "displayNumeral": "29",
+    "nameFr": "Amour",
+    "nameOriginal": "Amour",
+    "category": "planet",
+    "groupOrSuit": "Vénus",
+    "correspondences": {
+      "element": "Eau",
+      "planetOrSign": "Vénus (♀)",
+      "numerology": "29 — Rayonnement du cœur et sentiment sincère",
+      "polarity": "très_favorable",
+      "timingIndication": "Rencontre ou élan du cœur proche et lumineux"
+    },
+    "visualSymbolism": {
+      "summary": "Un cœur ardent couronné de flammes douces, entouré de roses et de colombes sous Vénus : l'amour vrai, la tendresse profonde et la vocation du cœur.",
+      "keySymbols": [
+        { "symbol": "Cœur enflammé", "meaning": "Sentiments sincères, chaleur et attachement vrai" },
+        { "symbol": "Deux colombes", "meaning": "Réciprocité et fidélité tendre" },
+        { "symbol": "Roses épanouies", "meaning": "Éclosion sentimentale et douceur" },
+        { "symbol": "Glyphe Vénus ♀", "meaning": "Plénitude vénusienne absolue" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["amour sincère", "tendresse", "rencontre", "réciprocité", "vocation", "épanouissement"],
+        "generalEssence": "Joyau de la série de Vénus, Amour annonce une réciprocité sentimentale lumineuse, une rencontre marquante ou, hors sphère sentimentale, une véritable passion créative qui vous fait vibrer.",
+        "love": "Déclaration, belle rencontre, amour partagé et harmonie profonde dans le couple.",
+        "work": "Métier de vocation exercé avec cœur, projet qui vous passionne véritablement.",
+        "finances": "Dépenses faites avec générosité ; équilibre favorisé par un choix de cœur.",
+        "energyWellbeing": "Rayonnement intérieur et vitalité nourrie par la joie d'aimer.",
+        "spirituality": "Ouverture du cœur, compassion et amour de soi sain.",
+        "advice": "Ouvrez votre cœur et suivez ce qui vous anime avec authenticité.",
+        "warning": "Ne doutez pas de votre droit à être aimé pleinement."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["cœur sur la défensive", "attente affective"],
+        "generalEssence": "Les sentiments existent mais une pudeur ou une ancienne blessure freine leur expression.",
+        "blockedOrShadowExpression": "Crainte de se montrer vulnérable.",
+        "correctiveAdvice": "Oser exprimer simplement son affection."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_27", "partnerName": "Union", "combinedMeaning": "Union sentimentale scellée par un amour véritable." },
+      { "partnerCardId": "belline_45", "partnerName": "Bonheur", "combinedMeaning": "Comble de la joie amoureuse et épanouissement total." },
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Amour protégé, lumineux et durable." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_29_albedo.ktx2", "normal": "decks/belline/belline_29_normal.ktx2", "orm": "decks/belline/belline_29_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "belline_30",
+    "deckId": "belline",
+    "number": 30,
+    "displayNumeral": "30",
+    "nameFr": "La Table",
+    "nameOriginal": "La Table",
+    "category": "planet",
+    "groupOrSuit": "Vénus",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Vénus (♀)",
+      "numerology": "30 — Convivialité, partage et hospitalité",
+      "polarity": "favorable",
+      "timingIndication": "Invitation, repas ou rencontre conviviale très proche"
+    },
+    "visualSymbolism": {
+      "summary": "Une table dressée avec coupes, fruits et mets raffinés sous Vénus : convivialité, invitations, célébrations et ententes conclues dans la bonne humeur.",
+      "keySymbols": [
+        { "symbol": "Table garnie", "meaning": "Abondance partagée, invitations et fête" },
+        { "symbol": "Coupes levées", "meaning": "Célébration, accord convivial et amitié" },
+        { "symbol": "Glyphe Vénus ♀", "meaning": "Plaisirs gastronomiques et accueil chaleureux" },
+        { "symbol": "Cercle autour de la table", "meaning": "Dialogue facilité par la convivialité" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["convivialité", "invitation", "repas", "célébration", "partage", "réseau chaleureux"],
+        "generalEssence": "La Table annonce un moment de partage chaleureux : dîner romantique, réunion de famille, déjeuner d'affaires fructueux ou célébration d'une bonne nouvelle.",
+        "love": "Dîner complice, rencontre lors d'une sortie conviviale ou fête de couple.",
+        "work": "Déjeuner d'affaires, réseautage détendu, secteur restauration/accueil ou pot de succès.",
+        "finances": "Dépenses agréables de réception ; accord commercial facilité autour d'une table.",
+        "energyWellbeing": "Plaisir de vivre ; veillez simplement à l'équilibre alimentaire.",
+        "spirituality": "Joie de l'hospitalité et du lien humain incarné.",
+        "advice": "Acceptez les invitations : des opportunités précieuses naissent dans un cadre détendu.",
+        "warning": "Évitez les excès de table ou les confidences imprudentes dans l'euphorie."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["excès", "invitation déclinée"],
+        "generalEssence": "Fatigue sociale ou besoin de modération dans les sorties.",
+        "blockedOrShadowExpression": "S'isoler au lieu d'accepter une rencontre enrichissante.",
+        "correctiveAdvice": "Choisir des moments simples avec des personnes qui vous ressourcent."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_25", "partnerName": "Plaisirs", "combinedMeaning": "Grande fête, célébration mémorable et joie collective." },
+      { "partnerCardId": "belline_36", "partnerName": "Pourparlers", "combinedMeaning": "Négociation ou réconciliation réussie lors d'un repas." },
+      { "partnerCardId": "belline_28", "partnerName": "Famille", "combinedMeaning": "Repas de famille chaleureux et soudé." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_30_albedo.ktx2", "normal": "decks/belline/belline_30_normal.ktx2", "orm": "decks/belline/belline_30_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "belline_31",
+    "deckId": "belline",
+    "number": 31,
+    "displayNumeral": "31",
+    "nameFr": "Passions",
+    "nameOriginal": "Passions",
+    "category": "planet",
+    "groupOrSuit": "Vénus",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Vénus (♀)",
+      "numerology": "31 — Intensité magnétique, ardeur et désir",
+      "polarity": "favorable",
+      "timingIndication": "Embrasement soudain et immédiat"
+    },
+    "visualSymbolism": {
+      "summary": "Dernière lame de Vénus : deux cœurs ardents ou une flamme vive au-dessus d'un brasier fleuri incarnent l'attirance irrésistible, l'enthousiasme brûlant et la fougue créative.",
+      "keySymbols": [
+        { "symbol": "Flamme vive", "meaning": "Désir intense, coup de foudre et enthousiasme" },
+        { "symbol": "Cœurs magnétiques", "meaning": "Attraction puissante et élan irrépressible" },
+        { "symbol": "Glyphe Vénus ♀", "meaning": "Sensualité et ardeur du sentiment" },
+        { "symbol": "Étincelles", "meaning": "Intensité à canaliser avec conscience" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["coup de foudre", "ardeur", "désir", "enthousiasme", "magnétisme", "intensité"],
+        "generalEssence": "Passions fait monter la température du tirage : coup de foudre amoureux, élan créatif incandescent ou engagement corps et âme dans un projet qui vous transporte.",
+        "love": "Attirance magnétique, passion intense, renouveau sensuel fort dans le couple.",
+        "work": "Projet exaltant mené avec une énergie débordante et un fort pouvoir de conviction.",
+        "finances": "Attention aux achats coups de cœur trop impulsifs.",
+        "energyWellbeing": "Énergie ardente et vibrante ; canalisez l'excès d'adrénaline.",
+        "spirituality": "Feu sacré de la motivation et créativité inspirée.",
+        "advice": "Laissez parler votre feu intérieur tout en gardant un fil de lucidité.",
+        "warning": "Une passion non maîtrisée peut susciter jalousie ou emballement excessif."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["jalousie", "impulsivité", "flamme qui s'essouffle"],
+        "generalEssence": "Tension passionnelle excessive ou besoin de raviver l'enthousiasme.",
+        "blockedOrShadowExpression": "Possessivité ou décisions prises sous le coup de l'émotion.",
+        "correctiveAdvice": "Laisser retomber la pression 24 heures avant une grande décision."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Grand coup de foudre transformé en amour profond." },
+      { "partnerCardId": "belline_37", "partnerName": "Feu", "combinedMeaning": "Intensité volcanique : passion fulgurante ou dispute vive à canaliser." },
+      { "partnerCardId": "belline_13", "partnerName": "Inconstance", "combinedMeaning": "Flamme intense mais potentiellement éphémère si non ancrée." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_31_albedo.ktx2", "normal": "decks/belline/belline_31_normal.ktx2", "orm": "decks/belline/belline_31_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "belline_32",
+    "deckId": "belline",
+    "number": 32,
+    "displayNumeral": "32",
+    "nameFr": "Méchanceté",
+    "nameOriginal": "Méchanceté",
+    "category": "planet",
+    "groupOrSuit": "Mars",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Mars (♂)",
+      "numerology": "32 — Hostilité verbale, envie et piques",
+      "polarity": "difficile",
+      "timingIndication": "Tension ponctuelle active dans l'entourage immédiat"
+    },
+    "visualSymbolism": {
+      "summary": "Première lame de Mars : un serpent sifflant ou des épines acérées sous le glyphe martial évoquent la jalousie, les paroles blessantes et les médisances.",
+      "keySymbols": [
+        { "symbol": "Épines & dards", "meaning": "Paroles piquantes, critiques malveillantes" },
+        { "symbol": "Glyphe Mars ♂", "meaning": "Agressivité latente et rivalité" },
+        { "symbol": "Ombres anguleuses", "meaning": "Jalousie ou mesquinerie de l'entourage" },
+        { "symbol": "Posture défensive", "meaning": "Invitation à ne pas répondre par le venin" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["jalousie", "médisance", "critique acerbe", "rivalité", "paroles blessantes", "protection"],
+        "generalEssence": "Méchanceté signale des jalousies, des ragots ou une attitude mesquine autour de votre projet ou de votre vie personnelle. Elle invite à prendre de la hauteur sans descendre dans la provocation.",
+        "love": "Paroles dures dites sous la colère, jalousie extérieure ou ingérence malveillante.",
+        "work": "Rivalité de bureau, critiques injustes ou collègues envieux de votre réussite.",
+        "finances": "Petites manœuvres mesquines dans un partage ou une négociation.",
+        "energyWellbeing": "Protégez votre calme face aux personnes toxiques.",
+        "spirituality": "Épreuve de maîtrise de soi : répondre par la dignité plutôt que la rancune.",
+        "advice": "Ne nourrissez pas les ragots, restez factuel et gardez vos distances avec les envieux.",
+        "warning": "Surveillez aussi vos propres mots dans les moments d'agacement."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["critiques sans effet", "apaisement d'une rivalité"],
+        "generalEssence": "Les médisances perdent leur prise dès lors que vous restez droit et serein.",
+        "blockedOrShadowExpression": "Rancœur rentrée qui pèse sur le moral.",
+        "correctiveAdvice": "Couper court aux conversations stériles."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Les attaques malveillantes glissent sur vous sans vous atteindre." },
+      { "partnerCardId": "belline_36", "partnerName": "Pourparlers", "combinedMeaning": "Discussion vive ou explication tendue nécessitant beaucoup de sang-froid." },
+      { "partnerCardId": "belline_07", "partnerName": "Honneurs", "combinedMeaning": "Votre réussite attire quelques envieux, mais votre légitimité l'emporte." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_32_albedo.ktx2", "normal": "decks/belline/belline_32_normal.ktx2", "orm": "decks/belline/belline_32_orm.ktx2", "iridescence": 0.2 }
+  },
+  {
+    "id": "belline_33",
+    "deckId": "belline",
+    "number": 33,
+    "displayNumeral": "33",
+    "nameFr": "Procès",
+    "nameOriginal": "Procès",
+    "category": "planet",
+    "groupOrSuit": "Mars",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Mars (♂)",
+      "numerology": "33 — Arbitrage officiel, droit et verdict",
+      "polarity": "défi",
+      "timingIndication": "Procédure ou arbitrage officiel pouvant s'étendre sur plusieurs semaines/mois"
+    },
+    "visualSymbolism": {
+      "summary": "La balance de la justice, le glaive et le parchemin de loi sous Mars : litiges, démarches juridiques, arbitrages et nécessité de trancher équitablement.",
+      "keySymbols": [
+        { "symbol": "Balance & Glaive", "meaning": "Décision de justice, droit et arbitrage strict" },
+        { "symbol": "Parchemin juridique", "meaning": "Contrat, procédure administrative ou tribunal" },
+        { "symbol": "Glyphe Mars ♂", "meaning": "Confrontation d'intérêts exigeant rigueur" },
+        { "symbol": "Axe vertical", "meaning": "Impartialité et preuves factuelles" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["justice", "litige", "démarche officielle", "arbitrage", "contrat", "verdict"],
+        "generalEssence": "Procès indique un dossier juridique, administratif ou un désaccord qui nécessite un arbitrage clair, des preuves écrites ou l'intervention d'un tiers officiel (avocat, notaire, médiateur).",
+        "love": "Clarification officielle, procédure de séparation ou contrat civil/matrimonial.",
+        "work": "Litige professionnel, négociation contractuelle serrée ou vérification réglementaire.",
+        "finances": "Contentieux à régulariser, acte notarié ou décision administrative chiffrée.",
+        "energyWellbeing": "Tension liée à l'attente d'une décision ; restez méthodique.",
+        "spirituality": "Exigence d'équité envers soi-même et envers autrui.",
+        "advice": "Rassemblez vos preuves écrites et faites-vous conseiller par un professionnel compétent.",
+        "warning": "Les cartes suivantes indiquent l'issue du litige ; privilégiez l'accord amiable s'il est possible."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["procédure retardée", "arrangement hors tribunal"],
+        "generalEssence": "Un conflit peut encore se régler sans escalade judiciaire.",
+        "blockedOrShadowExpression": "Entêtement procédurier coûteux en énergie.",
+        "correctiveAdvice": "Explorer la médiation avant l'affrontement."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Verdict favorable et gain de cause net." },
+      { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "Résolution amiable mettant un terme définitif au litige." },
+      { "partnerCardId": "belline_51", "partnerName": "Retard", "combinedMeaning": "Procédure administrative ou judiciaire qui s'allonge." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_33_albedo.ktx2", "normal": "decks/belline/belline_33_normal.ktx2", "orm": "decks/belline/belline_33_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "belline_34",
+    "deckId": "belline",
+    "number": 34,
+    "displayNumeral": "34",
+    "nameFr": "Despotisme",
+    "nameOriginal": "Despotisme",
+    "category": "planet",
+    "groupOrSuit": "Mars",
+    "correspondences": {
+      "element": "Terre",
+      "planetOrSign": "Mars (♂)",
+      "numerology": "34 — Emprise, rigidité et rapport de force",
+      "polarity": "difficile",
+      "timingIndication": "Situation contraignante actuelle à desserrer"
+    },
+    "visualSymbolism": {
+      "summary": "Un personnage enchaîné face à une autorité rigide sous Mars : soumission subie, pression hiérarchique, emprise affective ou blocage par rigidité.",
+      "keySymbols": [
+        { "symbol": "Chaînes", "meaning": "Sentiment d'être lié, contraint ou privé de marge" },
+        { "symbol": "Sceptre sévère", "meaning": "Abus d'autorité ou intransigeance" },
+        { "symbol": "Glyphe Mars ♂", "meaning": "Rapport de force pesant" },
+        { "symbol": "Maillon ouvert", "meaning": "Possibilité de reprendre sa souveraineté" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["emprise", "contrainte", "autoritarisme", "dépendance", "pression", "rigidité"],
+        "generalEssence": "Despotisme révèle une situation où la liberté de manœuvre est comprimée : supérieur directif, relation asymétrique, obligations étouffantes ou auto-contrainte perfectionniste.",
+        "love": "Relation possessive, manque d'espace personnel ou peur de déplaire à l'autre.",
+        "work": "Management trop rigide, surcharge imposée ou dépendance à un client unique.",
+        "finances": "Contraintes financières ou dettes qui limitent la liberté de choix.",
+        "energyWellbeing": "Sensation d'oppression ou de tension musculaire liée à la pression.",
+        "spirituality": "Appel urgent à reconquérir son autonomie et dire non avec calme.",
+        "advice": "Identifiez le lien de dépendance et posez une limite ferme et concrète.",
+        "warning": "Vérifiez aussi que vous n'imposez pas une exigence excessive à votre entourage."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["libération amorcée", "desserrage de l'étau"],
+        "generalEssence": "Prise de conscience qui permet de sortir d'une emprise ou d'une contrainte.",
+        "blockedOrShadowExpression": "Accepter par habitude une situation qui ne vous convient plus.",
+        "correctiveAdvice": "Reprendre une part de décision autonome dès maintenant."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_12", "partnerName": "Départ", "combinedMeaning": "Décision salutaire de quitter une situation ou un cadre étouffant." },
+      { "partnerCardId": "belline_01", "partnerName": "La Destinée", "combinedMeaning": "Vous trouvez la clé pour vous affranchir de cette contrainte." },
+      { "partnerCardId": "belline_49", "partnerName": "Grâce", "combinedMeaning": "Libération douce et soulagement d'un poids ancien." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_34_albedo.ktx2", "normal": "decks/belline/belline_34_normal.ktx2", "orm": "decks/belline/belline_34_orm.ktx2", "iridescence": 0.2 }
+  },
+  {
+    "id": "belline_35",
+    "deckId": "belline",
+    "number": 35,
+    "displayNumeral": "35",
+    "nameFr": "Ennemis",
+    "nameOriginal": "Ennemis",
+    "category": "planet",
+    "groupOrSuit": "Mars",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Mars (♂)",
+      "numerology": "35 — Opposition déclarée ou concurrence frontale",
+      "polarity": "difficile",
+      "timingIndication": "Opposition active nécessitant sang-froid et stratégie"
+    },
+    "visualSymbolism": {
+      "summary": "Des épées croisées et un serpent dressé sous Mars : adversité ouverte, concurrence directe ou obstacle humain hostile.",
+      "keySymbols": [
+        { "symbol": "Épées en garde", "meaning": "Opposition frontale ou concurrence sérieuse" },
+        { "symbol": "Bouclier", "meaning": "Nécessité de protéger ses positions" },
+        { "symbol": "Glyphe Mars ♂", "meaning": "Combat d'intérêts et combativité" },
+        { "symbol": "Regard vigilant", "meaning": "Anticiper sans céder à la peur" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["opposition", "concurrence", "adversaire", "hostilité", "défense", "stratégie"],
+        "generalEssence": "Ennemis indique une opposition réelle : concurrent déterminé, personne hostile à vos intérêts ou blocage intérieur (peurs qui jouent contre vous). La lucidité et la préparation permettent de garder l'avantage.",
+        "love": "Tiers hostile au couple, rivalité ou rapport de force ouvert à désamorcer.",
+        "work": "Concurrence frontale, adversaire sur un poste ou opposition politique en entreprise.",
+        "finances": "Défendez fermement vos intérêts face à un interlocuteur dur en affaires.",
+        "energyWellbeing": "Stress défensif ; ne laissez pas la colère consommer vos forces.",
+        "spirituality": "Identifier son « ennemi intérieur » (doute, saboteur interne) pour le dépasser.",
+        "advice": "Gardez votre sang-froid, sécurisez vos arrières et ne dévoilez pas vos cartes trop tôt.",
+        "warning": "Évitez les attaques frontales impulsives : la stratégie l'emporte sur la colère."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["adversaire affaibli", "trêve possible"],
+        "generalEssence": "L'opposition perd de sa virulence ou s'éloigne progressivement.",
+        "blockedOrShadowExpression": "Se créer soi-même des adversaires par méfiance excessive.",
+        "correctiveAdvice": "Distinguer les vrais opposants des simples malentendus."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Vous triomphez nettement de la concurrence ou d'une opposition." },
+      { "partnerCardId": "belline_39", "partnerName": "Appui", "combinedMeaning": "Un allié puissant vous protège face à un adversaire." },
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Protection totale neutralisant l'hostilité." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_35_albedo.ktx2", "normal": "decks/belline/belline_35_normal.ktx2", "orm": "decks/belline/belline_35_orm.ktx2", "iridescence": 0.2 }
+  },
+  {
+    "id": "belline_36",
+    "deckId": "belline",
+    "number": 36,
+    "displayNumeral": "36",
+    "nameFr": "Pourparlers",
+    "nameOriginal": "Pourparlers",
+    "category": "planet",
+    "groupOrSuit": "Mars",
+    "correspondences": {
+      "element": "Air",
+      "planetOrSign": "Mars (♂)",
+      "numerology": "36 — Débat vif, mise au point et négociation",
+      "polarity": "neutre",
+      "timingIndication": "Discussion décisive imminente"
+    },
+    "visualSymbolism": {
+      "summary": "Deux oiseaux ou interlocuteurs face à face dans un échange animé sous Mars : débats, négociations serrées, explications franches et mise au point.",
+      "keySymbols": [
+        { "symbol": "Interlocuteurs face à face", "meaning": "Dialogue direct, confrontation d'idées" },
+        { "symbol": "Parole vive", "meaning": "Débat animé ou négociation exigeante" },
+        { "symbol": "Glyphe Mars ♂", "meaning": "Franchise tranchante et énergie dans le verbe" },
+        { "symbol": "Pont verbal", "meaning": "Possibilité de terrain d'entente si l'écoute demeure" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["discussion", "négociation", "débat", "mise au point", "franchise", "confrontation"],
+        "generalEssence": "Pourparlers annonce des discussions animées, une mise au point nécessaire ou une négociation serrée. C'est une carte pivot : le ton reste vif mais l'échange permet enfin de crever l'abcès.",
+        "love": "Explication franche dans le couple pour dissiper un malentendu.",
+        "work": "Réunion tendue, négociation salariale ou débat stratégique décisif.",
+        "finances": "Discussion serrée sur un prix, un devis ou un partage financier.",
+        "energyWellbeing": "Soulagement après avoir dit ce qui pesait sur le cœur.",
+        "spirituality": "Apprendre à exprimer sa vérité sans blesser.",
+        "advice": "Préparez vos arguments calmement, écoutez l'autre et cherchez une issue concrète.",
+        "warning": "Évitez que la franchise ne dégénère en dispute stérile."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["dialogue de sourds", "non-dit pesant"],
+        "generalEssence": "Chacun reste campé sur ses positions ou la discussion nécessaire est repoussée.",
+        "blockedOrShadowExpression": "Couper la communication au lieu d'expliquer ses besoins.",
+        "correctiveAdvice": "Proposer un échange posé dans un lieu neutre."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "La discussion débouche sur une réconciliation et un vrai accord." },
+      { "partnerCardId": "belline_27", "partnerName": "Union", "combinedMeaning": "Négociation aboutissant à la signature d'un contrat ou d'une entente." },
+      { "partnerCardId": "belline_37", "partnerName": "Feu", "combinedMeaning": "Échange particulièrement explosif exigeant un calme olympien." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_36_albedo.ktx2", "normal": "decks/belline/belline_36_normal.ktx2", "orm": "decks/belline/belline_36_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "belline_37",
+    "deckId": "belline",
+    "number": 37,
+    "displayNumeral": "37",
+    "nameFr": "Feu",
+    "nameOriginal": "Feu",
+    "category": "planet",
+    "groupOrSuit": "Mars",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Mars (♂)",
+      "numerology": "37 — Énergie brute, combustion et impulsion",
+      "polarity": "défi",
+      "timingIndication": "Très rapide, soudain et intense"
+    },
+    "visualSymbolism": {
+      "summary": "Un brasier aux flammes hautes sous Mars : puissance d'action fulgurante, colère, emballement ou force créatrice conquérante.",
+      "keySymbols": [
+        { "symbol": "Brasier ardent", "meaning": "Énergie puissante, passion ou emportement" },
+        { "symbol": "Étincelles montantes", "meaning": "Action rapide et audace" },
+        { "symbol": "Glyphe Mars ♂", "meaning": "Feu martial double : force conquérante ou risque de brûlure" },
+        { "symbol": "Creuset", "meaning": "Purification par l'action décisive" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["impulsion", "combativité", "ardeur", "colère", "courage", "rapidité"],
+        "generalEssence": "Feu libère une décharge d'énergie brute. Bien entourée, elle donne un courage remarquable et une dynamique conquérante ; entourée de cartes dures, elle avertit contre la colère, l'impatience et les réactions excessives.",
+        "love": "Passion dévorante ou étincelles conflictuelles si les susceptibilités s'enflamment.",
+        "work": "Audace payante, sprint productif ou coup de sang à éviter avec un supérieur.",
+        "finances": "Dépenses impulsives à freiner ; énergie utile pour conclure une vente rapide.",
+        "energyWellbeing": "Débordement d'énergie à évacuer par le sport pour éviter tension ou surmenage.",
+        "spirituality": "Transformer la colère en courage lucide et en force créatrice.",
+        "advice": "Canalisez ce feu vers un objectif précis au lieu de vous disperser ou vous emporter.",
+        "warning": "Ne jouez pas avec les provocations : comptez jusqu'à dix avant de réagir."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["colère rentrée", "énergie mal canalisée"],
+        "generalEssence": "Frustration accumulée ou perte soudaine de motivation après un excès d'efforts.",
+        "blockedOrShadowExpression": "Épuisement par excès de pression (« burn-out »).",
+        "correctiveAdvice": "Dosage intelligent de l'effort et retour au calme."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Audace et combativité couronnées par une victoire rapide." },
+      { "partnerCardId": "belline_31", "partnerName": "Passions", "combinedMeaning": "Attraction brûlante et intensité émotionnelle extrême." },
+      { "partnerCardId": "belline_38", "partnerName": "Accident", "combinedMeaning": "Prudence impérative contre la précipitation et l'imprudence." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_37_albedo.ktx2", "normal": "decks/belline/belline_37_normal.ktx2", "orm": "decks/belline/belline_37_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "belline_38",
+    "deckId": "belline",
+    "number": 38,
+    "displayNumeral": "38",
+    "nameFr": "Accident",
+    "nameOriginal": "Accident",
+    "category": "planet",
+    "groupOrSuit": "Mars",
+    "correspondences": {
+      "element": "Feu",
+      "planetOrSign": "Mars (♂)",
+      "numerology": "38 — Imprévu brutal, secousse et rappel à la prudence",
+      "polarity": "difficile",
+      "timingIndication": "Imprévu soudain demandant prudence immédiate"
+    },
+    "visualSymbolism": {
+      "summary": "Dernière lame de Mars : une tour foudroyée ou un incident soudain dans la tempête signale un contretemps brusque, une panne ou une rupture imprévue.",
+      "keySymbols": [
+        { "symbol": "Éclair soudain", "meaning": "Événement imprévu qui bouscule les plans" },
+        { "symbol": "Structure secouée", "meaning": "Panne technique, incident matériel ou électrochoc" },
+        { "symbol": "Glyphe Mars ♂", "meaning": "Précipitation à maîtriser" },
+        { "symbol": "Ciel qui s'ouvre après l'orage", "meaning": "Réorganisation nécessaire après l'imprévu" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["imprévu", "contretemps", "prudence", "panne", "choc", "réajustement"],
+        "generalEssence": "Loin de toute lecture fataliste, Accident avertit surtout d'un imprévu brusque : panne technique, changement de plan de dernière minute, étourderie ou secousse qui oblige à ralentir et sécuriser.",
+        "love": "Dispute soudaine ou choc de vérité appelant à revoir les bases du dialogue.",
+        "work": "Imprévu organisationnel, panne matérielle ou incident de parcours à gérer avec calme.",
+        "finances": "Dépense imprévue (réparation) : conservez un coussin de sécurité.",
+        "energyWellbeing": "Redoublez de prudence dans vos déplacements, le sport et les gestes pressés.",
+        "spirituality": "Électrochoc qui réveille et pousse à corriger une trajectoire bancale.",
+        "advice": "Ralentissez, vérifiez les aspects techniques/sécurité et gardez un plan B.",
+        "warning": "Évitez toute précipitation au volant, dans les décisions ou les manipulations techniques."
+      },
+      "reversedOrIllDignified": {
+        "applicableAsReversed": true,
+        "keywords": ["incident évité de justesse", "frayeur sans gravité"],
+        "generalEssence": "Un contretemps est amorti ou anticipé grâce à votre vigilance.",
+        "blockedOrShadowExpression": "Négliger un entretien ou un signal préventif évident.",
+        "correctiveAdvice": "Effectuer les vérifications matérielles repoussées."
+      }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Imprévu totalement amorti ; protection efficace sur votre route." },
+      { "partnerCardId": "belline_12", "partnerName": "Départ", "combinedMeaning": "Prudence lors d'un déplacement ou contretemps de transport." },
+      { "partnerCardId": "belline_18", "partnerName": "Changement", "combinedMeaning": "Imprévu qui déclenche finalement une réorientation salutaire." }
+    ],
+    "pbrAssets": { "albedo": "decks/belline/belline_38_albedo.ktx2", "normal": "decks/belline/belline_38_normal.ktx2", "orm": "decks/belline/belline_38_orm.ktx2", "iridescence": 0.25 }
+  }
+]

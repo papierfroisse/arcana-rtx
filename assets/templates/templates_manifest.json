@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-12-25T15:24:14.886Z",
+  "decks": [
+    {
+      "deckId": "marseille",
+      "name": "Tarot de Marseille",
+      "cards": 78,
+      "physicalMm": [
+        66,
+        120
+      ],
+      "resolution": [
+        1408,
+        2560
+      ],
+      "aspectRatio": 0.55,
+      "edgeColor": "#C6A253",
+      "files": {
+        "cannyTemplate": "marseille_canny_template.png",
+        "foilFrameMask": "marseille_foil_frame_mask.png",
+        "safeZoneGuide": "marseille_safe_zone_guide.svg"
+      }
+    },
+    {
+      "deckId": "rws",
+      "name": "Tarot Rider-Waite-Smith",
+      "cards": 78,
+      "physicalMm": [
+        70,
+        120
+      ],
+      "resolution": [
+        1496,
+        2560
+      ],
+      "aspectRatio": 0.5844,
+      "edgeColor": "#D4AF37",
+      "files": {
+        "cannyTemplate": "rws_canny_template.png",
+        "foilFrameMask": "rws_foil_frame_mask.png",
+        "safeZoneGuide": "rws_safe_zone_guide.svg"
+      }
+    },
+    {
+      "deckId": "belline",
+      "name": "Oracle de Belline",
+      "cards": 53,
+      "physicalMm": [
+        58,
+        98
+      ],
+      "resolution": [
+        1512,
+        2560
+      ],
+      "aspectRatio": 0.5906,
+      "edgeColor": "#E0B84C",
+      "files": {
+        "cannyTemplate": "belline_canny_template.png",
+        "foilFrameMask": "belline_foil_frame_mask.png",
+        "safeZoneGuide": "belline_safe_zone_guide.svg"
+      }
+    },
+    {
+      "deckId": "lenormand",
+      "name": "Petit Lenormand",
+      "cards": 36,
+      "physicalMm": [
+        56,
+        89
+      ],
+      "resolution": [
+        1608,
+        2560
+      ],
+      "aspectRatio": 0.6281,
+      "edgeColor": "#D8C89B",
+      "files": {
+        "cannyTemplate": "lenormand_canny_template.png",
+        "foilFrameMask": "lenormand_foil_frame_mask.png",
+        "safeZoneGuide": "lenormand_safe_zone_guide.svg"
+      }
+    },
+    {
+      "deckId": "thoth",
+      "name": "Tarot de Thoth",
+      "cards": 78,
+      "physicalMm": [
+        70,
+        110
+      ],
+      "resolution": [
+        1632,
+        2560
+      ],
+      "aspectRatio": 0.6375,
+      "edgeColor": "#F2C94C",
+      "files": {
+        "cannyTemplate": "thoth_canny_template.png",
+        "foilFrameMask": "thoth_foil_frame_mask.png",
+        "safeZoneGuide": "thoth_safe_zone_guide.svg"
+      }
+    },
+    {
+      "deckId": "oracle_ge",
+      "name": "Oracle Gé",
+      "cards": 61,
+      "physicalMm": [
+        60,
+        95
+      ],
+      "resolution": [
+        1616,
+        2560
+      ],
+      "aspectRatio": 0.6312,
+      "edgeColor": "#CFA062",
+      "files": {
+        "cannyTemplate": "oracle_ge_canny_template.png",
+        "foilFrameMask": "oracle_ge_foil_frame_mask.png",
+        "safeZoneGuide": "oracle_ge_safe_zone_guide.svg"
+      }
+    }
+  ]
+}

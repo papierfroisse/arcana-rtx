@@ -1,0 +1,106 @@
+{
+  "generatedAt": "2026-12-25T16:06:18.061Z",
+  "count": 5,
+  "cards": [
+    {
+      "cardId": "belline_00_carte_bleue",
+      "resolution": [
+        756,
+        1280
+      ],
+      "foilCoveragePct": 4.01,
+      "maps": {
+        "albedo": "belline_00_carte_bleue/belline_00_carte_bleue_albedo.png",
+        "metallic": "belline_00_carte_bleue/belline_00_carte_bleue_metallic.png",
+        "roughness": "belline_00_carte_bleue/belline_00_carte_bleue_roughness.png",
+        "normal": "belline_00_carte_bleue/belline_00_carte_bleue_normal.png",
+        "orm": "belline_00_carte_bleue/belline_00_carte_bleue_orm.png"
+      },
+      "ktx2Commands": [
+        "toktx --t2 --bcmp --clevel 3 --qlevel 220 --genmipmap --assign_oetf srgb belline_00_carte_bleue_albedo.ktx2 belline_00_carte_bleue_albedo.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --normal_mode --assign_oetf linear belline_00_carte_bleue_normal.ktx2 belline_00_carte_bleue_normal.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --assign_oetf linear belline_00_carte_bleue_orm.ktx2 belline_00_carte_bleue_orm.png"
+      ]
+    },
+    {
+      "cardId": "belline_01_destinee",
+      "resolution": [
+        832,
+        1248
+      ],
+      "foilCoveragePct": 6.81,
+      "maps": {
+        "albedo": "belline_01_destinee/belline_01_destinee_albedo.png",
+        "metallic": "belline_01_destinee/belline_01_destinee_metallic.png",
+        "roughness": "belline_01_destinee/belline_01_destinee_roughness.png",
+        "normal": "belline_01_destinee/belline_01_destinee_normal.png",
+        "orm": "belline_01_destinee/belline_01_destinee_orm.png"
+      },
+      "ktx2Commands": [
+        "toktx --t2 --bcmp --clevel 3 --qlevel 220 --genmipmap --assign_oetf srgb belline_01_destinee_albedo.ktx2 belline_01_destinee_albedo.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --normal_mode --assign_oetf linear belline_01_destinee_normal.ktx2 belline_01_destinee_normal.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --assign_oetf linear belline_01_destinee_orm.ktx2 belline_01_destinee_orm.png"
+      ]
+    },
+    {
+      "cardId": "belline_05_reussite",
+      "resolution": [
+        832,
+        1248
+      ],
+      "foilCoveragePct": 13.35,
+      "maps": {
+        "albedo": "belline_05_reussite/belline_05_reussite_albedo.png",
+        "metallic": "belline_05_reussite/belline_05_reussite_metallic.png",
+        "roughness": "belline_05_reussite/belline_05_reussite_roughness.png",
+        "normal": "belline_05_reussite/belline_05_reussite_normal.png",
+        "orm": "belline_05_reussite/belline_05_reussite_orm.png"
+      },
+      "ktx2Commands": [
+        "toktx --t2 --bcmp --clevel 3 --qlevel 220 --genmipmap --assign_oetf srgb belline_05_reussite_albedo.ktx2 belline_05_reussite_albedo.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --normal_mode --assign_oetf linear belline_05_reussite_normal.ktx2 belline_05_reussite_normal.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --assign_oetf linear belline_05_reussite_orm.ktx2 belline_05_reussite_orm.png"
+      ]
+    },
+    {
+      "cardId": "belline_29_amour",
+      "resolution": [
+        832,
+        1248
+      ],
+      "foilCoveragePct": 0.26,
+      "maps": {
+        "albedo": "belline_29_amour/belline_29_amour_albedo.png",
+        "metallic": "belline_29_amour/belline_29_amour_metallic.png",
+        "roughness": "belline_29_amour/belline_29_amour_roughness.png",
+        "normal": "belline_29_amour/belline_29_amour_normal.png",
+        "orm": "belline_29_amour/belline_29_amour_orm.png"
+      },
+      "ktx2Commands": [
+        "toktx --t2 --bcmp --clevel 3 --qlevel 220 --genmipmap --assign_oetf srgb belline_29_amour_albedo.ktx2 belline_29_amour_albedo.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --normal_mode --assign_oetf linear belline_29_amour_normal.ktx2 belline_29_amour_normal.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --assign_oetf linear belline_29_amour_orm.ktx2 belline_29_amour_orm.png"
+      ]
+    },
+    {
+      "cardId": "belline_back",
+      "resolution": [
+        756,
+        1280
+      ],
+      "foilCoveragePct": 10.5,
+      "maps": {
+        "albedo": "belline_back/belline_back_albedo.png",
+        "metallic": "belline_back/belline_back_metallic.png",
+        "roughness": "belline_back/belline_back_roughness.png",
+        "normal": "belline_back/belline_back_normal.png",
+        "orm": "belline_back/belline_back_orm.png"
+      },
+      "ktx2Commands": [
+        "toktx --t2 --bcmp --clevel 3 --qlevel 220 --genmipmap --assign_oetf srgb belline_back_albedo.ktx2 belline_back_albedo.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --normal_mode --assign_oetf linear belline_back_normal.ktx2 belline_back_normal.png",
+        "toktx --t2 --uastc 2 --zcmp 18 --genmipmap --assign_oetf linear belline_back_orm.ktx2 belline_back_orm.png"
+      ]
+    }
+  ]
+}

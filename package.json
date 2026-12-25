@@ -1,0 +1,29 @@
+{
+  "name": "arcana-rtx",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulateur 3D photoréaliste de tarots et oracles (Three.js WebGPU/TSL + Rapier3D + 6 jeux officiels)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "test:vitest": "vitest run",
+    "tools:templates": "node tools/generate_controlnet_templates.mjs",
+    "tools:pilots": "node tools/render_procedural_pilots.mjs",
+    "tools:pbr": "node tools/build_pbr_cards.mjs",
+    "validate:decks": "node tools/validate_decks.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "three": "^0.180.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0",
+    "vitest": "^3.1.0"
+  }
+}

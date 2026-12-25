@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1616" height="2560" viewBox="0 0 1616 2560">
+  <rect width="100%" height="100%" fill="#0B0D14"/>
+  <rect x="89" y="89" width="1438" height="2382" fill="none" stroke="#E6BE53" stroke-width="6" />
+  <rect x="118" y="118" width="1380" height="2324" fill="none" stroke="#E6BE53" stroke-width="3" />
+  <ellipse cx="808" cy="236" rx="137" ry="92" fill="none" stroke="#E6BE53" stroke-width="6"/>
+  <text x="808" y="248" fill="#E6BE53" font-size="30" text-anchor="middle">1-61</text>
+  <rect x="154" y="2200" width="1308" height="218" fill="none" stroke="#E6BE53" stroke-width="4" />
+  <text x="808" y="2321" fill="#E6BE53" font-family="serif" font-size="36" text-anchor="middle">TITRE ORACLE GÉ</text>
+</svg>

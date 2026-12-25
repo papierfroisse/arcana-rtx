@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ARCANA RTX — La Colombe de Rhosgobel · Tarots &amp; Oracles 3D</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- Full-viewport 100% Real 3D Rhosgobel Sanctuary WebGPU Canvas -->
+    <main id="viewport" aria-label="Table de tirage 3D du Refuge de Rhosgobel"></main>
+
+    <!-- Feather-light Diegetic 3D Floating Tag tracking hovered/selected revealed card -->
+    <div class="card-float-tag" id="card-float-tag" hidden aria-hidden="true">
+      <strong id="card-float-name"></strong>
+      <span id="card-float-sub"></span>
+    </div>
+
+    <!-- ================= MINIMAL GAME TOP CHROME (Desktop & Mobile unified!) ================= -->
+    <header class="game-topbar" id="game-topbar">
+      <button type="button" class="brand-pill" id="btn-home-pill" title="Revenir à l’accueil de la consultation">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <span class="brand-name">ARCANA</span>
+        <span class="step-dots" id="step-dots" aria-hidden="true">
+          <i class="dot active"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i>
+        </span>
+        <span class="session-chip" id="session-chip" hidden>Belline · Croix 5</span>
+      </button>
+
+      <div class="topbar-right">
+        <button type="button" class="round-btn" id="btn-audio" aria-pressed="true" aria-label="Son du refuge" title="Son & Foyer">
+          🔊
+        </button>
+        <button type="button" class="round-btn" id="btn-settings" aria-controls="settings-dialog" aria-label="Menu & Réglages" title="Options, Caméra & Journal">
+          ⚙
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= INTERACTIVE WHITE PIGEON ORACLE STORY STAGE ================= -->
+    <section class="pigeon-stage" id="pigeon-stage" aria-live="polite" aria-label="Dialogue de la Colombe Oracle">
+      <div class="pigeon-card" id="pigeon-card">
+        <div class="pigeon-head" id="pigeon-head">
+          <div class="pigeon-speaker">
+            <span class="pigeon-avatar" id="pigeon-avatar" aria-hidden="true">🕊</span>
+            <div class="pigeon-titles">
+              <span class="pigeon-kicker" id="pigeon-kicker">LA COLOMBE DE RHOSGOBEL</span>
+              <h2 class="pigeon-heading" id="pigeon-heading">Bienvenue près du feu</h2>
+            </div>
+          </div>
+          <div class="pigeon-head-tools">
+            <button type="button" class="mini-tool-btn" id="btn-step-back" aria-label="Étape précédente" hidden>←</button>
+            <button type="button" class="mini-tool-btn" id="btn-speak" aria-label="Écouter à voix haute" title="Écouter la Colombe">🔈</button>
+            <button type="button" class="mini-tool-btn" id="btn-toggle-fold" aria-label="Réduire ou agrandir le dialogue" title="Réduire / Agrandir" hidden>⌄</button>
+          </div>
+        </div>
+
+        <!-- Instant Micro Domain Tabs inside the slim Pigeon bar (Essentiel / Amour / Travail / Conseil / Symboles) -->
+        <div class="pigeon-mini-tabs" id="pigeon-mini-tabs" role="tablist" hidden></div>
+
+        <p class="pigeon-text" id="pigeon-text"></p>
+        <p class="pigeon-subtext" id="pigeon-subtext" hidden></p>
+
+        <!-- Dynamic step-specific choices, question input, ritual buttons, or card navigation -->
+        <div class="pigeon-actions" id="pigeon-actions"></div>
+      </div>
+    </section>
+
+    <!-- Macro 360° Minimal Floating Bar (shown only while inspecting a card up close) -->
+    <div class="macro-bar" id="macro-bar" hidden>
+      <span class="macro-hint">Glissez sur la lame pour admirer la dorure</span>
+      <div class="macro-btns">
+        <button type="button" class="btn-game" id="btn-macro-sheet">📖 Fiche complète</button>
+        <button type="button" class="btn-game btn-gold" id="btn-macro-exit">Reposer la lame</button>
+      </div>
+    </div>
+
+    <!-- ================= CLEAN NATIVE DIALOGS (Hidden until requested!) ================= -->
+
+    <!-- Options, Camera, Quality, Journal & Immersion Drawer (<dialog> Modern Web Guidance Rule 1) -->
+    <dialog id="settings-dialog" class="modal-dialog settings-modal" closedby="any" aria-labelledby="settings-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <p class="dialog-kicker">REFUGE DE RHOSGOBEL</p>
+          <h1 id="settings-title">Options &amp; Caméra</h1>
+        </div>
+        <form method="dialog">
+          <button class="close-btn" value="close" aria-label="Fermer les options" autofocus>✕</button>
+        </form>
+      </div>
+      <div class="settings-body">
+        <div class="settings-section">
+          <span class="field-label">Angle de Caméra 3D</span>
+          <div class="pill-grid-4" role="group" aria-label="Angles de caméra">
+            <button type="button" class="choice-pill active" data-cam="seer">Cabane</button>
+            <button type="button" class="choice-pill" data-cam="table">Table</button>
+            <button type="button" class="choice-pill" data-cam="zenith">Zénith</button>
+            <button type="button" class="choice-pill" data-cam="studio">Studio</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-row-head">
+            <span class="field-label">Qualité Graphique 3D</span>
+            <span class="badge-tech" id="tech-badge">WebGPU · -- FPS</span>
+          </div>
+          <div class="pill-grid-3" role="group" aria-label="Qualité 3D">
+            <button type="button" class="choice-pill" data-pick-quality="ultra">Ultra RTX</button>
+            <button type="button" class="choice-pill active" data-pick-quality="balanced">60 FPS</button>
+            <button type="button" class="choice-pill" data-pick-quality="performance">Éco</button>
+          </div>
+        </div>
+
+        <div class="settings-shortcuts">
+          <button type="button" class="btn-game" id="btn-open-grimoire-menu">📖 Grimoire complet</button>
+          <button type="button" class="btn-game" id="btn-open-journal-menu">📜 Journal des séances</button>
+          <button type="button" class="btn-game" id="btn-open-spreads-menu">❖ Changer de Jeu / Tirage</button>
+          <button type="button" class="btn-game" id="btn-immersion-menu">👁 Mode Immersion (H)</button>
+        </div>
+
+        <button type="button" class="btn-game btn-gold full-width" id="btn-restart-menu">
+          ✦ Recommencer une Consultation
+        </button>
+      </div>
+    </dialog>
+
+    <!-- Full 10-Spread Visual Catalogue Modal / Bottom Sheet -->
+    <dialog id="spread-picker-dialog" class="modal-dialog spread-modal" closedby="any" aria-labelledby="spread-picker-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <p class="dialog-kicker">CATALOGUE COMPLET · 3 JEUX &amp; 10 TIRAGES</p>
+          <h1 id="spread-picker-title">Choisissez votre Jeu &amp; Tirage</h1>
+        </div>
+        <form method="dialog">
+          <button class="close-btn" value="close" aria-label="Fermer le catalogue" autofocus>✕</button>
+        </form>
+      </div>
+      <div class="deck-pill-bar" id="modal-deck-pills" role="group" aria-label="Choisir le jeu">
+        <button type="button" class="choice-pill active" data-pick-deck="belline">Oracle de Belline · 53</button>
+        <button type="button" class="choice-pill" data-pick-deck="marseille">Tarot de Marseille · 22</button>
+        <button type="button" class="choice-pill" data-pick-deck="lenormand">Petit Lenormand · 36</button>
+      </div>
+      <div id="spread-grid" class="spread-grid"></div>
+    </dialog>
+
+    <!-- Compact Non-Modal Grimoire Mini-Card (<dialog popover="manual"> — NEVER covers the whole screen!) -->
+    <dialog id="grimoire-panel" popover="manual" class="grimoire-drawer" aria-labelledby="grimoire-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="grimoire-header">
+        <div>
+          <p class="dialog-kicker">GRIMOIRE DE RHOSGOBEL</p>
+          <h2 id="grimoire-title">Synthèse du Tirage</h2>
+        </div>
+        <button type="button" class="close-btn" id="grimoire-close" aria-label="Fermer le Grimoire">✕</button>
+      </div>
+
+      <div class="grimoire-tabs grimoire-tabs-4" id="grimoire-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-gtab="climat" role="tab" aria-selected="true">Climat</button>
+        <button type="button" class="tab-btn" data-gtab="lames" role="tab" aria-selected="false">Lames</button>
+        <button type="button" class="tab-btn" data-gtab="synergies" role="tab" aria-selected="false">Liens</button>
+        <button type="button" class="tab-btn" data-gtab="conseil" role="tab" aria-selected="false">Conseil</button>
+      </div>
+
+      <div class="grimoire-body" id="grimoire-body">
+        <p class="empty-hint">
+          Tirez et retournez vos lames sur la table de chêne pour consulter l’interprétation complète.
+        </p>
+      </div>
+    </dialog>
+
+    <!-- Saved Readings Journal Modal -->
+    <dialog id="journal-dialog" class="modal-dialog" closedby="any" aria-labelledby="journal-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h1 id="journal-title">Journal des Consultations</h1>
+        <form method="dialog">
+          <button class="close-btn" value="close" aria-label="Fermer le journal" autofocus>✕</button>
+        </form>
+      </div>
+      <div id="journal-list" class="journal-list">
+        <p class="empty-hint">Aucune consultation sauvegardée pour l’instant.</p>
+      </div>
+    </dialog>
+
+    <button type="button" id="btn-exit-immersion" class="exit-immersion" hidden>
+      Afficher l’interface (H)
+    </button>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

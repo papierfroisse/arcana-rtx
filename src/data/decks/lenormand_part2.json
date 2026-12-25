@@ -1,0 +1,742 @@
+[
+  {
+    "id": "lenormand_19",
+    "deckId": "lenormand",
+    "number": 19,
+    "displayNumeral": "19",
+    "nameFr": "La Tour",
+    "nameOriginal": "La Haute Tour",
+    "category": "lenormand",
+    "groupOrSuit": "Pique",
+    "playingCardInset": { "rank": "6", "suit": "Pique" },
+    "correspondences": { "element": "Terre", "planetOrSign": "Saturne", "numerology": "19 — Institutions, structure officielle, recul et indépendance", "polarity": "neutre", "timingIndication": "Durée longue, administrations ou structure établie" },
+    "visualSymbolism": {
+      "summary": "Une haute tour de pierre solide dominant le paysage : administration, grande entreprise, autonomie, hauteur de vue ou isolement.",
+      "keySymbols": [
+        { "symbol": "Tour élevée", "meaning": "Institution officielle, siège social, administration ou université" },
+        { "symbol": "Murs de pierre", "meaning": "Protection, frontières claires et indépendance" },
+        { "symbol": "6 de Pique", "meaning": "Prise de recul solitaire et endurance" },
+        { "symbol": "Maison 19", "meaning": "Les institutions, l'administration, la carrière structurée et le recul" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["institution", "administration", "indépendance", "recul", "grande entreprise", "structure"],
+        "generalEssence": "La Tour représente les organismes officiels (État, banque, hôpital, tribunal, grande entreprise), mais aussi la prise de hauteur, l'autonomie ou un besoin de solitude protégée.",
+        "love": "Besoin d'indépendance, prise de recul ou formalisation officielle (mairie).",
+        "work": "Grande entreprise, fonction publique, direction ou activité indépendante structurée.",
+        "finances": "Banque, impôts, organisme financier ou gestion rigoureuse.",
+        "energyWellbeing": "Colonne vertébrale, posture droite et besoin de calme solitaire.",
+        "spirituality": "Élévation du regard au-dessus du tumulte.",
+        "advice": "Respectez les procédures officielles et prenez de la hauteur.",
+        "warning": "Veillez à ne pas ériger un mur trop haut autour de vous."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec Le Cœur, sentiment de distance ou de solitude affective.", "correctiveAdvice": "Ouvrir la porte de la tour aux personnes de confiance." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_27", "partnerName": "La Lettre", "combinedMeaning": "Courrier officiel, document administratif ou diplôme." },
+      { "partnerCardId": "lenormand_15", "partnerName": "L'Ours", "combinedMeaning": "Établissement bancaire ou haute autorité financière." },
+      { "partnerCardId": "lenormand_25", "partnerName": "L'Anneau", "combinedMeaning": "Contrat officiel ou mariage civil." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_19_albedo.ktx2", "normal": "decks/lenormand/lenormand_19_normal.ktx2", "orm": "decks/lenormand/lenormand_19_orm.ktx2", "iridescence": 0.2 }
+  },
+  {
+    "id": "lenormand_20",
+    "deckId": "lenormand",
+    "number": 20,
+    "displayNumeral": "20",
+    "nameFr": "Le Jardin",
+    "nameOriginal": "Le Jardin",
+    "category": "lenormand",
+    "groupOrSuit": "Pique",
+    "playingCardInset": { "rank": "8", "suit": "Pique" },
+    "correspondences": { "element": "Air", "planetOrSign": "Vénus / Jupiter", "numerology": "20 — Vie sociale, public, communauté et rencontres", "polarity": "favorable", "timingIndication": "Événement social, sortie ou rencontre publique proche" },
+    "visualSymbolism": {
+      "summary": "Un parc élégant orné d'une fontaine et d'allées fleuries : vie sociale, public, clientèle, réseautage et rassemblements.",
+      "keySymbols": [
+        { "symbol": "Parc & fontaine", "meaning": "Lieu public, événements, détente et rencontres" },
+        { "symbol": "Allées ouvertes", "meaning": "Réseau social, communauté et clientèle" },
+        { "symbol": "8 de Pique", "meaning": "Activité sociale demandant discernement" },
+        { "symbol": "Maison 20", "meaning": "La vie publique, le réseau, la clientèle et les sorties" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["vie sociale", "public", "réseau", "rencontres", "événement", "clientèle"],
+        "generalEssence": "Le Jardin ouvre les portes vers l'extérieur : sorties, événements, réseaux sociaux, clientèle nombreuse et échanges enrichissants en société.",
+        "love": "Rencontre lors d'une sortie, sortie romantique ou relation assumée en public.",
+        "work": "Événementiel, marketing, relations publiques, réseautage et croissance de clientèle.",
+        "finances": "Revenus issus du public, du collectif ou d'événements.",
+        "energyWellbeing": "Sortir au grand air, promenades et vie sociale épanouissante.",
+        "spirituality": "Partage communautaire et ouverture bienveillante au monde.",
+        "advice": "Sortez, montrez-vous et cultivez activement votre réseau.",
+        "warning": "Préservez votre vie privée lorsque c'est nécessaire."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Peut signifier un manque d'intimité si associé au Livre.", "correctiveAdvice": "Choisir des cercles qui partagent vos valeurs." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_25", "partnerName": "L'Anneau", "combinedMeaning": "Mariage célébré en société ou accord public officiel." },
+      { "partnerCardId": "lenormand_16", "partnerName": "Les Étoiles", "combinedMeaning": "Rayonnement public, succès sur Internet ou grande notoriété." },
+      { "partnerCardId": "lenormand_09", "partnerName": "Le Bouquet", "combinedMeaning": "Fête joyeuse, réception ou gala réussi." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_20_albedo.ktx2", "normal": "decks/lenormand/lenormand_20_normal.ktx2", "orm": "decks/lenormand/lenormand_20_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "lenormand_21",
+    "deckId": "lenormand",
+    "number": 21,
+    "displayNumeral": "21",
+    "nameFr": "La Montagne",
+    "nameOriginal": "Le Mont",
+    "category": "lenormand",
+    "groupOrSuit": "Trèfle",
+    "playingCardInset": { "rank": "8", "suit": "Trèfle" },
+    "correspondences": { "element": "Terre", "planetOrSign": "Saturne", "numerology": "21 — Obstacle, blocage, retard et endurance", "polarity": "difficile", "timingIndication": "Retard notable ; nécessite contournement ou persévérance" },
+    "visualSymbolism": {
+      "summary": "Un massif rocheux escarpé barrant l'horizon : obstacle réel, retard, résistance froide ou défi d'envergure à gravir patiemment.",
+      "keySymbols": [
+        { "symbol": "Sommet rocheux", "meaning": "Obstacle majeur, blocage ou défi exigeant" },
+        { "symbol": "Pente raide", "meaning": "Retard et effort soutenu nécessaire" },
+        { "symbol": "8 de Trèfle", "meaning": "Persévérance et rigueur pratique" },
+        { "symbol": "Maison 21", "meaning": "Les obstacles, retards et blocages à surmonter" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["obstacle", "blocage", "retard", "défi", "résistance", "persévérance"],
+        "generalEssence": "La Montagne signale un obstacle concret ou un ralentissement sérieux sur la route. On ne traverse pas une montagne en fonçant droit dedans : on la contourne ou on la gravit par étapes.",
+        "love": "Distance froide, blocage de communication ou obstacle extérieur à surmonter.",
+        "work": "Dossier bloqué, retard administratif ou défi ambitieux exigeant endurance.",
+        "finances": "Fonds bloqués temporairement ou contrainte matérielle à contourner.",
+        "energyWellbeing": "Raideur ou fatigue de fond ; respectez vos limites.",
+        "spirituality": "Maîtrise de la patience et force calme face aux épreuves.",
+        "advice": "Cherchez le col ou le chemin de contournement plutôt que de vous épuiser de front.",
+        "warning": "N'abandonnez pas trop vite : une fois franchie, la vue est magnifique."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec La Clé ou Les Chemins, l'obstacle trouve une issue intelligente.", "correctiveAdvice": "Décomposer le problème en petites étapes franchissables." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Solution décisive qui débloque enfin un vieil obstacle." },
+      { "partnerCardId": "lenormand_22", "partnerName": "Les Chemins", "combinedMeaning": "Voie de contournement trouvée pour dépasser un blocage." },
+      { "partnerCardId": "lenormand_01", "partnerName": "Le Cavalier", "combinedMeaning": "Nouvelles ou démarches retardées." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_21_albedo.ktx2", "normal": "decks/lenormand/lenormand_21_normal.ktx2", "orm": "decks/lenormand/lenormand_21_orm.ktx2", "iridescence": 0.2 }
+  },
+  {
+    "id": "lenormand_22",
+    "deckId": "lenormand",
+    "number": 22,
+    "displayNumeral": "22",
+    "nameFr": "Les Chemins",
+    "nameOriginal": "Les Chemins / Le Carrefour",
+    "category": "lenormand",
+    "groupOrSuit": "Carreau",
+    "playingCardInset": { "rank": "D", "suit": "Carreau" },
+    "correspondences": { "element": "Air", "planetOrSign": "Mercure / Gémeaux", "numerology": "22 — Choix décisif, alternatives et libre arbitre", "polarity": "neutre", "timingIndication": "Carrefour décisionnel dans les 2 à 6 semaines" },
+    "visualSymbolism": {
+      "summary": "Un sentier champêtre qui se divise en deux directions distinctes : choix, options multiples, bifurcation et responsabilité personnelle.",
+      "keySymbols": [
+        { "symbol": "Carrefour à deux voies", "meaning": "Décision à prendre, alternative concrète" },
+        { "symbol": "Horizons multiples", "meaning": "Liberté de choix et nouvelles pistes" },
+        { "symbol": "Dame de Carreau", "meaning": "Femme dynamique, décidée et autonome" },
+        { "symbol": "Maison 22", "meaning": "Les choix, décisions et orientations de vie" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["choix", "décision", "alternatives", "carrefour", "liberté", "orientation"],
+        "generalEssence": "Les Chemins placent le libre arbitre au cœur du tirage : au moins deux options s'offrent à vous. Il est temps d'évaluer chaque piste et de choisir votre cap.",
+        "love": "Choix amoureux, décision d'engagement ou deux pistes à clarifier.",
+        "work": "Deux propositions, réorientation professionnelle ou choix stratégique.",
+        "finances": "Diversification des revenus ou arbitrage budgétaire.",
+        "energyWellbeing": "Marche, mouvement et clarté retrouvée dès que l'on choisit.",
+        "spirituality": "Assumer pleinement sa souveraineté et sa direction.",
+        "advice": "Pesez sereinement les options puis engagez-vous pleinement sur la voie choisie.",
+        "warning": "Ne pas choisir finit par laisser les circonstances décider pour vous."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Indique souvent le chiffre deux (deux offres, deux projets).", "correctiveAdvice": "Observer la carte suivante pour évaluer la voie choisie." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Très bon choix, décision juste qui ouvre toutes les portes." },
+      { "partnerCardId": "lenormand_06", "partnerName": "Les Nuages", "combinedMeaning": "Hésitation profonde face à une décision encore floue." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Décision prise avec le cœur ou choix sentimental déterminant." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_22_albedo.ktx2", "normal": "decks/lenormand/lenormand_22_normal.ktx2", "orm": "decks/lenormand/lenormand_22_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "lenormand_23",
+    "deckId": "lenormand",
+    "number": 23,
+    "displayNumeral": "23",
+    "nameFr": "Les Souris",
+    "nameOriginal": "Les Souris",
+    "category": "lenormand",
+    "groupOrSuit": "Trèfle",
+    "playingCardInset": { "rank": "7", "suit": "Trèfle" },
+    "correspondences": { "element": "Terre", "planetOrSign": "Mercure / Saturne", "numerology": "23 — Grignotage, usure, stress ou petite perte", "polarity": "difficile", "timingIndication": "Érosion progressive à stopper rapidement" },
+    "visualSymbolism": {
+      "summary": "De petites souris grignotant un morceau de grain ou de pain : perte graduelle, usure, anxiété rongeuse, petits frais cachés.",
+      "keySymbols": [
+        { "symbol": "Souris qui grignotent", "meaning": "Diminution progressive, fuite de ressources ou d'énergie" },
+        { "symbol": "Agitation discrète", "meaning": "Stress, soucis rongeurs et fatigue nerveuse" },
+        { "symbol": "7 de Trèfle", "meaning": "Petits tracas matériels à corriger" },
+        { "symbol": "Maison 23", "meaning": "Les pertes, le stress, l'usure et ce qui diminue" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["usure", "stress", "petite perte", "grignotage", "inquiétude", "fuite d'énergie"],
+        "generalEssence": "Les Souris signalent quelque chose qui s'effrite peu à peu : budget grignoté par de petits frais, moral rongé par le stress ou motivation qui s'use. Repérer la fuite permet de la colmater vite.",
+        "love": "Inquiétude qui ronge la confiance ou petite usure du quotidien à raviver.",
+        "work": "Surcharge stressante, perte de temps ou contrat moins rentable que prévu.",
+        "finances": "Frais cachés, petites pertes répétées ou vols mineurs : auditez vos dépenses.",
+        "energyWellbeing": "Stress nerveux et sommeil grignoté ; protégez votre calme.",
+        "spirituality": "Lâcher les ruminations inutiles.",
+        "advice": "Identifiez la petite fuite (temps, argent, énergie) et coupez-la aujourd'hui.",
+        "warning": "Les Souris diminuent la carte située juste à leur gauche."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Peut être positive si elle grignote une carte négative (ex. Montagne + Souris = obstacle qui s'érode !).", "correctiveAdvice": "Colmater les petites brèches sans attendre." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_34", "partnerName": "Les Poissons", "combinedMeaning": "Perte financière progressive ou dépenses imprévues à contrôler." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Chagrin, inquiétude amoureuse ou lien fatigué par les soucis." },
+      { "partnerCardId": "lenormand_21", "partnerName": "La Montagne", "combinedMeaning": "Un blocage qui s'effrite peu à peu jusqu'à disparaître." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_23_albedo.ktx2", "normal": "decks/lenormand/lenormand_23_normal.ktx2", "orm": "decks/lenormand/lenormand_23_orm.ktx2", "iridescence": 0.2 }
+  },
+  {
+    "id": "lenormand_24",
+    "deckId": "lenormand",
+    "number": 24,
+    "displayNumeral": "24",
+    "nameFr": "Le Cœur",
+    "nameOriginal": "Le Cœur",
+    "category": "lenormand",
+    "groupOrSuit": "Coeur",
+    "playingCardInset": { "rank": "V", "suit": "Coeur" },
+    "correspondences": { "element": "Eau", "planetOrSign": "Vénus", "numerology": "24 — Amour, passion, générosité du cœur", "polarity": "très_favorable", "timingIndication": "Élan du cœur immédiat et chaleureux" },
+    "visualSymbolism": {
+      "summary": "Un grand cœur rouge rayonnant entouré de fleurs tendres : amour romantique, passion sincère, joie du cœur et bienveillance.",
+      "keySymbols": [
+        { "symbol": "Cœur éclatant", "meaning": "Amour vrai, affection profonde et joie" },
+        { "symbol": "Rayons doux", "meaning": "Générosité et enthousiasme sincère" },
+        { "symbol": "Valet de Cœur", "meaning": "Jeune amoureux ou personne tendre et attentionnée" },
+        { "symbol": "Maison 24", "meaning": "La vie amoureuse, les sentiments et les passions du cœur" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["amour", "romance", "tendresse", "passion", "joie du cœur", "générosité"],
+        "generalEssence": "Le Cœur est la carte reine de l'amour, de la tendresse et de tout ce que l'on accomplit avec passion et sincérité.",
+        "love": "Amour partagé, belle rencontre, harmonie tendre et épanouissement romantique.",
+        "work": "Activité exercée avec passion, projet de cœur et ambiance chaleureuse.",
+        "finances": "Générosité matérielle ou projet rentable né d'une vraie passion.",
+        "energyWellbeing": "Joie vitale, chaleur émotionnelle et cœur léger.",
+        "spirituality": "Compassion, gratitude et ouverture du cœur.",
+        "advice": "Faites confiance à votre cœur et cultivez la générosité sincère.",
+        "warning": "Les cartes voisines précisent la dynamique exacte de la vie sentimentale."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Entourée de nuages ou souris, elle signale simplement une inquiétude affective passagère.", "correctiveAdvice": "Exprimer ses sentiments avec authenticité." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_25", "partnerName": "L'Anneau", "combinedMeaning": "Mariage d'amour, engagement sentimental profond." },
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Grand bonheur amoureux et relation rayonnante." },
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Ouverture du cœur, amour véritable et décisif." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_24_albedo.ktx2", "normal": "decks/lenormand/lenormand_24_normal.ktx2", "orm": "decks/lenormand/lenormand_24_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "lenormand_25",
+    "deckId": "lenormand",
+    "number": 25,
+    "displayNumeral": "25",
+    "nameFr": "L'Anneau",
+    "nameOriginal": "L'Anneau",
+    "category": "lenormand",
+    "groupOrSuit": "Trèfle",
+    "playingCardInset": { "rank": "A", "suit": "Trèfle" },
+    "correspondences": { "element": "Terre", "planetOrSign": "Vénus / Balance", "numerology": "25 — Contrat, mariage, engagement et cycle", "polarity": "très_favorable", "timingIndication": "Signature, accord officiel ou engagement durable" },
+    "visualSymbolism": {
+      "summary": "Un anneau d'or serti d'une pierre précieuse : mariage, contrat signé, promesse tenue, partenariat et continuité cyclique.",
+      "keySymbols": [
+        { "symbol": "Anneau d'or", "meaning": "Engagement durable, mariage ou alliance officielle" },
+        { "symbol": "Cercle parfait", "meaning": "Contrat, accord mutuel et cycle qui se boucle" },
+        { "symbol": "As de Trèfle", "meaning": "Réussite concrète et signature fructueuse" },
+        { "symbol": "Maison 25", "meaning": "Les contrats, alliances, mariages et partenariats" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["contrat", "mariage", "engagement", "alliance", "partenariat", "accord"],
+        "generalEssence": "L'Anneau scelle officiellement un lien : mariage, union stable, signature d'un contrat professionnel ou accord durable gagnant-gagnant.",
+        "love": "Fiançailles, mariage, vie commune engagée et fidélité mutuelle.",
+        "work": "Signature de contrat, CDI, association ou partenariat commercial solide.",
+        "finances": "Accord financier signé, bail ou engagement rentable.",
+        "energyWellbeing": "Équilibre soutenu par un rythme régulier et engagé.",
+        "spirituality": "Fidélité à ses promesses et union intérieure.",
+        "advice": "Officialisez l'accord et honorez pleinement votre engagement.",
+        "warning": "Assurez-vous de la clarté des clauses si Le Renard ou Les Nuages sont proches."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec La Faux, résiliation ou rupture d'accord.", "correctiveAdvice": "Sceller des accords équilibrés et mutuellement respectueux." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_27", "partnerName": "La Lettre", "combinedMeaning": "Contrat écrit officiel signé et validé." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Mariage d'amour et couple très uni." },
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Engagement décisif et très réussi." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_25_albedo.ktx2", "normal": "decks/lenormand/lenormand_25_normal.ktx2", "orm": "decks/lenormand/lenormand_25_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "lenormand_26",
+    "deckId": "lenormand",
+    "number": 26,
+    "displayNumeral": "26",
+    "nameFr": "Le Livre",
+    "nameOriginal": "Le Livre",
+    "category": "lenormand",
+    "groupOrSuit": "Carreau",
+    "playingCardInset": { "rank": "10", "suit": "Carreau" },
+    "correspondences": { "element": "Air", "planetOrSign": "Mercure / Uranus", "numerology": "26 — Savoir, études, secret et dossier", "polarity": "neutre", "timingIndication": "Ce qui n'est pas encore révélé ou temps d'étude" },
+    "visualSymbolism": {
+      "summary": "Un épais grimoire relié cuir à fermoir doré : connaissance, études, formation, dossier confidentiel ou secret encore fermé.",
+      "keySymbols": [
+        { "symbol": "Reliure fermée", "meaning": "Secret, élément encore inconnu ou discrétion" },
+        { "symbol": "Pages écrites", "meaning": "Études, formation, recherche, comptabilité ou publication" },
+        { "symbol": "10 de Carreau", "meaning": "Savoir précieux à forte valeur matérielle" },
+        { "symbol": "Maison 26", "meaning": "Les secrets, études, connaissances et dossiers" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["secret", "études", "savoir", "formation", "dossier", "discrétion"],
+        "generalEssence": "Le Livre indique soit un apprentissage précieux (études, formation, expertise, écriture), soit une information encore voilée qui se révélera au moment opportun.",
+        "love": "Sentiments discrets, relation secrète ou partenaire réservé à découvrir peu à peu.",
+        "work": "Formation qualifiante, recherche, édition, comptabilité ou projet confidentiel.",
+        "finances": "Comptabilité, dossier financier à étudier ou information discrète.",
+        "energyWellbeing": "Approfondir la compréhension de son équilibre personnel.",
+        "spirituality": "Étude ésotérique, tarologie, sagesse et connaissance intérieure.",
+        "advice": "Documentez-vous davantage et gardez la discrétion sur vos plans en cours.",
+        "warning": "Toutes les données ne sont pas encore sur la table."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec Le Soleil, un secret est mis au grand jour.", "correctiveAdvice": "Observer la tranche/ouverture du livre par rapport aux cartes voisines." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Révélation complète d'un secret ou brillant succès aux examens." },
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Découverte capitale qui résout un mystère." },
+      { "partnerCardId": "lenormand_27", "partnerName": "La Lettre", "combinedMeaning": "Publication, diplôme officiel ou dossier administratif." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_26_albedo.ktx2", "normal": "decks/lenormand/lenormand_26_normal.ktx2", "orm": "decks/lenormand/lenormand_26_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "lenormand_27",
+    "deckId": "lenormand",
+    "number": 27,
+    "displayNumeral": "27",
+    "nameFr": "La Lettre",
+    "nameOriginal": "La Lettre",
+    "category": "lenormand",
+    "groupOrSuit": "Pique",
+    "playingCardInset": { "rank": "7", "suit": "Pique" },
+    "correspondences": { "element": "Air", "planetOrSign": "Mercure", "numerology": "27 — Écrit officiel, message, document et mail", "polarity": "neutre", "timingIndication": "Très court terme : quelques jours" },
+    "visualSymbolism": {
+      "summary": "Une enveloppe cachetée à la cire rouge : document officiel, e-mail, facture, diplôme, SMS ou nouvelle écrite.",
+      "keySymbols": [
+        { "symbol": "Enveloppe scellée", "meaning": "Message écrit, courriel, courrier ou contrat" },
+        { "symbol": "Cachet de cire", "meaning": "Caractère officiel ou personnel du document" },
+        { "symbol": "7 de Pique", "meaning": "Information écrite à lire avec attention" },
+        { "symbol": "Maison 27", "meaning": "Les écrits, documents, courriels et communications écrites" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["document", "e-mail", "courrier", "message écrit", "contrat", "facture"],
+        "generalEssence": "La Lettre incarne toute communication écrite ou document officiel : e-mail, message, diplôme, acte, offre ou facture. Son contenu est révélé par les cartes qui l'encadrent.",
+        "love": "Message amoureux, lettre sincère ou correspondance suivie.",
+        "work": "Contrat écrit, CV, proposition par mail, certificat ou dossier administratif.",
+        "finances": "Facture, relevé, chèque, devis écrit ou notification bancaire.",
+        "energyWellbeing": "Résultats d'analyse ou ordonnance écrite claire.",
+        "spirituality": "Tenir un journal, écrire ses intentions pour les clarifier.",
+        "advice": "Mettez vos accords par écrit et vérifiez vos messages importants.",
+        "warning": "Une lettre est neutre : c'est son entourage qui en donne la tonalité."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Peut indiquer une communication superficielle si isolée.", "correctiveAdvice": "Relire attentivement avant d'envoyer ou signer." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_25", "partnerName": "L'Anneau", "combinedMeaning": "Contrat signé en bonne et due forme." },
+      { "partnerCardId": "lenormand_01", "partnerName": "Le Cavalier", "combinedMeaning": "Nouvelle écrite arrivant très rapidement." },
+      { "partnerCardId": "lenormand_09", "partnerName": "Le Bouquet", "combinedMeaning": "Invitation, félicitations ou excellente nouvelle écrite." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_27_albedo.ktx2", "normal": "decks/lenormand/lenormand_27_normal.ktx2", "orm": "decks/lenormand/lenormand_27_orm.ktx2", "iridescence": 0.25 }
+  },
+  {
+    "id": "lenormand_28",
+    "deckId": "lenormand",
+    "number": 28,
+    "displayNumeral": "28",
+    "nameFr": "L'Homme",
+    "nameOriginal": "Le Monsieur",
+    "category": "lenormand",
+    "groupOrSuit": "Coeur",
+    "playingCardInset": { "rank": "A", "suit": "Coeur" },
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "Dans le Grand Tableau, les cartes devant son regard représentent son futur ; celles derrière lui, son passé." },
+    "correspondences": { "element": "Feu", "planetOrSign": "Soleil / Mars", "numerology": "28 — Le Consultant masculin ou l'homme central", "polarity": "neutre", "timingIndication": "Personne centrale au cœur du présent" },
+    "visualSymbolism": {
+      "summary": "Un gentilhomme élégant du XIXe siècle tourné vers l'horizon : le consultant masculin, le partenaire ou l'interlocuteur masculin majeur.",
+      "keySymbols": [
+        { "symbol": "Portrait masculin", "meaning": "Le consultant homme ou l'homme clé de la question" },
+        { "symbol": "Direction du regard", "meaning": "Indique son avenir immédiat dans le Grand Tableau" },
+        { "symbol": "As de Cœur", "meaning": "Place centrale dans la vie affective et le foyer" },
+        { "symbol": "Maison 28", "meaning": "La maison du Consultant / pôle masculin" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["consultant", "partenaire masculin", "action", "présence clé", "initiative", "protagoniste"],
+        "generalEssence": "Significateur principal pour un consultant homme (ou représentant le partenaire / un homme majeur pour une consultante), L'Homme sert de pivot dans le Grand Tableau.",
+        "love": "Conjoint, prétendant ou place majeure du consultant dans la relation.",
+        "work": "Associé, interlocuteur principal ou initiative personnelle affirmée.",
+        "finances": "Décisionnaire financier ou gestion prise en main directement.",
+        "energyWellbeing": "État actuel du consultant lu par les cartes environnantes.",
+        "spirituality": "Affirmation consciente de son chemin.",
+        "advice": "Observez les cartes qui entourent L'Homme : elles décrivent son présent et son futur.",
+        "warning": "Les cartes situées au-dessus de sa tête indiquent ses pensées dominantes."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["significateur"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Carte neutre qualifiée par ses voisines.", "correctiveAdvice": "Repérer sa Maison dans le Grand Tableau." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_29", "partnerName": "La Femme", "combinedMeaning": "Couple uni, rencontre forte ou face-à-face décisif." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Homme amoureux, tendre et sincèrement attaché." },
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Homme fiable détenant la solution de la situation." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_28_albedo.ktx2", "normal": "decks/lenormand/lenormand_28_normal.ktx2", "orm": "decks/lenormand/lenormand_28_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "lenormand_29",
+    "deckId": "lenormand",
+    "number": 29,
+    "displayNumeral": "29",
+    "nameFr": "La Femme",
+    "nameOriginal": "La Dame",
+    "category": "lenormand",
+    "groupOrSuit": "Pique",
+    "playingCardInset": { "rank": "A", "suit": "Pique" },
+    "directionality": { "gazeOrFlow": "left", "directionalRule": "Dans le Grand Tableau, les cartes vers lesquelles elle regarde montrent son avenir ; celles dans son dos, son passé." },
+    "correspondences": { "element": "Eau", "planetOrSign": "Lune / Vénus", "numerology": "29 — La Consultante ou la femme centrale", "polarity": "neutre", "timingIndication": "Personne centrale au cœur du présent" },
+    "visualSymbolism": {
+      "summary": "Une dame raffinée du XIXe siècle tenant une rose : la consultante, la partenaire ou la femme déterminante de la question.",
+      "keySymbols": [
+        { "symbol": "Portrait féminin", "meaning": "La consultante ou la femme clé du sujet" },
+        { "symbol": "Direction du regard", "meaning": "Indique son avenir immédiat dans le Grand Tableau" },
+        { "symbol": "As de Pique", "meaning": "Lucidité, force intérieure et destinée personnelle" },
+        { "symbol": "Maison 29", "meaning": "La maison de la Consultante / pôle féminin" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["consultante", "partenaire féminine", "intuition", "présence clé", "sensibilité", "protagoniste"],
+        "generalEssence": "Significateur principal pour une consultante (ou représentant la compagne / une femme centrale pour un consultant), La Femme sert d'ancre de lecture dans le Grand Tableau.",
+        "love": "Compagne, rencontre marquante ou place centrale de la consultante.",
+        "work": "Interlocutrice clé, associée ou écoute intuitive décisive.",
+        "finances": "Gestion avisée menée par la consultante ou une femme clé.",
+        "energyWellbeing": "État actuel de la consultante reflété par les cartes voisines.",
+        "spirituality": "Finesse intuitive et discernement féminin.",
+        "advice": "Examinez les cartes en miroir et en saut du cavalier depuis La Femme.",
+        "warning": "Les cartes sous ses pieds indiquent ce qu'elle maîtrise ou laisse derrière elle."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["significateur"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Carte neutre qualifiée par son entourage.", "correctiveAdvice": "Repérer sa Maison et ses miroirs dans le Grand Tableau." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_28", "partnerName": "L'Homme", "combinedMeaning": "Couple complice, rapprochement ou lien mutuel fort." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Femme aimante, chaleureuse et sincère." },
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Femme rayonnante connaissant un grand succès." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_29_albedo.ktx2", "normal": "decks/lenormand/lenormand_29_normal.ktx2", "orm": "decks/lenormand/lenormand_29_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "lenormand_30",
+    "deckId": "lenormand",
+    "number": 30,
+    "displayNumeral": "30",
+    "nameFr": "Les Lys",
+    "nameOriginal": "Les Lis",
+    "category": "lenormand",
+    "groupOrSuit": "Pique",
+    "playingCardInset": { "rank": "R", "suit": "Pique" },
+    "correspondences": { "element": "Eau", "planetOrSign": "Saturne / Vénus", "numerology": "30 — Paix, maturité, sagesse, sensualité harmonieuse", "polarity": "favorable", "timingIndication": "Hiver ; temps long, maturité et sérénité durable" },
+    "visualSymbolism": {
+      "summary": "Un bouquet de lys blancs majestueux et purs : paix, harmonie, maturité, éthique, sensualité épanouie et protection d'un aîné.",
+      "keySymbols": [
+        { "symbol": "Lys blancs", "meaning": "Paix, intégrité, harmonie et noblesse d'âme" },
+        { "symbol": "Longue tige", "meaning": "Expérience, maturité, retraite ou longue durée" },
+        { "symbol": "Roi de Pique", "meaning": "Homme mûr, sage, juge, médecin ou mentor" },
+        { "symbol": "Maison 30", "meaning": "La paix, la maturité, l'éthique et la sensualité sereine" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["paix", "sagesse", "maturité", "harmonie", "éthique", "sensualité sereine"],
+        "generalEssence": "Les Lys apportent calme, noblesse morale, maturité et apaisement durable. La carte évoque aussi une longue expérience, un mentor sage ou une harmonie sensuelle apaisée.",
+        "love": "Amour mature, fidèle, sensuel et profondément respectueux.",
+        "work": "Expertise reconnue, carrière longue, mentorat, retraite sereine ou métier d'éthique.",
+        "finances": "Stabilité acquise avec le temps, gestion sage et honorable.",
+        "energyWellbeing": "Calme profond, équilibre apaisé et sérénité.",
+        "spirituality": "Pureté d'intention, paix intérieure et sagesse accomplie.",
+        "advice": "Agissez avec droiture, calme et patience : la maturité triomphe.",
+        "warning": "Les choses avancent avec lenteur mais grande dignité."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Peut signaler un temps hivernal ou une patience prolongée.", "correctiveAdvice": "Rester fidèle à son éthique personnelle." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Amour mature, profond, fidèle et sensuel." },
+      { "partnerCardId": "lenormand_04", "partnerName": "La Maison", "combinedMeaning": "Foyer paisible, maison de famille ou retraite heureuse." },
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Plénitude lumineuse, sagesse et réussite honorable." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_30_albedo.ktx2", "normal": "decks/lenormand/lenormand_30_normal.ktx2", "orm": "decks/lenormand/lenormand_30_orm.ktx2", "iridescence": 0.35 }
+  },
+  {
+    "id": "lenormand_31",
+    "deckId": "lenormand",
+    "number": 31,
+    "displayNumeral": "31",
+    "nameFr": "Le Soleil",
+    "nameOriginal": "Le Soleil",
+    "category": "lenormand",
+    "groupOrSuit": "Carreau",
+    "playingCardInset": { "rank": "A", "suit": "Carreau" },
+    "correspondences": { "element": "Feu", "planetOrSign": "Soleil (☉)", "numerology": "31 — Succès absolu, victoire, chaleur et vitalité", "polarity": "très_favorable", "timingIndication": "Été / midi ; réussite rapide et éclatante" },
+    "visualSymbolism": {
+      "summary": "Un soleil d'or radieux brillant dans un ciel sans nuage : victoire incontestable, optimisme, énergie vitale et clarté totale.",
+      "keySymbols": [
+        { "symbol": "Disque solaire d'or", "meaning": "Succès total, joie rayonnante et vérité claire" },
+        { "symbol": "Rayons chaleureux", "meaning": "Grande vitalité, charisme et rayonnement" },
+        { "symbol": "As de Carreau", "meaning": "Triomphe matériel et excellente nouvelle" },
+        { "symbol": "Maison 31", "meaning": "Le succès, le bonheur, la vitalité et la clarté" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["succès", "victoire", "bonheur", "vitalité", "clarté", "rayonnement"],
+        "generalEssence": "Carte la plus lumineuse du Petit Lenormand, Le Soleil garantit un oui franc, une réussite éclatante et dissipe les ombres des cartes voisines.",
+        "love": "Grand bonheur sentimental, amour radieux, chaleur et franchise.",
+        "work": "Succès brillant, promotion, reconnaissance et projet triomphant.",
+        "finances": "Prospérité claire, rentrée généreuse et réussite matérielle.",
+        "energyWellbeing": "Excellente vitalité, dynamisme et joie de vivre.",
+        "spirituality": "Confiance totale, rayonnement du cœur et clarté d'esprit.",
+        "advice": "Avancez au grand jour avec assurance : tout vous sourit.",
+        "warning": "Évitez simplement l'excès d'orgueil ou l'épuisement par sur-enthousiasme."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["toujours lumineuse"], "generalEssence": "Jamais inversée : elle réchauffe et éclaire fortement les cartes qui l'entourent.", "blockedOrShadowExpression": "Peut rarement avertir contre un coup de chaud ou un ego trop fort.", "correctiveAdvice": "Partager votre succès avec générosité." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Succès garanti à 100 %, solution magistrale." },
+      { "partnerCardId": "lenormand_34", "partnerName": "Les Poissons", "combinedMeaning": "Grande réussite financière et abondance." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Amour comblé, rayonnant et profondément heureux." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_31_albedo.ktx2", "normal": "decks/lenormand/lenormand_31_normal.ktx2", "orm": "decks/lenormand/lenormand_31_orm.ktx2", "iridescence": 0.5 }
+  },
+  {
+    "id": "lenormand_32",
+    "deckId": "lenormand",
+    "number": 32,
+    "displayNumeral": "32",
+    "nameFr": "La Lune",
+    "nameOriginal": "La Lune",
+    "category": "lenormand",
+    "groupOrSuit": "Coeur",
+    "playingCardInset": { "rank": "8", "suit": "Coeur" },
+    "correspondences": { "element": "Eau", "planetOrSign": "Lune (☽)", "numerology": "32 — Reconnaissance, intuition, créativité et émotions", "polarity": "favorable", "timingIndication": "Un cycle lunaire (~1 mois) ; soirée / nuit" },
+    "visualSymbolism": {
+      "summary": "Une pleine lune lumineuse se reflétant sur des eaux paisibles : reconnaissance publique, honneurs, créativité artistique, intuition et romance.",
+      "keySymbols": [
+        { "symbol": "Lune brillante", "meaning": "Reconnaissance, prestige et réputation (sens classique Lenormand)" },
+        { "symbol": "Reflet sur l'eau", "meaning": "Intuition profonde, imagination et sensibilité" },
+        { "symbol": "8 de Cœur", "meaning": "Émotions profondes, romantisme et charme" },
+        { "symbol": "Maison 32", "meaning": "La reconnaissance, la créativité, les émotions et l'intuition" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["reconnaissance", "créativité", "intuition", "émotions", "romantisme", "réputation"],
+        "generalEssence": "En Petit Lenormand traditionnel, La Lune associe la reconnaissance professionnelle/sociale (honneurs, réputation) à une riche vie émotionnelle, intuitive et créative.",
+        "love": "Romantisme profond, attirance magnétique et émotions intenses.",
+        "work": "Succès créatif, reconnaissance du travail, renommée et activité de soirée/artistique.",
+        "finances": "Revenus liés à votre réputation ou fluctuant par cycles mensuels.",
+        "energyWellbeing": "Sensibilité aux rythmes lunaires ; écoutez vos rêves et cycles de repos.",
+        "spirituality": "Intuition très affûtée, médiumnité et inspiration nocturne.",
+        "advice": "Faites confiance à votre créativité et soignez votre réputation.",
+        "warning": "Ne laissez pas les humeurs fluctuantes brouiller votre jugement."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec Nuages ou Souris, hypersensibilité ou doutes nocturnes.", "correctiveAdvice": "Ancrer son intuition dans des faits concrets." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Équilibre parfait, créativité couronnée d'un grand succès." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Grand amour romantique et connexion d'âme." },
+      { "partnerCardId": "lenormand_35", "partnerName": "L'Ancre", "combinedMeaning": "Reconnaissance durable dans la carrière." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_32_albedo.ktx2", "normal": "decks/lenormand/lenormand_32_normal.ktx2", "orm": "decks/lenormand/lenormand_32_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "lenormand_33",
+    "deckId": "lenormand",
+    "number": 33,
+    "displayNumeral": "33",
+    "nameFr": "La Clé",
+    "nameOriginal": "La Clef",
+    "category": "lenormand",
+    "groupOrSuit": "Carreau",
+    "playingCardInset": { "rank": "8", "suit": "Carreau" },
+    "correspondences": { "element": "Air", "planetOrSign": "Mercure / Jupiter", "numerology": "33 — Solution certaine, ouverture décisive, destin", "polarity": "très_favorable", "timingIndication": "Déblocage imminent et certain" },
+    "visualSymbolism": {
+      "summary": "Une grande clé ouvragée d'or : solution concrète, déblocage garanti, révélation importante et maîtrise de son destin.",
+      "keySymbols": [
+        { "symbol": "Clé d'or", "meaning": "Solution trouvée, réussite assurée et ouverture" },
+        { "symbol": "Panneton ciselé", "meaning": "Précision exacte qui ouvre la bonne serrure" },
+        { "symbol": "8 de Carreau", "meaning": "Avancée matérielle et opportunité décisive" },
+        { "symbol": "Maison 33", "meaning": "Les solutions, ouvertures majeures et certitudes" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["solution", "ouverture", "certitude", "réussite", "déblocage", "élément capital"],
+        "generalEssence": "La Clé est la carte du déblocage assuré : elle souligne ce qui est vraiment important dans le tirage (la carte à sa droite est la clé de la situation) et promet une réponse positive.",
+        "love": "Ouverture sincère du cœur, déblocage affectif ou relation importante.",
+        "work": "Solution trouvée, projet validé, porte ouverte vers une belle évolution.",
+        "finances": "Déblocage financier, clé d'un investissement ou achat réussi.",
+        "energyWellbeing": "Soulagement et compréhension claire de ce qui aide votre équilibre.",
+        "spirituality": "Déclic de conscience majeur.",
+        "advice": "Osez tourner la clé : la solution est déjà entre vos mains.",
+        "warning": "Regardez bien la carte qui touche La Clé : c'est le levier essentiel."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["toujours constructive"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec Montagne, la solution demande juste un peu plus d'effort pour tourner la serrure.", "correctiveAdvice": "Agir directement sur le levier indiqué par la carte voisine." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_04", "partnerName": "La Maison", "combinedMeaning": "Achat immobilier réussi, remise officielle des clés." },
+      { "partnerCardId": "lenormand_26", "partnerName": "Le Livre", "combinedMeaning": "Découverte majeure ou révélation d'une vérité essentielle." },
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Succès triomphal et certitude absolue." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_33_albedo.ktx2", "normal": "decks/lenormand/lenormand_33_normal.ktx2", "orm": "decks/lenormand/lenormand_33_orm.ktx2", "iridescence": 0.45 }
+  },
+  {
+    "id": "lenormand_34",
+    "deckId": "lenormand",
+    "number": 34,
+    "displayNumeral": "34",
+    "nameFr": "Les Poissons",
+    "nameOriginal": "Les Poissons",
+    "category": "lenormand",
+    "groupOrSuit": "Carreau",
+    "playingCardInset": { "rank": "R", "suit": "Carreau" },
+    "correspondences": { "element": "Eau", "planetOrSign": "Jupiter / Neptune", "numerology": "34 — Abondance, finances, affaires et indépendance", "polarity": "très_favorable", "timingIndication": "Flux continu et abondant en cours" },
+    "visualSymbolism": {
+      "summary": "Un banc de poissons nageant librement dans une eau claire : abondance, argent en circulation, commerce indépendant et richesse.",
+      "keySymbols": [
+        { "symbol": "Banc de poissons", "meaning": "Abondance, multiplicité et flux financier" },
+        { "symbol": "Eau libre", "meaning": "Entrepreneuriat indépendant et fluidité commerciale" },
+        { "symbol": "Roi de Carreau", "meaning": "Homme d'affaires prospère ou conseiller financier" },
+        { "symbol": "Maison 34", "meaning": "L'argent, le commerce, les affaires et l'abondance" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["argent", "abondance", "affaires", "commerce", "indépendance", "flux financier"],
+        "generalEssence": "Les Poissons gouvernent la prospérité, les affaires indépendantes, le commerce fluide et la circulation abondante de l'argent.",
+        "love": "Sentiments profonds et fluides ; relation généreuse et libre.",
+        "work": "Activité indépendante, entrepreneuriat, commerce, finance ou conseil prospère.",
+        "finances": "Flux d'argent très favorable, rentrées multiples et abondance.",
+        "energyWellbeing": "Fluidité et hydratation ; évitez les excès liquides.",
+        "spirituality": "Confiance dans l'abondance généreuse de la vie.",
+        "advice": "Faites circuler vos talents et vos projets commerciaux avec fluidité.",
+        "warning": "Les cartes voisines indiquent si le flux financier entre ou sort."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec Souris, attention aux sorties d'argent non contrôlées.", "correctiveAdvice": "Canaliser intelligemment vos flux financiers." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_15", "partnerName": "L'Ours", "combinedMeaning": "Très grande aisance financière et patrimoine important." },
+      { "partnerCardId": "lenormand_27", "partnerName": "La Lettre", "combinedMeaning": "Chèque, virement, contrat lucratif ou facture payée." },
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Succès commercial éclatant et richesse." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_34_albedo.ktx2", "normal": "decks/lenormand/lenormand_34_normal.ktx2", "orm": "decks/lenormand/lenormand_34_orm.ktx2", "iridescence": 0.4 }
+  },
+  {
+    "id": "lenormand_35",
+    "deckId": "lenormand",
+    "number": 35,
+    "displayNumeral": "35",
+    "nameFr": "L'Ancre",
+    "nameOriginal": "L'Ancre",
+    "category": "lenormand",
+    "groupOrSuit": "Pique",
+    "playingCardInset": { "rank": "9", "suit": "Pique" },
+    "correspondences": { "element": "Terre", "planetOrSign": "Saturne", "numerology": "35 — Stabilité, sécurité durable, travail ancré", "polarity": "favorable", "timingIndication": "Long terme, persistance et ancrage solide" },
+    "visualSymbolism": {
+      "summary": "Une solide ancre marine posée sur le rivage : stabilité durable, sécurité professionnelle, persévérance et arrivée à bon port.",
+      "keySymbols": [
+        { "symbol": "Ancre de marine", "meaning": "Sécurité, constance, travail stable et port sûr" },
+        { "symbol": "Rivage calme", "meaning": "Objectif atteint et solidement maintenu" },
+        { "symbol": "9 de Pique", "meaning": "Persévérance qui finit par récompenser l'effort" },
+        { "symbol": "Maison 35", "meaning": "La stabilité, la profession durable et l'ancrage" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["stabilité", "sécurité", "long terme", "travail solide", "persévérance", "bon port"],
+        "generalEssence": "L'Ancre stabilise durablement tout ce qu'elle touche : emploi pérenne, relation fiable, objectif atteint et ancré dans la durée.",
+        "love": "Relation très stable, loyale, durable et rassurante.",
+        "work": "Carte traditionnelle du travail pérenne : CDI, poste solide, réputation établie.",
+        "finances": "Sécurité financière constante et revenus réguliers.",
+        "energyWellbeing": "Ancrage corporel solide et équilibre constant.",
+        "spirituality": "Foi sereine, constance et enracinement.",
+        "advice": "Tenez bon votre cap et consolidez vos acquis sur la durée.",
+        "warning": "Veillez à ce que la stabilité ne devienne pas routine figée."
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["contexte voisin"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Peut indiquer une difficulté à lâcher prise si entourée de cartes lourdes.", "correctiveAdvice": "Savoir lever l'ancre lorsque l'évolution l'exige." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Amour stable, fidèle et solidement ancré dans la durée." },
+      { "partnerCardId": "lenormand_34", "partnerName": "Les Poissons", "combinedMeaning": "Revenus professionnels réguliers et affaires très stables." },
+      { "partnerCardId": "lenormand_03", "partnerName": "Le Navire", "combinedMeaning": "Fin d'un voyage, arrivée sereine à destination." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_35_albedo.ktx2", "normal": "decks/lenormand/lenormand_35_normal.ktx2", "orm": "decks/lenormand/lenormand_35_orm.ktx2", "iridescence": 0.3 }
+  },
+  {
+    "id": "lenormand_36",
+    "deckId": "lenormand",
+    "number": 36,
+    "displayNumeral": "36",
+    "nameFr": "La Croix",
+    "nameOriginal": "La Croix",
+    "category": "lenormand",
+    "groupOrSuit": "Trèfle",
+    "playingCardInset": { "rank": "6", "suit": "Trèfle" },
+    "correspondences": { "element": "Terre", "planetOrSign": "Saturne", "numerology": "36 — Destinée, responsabilité lourde, leçon karmique", "polarity": "difficile", "timingIndication": "Épreuve importante marquant un tournant de destinée" },
+    "visualSymbolism": {
+      "summary": "Une croix de pierre solennelle sur une colline : poids des responsabilités, destinée, foi, épreuve formatrice qui s'achève bientôt.",
+      "keySymbols": [
+        { "symbol": "Croix de pierre", "meaning": "Charge, devoir, destin et leçon majeure" },
+        { "symbol": "Lumière derrière la croix", "meaning": "Foi, dépassement et délivrance après l'effort" },
+        { "symbol": "6 de Trèfle", "meaning": "Fardeau qui finit par s'alléger avec courage" },
+        { "symbol": "Maison 36", "meaning": "Le destin, les charges lourdes, la foi et les fins de karma" }
+      ]
+    },
+    "meanings": {
+      "upright": {
+        "keywords": ["destinée", "responsabilité", "fardeau", "épreuve", "foi", "importance majeure"],
+        "generalEssence": "Dernière carte du Petit Lenormand, La Croix souligne le poids ou l'importance destinale d'un sujet. Elle évoque une charge à assumer avec courage ou une leçon de vie qui touche bientôt à sa fin.",
+        "love": "Lien karmique fort ou période lourde demandant soutien mutuel et vérité.",
+        "work": "Lourdes responsabilités, vocation exigeante ou période d'effort intense.",
+        "finances": "Charge financière sérieuse à alléger méthodiquement.",
+        "energyWellbeing": "Poids sur les épaules (dos) ; ne portez pas tout tout seul.",
+        "spirituality": "Foi profonde, compassion et passage initiatique décisif.",
+        "advice": "Assumez l'essentiel avec dignité et déléguez les fardeaux qui ne vous appartiennent pas.",
+        "warning": "Dans le Grand Tableau, ce qui est devant La Croix pèse ; ce qui est derrière s'allège !"
+      },
+      "reversedOrIllDignified": { "applicableAsReversed": false, "keywords": ["directionnalité"], "generalEssence": "Jamais inversée.", "blockedOrShadowExpression": "Avec Le Soleil, délivrance lumineuse après une longue épreuve.", "correctiveAdvice": "Demander de l'aide et alléger ce qui pèse trop." }
+    },
+    "keyCombinations": [
+      { "partnerCardId": "lenormand_31", "partnerName": "Le Soleil", "combinedMeaning": "Soulagement éclatant et victoire après une épreuve." },
+      { "partnerCardId": "lenormand_33", "partnerName": "La Clé", "combinedMeaning": "Déblocage destinal majeur qui allège définitivement un fardeau." },
+      { "partnerCardId": "lenormand_24", "partnerName": "Le Cœur", "combinedMeaning": "Lien d'âme profond ou guérison d'une peine de cœur." }
+    ],
+    "pbrAssets": { "albedo": "decks/lenormand/lenormand_36_albedo.ktx2", "normal": "decks/lenormand/lenormand_36_normal.ktx2", "orm": "decks/lenormand/lenormand_36_orm.ktx2", "iridescence": 0.25 }
+  }
+]

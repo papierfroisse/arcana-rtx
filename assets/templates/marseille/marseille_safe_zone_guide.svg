@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="2560" viewBox="0 0 1408 2560">
+  <rect width="100%" height="100%" fill="#0B0D14"/>
+  <rect x="77" y="77" width="1254" height="2406" fill="none" stroke="#E6BE53" stroke-width="6" />
+  <rect x="102" y="102" width="1204" height="2356" fill="none" stroke="#E6BE53" stroke-width="3" />
+  <rect x="102" y="102" width="1204" height="205" fill="none" stroke="#E6BE53" stroke-width="4" />
+  <text x="704" y="216.5" fill="#E6BE53" font-family="serif" font-size="36" text-anchor="middle">CHIFFRE ROMAIN (VIDE POUR LE MAT)</text>
+  <rect x="102" y="2215" width="1204" height="243" fill="none" stroke="#E6BE53" stroke-width="4" />
+  <text x="704" y="2348.5" fill="#E6BE53" font-family="serif" font-size="36" text-anchor="middle">TITRE (VIDE POUR ARCANE XIII)</text>
+</svg>
