@@ -137,6 +137,7 @@ let activeSpreadId: SpreadId = DEFAULT_SPREAD;
 let userQuestion = '';
 let dealLedger: DeckDealLedger | null = null;
 let drawnCards: DrawnCard[] = [];
+let drawRevision = 0;
 let revealedSlots = new Set<number>();
 let latestReport: ReadingAnalysisReport | null = null;
 let lastExplainedSlot: number | null = null;
@@ -407,6 +408,7 @@ function setQualityMode(q: QualityPreset): void {
 }
 
 function prepareFresh3DDeal(spreadId: SpreadId): void {
+  drawRevision++;
   const deck = getActiveDeck();
   let safeSpreadId = spreadId;
   if (getSpreadById(spreadId).cardCount > deck.cards.length) {
@@ -809,10 +811,13 @@ function renderStoryStage(): void {
       setStoryStep('reveal_guide');
     });
     document.getElementById('btn-pigeon-pick-all')?.addEventListener('click', () => {
+      const revision = ++drawRevision;
       const remaining = Math.max(0, spread.cardCount - drawnCards.length);
       const stepMs = remaining > 13 ? 45 : remaining > 7 ? 110 : 210;
       for (let i = 0; i < remaining; i++) {
-        setTimeout(() => sceneEngine.drawCardIntoNextSlot(), i * stepMs);
+        setTimeout(() => {
+          if(revision === drawRevision && storyStep === 'draw_cards') sceneEngine.drawCardIntoNextSlot();
+        }, i * stepMs);
       }
     });
     return;
