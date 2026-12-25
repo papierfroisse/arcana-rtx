@@ -26,7 +26,7 @@ export interface PigeonSpeech {
 export function getWelcomeSpeech(): PigeonSpeech {
   return {
     mood: 'warm',
-    title: 'La Colombe de Rhosgobel',
+    title: 'Squiky Voyance',
     text: 'Rou-cou… Entre te réchauffer près de l’âtre, voyageur. Les braises sont douces et les lames dorées attendent sur le chêne. Quel jeu veux-tu que je sorte pour toi aujourd’hui ?',
   };
 }
@@ -83,8 +83,8 @@ export function getDrawPromptSpeech(drawnCount: number, totalSlots: number, rema
 export function getReadyToRevealSpeech(totalSlots: number): PigeonSpeech {
   return {
     mood: 'mystic',
-    title: 'Les lames sont posées',
-    text: `Voilà tes ${totalSlots} lame${totalSlots > 1 ? 's' : ''} déposées face cachée devant le feu. Touche la première carte — ou appuie ci-dessous pour que je les dévoile et te les raconte une par une !`,
+    title: 'À toi de jouer',
+    text: totalSlots === 1 ? 'Touche la carte pour la découvrir.' : 'Touche une carte ou laisse Squiky commencer.',
   };
 }
 
