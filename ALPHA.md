@@ -63,3 +63,9 @@ Donner à chaque famille son langage visuel, tout en réconciliant les matériau
 - **Unité du studio :** papier fibreux mat, encre légèrement irrégulière, rayons des coins et épaisseur plausibles, traces physiques légères, couleurs lisibles à la bougie. Le matériau ne transforme pas le dessin historique en objet de casino.
 
 Exemple de prompt à construire après vérification : **Découverte (Belline 14)**. Le référentiel actuel décrit une longue-vue orientée vers la voûte céleste et le signe de la Lune : ces motifs doivent former une scène lisible, pas être remplacés par un disque bleu générique. Illustration sans texte, cadrage vertical, marges prévues pour cartouches typographiques, palette nocturne sourde et trait artisanal. Vérifier ces motifs dans l'édition retenue avant génération. Pour **Le Cloître (52)**, le référentiel décrit des arcades anciennes et un jardin clos : la composition doit raconter le retrait et le recueillement, non simplement afficher le glyphe de Saturne. Ces exemples ne prétendent pas reproduire une planche historique avant vérification.
+
+## Direction artistique confirmée
+
+Le concept maître est [Squiky, révélation en cours](docs/concept-squiky-revelation.png),
+approuvé par Novelastre. Voir [la bible de production et les critères
+d'acceptation](docs/direction-artistique-squiky.md).
