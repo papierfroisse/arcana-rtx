@@ -30,7 +30,7 @@ function checkFinite(root) {
 function footBounds(root,name){
   return new THREE.Box3().setFromObject(root.getObjectByName(name),true);
 }
-test('real Squiky geometry has finite vertices, fixed planted feet and a moving head',()=>{
+test('real Squiky geometry has finite vertices, fixed planted feet and a moving head and chest',()=>{
   installCanvasStub();
   try{
     const bird=new WhitePigeonOracle();
@@ -64,7 +64,7 @@ test('real Squiky geometry has finite vertices, fixed planted feet and a moving 
     assert.ok(blinkMeshes,'at least one real blink surface activates');
     assert.ok(head.quaternion.angleTo(initial)>.15);
     assert.ok(positions.array.some((p,i)=>originalPlumage[i]!==p),'head and neck deform together');
-    for(let i=0;i<positions.count;i++){if(originalPlumage[i*3+1]<.085){
+    for(let i=0;i<positions.count;i++){if(originalPlumage[i*3+1]<.018){
       assert.deepEqual(positions.array.slice(i*3,i*3+3),originalPlumage.slice(i*3,i*3+3));
     }}
     assert.ok(footBounds(root,'Squiky.leftFoot').equals(left));
@@ -246,4 +246,60 @@ test('feather fibre maps are deterministic, lightweight, correctly encoded and n
     assert.ok(values.size>10,'map has actual microvariation');
     t.dispose();b[key].dispose();
   }
+});
+
+test('breath and mantle shake alter the mesh locally without stretching the skull or shifting the held card',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),root=bird.root;
+    const skin=root.getObjectByName('Squiky.continuousPlumage');
+    const p=skin.geometry.attributes.position,rest=p.array.slice();
+    const pose={phase:'carry',root:new THREE.Vector3(0,.002,0),yaw:.72,forward:.128,
+      gripY:.155,jaw:0,walk:0,distance:0,attached:true,placed:false,done:false};
+    bird.applyDealPose(pose);
+    const neutral=p.array.slice(),bill=bird.getBillGrip();
+    const skull=root.getObjectByName('Squiky.head').matrixWorld.clone();
+    const left=footBounds(root,'Squiky.leftFoot');
+    bird.applyDealPose({...pose,breath:.012});
+    let variation=0;
+    for(let i=0;i<p.count;i++){
+      const y=rest[i*3+1];
+      assert.equal(p.getY(i),neutral[i*3+1]);
+      if(y<.018||y>=.085)assert.deepEqual(p.array.slice(i*3,i*3+3),neutral.slice(i*3,i*3+3));
+      else variation=Math.max(variation,Math.abs(p.getZ(i)-neutral[i*3+2]));
+    }
+    assert.ok(variation>.0006&&variation<.001);
+    assert.ok(bill.distanceTo(bird.getBillGrip())<1e-8);
+    assert.ok(skull.equals(root.getObjectByName('Squiky.head').matrixWorld));
+    assert.ok(left.equals(footBounds(root,'Squiky.leftFoot')));
+    bird.applyDealPose(pose);
+    assert.deepEqual(p.array,neutral,'chest returns exactly without accumulated drift');
+    bird.resetAttention();
+    const viewer=new THREE.Vector3(.2,.35,.7);
+    for(let i=0;i<390;i++)bird.update(1/60,viewer,null);
+    assert.ok(root.getObjectByName('Squiky.head').parent.scale.equals(new THREE.Vector3(1,1,1)),'no whole-body scaling');
+    checkFinite(root);
+  }finally{delete globalThis.document}
+});
+
+test('grooming finds the live shoulder covert without sliding the feet',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),root=bird.root,viewer=new THREE.Vector3(.36,.34,.7);
+    root.updateMatrixWorld(true);
+    const left=footBounds(root,'Squiky.leftFoot');
+    const wing=root.getObjectByName('Squiky.leftWing').getObjectByName('Squiky.foldedWingFeathers');
+    // Sample the sustained first grooming beat in the real articulated model.
+    for(let i=0;i<714;i++)bird.update(1/60,viewer,null);
+    root.updateMatrixWorld(true);
+    const grip=bird.getBillGrip(),p=wing.geometry.attributes.position,v=new THREE.Vector3();
+    let gap=Infinity;
+    for(let i=0;i<p.count;i++)gap=Math.min(gap,v.fromBufferAttribute(p,i).applyMatrix4(wing.matrixWorld).distanceTo(grip));
+    assert.ok(gap<.003,'bill close to moving feathers, gap '+gap);
+    assert.ok(left.equals(footBounds(root,'Squiky.leftFoot')));
+    bird.triggerCardStudy(new THREE.Vector3(.1,.003,.06));
+    for(let i=0;i<48;i++)bird.update(1/60,viewer,new THREE.Vector3(.1,.003,.06));
+    assert.ok(root.getObjectByName('Squiky.head').rotation.y>-.8);
+    checkFinite(root);
+  }finally{delete globalThis.document}
 });

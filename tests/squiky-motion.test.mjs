@@ -140,3 +140,70 @@ test('watches the actual rising paper before reacting, without premature celebra
   a.reveal(card,true);
   assert.ok(advance(a,.55,card).leftWing>.1,'reaction occurs only after reveal');
 });
+
+test('resting selection releases the gaze and is periodically checked again; live paper stays tracked',()=>{
+  const rig=new SquikyMotion(random),live=new SquikyMotion(random);
+  const anchor={x:0,y:.002,z:0,yaw:0};
+  const card={x:.12,y:.003,z:.22};
+  let examined=false,rested=false,checkedAgain=false;
+  for(let i=0;i<60*15;i++){
+    const t=i/60;
+    const p=rig.update(1/60,viewer,card,anchor,'passive');
+    const q=live.update(1/60,viewer,card,anchor,'live');
+    if(t>1&&t<2.6){examined||=p.headPitch>.28;}
+    if(t>4&&t<11){rested||=p.headPitch<-.1;}
+    if(rested&&t>11){checkedAgain||=p.headPitch>.28;}
+    if(t>1)assert.ok(q.headPitch>.28,'moving target remains in focus');
+  }
+  assert.ok(examined&&rested&&checkedAgain);
+  const other={x:-.12,y:.003,z:.22};
+  for(let i=0;i<35;i++)rig.update(1/60,viewer,other,anchor,'passive');
+  assert.ok(rig.pose.headYaw<-.3,'a newly selected card immediately retargets');
+});
+
+test('a new flip interrupts the previous delight and cannot restart it ahead of landing',()=>{
+  const rig=new SquikyMotion(random);
+  rig.reveal(right,true);
+  advance(rig,.48,right);
+  assert.ok(rig.pose.leftWing>.15);
+  rig.watchFlip(left,.64);
+  const quiet=advance(rig,.35,{...left,y:.05});
+  assert.ok(quiet.leftWing<.005&&quiet.rightWing<.005);
+  assert.ok(quiet.ruffle<.01);
+  const before=advance(rig,.25,left);
+  assert.ok(before.leftWing<.001);
+  rig.reveal(left,true);
+  assert.ok(advance(rig,.5,left).leftWing>.1);
+});
+
+test('a spontaneous feather shake is brief, interrupts on attention, and is omitted in reduced motion',()=>{
+  const a=new SquikyMotion(random),b=new SquikyMotion(random);
+  let peak=0,quiet=0;
+  for(let i=0;i<60*6.28;i++){
+    const p=a.update(1/60,viewer,null);
+    const q=b.update(1/60,viewer,null,SQUIKY_PERCH,'live',true);
+    peak=Math.max(peak,p.ruffle);quiet=Math.max(quiet,q.ruffle);
+  }
+  assert.ok(peak>.5&&peak<=1);
+  assert.equal(quiet,0);
+  a.study(right);
+  assert.ok(advance(a,.65,right).ruffle<.002);
+  b.reveal(right,true);
+  for(let i=0;i<34;i++)b.update(1/60,viewer,right,SQUIKY_PERCH,'live',true);
+  assert.ok(b.pose.leftWing<.1,'subdued celebration');
+});
+
+test('both lids blink with a slight offset, fully reopen, and may perform a double blink',()=>{
+  const rig=new SquikyMotion(()=>.1);
+  let offset=0,closures=0,prev=0;
+  for(let i=0;i<240*2.7;i++){
+    const p=rig.update(1/240,viewer,null);
+    offset=Math.max(offset,Math.abs(p.blink-p.blinkRight));
+    if(p.blink>.98&&prev<=.98)closures++;
+    assert.ok(p.blinkRight>=0&&p.blinkRight<=1);
+    prev=p.blink;
+  }
+  assert.ok(offset>.03&&offset<.5);
+  assert.equal(closures,2);
+  assert.equal(rig.pose.blink,0);assert.equal(rig.pose.blinkRight,0);
+});
