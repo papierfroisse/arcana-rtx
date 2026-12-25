@@ -14,6 +14,11 @@
  */
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {
+  createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
+  makeBentTimber, makeCeramicBottle, makeHangingHerbs, neutralizeTextile, makeLinenFringe,
+} from './CabinArtDetails.ts';
 import {
   createAnimatedCandleFlameMesh,
   createAnimatedHearthFire,
@@ -195,12 +200,11 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   const gltfLoader = new GLTFLoader();
 
   // 1. Load ALL 6 genuine CC0 Poly Haven 2K photogrammetry PBR texture triples + sunlit forest exterior in parallel!
-  const [stonePBR, hearthStonePBR, oakPBR, mantelOakPBR, linenPBR, barkPBR, groundPBR, plasterPBR, forestExtTex] = await Promise.all([
+  const [stonePBR, oakPBR, mantelOakPBR, linenPBR, barkPBR, groundPBR, plasterPBR, forestExtTex] = await Promise.all([
     loadPolyHavenPBR(texLoader, assetRoot, 'mossy_stone_wall', 2.4, 1.4),
-    loadPolyHavenPBR(texLoader, assetRoot, 'mossy_stone_wall', 0.48, 0.95), // Exact world-scale stone UV for fireplace piers (ZERO stretching!)
-    loadPolyHavenPBR(texLoader, assetRoot, 'oak_wood_planks', 1.6, 1.4),
+    loadPolyHavenPBR(texLoader, assetRoot, 'oak_wood_planks', 1.7, 1.15),
     loadPolyHavenPBR(texLoader, assetRoot, 'oak_wood_planks', 0.9, 0.25),
-    loadPolyHavenPBR(texLoader, assetRoot, 'rough_linen', 3.5, 2.5),
+    loadPolyHavenPBR(texLoader, assetRoot, 'rough_linen', 3.0, 2.2),
     loadPolyHavenPBR(texLoader, assetRoot, 'bark_brown_02', 1.5, 3.0),
     loadPolyHavenPBR(texLoader, assetRoot, 'forest_ground_04', 3.5, 3.5),
     loadPolyHavenPBR(texLoader, assetRoot, 'clay_plaster', 2.4, 1.6),
@@ -208,20 +212,20 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   ]);
 
   const stoneMat = makePBRMaterial(stonePBR, { normalScale: 1.45, roughness: 0.94, metalness: 0.02 });
-  const hearthStoneMat = makePBRMaterial(hearthStonePBR, { normalScale: 1.5, roughness: 0.94, metalness: 0.02 });
-  const oakMat = makePBRMaterial(oakPBR, { color: '#C8A986', normalScale: 1.25, roughness: 0.78, metalness: 0.03, clearcoat: 0.14 });
-  const mantelOakMat = makePBRMaterial(mantelOakPBR, { color: '#B08962', normalScale: 1.35, roughness: 0.84, metalness: 0.02 });
+  const quarriedStone = createQuarriedStoneMaterial();
+  const oakMat = makePBRMaterial(oakPBR, { color: '#A18D79', normalScale: 0.92, roughness: 0.84, metalness: 0.01, clearcoat: 0.06 });
+  const mantelOakMat = makePBRMaterial(mantelOakPBR, { color: '#9B8C78', normalScale: 1.03, roughness: 0.85, metalness: 0.02 });
   const barkMat = makePBRMaterial(barkPBR, { color: '#BFA892', normalScale: 1.55, roughness: 0.94, metalness: 0.01 });
   const groundMat = makePBRMaterial(groundPBR, { normalScale: 1.35, roughness: 0.96, metalness: 0.0 });
   const plasterMat = makePBRMaterial(plasterPBR, { color: '#C9BEA8', normalScale: 1.1, roughness: 0.92, metalness: 0.01 });
 
   // Grounded natural herbalist woven moss-linen runner material (ZERO plastic!)
-  const linenMaterial = makePBRMaterial(linenPBR, {
-    color: '#414323',
-    normalScale: 1.15,
+  const linenMaterial = makePBRMaterial({...linenPBR,diffuse:neutralizeTextile(linenPBR.diffuse)}, {
+    color: '#706D4B',
+    normalScale: .92,
     roughness: 0.92,
     metalness: 0.0,
-    sheen: .18,
+    sheen: .10,
     sheenColor: '#6C8054',
   });
 
@@ -237,10 +241,10 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   for (let i = 0; i < plankCount; i++) {
     const pz = -tableD * 0.5 + (i + 0.5) * plankD;
     const hJitter = ((i * 19) % 5 - 2) * 0.0005;
-    const plank = new THREE.Mesh(
-      new THREE.BoxGeometry(tableW, 0.056 + hJitter, plankD - 0.0035),
-      oakMat,
-    );
+    const plankGeo=new RoundedBoxGeometry(tableW,.056+hJitter,plankD-.0035,2,.0038);
+    const uv=plankGeo.attributes.uv;
+    for(let n=0;n<uv.count;n++)uv.setXY(n,uv.getX(n)+(i%3)*.06,(i+uv.getY(n))/plankCount);
+    const plank=new THREE.Mesh(plankGeo,oakMat);
     plank.position.set(0, -0.029 + hJitter * 0.5, pz);
     plank.receiveShadow = true;
     plank.castShadow = true;
@@ -280,13 +284,13 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   const linenRunner = new THREE.Mesh(runnerGeo, linenMaterial);
   linenRunner.position.set(0, -0.0005, -0.01);
   linenRunner.receiveShadow = true;
-  tableGroup.add(linenRunner);
+  tableGroup.add(linenRunner,makeLinenFringe());
 
   // Subtle stitched antique gold rectangular frame embroidered into the linen runner
   const stitchMat = new THREE.MeshPhysicalNodeMaterial({
-    color: new THREE.Color('#CFA852'),
-    metalness: 0.78,
-    roughness: 0.36,
+    color: new THREE.Color('#B1A17C'),
+    metalness: 0.13,
+    roughness: 0.84,
   });
   const borderEdges: Array<[number, number, number, number]> = [
     [0.98, 0.002, 0, -0.36],
@@ -371,15 +375,27 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   mullionH.rotation.z = Math.PI / 2;
   mullionH.position.set(0, 0.04, 0);
   winGroup.add(sill, lintel, mullionV, mullionH);
-  // Diamond glazing, modelled in the window plane.
-  const lead = new THREE.MeshStandardNodeMaterial({color:0x282620, metalness:.62, roughness:.44});
-  for (const sign of [-1,1]) {
-    for(let i=-4;i<=4;i++) {
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(.008,1.74,.01),lead);
-      strip.rotation.z = sign*.39;
-      strip.position.set(i*.19,.16,-.02);
-      winGroup.add(strip);
+  // Diamond glazing clipped to the actual opening, ending inside the frame.
+  const lead = new THREE.MeshStandardNodeMaterial({color:0x544d40,metalness:.45,roughness:.65});
+  const lattice:THREE.BufferGeometry[]=[];
+  for(const sign of [-1,1]){
+    for(let n=-5;n<=5;n++){
+      const intercept=n*.205;
+      const slope=sign*.47;
+      const y0=Math.max(-.51,Math.min((-.61-intercept)/slope,(.61-intercept)/slope));
+      const y1=Math.min(.52,Math.max((-.61-intercept)/slope,(.61-intercept)/slope));
+      if(y1<=y0)continue;
+      const p=new THREE.Vector3(intercept+slope*y0,y0,-.013),q=new THREE.Vector3(intercept+slope*y1,y1,-.013);
+      const delta=q.clone().sub(p),g=new THREE.BoxGeometry(.0075,delta.length(),.010);
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize()));
+      g.translate((p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2);
+      lattice.push(g);
     }
+  }
+  winGroup.add(mergeArtBatch(lattice,lead));
+  for(const x of [-.64,.64]){
+    const jamb=new THREE.Mesh(new RoundedBoxGeometry(.078,1.14,.24,2,.006),mantelOakMat);
+    jamb.position.set(x,0,.045);jamb.receiveShadow=true;winGroup.add(jamb);
   }
   root.add(winGroup);
 
@@ -389,7 +405,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
     forestExtTex.colorSpace = THREE.SRGBColorSpace;
     const forestBackdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(6.8, 3.8),
-      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.22, .85, 2.15) }),
+      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.31, .75, 1.55) }),
     );
     forestBackdrop.position.set(-0.92, -.33, -4.45);
     exteriorGroup.add(forestBackdrop);
@@ -412,53 +428,85 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   // 4. HERO BACK-RIGHT: REAL 3D STACKED-STONE FIREPLACE + LIVE ANIMATED TSL 3D FIRE!
   // =========================================================================
   const fireplaceGroup = new THREE.Group();
-  fireplaceGroup.position.set(0.98, floorY + .23, -1.62);
-  fireplaceGroup.rotation.y = -0.26; // Angled warmly toward BOTH Desktop & Mobile Portrait cameras!
-
-  // Stone hearth floor slab
-  const hearthSlab = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.14, 0.68), stoneMat);
-  hearthSlab.position.set(0, 0.07, 0.10);
-  hearthSlab.receiveShadow = true;
-  fireplaceGroup.add(hearthSlab);
-
-  // Left & Right thick sculpted stone firebox piers (world-proportional stone UVs — ZERO vertical stretch!)
-  const pierGeo = new THREE.BoxGeometry(0.28, 0.94, 0.56);
-  const leftPier = new THREE.Mesh(pierGeo, hearthStoneMat);
-  leftPier.position.set(-0.42, 0.57, 0);
-  leftPier.receiveShadow = true;
-  const rightPier = leftPier.clone();
-  rightPier.position.x = 0.42;
-
-  const fireBackMat = new THREE.MeshPhysicalNodeMaterial({ color: new THREE.Color('#140D0A'), roughness: 0.98 });
-  const fireBack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.94, 0.14), fireBackMat);
-  fireBack.position.set(0, 0.57, -0.21);
-  fireplaceGroup.add(leftPier, rightPier, fireBack);
-
-  // Heavy rough-hewn ancient oak mantel beam cleanly seated over tucked stone corbels (zero Z-overlap!)
-  const mantel = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.13, 0.36), mantelOakMat);
-  mantel.position.set(0, 1.09, 0.14);
-  mantel.receiveShadow = true;
-  fireplaceGroup.add(mantel);
-
-  for (const sx of [-0.42, 0.42]) {
-    const corbel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.22), hearthStoneMat);
-    corbel.position.set(sx, 0.96, 0.16);
-    fireplaceGroup.add(corbel);
+  // Raise the hearth seat just enough that the logs and opening remain visible
+  // over the tabletop at the established low camera, without moving the camera.
+  fireplaceGroup.position.set(.98,-.32,-1.62);
+  fireplaceGroup.rotation.y=-.20;
+  const stones:THREE.BufferGeometry[]=[];
+  const innerR=.29,outerR=.43,springY=.35;
+  let seed=1;
+  // Foundation and slightly uneven hearth stones. Each exposed block is a
+  // volume, with narrow recessed joints instead of a pattern baked on a plane.
+  for(let i=0;i<5;i++){
+    stones.push(makeStoneBlock(.222,.12,.62,(i-2)*.226,.07,.08,seed++));
   }
+  for(const side of [-1,1]){
+    for(let row=0;row<3;row++){
+      const y=.174+row*.085;
+      stones.push(makeStoneBlock(.244,.083,.46,side*.437,y,.045,seed++));
+    }
+    // Outer shoulder stones support the stone arch.
+    for(let row=0;row<3;row++){
+      const y=.405+row*.105;
+      const span=Math.sqrt(Math.max(0,outerR*outerR-(y-springY)*(y-springY)));
+      const start=Math.max(.31,span+.010);
+      const width=.57-start;
+      if(width>.065)stones.push(makeStoneBlock(width-.009,.097,.40,side*(start+width/2),y,.055,seed++));
+    }
+  }
+  // Individually bevelled true voussoirs around the semicircular opening.
+  const segments=11;
+  for(let i=0;i<segments;i++){
+    const a=i/segments*Math.PI+.014,b=(i+1)/segments*Math.PI-.014;
+    stones.push(makeArchWedge(a,b,innerR,outerR,springY,.245,seed++));
+  }
+  const front=mergeArtBatch(stones,quarriedStone);
+  front.castShadow=true;fireplaceGroup.add(front);
 
-  // Tapered stacked-stone chimney hood rising to the ceiling rafters
-  const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.56, 1.85, 4), stoneMat);
-  chimney.rotation.y = Math.PI / 4;
-  chimney.scale.set(1.28, 1.0, 0.72);
-  chimney.position.set(0, 2.04, 0.0);
-  chimney.receiveShadow = true;
-  fireplaceGroup.add(chimney);
+  const mortar=new THREE.MeshStandardNodeMaterial({color:0x49443a,roughness:1});
+  // Recessed mortar surround backs the real separated blocks. The actual
+  // arched void stays open; there are no accidental black gaps in the joints.
+  const surround=new THREE.Shape();
+  surround.moveTo(-.575,.102);surround.lineTo(.575,.102);
+  surround.lineTo(.575,.817);surround.lineTo(-.575,.817);surround.closePath();
+  const hole=new THREE.Path();
+  hole.moveTo(-innerR,.124);hole.lineTo(-innerR,springY);
+  hole.absarc(0,springY,innerR,Math.PI,0,true);
+  hole.lineTo(innerR,.124);hole.closePath();
+  surround.holes.push(hole);
+  const backing=new THREE.Mesh(new THREE.ExtrudeGeometry(surround,{depth:.085,bevelEnabled:false,curveSegments:18}),mortar);
+  backing.position.z=.025;backing.receiveShadow=true;fireplaceGroup.add(backing);
+  // Deep dark firebox, with soot on actual brick courses at the rear.
+  const back=new THREE.Mesh(new THREE.BoxGeometry(.79,.70,.09),mortar);
+  back.position.set(0,.41,-.245);back.receiveShadow=true;fireplaceGroup.add(back);
+  const firebricks:THREE.BufferGeometry[]=[];
+  for(let row=0;row<7;row++){
+    for(let col=0;col<4;col++){
+      const x=-.30+col*.194+(row%2)*.028;
+      firebricks.push(makeStoneBlock(.184,.075,.075,x,.17+row*.080,-.184,seed++,true));
+    }
+  }
+  const lining=mergeArtBatch(firebricks,quarriedStone);
+  fireplaceGroup.add(lining);
+  // Return walls and dark recessed ceiling; the arch shields their edges.
+  for(const side of [-1,1]){
+    const wall=new THREE.Mesh(new RoundedBoxGeometry(.11,.54,.56,2,.01),mortar);
+    wall.position.set(side*.342,.41,.035);wall.receiveShadow=true;fireplaceGroup.add(wall);
+  }
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(.84,.15,.46),mortar);
+  roof.position.set(0,.785,.02);fireplaceGroup.add(roof);
+  // Oak lintel, structural chimney above it, rough real relief on lower stack.
+  const mantel=new THREE.Mesh(new RoundedBoxGeometry(1.23,.105,.48,2,.012),mantelOakMat);
+  mantel.position.set(0,.861,.115);mantel.castShadow=mantel.receiveShadow=true;
+  fireplaceGroup.add(mantel);
+  const chimney=new THREE.Mesh(new THREE.CylinderGeometry(.33,.57,1.63,4),stoneMat);
+  chimney.rotation.y=Math.PI/4;chimney.scale.set(1.25,1,.75);
+  chimney.position.set(0,1.73,0);chimney.receiveShadow=true;fireplaceGroup.add(chimney);
 
-  // LIVE ANIMATED 3D VOLUMETRIC TSL FIRE + CHARRED LOGS + RISING SPARKS + DYNAMIC FIRELIGHT!!
-  const hearthFire: AnimatedHearthFireHandles = createAnimatedHearthFire();
-  hearthFire.group.position.set(0, 0.16, 0.06);
+  const hearthFire:AnimatedHearthFireHandles=createAnimatedHearthFire();
+  hearthFire.group.position.set(0,.14,.015);
+  hearthFire.group.scale.set(.91,.70,.91);
   fireplaceGroup.add(hearthFire.group);
-  hearthFire.group.scale.y = .73;
   root.add(fireplaceGroup);
 
   // =========================================================================
@@ -552,37 +600,52 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   wick.rotation.z=.16;wick.position.set(.0008,.094,0);
   const flame=createAnimatedCandleFlameMesh(.31,1.35);
   flame.position.y=.097;
-  const cl=new THREE.PointLight('#ffad51',.16,1.1,1.65);
+  const cl=new THREE.PointLight('#FFC079',.23,1.1,1.65);
   cl.position.set(0,.146,.012);
   candle.add(dish,pillar,drips,wick,flame,cl);
   root.add(candle);
-  candleFlickerLights.push({light:cl,base:.16,phase:.9});
+  candleFlickerLights.push({light:cl,base:.23,phase:.9});
 
-  // Recessed shelves between the jamb and the hearth.
-  for(const height of [-.14,.122,.39]){
-    const board=new THREE.Mesh(new THREE.BoxGeometry(.78,.04,.235),mantelOakMat);
-    board.position.set(.085,height,-1.7);
-    root.add(board);
+  // Recessed apothecary shelves. Deep backing and asymmetric curved timber
+  // give the room architectural layering behind Squiky rather than a flat wall.
+  const shelfBackMat=new THREE.MeshPhysicalNodeMaterial({
+    color:'#706458',map:neutralizeTextile(mantelOakPBR.diffuse),normalMap:mantelOakPBR.normal,
+    normalScale:new THREE.Vector2(.65,.65),roughness:.95,
+  });
+  for(let i=0;i<6;i++){
+    const board=new THREE.Mesh(new RoundedBoxGeometry(.137,.94,.055,2,.003),shelfBackMat);
+    board.position.set(-.265+i*.138,.20,-1.828);board.receiveShadow=true;root.add(board);
   }
+  for(const height of [-.14,.122,.39,.66]){
+    const board=new THREE.Mesh(new RoundedBoxGeometry(.82,.048,.29,2,.005),mantelOakMat);
+    board.position.set(.085,height,-1.69);board.receiveShadow=true;board.castShadow=true;root.add(board);
+  }
+  const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
+  root.add(makeBentTimber([V(-.39,-.64,-1.72),V(-.34,-.21,-1.64),V(-.42,.16,-1.61),V(-.29,.50,-1.67),V(-.13,.91,-1.82)],.095,.055,barkMat,3));
+  root.add(makeBentTimber([V(.51,-.66,-1.73),V(.53,-.25,-1.65),V(.47,.13,-1.65),V(.54,.43,-1.70),V(.56,.91,-1.76)],.084,.055,barkMat,7));
   if(booksGltf){
-    for(const [x,y] of [[-.08,-.12],[.265,.142]]){
-      const stack=booksGltf.clone();
-      stack.position.set(x,y,-1.71);
-      stack.rotation.y=-.09;
-      root.add(stack);
-    }
+    const stack=booksGltf.clone();
+    stack.position.set(-.12,-.115,-1.67);stack.rotation.y=-.10;root.add(stack);
+    const smallBooks=booksGltf.clone();smallBooks.scale.multiplyScalar(.73);
+    smallBooks.rotation.y=.12;smallBooks.position.set(.26,.145,-1.68);root.add(smallBooks);
   }
   if(vaseGltf){
-    const small=vaseGltf.clone();
-    small.scale.multiplyScalar(.67);
-    small.position.set(.24,-.12,-1.7);
-    root.add(small);
+    const small=vaseGltf.clone();small.scale.multiplyScalar(.68);
+    small.position.set(.25,-.115,-1.67);root.add(small);
+  }
+  for(const [x,y,r,h,clr] of [
+    [-.18,.145,.041,.148,'#8e7960'],[-.055,.145,.031,.119,'#5d6e65'],
+    [.10,.145,.035,.092,'#9b7952'],[-.11,.415,.051,.157,'#777263'],
+    [.09,.415,.042,.118,'#735849'],[.28,.415,.036,.16,'#a18c6a'],
+  ] as const){
+    const bottle=makeCeramicBottle(r,h,clr,x*12);bottle.position.set(x,y,-1.62);root.add(bottle);
   }
   if(fernGltf){
-    const fern=fernGltf.clone();
-    fern.position.set(-.18,.14,-1.7);
-    fern.scale.multiplyScalar(.53);
-    root.add(fern);
+    const fern=fernGltf.clone();fern.position.set(-.31,-.117,-1.61);
+    fern.scale.multiplyScalar(.46);root.add(fern);
+  }
+  for(const [x,y,z,length,seed] of [[-.20,.52,-1.48,.24,2],[.02,.54,-1.50,.19,3],[.37,.53,-1.50,.27,4]]){
+    const herbs=makeHangingHerbs(length,seed);herbs.position.set(x,y,z);root.add(herbs);
   }
 
   // B. Real laser-scanned Antique Cottage Iron & Glass Lantern on Right-Back Oak Rim + Live TSL Inner Flame!
@@ -618,7 +681,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
 
   // D. Real laser-scanned Leather-Bound Grimoire Stack on the Fireplace Oak Mantel!
   if (booksGltf) {
-    booksGltf.position.set(0.24, 1.135, 0.16);
+    booksGltf.position.set(0.24, .916, 0.16);
     booksGltf.rotation.y = -0.18;
     fireplaceGroup.add(booksGltf);
   }
@@ -660,7 +723,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   if (mossGltf) {
     const mossSpots: Array<[number, number, number, number, number]> = [
       [-0.92, -.24, backZ + 0.08, 0.2, 0.65],  // Creeping moss on open window sill!
-      [0.02, 1.14, 0.22, 0.6, 0.55],           // Moss tucked on fireplace mantel (local to fireplace!)
+      [0.02, .92, 0.22, 0.6, 0.55],           // Moss tucked on fireplace mantel (local to fireplace!)
       [-1.12, floorY, -1.42, 1.4, 1.1],
     ];
     const winMoss = mossGltf.clone();
@@ -695,7 +758,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   // 7. CINEMATIC SUNLIT FOREST GOBO SPOTLIGHT + VOLUMETRIC DUST MOTES!
   // =========================================================================
   const goboTex = createForestCanopyGoboTexture();
-  const forestSunSpot = new THREE.SpotLight('#9DD8FF', 6.4, 7.5, Math.PI * 0.26, 0.55, 1.25);
+  const forestSunSpot = new THREE.SpotLight('#AFDCFF', 7.2, 7.5, Math.PI * 0.26, 0.55, 1.25);
   forestSunSpot.position.set(-1.35, 1.65, -2.55);
   forestSunSpot.target.position.set(0.05, 0.0, 0.08);
   forestSunSpot.map = goboTex;

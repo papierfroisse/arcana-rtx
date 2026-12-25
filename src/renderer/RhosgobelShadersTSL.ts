@@ -86,8 +86,8 @@ export function createVolumetricFireMaterial(phaseOffset = 0): THREE.MeshBasicNo
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
-  mat.colorNode = finalColor.mul(vec3(.62,.27,.11));
-  mat.opacityNode = mask.mul(0.92);
+  mat.colorNode = finalColor.mul(vec3(.44,.22,.07));
+  mat.opacityNode = mask.mul(0.60);
 
   // Subtle vertex heat flutter so silhouette moves organically in 3D space!
   const sway = sin(positionLocal.y.mul(12.0).sub(t.mul(2.1))).mul(positionLocal.y).mul(0.06);
@@ -102,16 +102,36 @@ export function createVolumetricFireMaterial(phaseOffset = 0): THREE.MeshBasicNo
 export function createCharredEmberLogMaterial(): THREE.MeshPhysicalNodeMaterial {
   const st = uv();
   const pulse = sin(time.mul(2.1).add(st.x.mul(9.0)).add(st.y.mul(6.0))).mul(0.5).add(0.5);
-  const cracks = tslFireNoise(vec2(st.x.mul(7.5), st.y.mul(3.5)));
-  const emberMask = smoothstep(float(0.56), float(0.78), cracks).mul(pulse.mul(0.65).add(0.35));
-
+  const cracks = tslFireNoise(vec2(st.x.mul(11.5), st.y.mul(6.5)));
+  // Thin, glowing fissures in otherwise charcoal-black wood. Avoid turning
+  // the entire log surface into an emissive orange/white shape.
+  const fissure = float(1).sub(smoothstep(float(.012),float(.040),cracks.sub(.71).abs()));
+  const grain = tslFireNoise(vec2(st.x.mul(22.0),st.y.mul(4.0)));
+  const emberMask = fissure.mul(smoothstep(float(.51),float(.80),grain)).mul(pulse.mul(.28).add(.72));
   const mat = new THREE.MeshPhysicalNodeMaterial({
-    color: new THREE.Color('#1B130E'),
-    roughness: 0.94,
-    metalness: 0.02,
+    roughness: .97,
+    metalness: 0.0,
   });
-  mat.emissiveNode = vec3(3.6, 0.72, 0.06).mul(emberMask);
+  mat.colorNode = mix(vec3(.018,.014,.011),vec3(.085,.069,.055),grain);
+  mat.emissiveNode = vec3(1.65,.24,.018).mul(emberMask);
   return mat;
+}
+
+/** Concentric end grain, irregular dark bark rim; shared by all firewood caps. */
+function createCharredEndMaterial():THREE.MeshStandardNodeMaterial{
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const ctx=c.getContext('2d')!,im=ctx.createImageData(128,128);
+  for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+    const dx=(x-63)/62,dy=(y-64)/62,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+    const warp=r+.018*Math.sin(a*5+r*19)+.008*Math.cos(a*11);
+    const growth=Math.sin(warp*78)*.5+.5;
+    const ring=(1-THREE.MathUtils.smoothstep(r,.80,.99));
+    const shade=(26+growth*24+Math.sin(dx*18+dy*11)*4)*ring+9*(1-ring);
+    im.data.set([shade*1.1,shade*.82,shade*.61,255],(y*128+x)*4);
+  }
+  ctx.putImageData(im,0,0);
+  const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;
+  return new THREE.MeshStandardNodeMaterial({map,roughness:.97});
 }
 
 export interface AnimatedHearthFireHandles {
@@ -133,6 +153,7 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
 
   // 1. Charred stacked firewood logs with TSL pulsing ember cracks
   const charMat = createCharredEmberLogMaterial();
+  const endMat = createCharredEndMaterial();
   const logSpecs: Array<{ pos: [number, number, number]; rot: [number, number, number]; r: number; l: number }> = [
     { pos: [-0.08, 0.048, 0.03], rot: [0.1, 0.35, Math.PI / 2 - 0.14], r: 0.048, l: 0.38 },
     { pos: [0.06, 0.052, -0.02], rot: [-0.15, -0.42, Math.PI / 2 + 0.12], r: 0.052, l: 0.42 },
@@ -140,7 +161,15 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
     { pos: [-0.03, 0.038, -0.07], rot: [0.0, 0.08, Math.PI / 2], r: 0.045, l: 0.40 },
   ];
   for (const ls of logSpecs) {
-    const log = new THREE.Mesh(new THREE.CylinderGeometry(ls.r * 0.88, ls.r, ls.l, 12, 4), charMat);
+    const logGeo = new THREE.CylinderGeometry(ls.r * .88,ls.r,ls.l,18,6);
+    const p=logGeo.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i),theta=Math.atan2(z,x);
+      const k=1+.065*Math.sin(theta*7+y*26)+.04*Math.cos(theta*3+y*33);
+      p.setXYZ(i,x*k,y,z*k);
+    }
+    logGeo.computeVertexNormals();
+    const log=new THREE.Mesh(logGeo,[charMat,endMat,endMat]);
     log.position.set(...ls.pos);
     log.rotation.set(...ls.rot);
     log.castShadow = true;
@@ -173,7 +202,7 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
   }
 
   // 4. 64 Rising Glowing Hearth Sparks swirling upward into the stone chimney
-  const sparkCount = 64;
+  const sparkCount = 42;
   const sparkPos = new Float32Array(sparkCount * 3);
   const sparkSeeds = new Float32Array(sparkCount);
   for (let i = 0; i < sparkCount; i++) {
@@ -200,7 +229,7 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
     sparkGeo,
     new THREE.PointsMaterial({
       map: new THREE.CanvasTexture(sparkCanvas),
-      size: 0.028,
+      size: 0.017,
       transparent: true,
       opacity: 0.96,
       depthWrite: false,
@@ -210,8 +239,8 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
   group.add(sparkPoints);
 
   // 5. Dynamic Flickering Firelight illuminating the entire Rhosgobel cabin & oak tarot table (zero 6-pass cube-shadow overhead -> silky 60 FPS!)
-  const light = new THREE.PointLight('#FF7A22', 4.6, 7.6, 1.45);
-  light.position.set(0, 0.34, 0.22);
+  const light = new THREE.PointLight('#FFA052', 3.7, 7.6, 1.45);
+  light.position.set(0, 0.26, 0.32);
   light.castShadow = false;
   group.add(light);
 
@@ -221,9 +250,9 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
       Math.sin(t * 18.4) * 0.065 +
       Math.cos(t * 4.3) * 0.075 +
       Math.sin(t * 27.1) * 0.03;
-    light.intensity = 2.3 * (1.0 + f);
+    light.intensity = 2.45 * (1.0 + f);
     light.position.x = Math.sin(t * 6.2) * 0.035;
-    light.position.y = 0.28 + Math.cos(t * 8.1) * 0.028;
+    light.position.y = 0.25 + Math.cos(t * 8.1) * 0.028;
 
     const attr = sparkGeo.attributes.position as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;
@@ -231,7 +260,7 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
       const cycle = (t * 0.42 + sparkSeeds[i]) % 1.0;
       const i3 = i * 3;
       arr[i3] = Math.sin(t * 2.8 + i * 1.9) * (0.14 + cycle * 0.11);
-      arr[i3 + 1] = 0.08 + cycle * 0.92;
+      arr[i3 + 1] = 0.08 + cycle * 0.62;
       arr[i3 + 2] = Math.cos(t * 2.2 + i * 1.3) * 0.09;
     }
     attr.needsUpdate = true;
