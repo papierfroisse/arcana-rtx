@@ -24,7 +24,9 @@ npm run validate:decks
 Le VPS peut servir `dist/` comme site statique. **[Guide VPS complet et consignes pour l'autre agent](DEPLOY.md)**. Configuration Docker Compose fournie ; le serveur ne calcule pas la 3D, elle s'exécute sur l'appareil du joueur. Aucun abonnement IA ni clé d'API requis pour jouer.
 
 ## Profil mobile
-Le jeu conserve la caméra en perspective du salon et le carré de neuf cartes en paysage. Sur les appareils tactiles, les textures compactes de la cabane sont sélectionnées automatiquement si leur manifeste existe ; sinon les textures d’origine sont utilisées. Le profil de rendu Performance est activé au démarrage sur mobile. Les illustrations PBR des cartes sont chargées à la demande lors de la pioche.
+Le jeu conserve la caméra en perspective du salon et le carré de neuf cartes. **Le paysage est le format du jeu sur téléphone** : en portrait (écrans jusqu’à 820 px de large), une invitation bloquante demande de tourner l’appareil ; sur retour en paysage la consultation en cours est préservée. La rotation physique ne peut pas être verrouillée de façon fiable dans tous les navigateurs mobiles. Sur les appareils tactiles, les textures compactes de la cabane sont sélectionnées automatiquement si leur manifeste existe ; sinon les textures d’origine sont utilisées. Le profil de rendu Performance est activé au démarrage sur mobile. Les illustrations PBR des cartes sont chargées à la demande lors de la pioche.
+
+Sur téléphone, toucher une carte cachée la retourne ; toucher une carte révélée ouvre son agrandissement. Le bouton Agrandir reste disponible, et Reposer la lame revient au tirage. Les cibles tactiles du mode compatibilité sont distinctes des surfaces dessinées. WebGPU reste le moteur prioritaire ; WebGL2 sert de repli 3D. Si aucun contexte graphique utilisable n’existe, le mode **compatibilité 2D** utilise le même mélange, les mêmes données, illustrations disponibles, interprétations et journal ; son décor fixe est explicitement signalé. Il ne remplace jamais la scène 3D sur un appareil compatible.
 
 Les assets CC0 haute définition restent disponibles pour le mode ordinateur. Le pack de la release contient les deux profils complets. Le générateur `tools/build_mobile_assets.mjs` (ImageMagick 7) reste utile si l'équipe modifie les ressources à l'avenir. Le dossier `dist/` doit être servi en HTTPS pour WebGPU.
 
@@ -33,6 +35,7 @@ Les assets CC0 haute définition restent disponibles pour le mode ordinateur. Le
 - `src/engine/PigeonStoryGuide.ts` — textes du pigeon + lecture vocale FR
 - `src/engine/divination/` — CSPRNG + SHA-256 + GSR + Fisher-Yates, tirages, analyseur
 - `src/renderer/MysticSceneEngine.ts` — moteur 3D, physique des cartes, caméras
+- `src/renderer/AccessibleTableEngine.ts` — table interactive de secours sans GPU, mêmes cartes et moteur de consultation
 - `src/renderer/RhosgobelCabin3D.ts`, `RhosgobelShadersTSL.ts`, `WhitePigeonOracle.ts` — décor, feu TSL, pigeon
 - `src/data/decks/*.json` — Belline (53), Marseille (22), Lenormand (36)
 - `assets/pbr_pilots/` — cartes générées (Nano Banana) + maps PBR
@@ -57,7 +60,7 @@ npm install --no-save --package-lock=false playwright
 npm run capture:game -- --keep-open
 ```
 
-Le script démarre un serveur **uniquement pour le contrôle local**, ouvre le navigateur installé avec son accélération graphique et capture l'accueil, le carré de 9, la première révélation, les 9 cartes révélées et la synthèse, en 1365×768, 844×390 et 667×375. Le rapport et les PNG se trouvent dans `screenshots/` (ignoré par Git). Le test utilise les compteurs d'animation réels ; si WebGPU/WebGL2 ne fonctionne pas, il produit un diagnostic plutôt qu'une fausse capture de la scène. Les ressources et Playwright ne sont pas ajoutés à l'exécution du jeu.
+Le script démarre un serveur **uniquement pour le contrôle local**, ouvre le navigateur installé avec son accélération graphique et capture l'accueil, le carré de 9, la première révélation, les 9 cartes révélées et la synthèse, en 1365×768, 844×390 et 667×375. Le rapport et les PNG se trouvent dans `screenshots/` (ignoré par Git). Le test utilise les compteurs d'animation réels ; si WebGPU/WebGL2 ne fonctionne pas, le mode compatibilité est distingué du rendu 3D. Pour permettre les captures 2D, ajouter `--allow-compatibility`. Le parcours inclut aussi l’agrandissement et la rotation en portrait sans perte de tirage. Les ressources et Playwright ne sont pas ajoutés à l'exécution du jeu.
 
 Pour vérifier la version **déjà déployée sur le VPS**, utiliser son URL HTTPS réelle (branche de développement à jour) :
 
@@ -65,10 +68,28 @@ Pour vérifier la version **déjà déployée sur le VPS**, utiliser son URL HTT
 npm run capture:game -- --url=https://adresse-de-ton-vps --keep-open
 ```
 
-Le navigateur de contrôle distant de cette session n'a exposé aucun contexte WebGPU ni WebGL2 utilisable. Le nouveau message explicite et le bouton Réessayer ont été vérifiés dans ce navigateur, mais aucune capture du nouveau rendu 3D n'a pu être faite. Les captures existantes restent celles des étapes précédentes.
+Le navigateur de contrôle distant de cette session n'a exposé aucun contexte WebGPU ni WebGL2 utilisable. Le nouveau mode compatibilité a été réellement joué jusqu’à la synthèse, dans les deux cadres paysage 844×390 et 667×375 : neuf lames posées, choix tactile simulé, agrandissement, retour, rotation portrait/paysage conservant l’état. Le fond WebP de secours (187 Kio environ) est illustré à partir du cadrage précédent ; il n’est pas une capture du rendu 3D. **La nouvelle lumière et les performances réelles 3D restent à vérifier sur un ordinateur et un téléphone physique.**
 
 ## À reprendre après le déploiement de l’aperçu
 - [ ] Affiner l’animation et le contact des cartes avec le tapis ; le parcours 9 cartes est passé jusqu’à la synthèse et au redémarrage en émulation mobile WebGL2.
 - [ ] Tester sur téléphones physiques / WebGPU et affiner les onglets, les libellés tronqués sur petits écrans et le mode Macro 360°.
 - [ ] Ajouter Rider-Waite, Thoth, Oracle Gé
 - [ ] Générer plus d'illustrations de cartes
+
+## Direction artistique des cartes
+
+Le contraste entre la cabane et les cartes procédurales est actuellement le point faible : l’illustration doit devenir l’objet principal de la consultation, pas un pictogramme. À petite taille, une silhouette claire et un dos à plume bien identifié sont préférables à une accumulation d’ornements. En gros plan, chaque lame doit avoir une véritable illustration originale et cohérente avec sa symbolique ; les cartes provisoires générées par code ne constituent pas le rendu artistique final.
+
+Priorité suivante : valider une carte étalon (par exemple L’Amour, La Carte Bleue et une lame difficile comme Vol-Perte) avec une direction commune — gravure/peinture minutieuse, ivoire chaud, encre sombre, dorure discrète, relief de papier et tranche réaliste. Produire l’illustration sans texte, appliquer cadre, titre et numéro par composition typographique déterministe, puis dériver des cartes PBR cohérentes (albedo sRGB, normal douce, ORM avec métal réservé aux dorures, roughness papier mate). Évaluer le tirage sur le tapis, puis la macro en paysage avant de produire les 111 illustrations. Les dimensions, orientations et symboles des decks restent conformes à leurs données existantes ; ne pas recopier une édition commerciale protégée. Servir des variantes mobiles et charger les faces progressivement. Ne pas augmenter le nombre d’effets post-traitement avant contrôle sur iOS Safari et Android Chrome réels.
+
+### Fidélité des jeux et sources à vérifier
+
+- Belline : les cartes historiques du mage Edmond (Billaudot), conservées au Mucem, sont le point de départ documentaire : https://mucem.org/notice/c/268488/ . Les éditions contemporaines ont leurs propres adaptations et la Carte Bleue doit être identifiée séparément ; aucune reproduction de planches modernes sans autorisation.
+- Tarot de Marseille : jeu lyonnais de Jean Dodal (1701–1715), conservé à la Bibliothèque nationale de France : https://catalogue.bnf.fr/ark:/12148/cb40918567t . Contrôler les conditions de réutilisation des fichiers de numérisation et la correspondance avec les 22 arcanes du jeu.
+- Petit Lenormand : jeu historique de 36 cartes ; vérifier une édition ancienne documentée, ses correspondances exactes (symboles, numéros, miniatures de cartes à jouer) et les droits des reproductions avant import.
+
+Pour les trois decks, préserver le dessin et l'iconographie de la référence autorisée (pas de réinterprétation arbitraire par IA). Les futures textures de papier, usure et dorure se font autour de l'illustration, sans modifier son sens. Chaque image finale devra avoir sa provenance, son numéro d'inventaire/édition et ses droits renseignés dans le manifeste. Squiky suit désormais le vol, la révélation, les lames difficiles et la consultation d'une carte avec des gestuelles distinctes ; vérifier visuellement ces mouvements dans la scène 3D sur GPU.
+
+Captures **réelles du mode compatibilité**, vues aux dimensions d'un téléphone (pas une preuve du rendu 3D) :
+- [Tirage 9 cartes · 844×390](docs/squiky-compatibilite-tirage-844x390.jpg)
+- [Carte agrandie · 667×375](docs/squiky-compatibilite-zoom-667x375.jpg)
