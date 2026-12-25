@@ -49,7 +49,101 @@ export function hearthFlicker(t:number):number{
 }
 export const HEARTH_LIGHTING={
   inner:{color:'#FF9857',intensity:.68,distance:1.55,decay:1.75},
-  spill:{color:'#FFB779',intensity:3.85,distance:4.7,angle:Math.PI*.29,penumbra:.82,decay:1.8},
+  spill:{color:'#FFB779',intensity:5.25,distance:4.7,angle:Math.PI*.29,penumbra:.82,decay:1.8},
   position:[0,.245,.27] as XYZ,
   target:[-.75,.34,1.8] as XYZ,
 } as const;
+
+/** One shared metric rig for desktop and mobile. The only shadowed light
+ * remains the window; the others approximate interreflections and local flames. */
+export const CABIN_LOOK={
+  exposure:1.04,environmentIntensity:.46,
+  sky:'#BDD5E9',ground:'#62452F',hemisphere:.38,
+  bounce:{color:'#F4D6AC',intensity:.29,position:[.9,.85,.5] as XYZ},
+} as const;
+export const FIREPLACE={position:[.98,-.32,-1.62] as XYZ,yaw:-.20,openingRadius:.29,springY:.35} as const;
+export const TABLE_CANDLE={
+  position:[-.414,.002,-.255] as XYZ,widePosition:[-.585,.002,-.28] as XYZ,
+  flameY:.097,lightY:.132,color:'#FFBD73',intensity:.38,distance:1.12,decay:1.78,
+} as const;
+
+export function candleFlicker(t:number,phase:number):number{
+  return 1+Math.sin(t*6.8+phase)*.063+Math.cos(t*14.3+phase*1.7)*.027+
+    Math.sin(t*2.7+phase*.6)*.035;
+}
+
+/** Short low-energy event, not an endlessly coloured/pulsating crystal. */
+export function crystalShimmer(age:number):number{
+  if(age<0||age>=2.0)return 0;
+  return Math.sin(Math.PI*age/2)**2;
+}
+
+export const REFLECTION_ORIGIN=[.10,.13,-.12] as XYZ;
+const clamp01=(x:number)=>Math.max(0,Math.min(1,x));
+const smooth=(a:number,b:number,x:number)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t);};
+
+/** Linear HDR radiance proxy for the interior as seen from the reading table.
+ * This is intentionally a small, static approximation, not live ray tracing.
+ * The dark room, diamond window and hearth correspond to the real geometry;
+ * no view-independent studio lamps or exterior light leaking through walls. */
+export function cabinRadiance(direction:XYZ):XYZ{
+  const [dx,dy,dz]=direction;
+  const [ox,oy,oz]=REFLECTION_ORIGIN;
+  const tx=dx===0?Infinity:((dx>0?CABIN_WALL.right:CABIN_WALL.left)-ox)/dx;
+  const ty=dy===0?Infinity:((dy>0?2.15:CABIN_WALL.bottom)-oy)/dy;
+  const tz=dz===0?Infinity:((dz>0?2.42:WINDOW_OPENING.z)-oz)/dz;
+  const t=Math.min(tx,ty,tz);
+  const x=ox+t*dx,y=oy+t*dy,z=oz+t*dz;
+  const grain=.87+.13*Math.cos(x*7.7+Math.sin(z*4.1))*Math.cos(y*5.2);
+  let r=.072*grain,g=.048*grain,b=.032*grain;
+  if(t===ty&&dy<0){r=.10*grain;g=.086*grain;b=.063*grain;}
+  if(t===ty&&dy>0){r=.055*grain;g=.039*grain;b=.026*grain;}
+
+  if(t===tz&&dz<0){
+    const w=WINDOW_OPENING,cx=(w.left+w.right)/2,cy=(w.bottom+w.top)/2;
+    const u=x-cx,v=y-cy;
+    if(x>w.left&&x<w.right&&y>w.bottom&&y<w.top){
+      const edge=Math.min(x-w.left,w.right-x,y-w.bottom,w.top-y);
+      const line=(n:number)=>Math.abs(n-Math.round(n/.205)*.205);
+      const diamond=Math.min(line(u-v*.47),line(u+v*.47));
+      const bars=Math.min(Math.abs(u),Math.abs(v-.04));
+      const mask=smooth(.008,.045,edge)*smooth(.004,.012,diamond)*smooth(.015,.031,bars);
+      const trees=.72+.28*Math.sin(u*19+Math.sin(v*6))*Math.sin(v*13+2);
+      const sky=1.5+2.7*smooth(-.52,.52,v);
+      r+=mask*sky*trees*.51;g+=mask*sky*trees*.79;b+=mask*sky*trees;
+    }
+  }
+
+  // The actual rotated fireplace mouth sits in front of the back wall.
+  const [fx,fy,fz]=FIREPLACE.position,c=Math.cos(FIREPLACE.yaw),s=Math.sin(FIREPLACE.yaw);
+  const lx=c*(ox-fx)-s*(oz-fz),lz=s*(ox-fx)+c*(oz-fz);
+  const ldx=c*dx-s*dz,ldz=s*dx+c*dz;
+  if(ldz<0){
+    const ht=(.24-lz)/ldz;
+    const hx=lx+ht*ldx,hy=oy-fy+ht*dy;
+    const radius=FIREPLACE.openingRadius;
+    if(ht>0&&ht<t&&Math.abs(hx)<radius&&hy>.12&&hy<FIREPLACE.springY+Math.sqrt(radius*radius-hx*hx)){
+      const flame=Math.exp(-((hx/.19)**2+((hy-.31)/.17)**2));
+      const tongues=.72+.28*Math.sin(hx*49+Math.sin(hy*18));
+      r=.11+flame*tongues*6.0;g=.052+flame*tongues*2.42;b=.013+flame*tongues*.40;
+    }
+  }
+  // Small actual candle-flame highlight, never a large spherical studio light.
+  const [px,py,pz]=TABLE_CANDLE.position;
+  const vx=px-ox,vy=py+.123-oy,vz=pz-oz;
+  const along=vx*dx+vy*dy+vz*dz;
+  if(along>0&&along<t){
+    const d2=(vx-along*dx)**2+(vy-along*dy)**2+(vz-along*dz)**2;
+    const flame=Math.exp(-d2/.00013);
+    r+=flame*8.0;g+=flame*4.6;b+=flame*1.48;
+  }
+  return [r,g,b];
+}
+
+/** Three's equirectangular convention: +X is the middle longitude;
+ * the first row is the south pole (DataTexture.flipY=false). */
+export function reflectionDirection(u:number,v:number):XYZ{
+  const phi=(u-.5)*Math.PI*2,theta=(v-.5)*Math.PI;
+  const c=Math.cos(theta);
+  return [Math.cos(phi)*c,Math.sin(theta),Math.sin(phi)*c];
+}

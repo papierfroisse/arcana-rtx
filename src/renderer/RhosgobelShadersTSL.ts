@@ -324,18 +324,18 @@ export function createAnimatedCandleFlameMesh(phase = 0, scale = 1.0): THREE.Mes
 export function createOptical4KGlassMaterial(tintHex = '#FAF8F2', dispersionAmount = 0.45): THREE.MeshPhysicalNodeMaterial {
   return new THREE.MeshPhysicalNodeMaterial({
     color: new THREE.Color(tintHex),
-    transmission: 0.97,
-    ior: 1.49,
+    transmission: 0.985,
+    ior: 1.50,
     thickness: 0.115,
     dispersion: dispersionAmount * .45,
     roughness: 0.028,
     metalness: 0.0,
-    clearcoat: .52,
+    clearcoat: .06,
     clearcoatRoughness: 0.028,
     attenuationColor: new THREE.Color('#F8F5EA'),
     attenuationDistance: 1.7,
-    specularIntensity: 1.2,
-    envMapIntensity: 1.45,
+    specularIntensity: 1.0,
+    envMapIntensity: 1.65,
   });
 }
 
@@ -363,7 +363,7 @@ export function createCrystalCausticDisc(): THREE.Mesh {
     blending: THREE.AdditiveBlending,
   });
   mat.colorNode = col;
-  mat.opacityNode = focus.mul(0.10);
+  mat.opacityNode = focus.mul(0.035);
 
   const disc = new THREE.Mesh(new THREE.CircleGeometry(0.095, 32), mat);
   disc.rotation.x = -Math.PI / 2;

@@ -30,6 +30,7 @@ import type { PreparedCard } from '../engine/divination/CryptoShuffler.ts';
 import type { DeckDealLedger } from '../engine/divination/RitualEntropyEngine.ts';
 import { globalRitualEntropyPool } from '../engine/divination/RitualEntropyEngine.ts';
 import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
+import {CABIN_LOOK,crystalShimmer} from './CabinLighting.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import {buildCardGeometry} from './CardGeometry.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
@@ -143,6 +144,7 @@ export class MysticSceneEngine {
   private mysticRoom: RhosgobelCabinHandles | null = null;
   private whitePigeon: WhitePigeonOracle | null = null;
   private crystalCore!: THREE.Mesh;
+  private crystalRevealTime=-Infinity;
   private smokeSprites: Array<{ sprite: THREE.Sprite; phase: number; speed: number; baseX: number; baseZ: number }> = [];
   private seerHands: { left: THREE.Group; right: THREE.Group; head: THREE.Group } | null = null;
   private slotMarkersGroup = new THREE.Group();
@@ -219,7 +221,7 @@ export class MysticSceneEngine {
     this.renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.AgXToneMapping;
-    this.renderer.toneMappingExposure = 0.88; // Rich warm chiaroscuro keeping cream card illustrations deeply crisp!
+    this.renderer.toneMappingExposure = CABIN_LOOK.exposure;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // Halve transmission refraction buffer when exposed on the renderer backend for higher FPS
@@ -257,7 +259,7 @@ export class MysticSceneEngine {
       .then(assetRoot=>buildRhosgobelCabin3D(assetRoot,mobile));
     const [environment,artwork,cabin] = await Promise.all([environmentTask,artworkTask,cabinTask]);
     this.scene.environment = environment;
-    this.scene.environmentIntensity = 0.30;
+    this.scene.environmentIntensity = CABIN_LOOK.environmentIntensity;
     this.diskFronts = artwork.cards;
 
     this.cardGeometry = buildCardGeometry(this.metrics);
@@ -455,13 +457,12 @@ export class MysticSceneEngine {
    * candles, lantern, glass & oak table live in RhosgobelCabin3D.ts!).
    */
   private buildRhosgobelAmbientRig(): void {
-    // Soft woodland hemisphere fill preserving rich shadow depth from the hearth fire & sunlit window gobo!
-    const hemi = new THREE.HemisphereLight('#B9CDE9', '#69482F', .55);
-    const moon = new THREE.DirectionalLight('#A8D9FF', .55);
-    moon.position.set(-1.3,1.15,-.72);
-    const warmFill = new THREE.DirectionalLight('#FFF0DD', .74);
-    warmFill.position.set(.9,.85,.5);
-    this.scene.add(hemi, moon, warmFill);
+    // Low-energy bounce only. The physical window and hearth supply the
+    // directional modelling; no extra unmotivated studio key.
+    const hemi = new THREE.HemisphereLight(CABIN_LOOK.sky,CABIN_LOOK.ground,CABIN_LOOK.hemisphere);
+    const warmFill = new THREE.DirectionalLight(CABIN_LOOK.bounce.color,CABIN_LOOK.bounce.intensity);
+    warmFill.position.set(...CABIN_LOOK.bounce.position);
+    this.scene.add(hemi,warmFill);
 
     // Subtle rising herbal sage smoke wisps above the scanned carved wooden plate at (-0.54, 0, 0.07)
     const smokeCanvas = document.createElement('canvas');
@@ -595,6 +596,7 @@ export class MysticSceneEngine {
     this.selectedCard = null;
     this.inspectedCard = null;
     this.activeSpread = spread;
+    this.crystalRevealTime=-Infinity;
     this.whitePigeon?.resetAttention();
     this.mysticRoom?.setNineLayout(spread.id === 'box_of_nine');
     this.nextSlotToFill = 0;
@@ -1253,14 +1255,9 @@ export class MysticSceneEngine {
       this.audio.playPigeonCoo();
     }
 
-    // Pulse crystal ball color to reflect the revealed card's aura!
-    if (this.crystalCore) {
-      const m = this.crystalCore.material as THREE.MeshBasicNodeMaterial;
-      if (c.prepared.card.id === 'belline_00') m.color.setRGB(0.4, 0.95, 2.8);
-      else if (c.prepared.card.correspondences.polarity === 'très_favorable') m.color.setRGB(2.2, 1.65, 0.55);
-      else if (c.prepared.card.correspondences.polarity === 'difficile') m.color.setRGB(1.4, 0.45, 0.95);
-      else m.color.setRGB(0.6, 1.0, 1.9);
-    }
+    // Brief warm glint in the optical glass, independent of card polarity.
+    // Avoid coloured signals that would pre-judge the interpretation.
+    this.crystalRevealTime=this.clock.elapsedTime;
 
     this.callbacks.onCardRevealed(c.slotIndex, c.prepared);
   }
@@ -1667,10 +1664,10 @@ export class MysticSceneEngine {
       s.sprite.material.opacity = Math.sin(cycle * Math.PI) * 0.24;
     }
 
-    // 4. Crystal ball inner aura respiration + 100% Real 3D Rhosgobel Cabin (live TSL fire, sparks, canopy gobo!) + White Pigeon Oracle!
-    if (this.crystalCore) {
-      const pulse = 1.0 + Math.sin(t * 1.8) * 0.08;
-      this.crystalCore.scale.setScalar(pulse);
+    // A restrained reveal glint which naturally fades back to clear glass.
+    if(this.crystalCore){
+      const m=this.crystalCore.material as THREE.MeshBasicNodeMaterial;
+      m.opacity=.012+.067*crystalShimmer(t-this.crystalRevealTime);
     }
     this.mysticRoom?.update(t);
 

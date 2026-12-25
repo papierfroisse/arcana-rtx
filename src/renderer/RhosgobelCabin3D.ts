@@ -20,7 +20,7 @@ import {
   createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
   makeBentTimber, makeCeramicBottle, makeHangingHerbs, neutralizeTextile,
 } from './CabinArtDetails.ts';
-import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget } from './CabinLighting.ts';
+import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, candleFlicker } from './CabinLighting.ts';
 import {
   createAnimatedCandleFlameMesh,
   createAnimatedHearthFire,
@@ -227,7 +227,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   const stoneMat = makePBRMaterial(stonePBR, { normalScale: 1.45, roughness: 0.94, metalness: 0.02 });
   const quarriedStone = createQuarriedStoneMaterial();
-  const oakMat = makePBRMaterial(oakPBR, { color: '#A18D79', normalScale: 0.92, roughness: 0.84, metalness: 0.01, clearcoat: 0.06 });
+  const oakMat = makePBRMaterial(oakPBR, { color: '#BAA28B', normalScale: 1.18, roughness: 0.86, metalness: 0.0, clearcoat: 0.035 });
   const mantelOakMat = makePBRMaterial(mantelOakPBR, { color: '#9B8C78', normalScale: 1.03, roughness: 0.85, metalness: 0.02 });
   const barkMat = makePBRMaterial(barkPBR, { color: '#BFA892', normalScale: 1.55, roughness: 0.94, metalness: 0.01 });
   const groundMat = makePBRMaterial(groundPBR, { normalScale: 1.35, roughness: 0.96, metalness: 0.0 });
@@ -235,12 +235,12 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   // Grounded natural herbalist woven moss-linen runner material (ZERO plastic!)
   const linenMaterial = makePBRMaterial({...linenPBR,diffuse:neutralizeTextile(linenPBR.diffuse)}, {
-    color: '#615D48',
-    normalScale: 1.02,
-    roughness: 0.92,
+    color: '#82785E',
+    normalScale: 1.30,
+    roughness: 0.96,
     metalness: 0.0,
-    sheen: .10,
-    sheenColor: '#6C8054',
+    sheen: .13,
+    sheenColor: '#A49A81',
   });
 
   // =========================================================================
@@ -417,10 +417,10 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const fireplaceGroup = new THREE.Group();
   // Raise the hearth seat just enough that the logs and opening remain visible
   // over the tabletop at the established low camera, without moving the camera.
-  fireplaceGroup.position.set(.98,-.32,-1.62);
-  fireplaceGroup.rotation.y=-.20;
+  fireplaceGroup.position.set(...FIREPLACE.position);
+  fireplaceGroup.rotation.y=FIREPLACE.yaw;
   const stones:THREE.BufferGeometry[]=[];
-  const innerR=.29,outerR=.43,springY=.35;
+  const innerR=FIREPLACE.openingRadius,outerR=.43,springY=FIREPLACE.springY;
   let seed=1;
   // Foundation and slightly uneven hearth stones. Each exposed block is a
   // volume, with narrow recessed joints instead of a pattern baked on a plane.
@@ -505,7 +505,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   crystalGroup.add(buildTwistedRootCrystalStand(barkMat));
   crystalGroup.add(createCrystalCausticDisc());
 
-  const opticalGlassMat = createOptical4KGlassMaterial('#F8F3E9', 0.13);
+  const opticalGlassMat = createOptical4KGlassMaterial('#FAF8F2', 0.065);
   const crystalSphere = new THREE.Mesh(new THREE.SphereGeometry(0.062, 40, 32), opticalGlassMat);
   crystalSphere.position.y = 0.095;
   crystalSphere.castShadow = false; // Glass should not cast an opaque black shadow.
@@ -517,7 +517,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     new THREE.MeshBasicNodeMaterial({
       color: new THREE.Color(.85, .72, .48),
       transparent: true,
-      opacity: 0.035,
+      opacity: 0.012,
       depthWrite:false,
     }),
   );
@@ -544,7 +544,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   // A single short beeswax candle in a turned brass saucer.
   const candle=new THREE.Group();
-  candle.position.set(-.414,.002,-.255);
+  candle.position.set(...TABLE_CANDLE.position);
   const brass=new THREE.MeshStandardNodeMaterial({color:0xc38d48,metalness:.86,roughness:.31});
   const wax=new THREE.MeshPhysicalNodeMaterial({color:0xe9c389,roughness:.70,emissive:0x241306,clearcoat:.06,clearcoatRoughness:.62});
   const dish=new THREE.Mesh(new THREE.LatheGeometry(
@@ -593,12 +593,12 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     new THREE.MeshStandardNodeMaterial({color:'#302017',roughness:1}));
   wick.rotation.z=.16;wick.position.set(.0008,.094,0);
   const flame=createAnimatedCandleFlameMesh(.31,1.35);
-  flame.position.y=.097;
-  const cl=new THREE.PointLight('#FFC079',.23,1.1,1.65);
-  cl.position.set(0,.146,.012);
+  flame.position.y=TABLE_CANDLE.flameY;
+  const cl=new THREE.PointLight(TABLE_CANDLE.color,TABLE_CANDLE.intensity,TABLE_CANDLE.distance,TABLE_CANDLE.decay);
+  cl.position.set(0,TABLE_CANDLE.lightY,.003);
   candle.add(dish,pillar,drips,wick,flame,cl);
   root.add(candle);
-  candleFlickerLights.push({light:cl,base:.23,phase:.9});
+  candleFlickerLights.push({light:cl,base:TABLE_CANDLE.intensity,phase:.9});
 
   // Recessed apothecary shelves. Deep backing and asymmetric curved timber
   // give the room architectural layering behind Squiky rather than a flat wall.
@@ -812,8 +812,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
     // 2. Gentle candle & lantern light flicker
     for (const c of candleFlickerLights) {
-      const f = Math.sin(t * 6.8 + c.phase) * 0.07 + Math.cos(t * 14.3 + c.phase) * 0.035;
-      c.light.intensity = c.base * (1.0 + f);
+      c.light.intensity=c.base*candleFlicker(t,c.phase);
     }
 
     // 3. Subtle wind sway on dappled oak-leaf canopy shadows streaming onto the table!
@@ -834,10 +833,10 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const setNineLayout = (active: boolean) => {
     if (active) {
       crystalGroup.position.set(.235,0,-.255);
-      candle.position.set(-.414,.002,-.255);
+      candle.position.set(...TABLE_CANDLE.position);
     } else {
       crystalGroup.position.set(.58,0,-.28);
-      candle.position.set(-.585,.002,-.28);
+      candle.position.set(...TABLE_CANDLE.widePosition);
     }
   };
   return { root, linenMaterial, crystalCore, update, setNineLayout };

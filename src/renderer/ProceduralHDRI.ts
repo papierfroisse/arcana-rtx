@@ -1,75 +1,42 @@
-/**
- * ARCANA RTX — Real 32-bit Photogrammetry HDRI Loader for Three.js WebGPU
- * Loads the genuine CC0 Poly Haven 2K 32-bit `.hdr` sunlit woodland environment map
- * (`/rhosgobel/hdri/autumn_forest_02.hdr`) via `RGBELoader` and filters it asynchronously
- * with WebGPU `PMREMGenerator.fromSceneAsync()` so crystal glass, chromatic dispersion,
- * antique brass, weathered oak, and gold-foiled cards reflect authentic real-world HDR light!
- */
+/** Compact indoor reflection probe, shared by WebGPU and WebGL2.
+ * A static HDR approximation of the real cabin, not an outdoor sky sphere
+ * inside an opaque room. The visible live window, fire and candle are still
+ * drawn and lit by RhosgobelCabin3D. */
 import * as THREE from 'three/webgpu';
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import {cabinRadiance,reflectionDirection} from './CabinLighting.ts';
 
 export async function createMysticSalonEnvironment(
   renderer: THREE.WebGPURenderer,
   compact = false,
 ): Promise<THREE.Texture> {
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#221E16');
-
-  let loadedRealHdr = false;
-  if (!compact) try {
-    const rgbe = new RGBELoader();
-    const hdrTex = await rgbe.loadAsync('/rhosgobel/hdri/autumn_forest_02.hdr');
-    hdrTex.mapping = THREE.EquirectangularReflectionMapping;
-    hdrTex.minFilter = THREE.LinearFilter;
-    hdrTex.magFilter = THREE.LinearFilter;
-    hdrTex.needsUpdate = true;
-
-    // Wrap the real 32-bit equirectangular HDRI on a sky sphere inside envScene for WebGPU PMREM filtering!
-    const skySphere = new THREE.Mesh(
-      new THREE.SphereGeometry(14, 36, 24),
-      new THREE.MeshBasicNodeMaterial({
-        map: hdrTex,
-        side: THREE.BackSide,
-      }),
-    );
-    skySphere.rotation.y = Math.PI * 0.35;
-    envScene.add(skySphere);
-    loadedRealHdr = true;
-  } catch (err) {
-    console.warn('[ARCANA RTX] Real HDRI load fallback to studio orbs:', err);
+  const width=compact?256:512,height=width/2;
+  const data=new Uint16Array(width*height*4);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    // Four samples for the fine window lattice and small candle highlight.
+    let r=0,g=0,b=0;
+    for(const sy of [.25,.75])for(const sx of [.25,.75]){
+      const rgb=cabinRadiance(reflectionDirection((x+sx)/width,(y+sy)/height));
+      r+=rgb[0]*.25;g+=rgb[1]*.25;b+=rgb[2]*.25;
+    }
+    const i=(y*width+x)*4;
+    data[i]=THREE.DataUtils.toHalfFloat(r);
+    data[i+1]=THREE.DataUtils.toHalfFloat(g);
+    data[i+2]=THREE.DataUtils.toHalfFloat(b);
+    data[i+3]=THREE.DataUtils.toHalfFloat(1);
   }
-
-  // The window occupies a large solid angle in the cabin's reflection environment.
-  const windowMat = new THREE.MeshBasicNodeMaterial({color:new THREE.Color(1.3,2.7,4.3),side:THREE.DoubleSide});
-  for (const x of [-.24,.24]) {
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(.4,1.08),windowMat);
-    pane.position.set(x-1.6,.58,-1.7);
-    pane.rotation.y=.4;
-    envScene.add(pane);
+  const hdr=new THREE.DataTexture(data,width,height,THREE.RGBAFormat,THREE.HalfFloatType);
+  hdr.mapping=THREE.EquirectangularReflectionMapping;
+  hdr.colorSpace=THREE.LinearSRGBColorSpace;
+  hdr.minFilter=hdr.magFilter=THREE.LinearFilter;
+  hdr.needsUpdate=true;
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  try{
+    // Three r180 has this method; its WebGPU declaration omits it.
+    const generator=pmrem as THREE.PMREMGenerator & {fromEquirectangularAsync:(texture:THREE.Texture)=>Promise<THREE.RenderTarget>};
+    const target=await generator.fromEquirectangularAsync(hdr);
+    return target.texture;
+  }finally{
+    hdr.dispose();
+    pmrem.dispose();
   }
-
-  // Layer warm indoor hearth-fire & beeswax candle HDR specular accents so gold foil & crystal catch fiery glints!
-  const warmOrbs: Array<[number, number, number, number]> = [
-    [3.2, 0.55, -2.6, 8.5],  // Rhosgobel stone fireplace hearth glow
-    [-2.8, 0.5, -1.8, 5.4],  // Left brass candleholders
-    [2.6, 0.45, -1.5, 5.2],  // Right cottage lantern
-    [0.0, 3.2, -0.5, loadedRealHdr ? 1.8 : 3.2], // Soft skylight overhead
-  ];
-
-  for (const [x, y, z, power] of warmOrbs) {
-    const orb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 16, 16),
-      new THREE.MeshBasicNodeMaterial({
-        color: new THREE.Color(power, power * 0.62, power * 0.22),
-      }),
-    );
-    orb.position.set(x, y, z);
-    envScene.add(orb);
-  }
-
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = await pmrem.fromSceneAsync(envScene, 0.04);
-  pmrem.dispose();
-
-  return envRT.texture;
 }
