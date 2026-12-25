@@ -570,7 +570,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   // A single short beeswax candle in a turned brass saucer.
   const candle=new THREE.Group();
-  candle.position.set(-.414,.002,-.116);
+  candle.position.set(-.414,.002,-.255);
   const brass=new THREE.MeshStandardNodeMaterial({color:0xc38d48,metalness:.86,roughness:.31});
   const wax=new THREE.MeshPhysicalNodeMaterial({color:0xe9c389,roughness:.58,emissive:0x311a08,clearcoat:.13,clearcoatRoughness:.44});
   const dish=new THREE.Mesh(new THREE.LatheGeometry(
@@ -843,7 +843,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const setNineLayout = (active: boolean) => {
     if (active) {
       crystalGroup.position.set(.235,0,-.255);
-      candle.position.set(-.414,.002,-.116);
+      candle.position.set(-.414,.002,-.255);
     } else {
       crystalGroup.position.set(.58,0,-.28);
       candle.position.set(-.585,.002,-.28);

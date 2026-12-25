@@ -529,7 +529,7 @@ function drawMarseille(card: OfficialCardEntry): CardCanvases {
 
 export function drawDeckBack(deckId: RenderedDeckId): CardCanvases {
   const W = 512;
-  const H = deckId === 'marseille' ? 930 : 814;
+  const H = deckId === 'marseille' ? 930 : deckId==='belline'?865:814;
   const bg = deckId === 'belline' ? '#102731' : deckId === 'marseille' ? '#141D38' : '#4D1522';
   const gold = deckId === 'marseille' ? '#E5C158' : '#DEC06C';
 
@@ -547,6 +547,59 @@ export function drawDeckBack(deckId: RenderedDeckId): CardCanvases {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
+  // The approved cabin concept: aged ink on blue paper, gold-coloured
+  // engraving, a diagonal feather and botanical wreath (not shiny foil).
+  if(deckId==='belline'){
+    ctx.fillStyle='#AA946A';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#253D48';ctx.fillRect(13,13,W-26,H-26);
+    for(const t of [ctx,fCtx]){
+      const mask=t===fCtx;
+      t.strokeStyle=mask?'#303030':'#AD9566';
+      t.fillStyle=mask?'#303030':'#AD9566';
+      t.lineWidth=2.3;t.strokeRect(22,22,W-44,H-44);
+      t.lineWidth=1;t.strokeRect(30,30,W-60,H-60);
+      // A laurel wreath in two asymmetric engraved branches.
+      t.save();t.translate(W/2,H/2);
+      for(const side of [-1,1]){
+        t.lineWidth=2.6;t.beginPath();t.moveTo(side*8,182);
+        t.bezierCurveTo(side*205,126,side*217,-112,side*44,-196);t.stroke();
+        for(let i=0;i<13;i++){
+          const a=.27+i*.199;
+          const x=side*158*Math.sin(a),y=188*Math.cos(a)-10;
+          for(const d of [-1,1]){
+            t.save();t.translate(x,y);t.rotate(side*(a*.62+d*.68));
+            t.beginPath();t.moveTo(0,0);t.quadraticCurveTo(d*19,-15,d*9,-34);
+            t.quadraticCurveTo(d*-5,-18,0,0);t.stroke();t.restore();
+          }
+        }
+      }
+      t.rotate(.59);
+      t.lineWidth=3.8;t.beginPath();t.moveTo(-2,159);t.quadraticCurveTo(4,-15,12,-160);t.stroke();
+      for(const side of [-1,1]){
+        for(let i=0;i<32;i++){
+          const u=i/31,y=110-u*265,x=2+10*u;
+          const span=(10+61*Math.sin(u*Math.PI)**.78)*(i%9===0?.85:1);
+          t.lineWidth=1.55;t.beginPath();t.moveTo(x,y);
+          t.quadraticCurveTo(x+side*span*.44,y-7,x+side*span,y-35-9*Math.sin(u*Math.PI));t.stroke();
+        }
+      }
+      t.restore();
+    }
+    // Printed wear, deliberately stable per texture rebuild. Far smaller
+    // than legible details; leaves the motif intact at mobile resolution.
+    let seed=68491;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296;};
+    for(let i=0;i<15500;i++){
+      const x=rand()*W,y=rand()*H,w=.25+rand()*1.7;
+      ctx.fillStyle=i%3===0?'rgba(209,186,128,.15)':'rgba(15,21,24,.13)';
+      ctx.fillRect(x,y,w,.40+rand()*1.8);
+    }
+    for(let i=0;i<180;i++){
+      const x=rand()*W,y=rand()*H;
+      if(Math.min(x,y,W-x,H-y)<21){ctx.fillStyle='rgba(225,201,156,.22)';ctx.fillRect(x,y,1+rand()*4,1+rand()*3);}
+    }
+    return {albedo:alb,foil};
+  }
+
   const m = 24;
   for (const t of [ctx, fCtx]) {
     const isF = t === fCtx;
@@ -556,35 +609,6 @@ export function drawDeckBack(deckId: RenderedDeckId): CardCanvases {
     t.lineWidth = 2;
     t.strokeRect(m + 10, m + 10, W - 2 * (m + 10), H - 2 * (m + 10));
 
-    if (deckId === 'belline') {
-      t.save();
-      t.translate(W/2,H/2);
-      for(const r of [155,181]) {
-        t.beginPath(); t.arc(0,0,r,0,Math.PI*2); t.stroke();
-      }
-      t.fillStyle = isF ? 'white' : '#f4cc85';
-      for(let i=0;i<8;i++){
-        t.rotate(Math.PI/4);
-        const size = i%2===0 ? 11 : 4;
-        t.fillRect(-size,-169,size*2,3);
-        t.fillRect(-1,-168-size,3,size*2);
-      }
-      t.rotate(.43);
-      t.lineWidth=7;
-      t.beginPath(); t.moveTo(0,290); t.quadraticCurveTo(-40,10,26,-287); t.stroke();
-      for(const side of [-1,1]){
-        for(let i=0;i<23;i++){
-          const u=i/22, y=195-u*465;
-          const x=-13+36*(u-.14)**2;
-          const d=side*(8+73*Math.sin(u*Math.PI)**.72)*(i%13===0?.81:1);
-          t.lineWidth=4;
-          t.beginPath(); t.moveTo(x,y);
-          t.quadraticCurveTo(x+d*.85,y-23,x+d,y-40-35*Math.sin(u*Math.PI)); t.stroke();
-        }
-      }
-      t.restore();
-      continue;
-    }
     // Symmetrical floral/geometric lattice
     const step = 64;
     t.lineWidth = 1.6;

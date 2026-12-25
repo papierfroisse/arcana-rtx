@@ -6,6 +6,7 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SquikyMotion, SQUIKY_PERCH } from './SquikyMotion.ts';
+import type { DealPose } from './SquikyDeal.ts';
 
 function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE.CanvasTexture; roughness: THREE.CanvasTexture } {
   const S = 512;
@@ -441,6 +442,8 @@ export class WhitePigeonOracle {
   private readonly shadow: THREE.Mesh;
   private readonly skin:PigeonSkin;
   private readonly headGroup = new THREE.Group();
+  private readonly grip = new THREE.Object3D();
+  private readonly feet:THREE.Group[];
   private readonly lowerBeak: THREE.Group;
   private readonly leftWing: THREE.Group;
   private readonly rightWing: THREE.Group;
@@ -509,6 +512,7 @@ export class WhitePigeonOracle {
     rightLeg.name='Squiky.rightFoot';rightLeg.position.set(.022,.056,-.004);
     rightLeg.rotation.y=.10;
     this.root.add(leftLeg,rightLeg);
+    this.feet=[leftLeg,rightLeg];
 
     // Body pivot lowered to y = 0.034 so the plump belly wraps seamlessly around the feathered thighs (ZERO gap!)
     this.bodyPivot.position.set(0, 0.024, 0);
@@ -580,6 +584,10 @@ export class WhitePigeonOracle {
     upperBeak.position.set(0,-.0005,.033);
     upperBeak.castShadow=true;
     face.add(upperBeak);
+    // The contact marker lies between the tips of the two actual bill meshes.
+    this.grip.position.set(0,-.004,.043);
+    this.grip.name='Squiky.billGrip';
+    face.add(this.grip);
     // The lower bill opens around its hinge, not its own centre.
     this.lowerBeak=new THREE.Group();
     this.lowerBeak.position.set(0,-.0055,.023);
@@ -626,7 +634,47 @@ export class WhitePigeonOracle {
 
   public triggerCardStudy(position:THREE.Vector3):void {this.motion.study(position);}
   public triggerCelebrate():void { this.motion.celebrate(); }
-  public resetAttention():void { this.motion.resetAttention(); }
+  public resetAttention():void {
+    this.motion.resetAttention();
+    this.root.position.set(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
+    this.root.rotation.y=SQUIKY_PERCH.yaw;
+    this.resetFeet();
+  }
+  private resetFeet():void {
+    this.feet[0]!.position.set(-.022,.056,.005);
+    this.feet[1]!.position.set(.022,.056,-.004);
+  }
+  /** Solve the neck against the actual bill-tip marker, not a floating card proxy. */
+  public applyDealPose(p:DealPose):void {
+    this.root.position.copy(p.root);
+    this.root.rotation.y=p.yaw;
+    const crouch=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1);
+    const gait=p.distance/.082*Math.PI*2;
+    this.bodyPivot.position.set(0,.024+.009*crouch,0);
+    this.bodyPivot.rotation.set(.24+.42*crouch,0,.036*Math.sin(gait)*p.walk);
+    this.bodyPivot.scale.set(1,1,1);
+    this.headGroup.rotation.set(.14+.60*crouch,0,0,'YXZ');
+    // Compute bill vector in the head's coordinate frame, then solve for the
+    // head joint in the body frame. The continuous plumage follows the joint.
+    const markerInHead=this.grip.position.clone().multiplyScalar(1.14).add(new THREE.Vector3(0,.007*1.14,.002*1.14));
+    const localTip=new THREE.Vector3(0,(p.gripY-p.root.y)/SQUIKY_PERCH.scale,p.forward/SQUIKY_PERCH.scale);
+    localTip.sub(this.bodyPivot.position).applyQuaternion(this.bodyPivot.quaternion.clone().invert());
+    this.headGroup.position.copy(localTip.sub(markerInHead.applyQuaternion(this.headGroup.quaternion)));
+    this.skin.pose(this.headGroup);
+    this.lowerBeak.rotation.x=p.jaw;
+    this.leftWing.rotation.set(0,0,-.04*p.walk);
+    this.rightWing.rotation.set(0,0,.04*p.walk);
+    this.tailGroup.rotation.x=-.22*crouch;
+    for(let n=0;n<2;n++){
+      const phase=gait+n*Math.PI;
+      const foot=this.feet[n]!;
+      foot.position.set(n===0?-.022:.022,.056+Math.max(0,Math.sin(phase))*.012*p.walk,
+        (n===0?.005:-.004)+Math.cos(phase)*.020*p.walk);
+    }
+    for(const eye of this.eyes)updateEye(eye,0);
+    this.root.updateMatrixWorld(true);
+  }
+  public getBillGrip():THREE.Vector3 {return this.grip.getWorldPosition(new THREE.Vector3());}
   public setVisible(visible:boolean):void {
     if(!visible && this.root.visible)this.resetAttention();
     this.root.visible=visible;
@@ -634,6 +682,7 @@ export class WhitePigeonOracle {
 
   public update(dt:number, viewer:THREE.Vector3, card:THREE.Vector3|null):void {
     if(!this.root.visible)return;
+    this.resetFeet();
     const p=this.motion.update(dt,viewer,card);
     this.bodyPivot.position.y=.024+p.bodyLift;
     this.bodyPivot.rotation.set(p.bodyPitch,p.bodyYaw,p.bodyRoll,'YXZ');

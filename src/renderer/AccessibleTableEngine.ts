@@ -5,6 +5,7 @@
 import type { DeckMetadata, DrawnCard, GrandTableauRelations, SpreadDefinition } from '../data/schema.ts';
 import type { DeckDealLedger, PreparedCard } from '../engine/divination/RitualEntropyEngine.ts';
 import type { MysticAudioEngine } from '../audio/MysticAudioEngine.ts';
+import {nineDealSlot} from './TableLayout.ts';
 import { buildFlatCardFace, drawDeckBack } from './CardCanvasArt.ts';
 import { loadArtworkCatalog } from './ArtworkAssets.ts';
 import type { CameraPreset, EngineCallbacks, QualityPreset } from './MysticSceneEngine.ts';
@@ -15,7 +16,8 @@ type Placed = { prepared: PreparedCard; revealed: boolean };
 export class AccessibleTableEngine {
   private ledger: DeckDealLedger | null = null;
   private spread: SpreadDefinition | null = null;
-  private placement: Placed[] = [];
+  private placement: (Placed|undefined)[] = [];
+  private get placedCount():number{return this.placement.filter(Boolean).length;}
   private mode: Mode = 'intro';
   private selected: number | null = null;
   private revision = 0;
@@ -50,7 +52,7 @@ export class AccessibleTableEngine {
     // Optional illustrations must not delay the accessible game's first frame.
     void loadArtworkCatalog(true).then(art => {
       for(const [id,source] of art.cards) this.faces.set(id,`${source.prefix}_albedo.${source.extension}`);
-      if (this.placement.some(p => p.revealed)) this.render();
+      if (this.placement.some(p => p?.revealed)) this.render();
     });
     this.callbacks.onFpsUpdate?.(0,'DOM');
     this.render();
@@ -78,9 +80,9 @@ export class AccessibleTableEngine {
 
   restore(ledger:DeckDealLedger,spread:SpreadDefinition,drawn:DrawnCard[],revealed:Set<number>):void{
     this.loadPreparedDeck(ledger,spread);
-    this.placement=drawn.slice().sort((a,b)=>a.slotIndex-b.slotIndex).map(d=>({
+    for(const d of drawn)this.placement[d.slotIndex]={
       prepared:{card:d.card,orientation:d.orientation},revealed:revealed.has(d.slotIndex),
-    }));
+    };
     this.render();
   }
 
@@ -95,15 +97,19 @@ export class AccessibleTableEngine {
       this.fan.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:270});
   }
 
+  drawCardWithSquiky():boolean {return this.drawCardIntoNextSlot();}
+  isPigeonDelivering():boolean {return false;}
+  finishPigeonDeal():void {}
   drawCardIntoNextSlot(cardId?:string):boolean {
     if(!this.ledger||!this.spread||this.mode!=='draw'||!this.ledger.getRemainingCount())return false;
-    const slot=this.placement.length;
-    if(this.spread.cardCount>0&&slot>=this.spread.cardCount)return false;
+    const count=this.placedCount;
+    if(this.spread.cardCount>0&&count>=this.spread.cardCount)return false;
+    const slot=this.spread.id==='box_of_nine'?nineDealSlot(count):count;
     if(cardId&&!this.ledger.isCardStillAvailable(cardId))return false;
     const prepared=this.ledger.dealCard(slot,cardId);
-    this.placement.push({prepared,revealed:false});this.audio.playCardSlide();
+    this.placement[slot]={prepared,revealed:false};this.audio.playCardSlide();
     this.render();this.callbacks.onCardDrawn(slot,prepared);
-    if(this.spread.id==='box_of_nine'&&this.placement.length===9)this.callbacks.onNineSettled?.();
+    if(this.spread.id==='box_of_nine'&&this.placedCount===9)this.callbacks.onNineSettled?.();
     return true;
   }
 
@@ -115,19 +121,19 @@ export class AccessibleTableEngine {
     this.render();this.callbacks.onCardRevealed(index,placed.prepared);return true;
   }
   revealNextPlacedCard():boolean {
-    return this.reveal(this.placement.findIndex(p=>!p.revealed));
+    return this.reveal(this.placement.findIndex(p=>p&&!p.revealed));
   }
   revealAllPlaced():void {
     const revision=this.revision;
     this.placement.forEach((p,i)=>{
-      if(!p.revealed)setTimeout(()=>{if(revision===this.revision)this.reveal(i)},i*100);
+      if(p&&!p.revealed)setTimeout(()=>{if(revision===this.revision)this.reveal(i)},i*100);
     });
   }
   selectCardBySlot(index:number|null):void {this.selected=index;this.updateSelection();}
   inspectCardBySlot(index:number):void{
     if(this.mode!=='reveal'||!this.placement[index]?.revealed)return;
     this.macro=true;this.selected=index;this.render();
-    this.callbacks.onCardInspected(index,this.placement[index].prepared);
+    this.callbacks.onCardInspected(index,this.placement[index]!.prepared);
   }
   exitMacroInspection():void{this.macro=false;this.render();}
 
@@ -207,15 +213,15 @@ export class AccessibleTableEngine {
       btn.textContent='✧';btn.addEventListener('click',()=>this.drawCardIntoNextSlot(p.card.id));this.fan.append(btn);
     });
     this.fan.scrollLeft=scroll;
-    this.count.textContent=`${remaining.length} cartes · ${this.placement.length} posées`;
+    this.count.textContent=`${remaining.length} cartes · ${this.placedCount} posées`;
     this.inspect.hidden=!this.macro;
     this.inspect.replaceChildren();
     if(this.macro&&this.selected!==null&&this.placement[this.selected]){
-      const p=this.placement[this.selected].prepared;
+      const p=this.placement[this.selected]!.prepared;
       this.inspect.setAttribute('aria-label','Carte agrandie : '+p.card.nameFr);
       this.inspect.append(this.cardFace(p));
     }
-    this.container.dataset.placedCards=String(this.placement.length);
-    this.container.dataset.revealedCards=String(this.placement.filter(p=>p.revealed).length);
+    this.container.dataset.placedCards=String(this.placedCount);
+    this.container.dataset.revealedCards=String(this.placement.filter(p=>p?.revealed).length);
   }
 }

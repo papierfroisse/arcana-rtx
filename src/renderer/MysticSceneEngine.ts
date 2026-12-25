@@ -31,7 +31,9 @@ import type { DeckDealLedger } from '../engine/divination/RitualEntropyEngine.ts
 import { globalRitualEntropyPool } from '../engine/divination/RitualEntropyEngine.ts';
 import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
+import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
+import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
 import { GraphicsUnavailableError, isUnavailableWebGLBackend } from './GraphicsSupport.ts';
 import { loadArtworkCatalog, resolveCabinAssetRoot, type CardArtSource } from './ArtworkAssets.ts';
 import {
@@ -98,10 +100,6 @@ export interface EngineCallbacks {
   onRenderFailure?: (error:unknown) => void;
 }
 
-const CARD_W = 0.068; // Slightly scaled (~1.17x) for commanding visual clarity in 1080p
-const CARD_H = 0.115; // Exact Belline 29:49 ratio
-const CARD_T = 0.0012; // Bevelled tactile thickness catching gilded edge light
-
 const CAMERA_PRESETS: Record<Exclude<CameraPreset, 'macro'>, { pos: THREE.Vector3; look: THREE.Vector3; fov: number }> = {
   seer: { pos: new THREE.Vector3(0, 0.50, 0.94), look: new THREE.Vector3(0, 0.14, -0.38), fov: 45 },
   table: { pos: new THREE.Vector3(0, 0.62, 0.66), look: new THREE.Vector3(0, 0.02, -0.05), fov: 44 },
@@ -122,6 +120,7 @@ export class MysticSceneEngine {
   private backendLabel = 'WebGPU';
 
   // Shared card assets (multi-deck dynamic backs & gilded edges)
+  private metrics = cardMetrics([58,98]);
   private cardGeometry!: THREE.BoxGeometry;
   private backTexturesByDeck = new Map<DeckId, CardPBRTextureSet>();
   private backTextures!: CardPBRTextureSet;
@@ -170,6 +169,7 @@ export class MysticSceneEngine {
   private activeSpread: SpreadDefinition | null = null;
   private dealLedger: DeckDealLedger | null = null;
   private nextSlotToFill = 0;
+  private pigeonDeal: {card:CardEntity;plan:SquikyDeal;elapsed:number;source:THREE.Vector3;sourceQuat:THREE.Quaternion;landed:boolean}|null=null;
   private spreadCardScale = 1.0;
   private spreadOffsetZ = -0.06;
 
@@ -260,19 +260,19 @@ export class MysticSceneEngine {
     this.scene.environmentIntensity = 0.30;
     this.diskFronts = artwork.cards;
 
-    this.cardGeometry = new THREE.BoxGeometry(CARD_W, CARD_T, CARD_H, 10, 1, 16);
+    this.cardGeometry = new THREE.BoxGeometry(this.metrics.width, this.metrics.thickness, this.metrics.height, 10, 1, 16);
     const backPbr = buildProceduralDeckBack('belline',this.compactProfile);
     this.backTexturesByDeck.set('belline', backPbr);
     this.backTextures = backPbr;
 
-    this.backMaterial = this.createCardSideMaterial(this.backTextures, 0.55);
+    this.backMaterial = this.createCardSideMaterial(this.backTextures, .02);
     this.edgeMaterial = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#E0B84C'),
-      metalness: 1.0,
-      roughness: 0.16,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.14,
-      iridescence: 0.35,
+      color: new THREE.Color('#B5A68C'),
+      metalness: 0.0,
+      roughness: 0.88,
+      clearcoat: 0.0,
+      clearcoatRoughness: 0.75,
+      iridescence: 0.0,
       iridescenceIOR: 1.4,
     });
 
@@ -298,7 +298,7 @@ export class MysticSceneEngine {
     cc.filter='blur(8px)';
     cc.beginPath();cc.roundRect(15,17,98,158,9);cc.fill();
     const contactTexture=new THREE.CanvasTexture(contactCanvas);
-    const contactGeometry=new THREE.PlaneGeometry(CARD_W*1.38,CARD_H*1.26);
+    const contactGeometry=new THREE.PlaneGeometry(1,1);
     contactGeometry.rotateX(-Math.PI/2);
     this.cardContactShadows=new THREE.InstancedMesh(contactGeometry,
       new THREE.MeshBasicNodeMaterial({map:contactTexture,transparent:true,depthWrite:false}),128);
@@ -322,7 +322,7 @@ export class MysticSceneEngine {
     const glowTex = new THREE.CanvasTexture(glowCanvas);
     glowTex.colorSpace = THREE.SRGBColorSpace;
     this.fanSelectionGlow = new THREE.Mesh(
-      new THREE.PlaneGeometry(CARD_W * 1.65, CARD_H * 1.45),
+      new THREE.PlaneGeometry(1,1),
       new THREE.MeshBasicNodeMaterial({
         map: glowTex,
         transparent: true,
@@ -371,7 +371,7 @@ export class MysticSceneEngine {
 
     if (bendUniform) {
       // Smooth physical TSL paper arch along card length while shuffling or flipping
-      const normZ = positionLocal.z.div(float(CARD_H * 0.5));
+      const normZ = positionLocal.z.div(float(this.metrics.height * 0.5));
       const arch = cos(normZ.mul(float(Math.PI * 0.5))).mul(bendUniform);
       mat.positionNode = positionLocal.add(vec3(float(0), arch, float(0)));
     }
@@ -503,6 +503,7 @@ export class MysticSceneEngine {
    * to match the selected official deck (Belline, Tarot de Marseille, Petit Lenormand...).
    */
   public configureDeckVisuals(meta: DeckMetadata): void {
+    this.metrics = cardMetrics(meta.physicalDimensionsMm);
     const id = meta.deckId === 'marseille' || meta.deckId === 'lenormand' ? meta.deckId : 'belline';
     let deckBack = this.backTexturesByDeck.get(id);
     if (!deckBack) {
@@ -512,10 +513,10 @@ export class MysticSceneEngine {
     if (this.backTextures !== deckBack) {
       const previous = this.backMaterial;
       this.backTextures = deckBack;
-      this.backMaterial = this.createCardSideMaterial(deckBack, 0.55);
+      this.backMaterial = this.createCardSideMaterial(deckBack, .02);
       previous?.dispose();
     }
-    this.edgeMaterial.color.set(meta.edgeColorHex);
+    this.edgeMaterial.color.set(meta.deckId==='marseille'?'#B7A183':'#B5A68C');
 
     if (this.velvetMaterial) {
       if (meta.deckId === 'marseille') {
@@ -579,6 +580,7 @@ export class MysticSceneEngine {
   public loadPreparedDeck(ledger: DeckDealLedger, spread: SpreadDefinition): void {
     this.showGrandTableauRelations3D(undefined);
     this.ritualAnimationRevision++;
+    this.pigeonDeal=null;
     this.dealLedger = ledger;
     const preparedDeck = ledger.getRemainingSnapshot();
     // Release the previous reading before creating its replacement.
@@ -589,6 +591,8 @@ export class MysticSceneEngine {
       if(c.frontLoaded) mats[2].dispose();
     }
     this.cards = [];
+    this.cardGeometry.dispose();
+    this.cardGeometry = new THREE.BoxGeometry(this.metrics.width, this.metrics.thickness, this.metrics.height, 10, 1, 16);
     this.releaseFronts();
     if(this.cardContactShadows)this.cardContactShadows.count=0;
     this.hoveredCard = null;
@@ -607,7 +611,7 @@ export class MysticSceneEngine {
 
     preparedDeck.forEach((prepared, idx) => {
       const bendUniform = uniform(0);
-      const backMatWithBend = this.createCardSideMaterial(this.backTextures, 0.55, bendUniform);
+      const backMatWithBend = this.createCardSideMaterial(this.backTextures, .02, bendUniform);
       // Lazy-load front texture on reveal for instant 60 FPS startup (pre-build Carte Bleue)
       const placeholderFront = this.backMaterial;
 
@@ -625,7 +629,7 @@ export class MysticSceneEngine {
       mesh.receiveShadow = true;
       mesh.scale.setScalar(this.spreadCardScale);
 
-      const stackPos = new THREE.Vector3(-0.24, CARD_T * 0.6 + idx * (CARD_T * 1.15), 0.25);
+      const stackPos = new THREE.Vector3(-0.24, stackLayerY(preparedDeck.length-1-idx,this.metrics.thickness), 0.25);
       mesh.position.copy(stackPos);
       mesh.quaternion.copy(faceDownQuat);
       mesh.userData.cardIndex = idx;
@@ -687,8 +691,8 @@ export class MysticSceneEngine {
     let z = slot.position3D[2] + this.spreadOffsetZ;
 
     if (spread.id === 'box_of_nine' && !isPortrait) {
-      x = x * .99 - .045;
-      z = z * .89 + .018;
+      const tf=nineSlot(slotIdx,this.metrics);
+      return {pos:new THREE.Vector3(tf.x,tf.y,tf.z),rotY:tf.yaw};
     } else if (isPortrait) {
       if (spread.cardCount <= 5) {
         // Portrait-native tight X / generous Z separation -> BIG readable cards with crisp spacing on 390x844 phones!
@@ -701,15 +705,16 @@ export class MysticSceneEngine {
     }
 
     return {
-      pos: new THREE.Vector3(x, slot.position3D[1] + 0.003, z),
+      pos: new THREE.Vector3(x, cardSurfaceY(this.metrics.thickness*this.spreadCardScale), z),
       rotY: slot.rotationYRad,
     };
   }
 
   private recomputeSpreadScaleAndMarkers(spread: SpreadDefinition): void {
+    if(this.pigeonDeal)this.finishPigeonDeal();
     const isPortrait = this.isPortraitViewport();
     if (spread.id === 'box_of_nine' && !isPortrait) {
-      this.spreadCardScale = 1.10;
+      this.spreadCardScale = 1.0;
       this.spreadOffsetZ = 0;
     } else if (spread.cardCount >= 36) {
       this.spreadCardScale = isPortrait ? 0.56 : 0.62;
@@ -766,7 +771,7 @@ export class MysticSceneEngine {
         new THREE.RingGeometry(ringInner, ringOuter, 32),
         markerMat,
       );
-      outline.visible = slot.index >= this.nextSlotToFill;
+      outline.visible = spread.id !== 'box_of_nine' && slot.index >= this.nextSlotToFill;
       outline.rotation.x = -Math.PI / 2;
       outline.position.set(tf.pos.x, 0.0022, tf.pos.z);
       this.slotMarkersGroup.add(outline);
@@ -794,8 +799,8 @@ export class MysticSceneEngine {
 
   /**
    * Computes mathematically collision-free shingled ribbon targets + live accordion parting
-   * around the hovered card. Because `spacing * sin(α) >= 1.45 * CARD_T` on both wings and
-   * hovered card `k` receives a full open pocket (`> CARD_W`) plus clearance-gated lift,
+   * around the hovered card. Because `spacing * sin(α) >= 1.45 * this.metrics.thickness` on both wings and
+   * hovered card `k` receives a full open pocket (`> this.metrics.width`) plus clearance-gated lift,
    * cards NEVER clip or pass through each other statically, on hover, or on draw!
    */
   public arrangeFan(): void {
@@ -806,16 +811,16 @@ export class MysticSceneEngine {
     const isLargeSpread = (this.activeSpread?.cardCount ?? 0) >= 9;
     if (isLargeSpread) {
       const nine = this.activeSpread?.id === 'box_of_nine';
-      // Strictly non-intersecting vertical stack (`1.15 * CARD_T` step); only top card glides out on hover
+      // Ledger index 0 is physically on top; only that card glides on hover
       fanCards.forEach((c, i) => {
         c.state = 'fan';
-        const isTopHovered = i === count - 1 && this.hoveredCard === c;
+        const isTopHovered = i === 0 && this.hoveredCard === c;
         const slideOut = isTopHovered ? 0.028 : 0;
         const lift = isTopHovered ? 0.008 : 0;
         c.targetPos.set(
-          (nine ? -.29 : -.44) + slideOut * 0.25 + (i % 3) * 0.0003,
-          CARD_T * 0.6 + i * (CARD_T * 1.15) + lift,
-          (nine ? .12 : .30) + slideOut,
+          (nine ? NINE_STACK.x : -.44) + slideOut * 0.25 + (i % 3) * 0.00015,
+          stackLayerY(count-1-i,this.metrics.thickness*this.spreadCardScale) + lift,
+          (nine ? NINE_STACK.z : .30) + slideOut,
         );
         c.targetQuat.setFromEuler(new THREE.Euler(isTopHovered ? -0.08 : 0, 0.22, Math.PI));
         c.targetBend = 0;
@@ -833,7 +838,7 @@ export class MysticSceneEngine {
         // Tuck remaining unplaced deck cleanly to far-left off-screen edge so 85%+ of phone screen showcases the LARGE revealed cards!
         fanCards.forEach((c, i) => {
           c.state = 'fan';
-          c.targetPos.set(-0.62, CARD_T * 0.6 + i * (CARD_T * 1.12), 0.16);
+          c.targetPos.set(-0.62, stackLayerY(i,this.metrics.thickness), 0.16);
           c.targetQuat.setFromEuler(new THREE.Euler(0, 0.25, Math.PI));
           c.targetBend = 0;
           c.shingleRoll = 0;
@@ -865,7 +870,7 @@ export class MysticSceneEngine {
           // Neatly tucked left/right side stacks far out of the portrait frame (zero interpenetration!)
           const side = rel < 0 ? -1 : 1;
           const stackRank = Math.abs(rel) - halfWindow;
-          c.targetPos.set(side * 0.66, CARD_T * 0.6 + stackRank * (CARD_T * 1.12), 0.22);
+          c.targetPos.set(side * 0.66, stackLayerY(stackRank,this.metrics.thickness), 0.22);
           c.targetQuat.setFromEuler(new THREE.Euler(0, side * -0.35, Math.PI));
           c.targetBend = 0;
           c.shingleRoll = 0;
@@ -886,8 +891,8 @@ export class MysticSceneEngine {
     // Resting state: uniform shingled casino ribbon flush on the velvet (zero interpenetration!)
     if (hoveredIdx === -1 || count === 1) {
       const spacingM = count <= 1 ? 0.12 : (arcSpanIdle / (count - 1)) * radius;
-      const alpha = count <= 1 ? 0 : Math.min(0.18, Math.atan2(CARD_T * 1.45, spacingM));
-      const baseY = CARD_W * 0.5 * Math.sin(alpha) + CARD_T * 0.65;
+      const alpha = count <= 1 ? 0 : Math.min(0.18, Math.atan2(this.metrics.thickness * 1.45, spacingM));
+      const baseY = this.metrics.width * 0.5 * Math.sin(alpha) + this.metrics.thickness * 0.65;
 
       fanCards.forEach((c, i) => {
         const t = count === 1 ? 0.5 : i / (count - 1);
@@ -905,9 +910,9 @@ export class MysticSceneEngine {
       return;
     }
 
-    // Active hover: accordion parting opens a true physical pocket (> CARD_W) on BOTH sides of card k!
+    // Active hover: accordion parting opens a true physical pocket (> this.metrics.width) on BOTH sides of card k!
     const arcSpan = Math.min(Math.PI * 0.55, Math.max(arcSpanIdle + 0.16, (count - 1) * 0.045 + 0.18));
-    const gapAngle = (CARD_W * 1.08) / radius; // > 100% card width clearance on BOTH left and right!
+    const gapAngle = (this.metrics.width * 1.08) / radius; // > 100% card width clearance on BOTH left and right!
     const minStep = 0.0185; // ~9.25mm minimum shingle spacing on dense wing
 
     const leftCount = hoveredIdx;
@@ -923,8 +928,8 @@ export class MysticSceneEngine {
       const leftEnd = angK - gapAngle;
       const stepL = leftCount === 1 ? 0 : (leftEnd - leftStart) / (leftCount - 1);
       const spacingL = leftCount === 1 ? 0.12 : Math.max(0.0085, stepL * radius);
-      const alphaL = leftCount === 1 ? 0 : Math.min(0.19, Math.atan2(CARD_T * 1.45, spacingL));
-      const baseYL = CARD_W * 0.5 * Math.sin(alphaL) + CARD_T * 0.65;
+      const alphaL = leftCount === 1 ? 0 : Math.min(0.19, Math.atan2(this.metrics.thickness * 1.45, spacingL));
+      const baseYL = this.metrics.width * 0.5 * Math.sin(alphaL) + this.metrics.thickness * 0.65;
 
       for (let i = 0; i < leftCount; i++) {
         const c = fanCards[i];
@@ -944,8 +949,8 @@ export class MysticSceneEngine {
       const rightEnd = arcSpan * 0.5;
       const stepR = rightCount === 1 ? 0 : (rightEnd - rightStart) / (rightCount - 1);
       const spacingR = rightCount === 1 ? 0.12 : Math.max(0.0085, stepR * radius);
-      const alphaR = rightCount === 1 ? 0 : Math.min(0.19, Math.atan2(CARD_T * 1.45, spacingR));
-      const baseYR = CARD_W * 0.5 * Math.sin(alphaR) + CARD_T * 0.65;
+      const alphaR = rightCount === 1 ? 0 : Math.min(0.19, Math.atan2(this.metrics.thickness * 1.45, spacingR));
+      const baseYR = this.metrics.width * 0.5 * Math.sin(alphaR) + this.metrics.thickness * 0.65;
 
       for (let j = 0; j < rightCount; j++) {
         const c = fanCards[hoveredIdx + 1 + j];
@@ -971,14 +976,14 @@ export class MysticSceneEngine {
       const n = fanCards[hoveredIdx + 1].mesh.position;
       minLiveDist = Math.min(minLiveDist, Math.hypot(hc.mesh.position.x - n.x, hc.mesh.position.z - n.z));
     }
-    const clearance = THREE.MathUtils.clamp((minLiveDist - CARD_W * 0.80) / (CARD_W * 0.24), 0, 1);
+    const clearance = THREE.MathUtils.clamp((minLiveDist - this.metrics.width * 0.80) / (this.metrics.width * 0.24), 0, 1);
 
     const pullIn = 0.038; // Slide cleanly INWARD onto the open velvet (fully above bottom HUD & 100% clear of neighbors!)
     const hx = Math.sin(angK) * (radius + pullIn);
     const hz = centerZ - Math.cos(angK) * (radius + pullIn);
     const restAlpha = hc.shingleRoll;
     const activeAlpha = restAlpha * (1 - clearance);
-    const hy = CARD_W * 0.5 * Math.sin(activeAlpha) + CARD_T * 0.7 + 0.016 * clearance;
+    const hy = this.metrics.width * 0.5 * Math.sin(activeAlpha) + this.metrics.thickness * 0.7 + 0.016 * clearance;
     const pitch = 0.14 * clearance; // Gentle tilt up toward the camera so gilded back gleams in candlelight!
 
     hc.state = 'fan';
@@ -1000,7 +1005,7 @@ export class MysticSceneEngine {
     unplaced.forEach((c, idx) => {
       const side = idx % 2 === 0 ? -1 : 1;
       const halfRank = Math.floor(idx / 2);
-      c.targetPos.set(side * 0.125, CARD_T * 0.6 + halfRank * (CARD_T * 1.18), 0.25);
+      c.targetPos.set(side * 0.125, stackLayerY(halfRank,this.metrics.thickness), 0.25);
       c.targetQuat.setFromEuler(new THREE.Euler(0, side * 0.12, Math.PI));
       c.targetBend = 0.011;
     });
@@ -1009,7 +1014,7 @@ export class MysticSceneEngine {
       if(!this.alive || revision !== this.ritualAnimationRevision) return;
       unplaced.forEach((c, idx) => {
         if (c.state === "placed" || c.state === "macro") return;
-        c.targetPos.set(0, CARD_T * 0.6 + idx * (CARD_T * 1.16), 0.25);
+        c.targetPos.set(0, stackLayerY(idx,this.metrics.thickness), 0.25);
         c.targetQuat.setFromEuler(new THREE.Euler(0, 0, Math.PI));
         c.targetBend = 0.003;
       });
@@ -1035,7 +1040,7 @@ export class MysticSceneEngine {
     unplaced.forEach((c, idx) => {
       const isTop = idx >= mid;
       const localRank = isTop ? idx - mid : idx;
-      c.targetPos.set(isTop ? 0.11 : -0.11, CARD_T * 0.6 + localRank * (CARD_T * 1.16), 0.25);
+      c.targetPos.set(isTop ? 0.11 : -0.11, stackLayerY(localRank,this.metrics.thickness), 0.25);
       c.targetQuat.setFromEuler(new THREE.Euler(0, 0, Math.PI));
       c.targetBend = 0;
     });
@@ -1072,7 +1077,37 @@ export class MysticSceneEngine {
    * Draws a specific card (or the next top shoe card) STRICTLY through DeckDealLedger
    * so drawing the same card twice or exceeding the remaining shoe is mathematically impossible.
    */
-  public drawCardIntoNextSlot(cardEntity?: CardEntity): boolean {
+  public isPigeonDelivering():boolean {return this.pigeonDeal!==null;}
+  public drawCardWithSquiky():boolean {
+    if(this.activeSpread?.id!=='box_of_nine'||this.isPortraitViewport()||!this.whitePigeon ||
+      (typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches))
+      return this.drawCardIntoNextSlot();
+    if(this.pigeonDeal||this.fanFrozenByRitual||this.cards.some(c=>c.flying))return false;
+    const top=this.dealLedger?.getRemainingSnapshot()[0];
+    const candidate=this.cards.find(c=>c.prepared.card.id===top?.card.id&&(c.state==='fan'||c.state==='stack'));
+    if(!candidate)return false;
+    this.hoveredCard=null;
+    this.arrangeFan();
+    // Wait until the physical top is at rest, including after a shuffle or hover.
+    if(candidate.mesh.position.distanceTo(candidate.targetPos)>.002||
+      candidate.mesh.quaternion.angleTo(candidate.targetQuat)>.035)return false;
+    candidate.mesh.position.copy(candidate.targetPos);
+    candidate.mesh.quaternion.copy(candidate.targetQuat);
+    return this.drawCardIntoNextSlot(undefined,true);
+  }
+  public finishPigeonDeal():void {
+    const deal=this.pigeonDeal;
+    if(!deal)return;
+    const c=deal.card;
+    c.mesh.position.copy(c.targetPos);c.mesh.quaternion.copy(c.targetQuat);
+    c.bendUniform.value=0;c.flying=false;
+    this.pigeonDeal=null;
+    this.whitePigeon?.resetAttention();
+    if(this.activeSpread?.id==='box_of_nine'&&this.nextSlotToFill===9&&!this.cards.some(card=>card.flying))
+      this.callbacks.onNineSettled?.();
+  }
+  public drawCardIntoNextSlot(cardEntity?: CardEntity,guided=false): boolean {
+    if(this.pigeonDeal)return false;
     if (!this.alive || this.readingStageMode !== 'draw' || !this.activeSpread || !this.dealLedger) return false;
     const totalSlots = this.activeSpread.slots.length;
     if (totalSlots > 0 && this.nextSlotToFill >= totalSlots) return false;
@@ -1083,7 +1118,12 @@ export class MysticSceneEngine {
       return false;
     }
 
-    const slotIdx = this.nextSlotToFill;
+    const slotIdx = this.activeSpread.id==='box_of_nine'?nineDealSlot(this.nextSlotToFill):this.nextSlotToFill;
+    // Confirm an actual available mesh before mutating the exclusive ledger.
+    const expectedId=requestedId??this.dealLedger.getRemainingSnapshot()[0]?.card.id;
+    const physical=this.cards.find(c=>(c.state==='fan'||c.state==='stack')&&c.prepared.card.id===expectedId);
+    if(!physical)return false;
+    const source=physical.mesh.position.clone(),sourceQuat=physical.mesh.quaternion.clone();
     // Commit deal atomically in the strict without-replacement ledger FIRST!
     const dealtPrepared = this.dealLedger.dealCard(slotIdx, requestedId);
 
@@ -1114,11 +1154,19 @@ export class MysticSceneEngine {
       this.hoveredCard = null;
     }
 
-    // Squiky watches the real flight from the safety of her perch.
-    this.whitePigeon?.triggerCardPick(candidate.flightStartPos, destPos);
+    if(guided&&this.whitePigeon){
+      // Attach to the real edge at pickup, using the very same local edge at delivery.
+      const sourceGrip=gripForCard(source,sourceQuat,this.metrics.height);
+      const targetGrip=gripForCard(destPos,candidate.targetQuat,this.metrics.height);
+      this.pigeonDeal={card:candidate,elapsed:0,source,sourceQuat,landed:false,
+        plan:new SquikyDeal(this.whitePigeon.root.position,this.whitePigeon.root.rotation.y,
+          sourceGrip,NINE_STACK.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots)};
+    }else{
+      this.whitePigeon?.triggerCardPick(candidate.flightStartPos, destPos);
+    }
 
     void this.prefetchCardFront(candidate);
-    this.audio.playCardSlide([destPos.x, destPos.y, destPos.z]);
+    if(!guided)this.audio.playCardSlide([destPos.x, destPos.y, destPos.z]);
     this.callbacks.onCardDrawn(slotIdx, candidate.prepared);
     this.arrangeFan();
     return true;
@@ -1193,7 +1241,7 @@ export class MysticSceneEngine {
     c.flipProgress = 0;
 
     const slot = this.activeSpread?.slots[c.slotIndex];
-    const baseRotY = slot ? slot.rotationYRad : 0;
+    const baseRotY = slot ? this.getSlotWorldTransform(c.slotIndex).rotY : 0;
     const revRot = c.prepared.orientation === 'reversed' ? Math.PI : 0;
 
     c.targetQuat.setFromEuler(new THREE.Euler(0, baseRotY + revRot, 0));
@@ -1321,9 +1369,9 @@ export class MysticSceneEngine {
     if (!isPortrait) {
       if (this.cameraPreset === 'seer' && this.activeSpread?.id === 'box_of_nine') {
         // Keep the seated perspective throughout the reading. Leave space on the right for the dialogue.
-        this.camTargetPos.set(.018, .32, .75);
-        this.camTargetLook.set(.018, .083, -.08);
-        this.camera.fov = 37;
+        this.camTargetPos.set(-.042, .27, .54);
+        this.camTargetLook.set(-.042, .054, -.10);
+        this.camera.fov = 46 + Math.max(0,1.78-aspect)*14 + Math.max(0,this.metrics.height-.098)*140;
       } else if (this.cameraPreset === 'seer' && this.readingStageMode === 'reveal') {
         // Desktop Reveal Framing: frames Pigeon + Fire + ALL 5 revealed cards slightly left-of-center
         // so the sleek bottom-right White Pigeon explanation card covers ZERO cards!
@@ -1377,10 +1425,9 @@ export class MysticSceneEngine {
       this.inspectedCard = null;
       c.state = 'placed';
       if (c.slotIndex !== null && this.activeSpread?.slots[c.slotIndex]) {
-        const slot = this.activeSpread.slots[c.slotIndex];
         const revRot = c.prepared.orientation === 'reversed' ? Math.PI : 0;
         c.targetPos.copy(this.getSlotWorldTransform(c.slotIndex).pos);
-        c.targetQuat.setFromEuler(new THREE.Euler(0, slot.rotationYRad + revRot, 0));
+        c.targetQuat.setFromEuler(new THREE.Euler(0, this.getSlotWorldTransform(c.slotIndex).rotY + revRot, 0));
       }
     }
     this.cameraPreset = preset;
@@ -1443,7 +1490,7 @@ export class MysticSceneEngine {
           this.tmpRayHit.x - this.hoveredCard.mesh.position.x,
           this.tmpRayHit.z - this.hoveredCard.mesh.position.z,
         );
-        if (d < CARD_H * 0.62) {
+        if (d < this.metrics.height * 0.62) {
           return this.hoveredCard;
         }
       }
@@ -1631,7 +1678,33 @@ export class MysticSceneEngine {
 
     if (this.whitePigeon) {
       const focus = this.hoveredCard ?? this.selectedCard ?? this.inspectedCard;
-      this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null);
+      if(this.pigeonDeal) {
+        const deal=this.pigeonDeal;
+        deal.elapsed+=dt;
+        const pose=deal.plan.sample(deal.elapsed);
+        this.whitePigeon.applyDealPose(pose);
+        const c=deal.card;
+        if(pose.placed){
+          c.mesh.position.copy(c.targetPos);c.mesh.quaternion.copy(c.targetQuat);
+          if(!deal.landed){
+            deal.landed=true;
+            this.audio.playCardSlide([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
+          }
+        }else if(pose.attached){
+          c.mesh.quaternion.copy(cardRotationForYaw(pose.yaw));
+          c.mesh.position.copy(this.whitePigeon.getBillGrip())
+            .sub(cardGripLocal(this.metrics.height).applyQuaternion(c.mesh.quaternion));
+        }else{
+          c.mesh.position.copy(deal.source);c.mesh.quaternion.copy(deal.sourceQuat);
+        }
+        if(pose.done){
+          c.flying=false;
+          this.pigeonDeal=null;
+          if(this.nextSlotToFill===9&&!this.cards.some(card=>card.flying))this.callbacks.onNineSettled?.();
+        }
+      } else {
+        this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null);
+      }
     }
 
     // 5. Madame Séléné subtle breathing & graceful idle motion
@@ -1658,8 +1731,9 @@ export class MysticSceneEngine {
     const camLerp = 1 - Math.exp(-dt * 5.2);
     const desiredCamPos = this.camTargetPos.clone();
     if (this.cameraPreset !== 'macro' && this.cameraPreset !== 'zenith') {
-      desiredCamPos.x += this.pointerNdc.x * (isPortrait ? 0.018 : 0.035);
-      desiredCamPos.y += this.pointerNdc.y * (isPortrait ? 0.012 : 0.02);
+      const square=this.activeSpread?.id==='box_of_nine';
+      desiredCamPos.x += this.pointerNdc.x * (square?.008:isPortrait?.018:.035);
+      desiredCamPos.y += this.pointerNdc.y * (square?.006:isPortrait?.012:.02);
     }
     this.camera.position.lerp(desiredCamPos, camLerp);
     this.camCurrentLook.lerp(this.camTargetLook, camLerp);
@@ -1674,6 +1748,7 @@ export class MysticSceneEngine {
     if (this.fanSelectionGlow) {
       const glowMat = this.fanSelectionGlow.material as THREE.MeshBasicNodeMaterial;
       if (this.hoveredCard && this.hoveredCard.state === 'fan' && !this.inspectedCard) {
+        this.fanSelectionGlow.scale.set(this.metrics.width*1.65,this.metrics.height*1.45,1);
         this.fanSelectionGlow.position.lerp(
           new THREE.Vector3(this.hoveredCard.mesh.position.x, 0.0018, this.hoveredCard.mesh.position.z),
           1 - Math.exp(-dt * 14),
@@ -1693,11 +1768,15 @@ export class MysticSceneEngine {
       this.hoveredCard && this.hoveredCard.state === 'fan' ? this.hoveredCard.indexInDeck : -1;
 
     for (const c of this.cards) {
+      if(this.pigeonDeal?.card===c){
+        c.bendUniform.value=0;
+        continue;
+      }
       let desiredPos = c.targetPos.clone();
       let desiredQuat = c.targetQuat.clone();
       let desiredBend = c.targetBend;
 
-      if (c.state === 'placed' && (c === this.hoveredCard || c === this.selectedCard) && !this.inspectedCard && !c.flying) {
+      if (!this.pigeonDeal && c.state === 'placed' && (c === this.hoveredCard || c === this.selectedCard) && !this.inspectedCard && !c.flying) {
         // Gentle elevation on hovered/selected placed card (strictly vertical so neighboring spread cards never clip!)
         desiredPos.y += c === this.hoveredCard ? 0.008 : 0.0045;
       } else if (c.state === 'macro') {
@@ -1728,7 +1807,7 @@ export class MysticSceneEngine {
       }
 
       if (c.state === 'macro') {
-        c.mesh.scale.lerp(new THREE.Vector3(1.15, 1.15, 1.15), moveLerp);
+        c.mesh.scale.lerp(new THREE.Vector3().setScalar(.132/this.metrics.height), moveLerp);
       } else {
         c.mesh.scale.lerp(new THREE.Vector3(this.spreadCardScale, this.spreadCardScale, this.spreadCardScale), moveLerp);
       }
@@ -1761,7 +1840,7 @@ export class MysticSceneEngine {
         c.vel.y += ay * dt;
         c.vel.z += az * dt;
         c.mesh.position.x += c.vel.x * dt;
-        c.mesh.position.y = Math.max(CARD_T * 0.5, c.mesh.position.y + c.vel.y * dt);
+        c.mesh.position.y = Math.max(cardSurfaceY(this.metrics.thickness * this.spreadCardScale), c.mesh.position.y + c.vel.y * dt);
         c.mesh.position.z += c.vel.z * dt;
       } else {
         c.mesh.position.lerp(desiredPos, moveLerp);
@@ -1785,7 +1864,7 @@ export class MysticSceneEngine {
       if (tagCard && tagCard.slotIndex !== null) {
         this.tmpProjVec.copy(tagCard.mesh.position);
         this.tmpProjVec.y += 0.014;
-        this.tmpProjVec.z -= CARD_H * this.spreadCardScale * 0.52;
+        this.tmpProjVec.z -= this.metrics.height * this.spreadCardScale * 0.52;
         this.tmpProjVec.project(this.camera);
 
         if (this.tmpProjVec.z < 1) {
@@ -1818,10 +1897,10 @@ export class MysticSceneEngine {
     // flip or bend. Skip airborne / macro cards; respect adaptive slot scale.
     let shadowCount=0,revealedSettled=0;
     for(const c of this.cards){
-      if(c.state!=='placed'||c.flying||c.slotIndex===null||shadowCount>=128)continue;
+      if(c.state!=='placed'||(c.flying&&!(this.pigeonDeal?.card===c&&this.pigeonDeal.landed))||c.slotIndex===null||shadowCount>=128)continue;
       this.shadowTransform.position.set(c.mesh.position.x,.00225,c.mesh.position.z);
-      this.shadowTransform.rotation.set(0,this.activeSpread?.slots[c.slotIndex]?.rotationYRad??0,0);
-      this.shadowTransform.scale.setScalar(this.spreadCardScale);
+      this.shadowTransform.rotation.set(0,this.getSlotWorldTransform(c.slotIndex).rotY,0);
+      this.shadowTransform.scale.set(this.metrics.width*1.38*this.spreadCardScale,1,this.metrics.height*1.26*this.spreadCardScale);
       this.shadowTransform.updateMatrix();
       this.cardContactShadows.setMatrixAt(shadowCount++,this.shadowTransform.matrix);
       if(c.revealed&&!c.flipping)revealedSettled++;
