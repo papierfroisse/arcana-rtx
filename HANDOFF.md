@@ -13,6 +13,8 @@
 - **Encore à améliorer :** rendu trop synthétique, plumage et anatomie du pigeon, ombres de contact, cristal, illustrations, lisibilité de l'interface et vrais benchmarks mobile / WebGPU. Ne pas traiter la release comme une version finale.
 - **Consigne à l'agent VPS :** déployer l'aperçu sans redessiner le jeu ni remplacer les autres services. Garder les secrets hors du dépôt. Demander le domaine/sous-domaine si absent et vérifier le HTTPS avec le propriétaire.
 
+**Itération artistique post-release :** ailes de Squiky composées de fines rémiges et couvertures courbes, texture duveteuse plus fine, bec en deux volumes, queue visible ; ombres de contact instanciées des cartes ; cire fondue et mèche de bougie ; matériau et caustique du cristal ajustés. Même cadrage et tirage 3×3. Capture réelle : `docs/squiky-heure-bleue-mobile.png`. Charge réseau initiale mobile mesurée à 18,6 Mo. La préversion VPS taguée est inchangée et le pack CC0 reste compatible. Le rendu est encore stylisé, notamment la tête et les pattes de Squiky, les matériaux et la lumière de la cabane ; viser une prochaine passe plus détaillée.
+
 Les sections historiques ci-dessous donnent le contexte et les choix techniques initiaux ; en cas de divergence, appliquer l'état actuel ci-dessus.
 
 ---
