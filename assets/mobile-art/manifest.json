@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "cards": [
+    "belline_00_carte_bleue",
+    "belline_01_destinee",
+    "belline_05_reussite",
+    "belline_29_amour"
+  ],
+  "originalBytes": 24522029,
+  "compactBytes": 3593722,
+  "forest": "forest.webp"
+}
