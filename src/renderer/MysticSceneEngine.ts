@@ -33,6 +33,7 @@ import { globalRitualEntropyPool } from '../engine/divination/RitualEntropyEngin
 import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
+import { GraphicsUnavailableError, isUnavailableWebGLBackend } from './GraphicsSupport.ts';
 import {
   buildDeckCardTextures,
   buildProceduralDeckBack,
@@ -95,6 +96,7 @@ export interface EngineCallbacks {
   onCardInspected: (slotIndex: number, prepared: PreparedCard) => void;
   onFloatingTagUpdate?: (tag: FloatingCardTag | null) => void;
   onFpsUpdate?: (fps: number, backendLabel: string) => void;
+  onRenderFailure?: (error:unknown) => void;
 }
 
 const CARD_W = 0.068; // Slightly scaled (~1.17x) for commanding visual clarity in 1080p
@@ -224,9 +226,23 @@ export class MysticSceneEngine {
       rExt.transmissionResolutionScale = 0.5;
     }
 
-    await this.renderer.init();
+    try {
+      await this.renderer.init();
+    } catch (error) {
+      // Three's fallback cannot initialize if the browser returns null from
+      // getContext('webgl2'). Keep real shader/asset failures distinct.
+      if(isUnavailableWebGLBackend(this.renderer.backend))throw new GraphicsUnavailableError(error);
+      throw error;
+    }
     const isWebGpu = Boolean((this.renderer.backend as { isWebGPUBackend?: boolean })?.isWebGPUBackend);
-    this.backendLabel = isWebGpu ? 'WebGPU RTX' : 'WebGL2 PBR';
+    this.backendLabel = isWebGpu ? 'WebGPU' : 'WebGL2';
+    this.container.dataset.renderBackend=this.backendLabel;
+    const originalDeviceLoss=this.renderer.onDeviceLost.bind(this.renderer);
+    this.renderer.onDeviceLost=(info)=>{
+      originalDeviceLoss(info);
+      this.animFrameRunning=false;
+      this.callbacks.onRenderFailure?.(new Error('Contexte graphique interrompu : '+info.message));
+    };
 
     this.container.appendChild(this.renderer.domElement);
 
@@ -257,7 +273,7 @@ export class MysticSceneEngine {
       }
     }
     this.scene.environment = await createMysticSalonEnvironment(this.renderer, mobile);
-    this.scene.environmentIntensity = 0.34;
+    this.scene.environmentIntensity = 0.30;
 
     // Shared bevel-subdivided card geometry + auto-load ALL verified disk PBR sets from /pbr_pilots/manifest_pbr.json!
     this.cardGeometry = new THREE.BoxGeometry(CARD_W, CARD_T, CARD_H, 10, 1, 16);
@@ -475,10 +491,10 @@ export class MysticSceneEngine {
    */
   private buildRhosgobelAmbientRig(): void {
     // Soft woodland hemisphere fill preserving rich shadow depth from the hearth fire & sunlit window gobo!
-    const hemi = new THREE.HemisphereLight('#B0D1FF', '#6A4530', 0.76);
-    const moon = new THREE.DirectionalLight('#A8D9FF', 1.48);
+    const hemi = new THREE.HemisphereLight('#B9CDE9', '#69482F', .55);
+    const moon = new THREE.DirectionalLight('#A8D9FF', .55);
     moon.position.set(-1.3,1.15,-.72);
-    const warmFill = new THREE.DirectionalLight('#FFE8CA', .91);
+    const warmFill = new THREE.DirectionalLight('#FFF0DD', .74);
     warmFill.position.set(.9,.85,.5);
     this.scene.add(hemi, moon, warmFill);
 
@@ -1844,7 +1860,7 @@ export class MysticSceneEngine {
 
     // Keep contact shadows level with the runner, independent of the card's
     // flip or bend. Skip airborne / macro cards; respect adaptive slot scale.
-    let shadowCount=0;
+    let shadowCount=0,revealedSettled=0;
     for(const c of this.cards){
       if(c.state!=='placed'||c.flying||c.slotIndex===null||shadowCount>=128)continue;
       this.shadowTransform.position.set(c.mesh.position.x,.00225,c.mesh.position.z);
@@ -1852,16 +1868,27 @@ export class MysticSceneEngine {
       this.shadowTransform.scale.setScalar(this.spreadCardScale);
       this.shadowTransform.updateMatrix();
       this.cardContactShadows.setMatrixAt(shadowCount++,this.shadowTransform.matrix);
+      if(c.revealed&&!c.flipping)revealedSettled++;
     }
     this.cardContactShadows.count=shadowCount;
     if(shadowCount)this.cardContactShadows.instanceMatrix.needsUpdate=true;
 
     // 9. Render frame via TSL PostProcessing (SSR/GTAO/Bloom) or direct WebGPU AgX
-    if (this.postProcessing) {
-      this.postProcessing.render();
-    } else {
-      this.renderer.render(this.scene, this.camera);
+    try {
+      if (this.postProcessing) this.postProcessing.render();
+      else this.renderer.render(this.scene,this.camera);
+    } catch (error) {
+      this.animFrameRunning=false;
+      this.callbacks.onRenderFailure?.(error);
+      return;
     }
+
+    // DOM-visible, non-sensitive render markers for the screenshot/QA tool.
+    // Publish only after a frame succeeds, not when the deal ledger changes.
+    const ds=this.container.dataset;
+    const placed=String(shadowCount),revealed=String(revealedSettled);
+    if(ds.placedCards!==placed)ds.placedCards=placed;
+    if(ds.revealedCards!==revealed)ds.revealedCards=revealed;
 
     // 9. FPS telemetry
     this.fpsFrames += 1;

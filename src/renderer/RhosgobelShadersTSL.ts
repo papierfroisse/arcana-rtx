@@ -1,11 +1,12 @@
 /**
  * ARCANA RTX — Studio WebGPU / TSL Procedural Shaders for Rhosgobel Forest Sanctuary
- * 1. Real 3D Volumetric Turbulent Fireplace Fire (TSL multi-octave animated noise + blackbody ramp + charred ember logs + GPU sparks + flickering shadow-casting PointLight)
+ * 1. Real 3D Volumetric Turbulent Fireplace Fire (TSL multi-octave animated noise + blackbody ramp + charred ember logs + GPU sparks + flickering local and directional light)
  * 2. Real 3D Animated Candle Flame (TSL vertex draft-sway + cobalt-blue base to incandescent gold teardrop shader)
  * 3. True 4K Optical Crystal Glass (transmission 1.0, IOR 1.52, chromatic dispersion 0.45 + animated caustic projection!)
  * 4. Animated Dappled Forest-Canopy Leaf Shadow Gobo texture for sunlit SpotLight
  */
 import * as THREE from 'three/webgpu';
+import { HEARTH_LIGHTING, hearthFlicker } from './CabinLighting.ts';
 import {
   uv,
   time,
@@ -63,12 +64,13 @@ export function createVolumetricFireMaterial(phaseOffset = 0): THREE.MeshBasicNo
   const bottomFade = smoothstep(float(0.0), float(0.16), y);
   const topFade = float(1.0).sub(smoothstep(float(0.52), float(0.98), y));
   const density = clamp(
-    radial.mul(bottomFade).mul(topFade).mul(float(1.45)).add(turb.mul(0.65).add(turbFine.mul(0.35)).sub(0.52).mul(y.mul(0.9).add(0.25))),
+    radial.mul(bottomFade).mul(topFade).mul(1.38)
+      .mul(mix(float(.50),float(1.20),turb.mul(.62).add(turbFine.mul(.38)))),
     float(0.0),
     float(1.0),
   );
 
-  const mask = smoothstep(float(0.14), float(0.76), density);
+  const mask = smoothstep(float(0.08), float(0.70), density);
 
   // Physical blackbody ramp: crimson tips -> roaring amber orange -> incandescent white-gold core!
   const deepRed = vec3(1.15, 0.14, 0.01);
@@ -86,8 +88,8 @@ export function createVolumetricFireMaterial(phaseOffset = 0): THREE.MeshBasicNo
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
-  mat.colorNode = finalColor.mul(vec3(.44,.22,.07));
-  mat.opacityNode = mask.mul(0.60);
+  mat.colorNode = finalColor.mul(vec3(.36,.21,.095));
+  mat.opacityNode = mask.mul(.44);
 
   // Subtle vertex heat flutter so silhouette moves organically in 3D space!
   const sway = sin(positionLocal.y.mul(12.0).sub(t.mul(2.1))).mul(positionLocal.y).mul(0.06);
@@ -146,7 +148,7 @@ export interface AnimatedHearthFireHandles {
  * - Glowing coal bed
  * - 5 criss-crossed volumetric TSL animated flame curtains (looks thick & 3D from EVERY camera angle!)
  * - 64 GPU-animated rising incandescent sparks
- * - Dynamic shadow-casting PointLight synced to flame turbulence!
+ * - Local firebox light and directional spill synced to flame turbulence.
  */
 export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
   const group = new THREE.Group();
@@ -238,21 +240,23 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
   );
   group.add(sparkPoints);
 
-  // 5. Dynamic Flickering Firelight illuminating the entire Rhosgobel cabin & oak tarot table (zero 6-pass cube-shadow overhead -> silky 60 FPS!)
-  const light = new THREE.PointLight('#FFA052', 3.7, 7.6, 1.45);
-  light.position.set(0, 0.26, 0.32);
-  light.castShadow = false;
-  group.add(light);
+  // Separate local firebox glow and directional spill through its mouth.
+  // Neither casts a cube shadow: the window remains the sole shadow pass.
+  const inner=HEARTH_LIGHTING.inner,spill=HEARTH_LIGHTING.spill;
+  const light=new THREE.PointLight(inner.color,inner.intensity,inner.distance,inner.decay);
+  light.position.set(...HEARTH_LIGHTING.position);
+  const bounce=new THREE.SpotLight(spill.color,spill.intensity,spill.distance,spill.angle,spill.penumbra,spill.decay);
+  bounce.position.set(...HEARTH_LIGHTING.position);
+  bounce.target.position.set(...HEARTH_LIGHTING.target);
+  light.castShadow=bounce.castShadow=false;
+  group.add(light,bounce,bounce.target);
 
-  const update = (t: number) => {
-    const f =
-      Math.sin(t * 7.8) * 0.12 +
-      Math.sin(t * 18.4) * 0.065 +
-      Math.cos(t * 4.3) * 0.075 +
-      Math.sin(t * 27.1) * 0.03;
-    light.intensity = 2.45 * (1.0 + f);
-    light.position.x = Math.sin(t * 6.2) * 0.035;
-    light.position.y = 0.25 + Math.cos(t * 8.1) * 0.028;
+  const update=(t:number)=>{
+    const f=hearthFlicker(t);
+    light.intensity=inner.intensity*f;
+    bounce.intensity=spill.intensity*f;
+    light.position.x=Math.sin(t*6.2)*.018;
+    light.position.y=HEARTH_LIGHTING.position[1]+Math.cos(t*8.1)*.012;
 
     const attr = sparkGeo.attributes.position as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;

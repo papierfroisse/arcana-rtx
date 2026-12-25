@@ -19,6 +19,7 @@ import {
   createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
   makeBentTimber, makeCeramicBottle, makeHangingHerbs, neutralizeTextile, makeLinenFringe,
 } from './CabinArtDetails.ts';
+import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget } from './CabinLighting.ts';
 import {
   createAnimatedCandleFlameMesh,
   createAnimatedHearthFire,
@@ -308,8 +309,8 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   // =========================================================================
   // 3. REAL 3D RHOSGOBEL CABIN ARCHITECTURE (ZERO FLAT JPEG WALL!)
   // =========================================================================
-  const floorY = -0.78;
-  const backZ = -1.96;
+  const floorY = CABIN_WALL.bottom;
+  const backZ = WINDOW_OPENING.z;
 
   // Real 3D mossy forest cottage floor (`forest_ground_04` 2K PBR)
   const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4), groundMat);
@@ -318,23 +319,20 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   floorMesh.receiveShadow = true;
   root.add(floorMesh);
 
-  // Back wall built around a REAL OPEN 3D WINDOW CUTOUT at x in [-1.52, -0.34], y in [0.02, 1.18]!
-  const addWallSegment = (w: number, h: number, x: number, y: number, z: number, mat: THREE.Material, rotY = 0) => {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.18), mat);
-    wall.position.set(x, y, z);
-    wall.rotation.y = rotY;
-    wall.receiveShadow = true;
-    wall.castShadow = false; // Background walls receive shadows without burning shadow-pass GPU time!
+  // Every shadow-casting panel of the back wall is described by the same
+  // aperture as the window light. Interior side walls need only receive.
+  const addWallSegment = (w: number, h: number, x: number, y: number, z: number, mat: THREE.Material, rotY = 0, casts=false) => {
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(w,h,WINDOW_OPENING.depth),mat);
+    wall.position.set(x,y,z);
+    wall.rotation.y=rotY;
+    wall.receiveShadow=true;
+    wall.castShadow=casts;
     root.add(wall);
   };
-
-  // Back-left stone wainscot below open window + plastered wall header above window + side piers
-  addWallSegment(1.60, 0.51, -0.95, floorY + 0.255, backZ, stoneMat); // Below window (up to y = 0.06)
-  addWallSegment(1.60, 1.35, -0.95, 1.84, backZ, plasterMat);        // Above window (from y = 1.16 upward)
-  addWallSegment(1.10, 3.20, -2.05, floorY + 1.60, backZ, stoneMat); // Far left corner pier
-  // Back-center & back-right solid stone & clay-plaster wall behind the fireplace
-  addWallSegment(2.90, 1.25, 1.05, floorY + 0.625, backZ, stoneMat);
-  addWallSegment(2.90, 2.05, 1.05, floorY + 2.25, backZ, plasterMat);
+  for(const panel of backWallPanels()){
+    addWallSegment(panel.right-panel.left,panel.top-panel.bottom,(panel.right+panel.left)/2,
+      (panel.top+panel.bottom)/2,backZ,panel.surface==='stone'?stoneMat:plasterMat,0,true);
+  }
 
   // Left & Right enclosing timber-and-plaster cabin walls
   addWallSegment(4.6, 1.20, -2.42, floorY + 0.60, 0.1, stoneMat, Math.PI / 2);
@@ -363,12 +361,14 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
 
   // Real 3D Open Mullioned Forest Window Frame (`x = -0.92, y = 0.60, z = -1.92`)
   const winGroup = new THREE.Group();
-  winGroup.position.set(-0.92, 0.29, backZ + 0.02);
+  winGroup.position.set((WINDOW_OPENING.left+WINDOW_OPENING.right)/2,
+    (WINDOW_OPENING.bottom+WINDOW_OPENING.top)/2,backZ+.02);
   const sill = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.075, 0.28), oakMat);
   sill.position.set(0, -0.57, 0.04);
-  sill.receiveShadow = true;
+  sill.castShadow=sill.receiveShadow=true;
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.095, 0.26), oakMat);
   lintel.position.set(0, 0.57, 0.02);
+  lintel.castShadow=lintel.receiveShadow=true;
   const mullionV = buildGnarledTimberBeam(0.022, 0.024, 1.12, barkMat, 1.4);
   mullionV.position.set(0, 0, 0);
   const mullionH = buildGnarledTimberBeam(0.020, 0.022, 1.24, barkMat, 3.8);
@@ -392,10 +392,11 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
       lattice.push(g);
     }
   }
-  winGroup.add(mergeArtBatch(lattice,lead));
+  const glazing=mergeArtBatch(lattice,lead);
+  glazing.castShadow=true;winGroup.add(glazing);
   for(const x of [-.64,.64]){
     const jamb=new THREE.Mesh(new RoundedBoxGeometry(.078,1.14,.24,2,.006),mantelOakMat);
-    jamb.position.set(x,0,.045);jamb.receiveShadow=true;winGroup.add(jamb);
+    jamb.position.set(x,0,.045);jamb.castShadow=jamb.receiveShadow=true;winGroup.add(jamb);
   }
   root.add(winGroup);
 
@@ -757,27 +758,34 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   // =========================================================================
   // 7. CINEMATIC SUNLIT FOREST GOBO SPOTLIGHT + VOLUMETRIC DUST MOTES!
   // =========================================================================
-  const goboTex = createForestCanopyGoboTexture();
-  const forestSunSpot = new THREE.SpotLight('#AFDCFF', 7.2, 7.5, Math.PI * 0.26, 0.55, 1.25);
-  forestSunSpot.position.set(-1.35, 1.65, -2.55);
-  forestSunSpot.target.position.set(0.05, 0.0, 0.08);
-  forestSunSpot.map = goboTex;
-  forestSunSpot.castShadow = true;
-  forestSunSpot.shadow.mapSize.set(1024, 1024); // Crisp dappled shadow map at silky 60 FPS!
-  forestSunSpot.shadow.bias = -0.0004;
-  forestSunSpot.shadow.radius = 2.8;
-  root.add(forestSunSpot, forestSunSpot.target);
+  const goboTex=createForestCanopyGoboTexture();
+  const forestSunSpot=new THREE.SpotLight(WINDOW_KEY.color,WINDOW_KEY.intensity,
+    WINDOW_KEY.distance,WINDOW_KEY.angle,WINDOW_KEY.penumbra,WINDOW_KEY.decay);
+  forestSunSpot.position.set(...WINDOW_KEY.position);
+  forestSunSpot.target.position.set(...WINDOW_KEY.target);
+  forestSunSpot.map=goboTex;
+  // One shadow pass only, now genuinely passing through the mullions and
+  // aperture instead of shining through the wall above it.
+  forestSunSpot.castShadow=true;
+  forestSunSpot.shadow.mapSize.set(1024,1024);
+  forestSunSpot.shadow.camera.near=.12;
+  forestSunSpot.shadow.camera.far=WINDOW_KEY.distance;
+  forestSunSpot.shadow.bias=-.00015;
+  forestSunSpot.shadow.normalBias=.0011;
+  forestSunSpot.shadow.intensity=.87;
+  root.add(forestSunSpot,forestSunSpot.target);
 
-  // Soft golden sunlit pollen motes drifting naturally through the window sunbeam
-  const dustCount = 120;
-  const dustPos = new Float32Array(dustCount * 3);
-  const dustBase = new Float32Array(dustCount * 3);
-  for (let i = 0; i < dustCount; i++) {
-    const a = (i * 2.39996) % (Math.PI * 2);
-    const r = 0.18 + ((i * 37) % 100) / 100 * 1.85;
-    dustPos[i * 3] = dustBase[i * 3] = Math.cos(a) * r - 0.15;
-    dustPos[i * 3 + 1] = dustBase[i * 3 + 1] = 0.08 + ((i * 53) % 100) / 100 * 1.35;
-    dustPos[i * 3 + 2] = dustBase[i * 3 + 2] = Math.sin(a) * r - 0.65;
+  // Fine motes restricted to the window beam, not glitter across the room.
+  const dustCount=64;
+  const dustPos=new Float32Array(dustCount*3);
+  const dustBase=new Float32Array(dustCount*3);
+  for(let i=0;i<dustCount;i++){
+    const z=-1.82+((i*37)%dustCount)/(dustCount-1)*1.51;
+    const [x,y]=windowRayAt(z);
+    const a=i*2.39996,r=.09+((i*13)%31)/31*.17;
+    dustPos[i*3]=dustBase[i*3]=x+Math.cos(a)*r;
+    dustPos[i*3+1]=dustBase[i*3+1]=Math.max(.06,y+Math.sin(a)*r);
+    dustPos[i*3+2]=dustBase[i*3+2]=z;
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
@@ -786,9 +794,9 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   dustCanvas.height = 32;
   const dCtx = dustCanvas.getContext('2d')!;
   const dg = dCtx.createRadialGradient(16, 16, 1, 16, 16, 15);
-  dg.addColorStop(0, 'rgba(255, 244, 195, 0.92)');
-  dg.addColorStop(0.5, 'rgba(235, 206, 128, 0.35)');
-  dg.addColorStop(1, 'rgba(235, 206, 128, 0.0)');
+  dg.addColorStop(0, 'rgba(220, 237, 247, 0.82)');
+  dg.addColorStop(0.5, 'rgba(188, 210, 221, 0.25)');
+  dg.addColorStop(1, 'rgba(188, 210, 221, 0.0)');
   dCtx.fillStyle = dg;
   dCtx.fillRect(0, 0, 32, 32);
 
@@ -796,9 +804,9 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
     dustGeo,
     new THREE.PointsMaterial({
       map: new THREE.CanvasTexture(dustCanvas),
-      size: 0.018,
+      size: 0.008,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.40,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     }),
@@ -816,17 +824,16 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
     }
 
     // 3. Subtle wind sway on dappled oak-leaf canopy shadows streaming onto the table!
-    forestSunSpot.target.position.x = 0.05 + Math.sin(t * 0.45) * 0.045;
-    forestSunSpot.target.position.z = 0.08 + Math.cos(t * 0.38) * 0.035;
+    forestSunSpot.target.position.set(...windowTarget(t));
 
     // 4. Slow peaceful drift of sunlit woodland pollen motes
     const pAttr = dustGeo.attributes.position as THREE.BufferAttribute;
     const arr = pAttr.array as Float32Array;
     for (let i = 0; i < dustCount; i++) {
       const i3 = i * 3;
-      arr[i3] = dustBase[i3] + Math.sin(t * 0.32 + i) * 0.04;
-      arr[i3 + 1] = dustBase[i3 + 1] + Math.sin(t * 0.24 + i * 0.7) * 0.055;
-      arr[i3 + 2] = dustBase[i3 + 2] + Math.cos(t * 0.26 + i * 1.1) * 0.04;
+      arr[i3] = dustBase[i3] + Math.sin(t * 0.32 + i) * 0.017;
+      arr[i3 + 1] = dustBase[i3 + 1] + Math.sin(t * 0.24 + i * 0.7) * 0.022;
+      arr[i3 + 2] = dustBase[i3 + 2] + Math.cos(t * 0.26 + i * 1.1) * 0.018;
     }
     pAttr.needsUpdate = true;
   };
