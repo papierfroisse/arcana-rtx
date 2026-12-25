@@ -1,0 +1,762 @@
+{
+  "version": 1,
+  "license": "CC0 (Poly Haven) \u2014 https://polyhaven.com/license",
+  "url": "https://github.com/papierfroisse/arcana-rtx/releases/download/squiky-vps-v0.1.1/squiky-rhosgobel-runtime-v1.tar.gz",
+  "archive": {
+    "filename": "squiky-rhosgobel-runtime-v1.tar.gz",
+    "bytes": 106909544,
+    "sha256": "d833f3270da306e8986e21d0319d3d4dee1f4aed59f05cd6cf5b1d9481dcb968"
+  },
+  "files": [
+    {
+      "path": "compact/manifest.json",
+      "bytes": 91,
+      "sha256": "a49b0aa7682bdb98463586b0313c148d64993e823e868c31465037d97075e558"
+    },
+    {
+      "path": "compact/models/Lantern_01/Lantern_01.bin",
+      "bytes": 864852,
+      "sha256": "cb0c7eaaea361546201ba1c4324581ac7147c221851657b6e23d2f854beabe49"
+    },
+    {
+      "path": "compact/models/Lantern_01/Lantern_01_1k.gltf",
+      "bytes": 4866,
+      "sha256": "d3f8d7a7afec96d55d3b7f20c3e329c909d19d37047902a826bc157f77c27819"
+    },
+    {
+      "path": "compact/models/Lantern_01/textures/Lantern_01_brass_arm_1k.jpg",
+      "bytes": 175607,
+      "sha256": "d0bcbda614b1c483d8f6fc1dbe2ad397e97a2ef31f9586cab317b70815732ba1"
+    },
+    {
+      "path": "compact/models/Lantern_01/textures/Lantern_01_brass_diff_1k.jpg",
+      "bytes": 89152,
+      "sha256": "363119d37f9787385bc66f51efe08b1b1af87d2bd48582cbfda0fb8333f7c950"
+    },
+    {
+      "path": "compact/models/Lantern_01/textures/Lantern_01_brass_nor_gl_1k.jpg",
+      "bytes": 111378,
+      "sha256": "83eee1e2e1aedef2ce49093f74711a097a6dd8f980c6fb3f2ed3648956dc8fb2"
+    },
+    {
+      "path": "compact/models/antique_ceramic_vase_01/antique_ceramic_vase_01.bin",
+      "bytes": 217216,
+      "sha256": "ff3224b67b0a20e5033e651c405382fbfcc26ceb034f8dc59065ea0e0b6b708e"
+    },
+    {
+      "path": "compact/models/antique_ceramic_vase_01/antique_ceramic_vase_01_1k.gltf",
+      "bytes": 2789,
+      "sha256": "c99f063c1ba4e649e87218265b5ca34f89e3c288ff6560c76b7d9d2dd46aa8cd"
+    },
+    {
+      "path": "compact/models/antique_ceramic_vase_01/textures/antique_ceramic_vase_01_arm_1k.jpg",
+      "bytes": 60537,
+      "sha256": "d85b7d8c0a60a53387da055baf69a0f6f6ff386cc85211013d06075f7d309443"
+    },
+    {
+      "path": "compact/models/antique_ceramic_vase_01/textures/antique_ceramic_vase_01_diff_1k.jpg",
+      "bytes": 132645,
+      "sha256": "b2d383c3e11469ef697b84f23588fe3f72ee59fb4794a85230462f1990fd0768"
+    },
+    {
+      "path": "compact/models/antique_ceramic_vase_01/textures/antique_ceramic_vase_01_nor_gl_1k.jpg",
+      "bytes": 21204,
+      "sha256": "e0a303f2458f9650780b071d6c0deb676a4245dc9e4ce456bce71585344893e3"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/book_encyclopedia_set_01.bin",
+      "bytes": 2547932,
+      "sha256": "bbc726698b6e40ab5537b73e082f7bb4db97b9e6f978f52cdaf763dddc85d9ba"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+      "bytes": 55011,
+      "sha256": "89eb80fffd619ebbe5043d632bd8cf25b2d68a3614aee2f356e850c69ae498ba"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_arm_1k.jpg",
+      "bytes": 134452,
+      "sha256": "4c842f583c1ecf5125cff4b2e38123ab19a5963ee5896df6bdc89b771f106179"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_diff_1k.jpg",
+      "bytes": 80234,
+      "sha256": "f44afdad01d9b8ea976f4b264fb62cc28ba17417f4acabe97bb373ec34dd9d48"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_nor_gl_1k.jpg",
+      "bytes": 9050,
+      "sha256": "35e0c50f91dc9ab5cbd533b915d5100a272e68eb3a7ea9f3ccfa669cfcb9a7d8"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_diff_1k.jpg",
+      "bytes": 62532,
+      "sha256": "96c3d0d895844282e0d5790c88127841a07224e48af6711c4400da14f2e21ead"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_nor_gl_1k.jpg",
+      "bytes": 117555,
+      "sha256": "4dabf81cce107af295e4b587e2afa21a9ff69ae02a427f7726f53b176d4e730f"
+    },
+    {
+      "path": "compact/models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_roughness_1k.jpg",
+      "bytes": 2464,
+      "sha256": "e0ebec32cfa017264834f18924d9d2659cc64c46914366e681e92d17b2e8001d"
+    },
+    {
+      "path": "compact/models/carved_wooden_plate/carved_wooden_plate.bin",
+      "bytes": 52160,
+      "sha256": "4a605b576b1e79968f668c8624733e2e0fff073ae9fc1107b55ad4d976b99787"
+    },
+    {
+      "path": "compact/models/carved_wooden_plate/carved_wooden_plate_1k.gltf",
+      "bytes": 2836,
+      "sha256": "90ec83004a3fd256fb846c7b04fbf0b2514f0e99b2bb7aeb586f62b844ed9219"
+    },
+    {
+      "path": "compact/models/carved_wooden_plate/textures/carved_wooden_plate_arm_1k.jpg",
+      "bytes": 67148,
+      "sha256": "e2e5e8e97cff1deeb8003291fb9b686aa9d75995c1fa6671a0545b8f01679ce2"
+    },
+    {
+      "path": "compact/models/carved_wooden_plate/textures/carved_wooden_plate_diff_1k.jpg",
+      "bytes": 66492,
+      "sha256": "7de69f59970c88184c5ef9985182d3d4ea8ba3e3344b0c96aae603bf0746ac37"
+    },
+    {
+      "path": "compact/models/carved_wooden_plate/textures/carved_wooden_plate_nor_gl_1k.jpg",
+      "bytes": 119733,
+      "sha256": "050eca39c435b1f4167ae9ea277c8f37f1555764297206a1fef41e8b70423c8e"
+    },
+    {
+      "path": "compact/models/dead_tree_trunk_02/dead_tree_trunk_02.bin",
+      "bytes": 1974352,
+      "sha256": "2b1b7ca07d98396ddc1987e367dcff9734df16b62e997c14837512d134687ded"
+    },
+    {
+      "path": "compact/models/dead_tree_trunk_02/dead_tree_trunk_02_1k.gltf",
+      "bytes": 2849,
+      "sha256": "b486ab1f0c7f4972e0eec97b19de53b26a34d09f07da5f9c2a70f8621f9e574c"
+    },
+    {
+      "path": "compact/models/dead_tree_trunk_02/textures/dead_tree_trunk_02_arm_1k.jpg",
+      "bytes": 156866,
+      "sha256": "e1bd0e4cd309d269f113ec034b277e912b9f9af4732df61b44f58a952b6e92bf"
+    },
+    {
+      "path": "compact/models/dead_tree_trunk_02/textures/dead_tree_trunk_02_diff_1k.jpg",
+      "bytes": 174512,
+      "sha256": "28e1fec84490cbcc0131a2c5e2147c01a24783efb6706f51e9817bff725fc366"
+    },
+    {
+      "path": "compact/models/dead_tree_trunk_02/textures/dead_tree_trunk_02_nor_gl_1k.jpg",
+      "bytes": 239787,
+      "sha256": "c114ff1ae2d355db5932d09518c6fef92795d145e94d6fd83e2ed5eb232f24db"
+    },
+    {
+      "path": "compact/models/dry_branches_medium_01/dry_branches_medium_01.bin",
+      "bytes": 465172,
+      "sha256": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca"
+    },
+    {
+      "path": "compact/models/dry_branches_medium_01/dry_branches_medium_01_1k.gltf",
+      "bytes": 5844,
+      "sha256": "23f328ded9be1e151ccd7994b303c70221551544c4857a71474c1c01a14b8a22"
+    },
+    {
+      "path": "compact/models/dry_branches_medium_01/textures/dry_branches_medium_01_arm_1k.jpg",
+      "bytes": 163346,
+      "sha256": "01880ebf8b6b0cd1263d4057f6b6e10254783a5beaeb4ea081d1be6c961993f9"
+    },
+    {
+      "path": "compact/models/dry_branches_medium_01/textures/dry_branches_medium_01_diff_1k.jpg",
+      "bytes": 138447,
+      "sha256": "1de123ac88d0ad4b95fa434257e3a65e11c1134cff0246cde8ad156d0c4c25d6"
+    },
+    {
+      "path": "compact/models/dry_branches_medium_01/textures/dry_branches_medium_01_nor_gl_1k.jpg",
+      "bytes": 252360,
+      "sha256": "189833a481383456d9af6cfc981330288e69fda9db0bab7ab812ab694a68682c"
+    },
+    {
+      "path": "compact/models/fern_02/fern_02.bin",
+      "bytes": 176176,
+      "sha256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c"
+    },
+    {
+      "path": "compact/models/fern_02/fern_02_1k.gltf",
+      "bytes": 6899,
+      "sha256": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f"
+    },
+    {
+      "path": "compact/models/fern_02/textures/fern_02_arm_1k.jpg",
+      "bytes": 72633,
+      "sha256": "04ef1d0cd478a3f7c81272ae544fc00e377c998f73ec9fe8219e177103e828be"
+    },
+    {
+      "path": "compact/models/fern_02/textures/fern_02_diff_1k.jpg",
+      "bytes": 62584,
+      "sha256": "50d6e0768116f1fb3bdc123be8adf84281d4e20d73f87f5129ce9446e53f3a8e"
+    },
+    {
+      "path": "compact/models/fern_02/textures/fern_02_nor_gl_1k.jpg",
+      "bytes": 69520,
+      "sha256": "a1ffa4e82c8879e0dd1339a9bf620ae42d06f9478c5c42351c9a604449af2967"
+    },
+    {
+      "path": "compact/models/moss_01/moss_01.bin",
+      "bytes": 7260,
+      "sha256": "440e3cadbd93ad383cdbb9b4c17c3236774924c33ff62ac409ab00b8ed622861"
+    },
+    {
+      "path": "compact/models/moss_01/moss_01_1k.gltf",
+      "bytes": 18481,
+      "sha256": "36fe6cb9889abb33f4dbee402928e260a3e7dfaec043d39b80b1e3afff684f65"
+    },
+    {
+      "path": "compact/models/moss_01/textures/moss_01_arm_1k.jpg",
+      "bytes": 67821,
+      "sha256": "ff079622ff37f036a2ef84b79194081b741f5235cbd99a15d774eb8b3d86c783"
+    },
+    {
+      "path": "compact/models/moss_01/textures/moss_01_diff_1k.jpg",
+      "bytes": 45395,
+      "sha256": "d71ce8ce6e90bd9ffe5662b469cd8f6be90b8cec0c02290df7135d2a88aeee62"
+    },
+    {
+      "path": "compact/models/moss_01/textures/moss_01_nor_gl_1k.jpg",
+      "bytes": 67315,
+      "sha256": "295949bb085b4decd9bd33fad474b5c852f66943dc8b8ba33fb77b3ba3dd0530"
+    },
+    {
+      "path": "compact/models/wooden_stool_01/textures/wooden_stool_01_diff_1k.jpg",
+      "bytes": 129353,
+      "sha256": "bdfbe6be6dd94e2bb0637cdff96ba7c43cf03a32d2f8ce8165dbbc54d7d5ba7e"
+    },
+    {
+      "path": "compact/models/wooden_stool_01/textures/wooden_stool_01_nor_gl_1k.jpg",
+      "bytes": 134927,
+      "sha256": "c81ec2748760978bca73bd99977769a1be9478278e7d1fcc7dd7f76909d396be"
+    },
+    {
+      "path": "compact/models/wooden_stool_01/textures/wooden_stool_01_rough_1k.jpg",
+      "bytes": 90398,
+      "sha256": "b26ed18c5454d43c9ba82558ecdfd7d95fe9df6d65bf14410bff59de3ef924f4"
+    },
+    {
+      "path": "compact/models/wooden_stool_01/wooden_stool_01.bin",
+      "bytes": 290924,
+      "sha256": "a9b21b8c75719057db549dfee5b8c1cc76edc2727367790fb9fc49963e34ae7a"
+    },
+    {
+      "path": "compact/models/wooden_stool_01/wooden_stool_01_1k.gltf",
+      "bytes": 2715,
+      "sha256": "f28566454af27175839c10645a37a2a16b373e4be8aecddd0d8a3d704cfc0330"
+    },
+    {
+      "path": "compact/textures/bark_brown_02/arm.jpg",
+      "bytes": 205283,
+      "sha256": "6b77f15b6c61b00128b309ad79792220351725a694047aee0b55238b0fd3e034"
+    },
+    {
+      "path": "compact/textures/bark_brown_02/diffuse.jpg",
+      "bytes": 217371,
+      "sha256": "3d71ee01a898fadd23bd10f80228cc7b183cdd6c012d295a3bc79d20f424d2a8"
+    },
+    {
+      "path": "compact/textures/bark_brown_02/normal.jpg",
+      "bytes": 322911,
+      "sha256": "fed0e5a47f49c04657beb0a94c4e0752c5be54616f4cc7b5de973ac49083ec05"
+    },
+    {
+      "path": "compact/textures/clay_plaster/arm.jpg",
+      "bytes": 34817,
+      "sha256": "87d60d0faed1742a1368a4c8cc228ff2b56f1552fa4eec452fbb89307fb54190"
+    },
+    {
+      "path": "compact/textures/clay_plaster/diffuse.jpg",
+      "bytes": 20385,
+      "sha256": "0e066860b5674d2f36bb11f873a000f2ad68068ee7e93ecc5dc29122cbc8700c"
+    },
+    {
+      "path": "compact/textures/clay_plaster/normal.jpg",
+      "bytes": 109878,
+      "sha256": "1ce6355b86cee52f161e11479949a5ee6067680f9ffe711530eec5d837983857"
+    },
+    {
+      "path": "compact/textures/forest_ground_04/arm.jpg",
+      "bytes": 162842,
+      "sha256": "f3e4eb365c732c99f8a759794301b866bc309e71384e43658e3e5ac0469c8ad1"
+    },
+    {
+      "path": "compact/textures/forest_ground_04/diffuse.jpg",
+      "bytes": 211626,
+      "sha256": "a6b0e965b2bdd507f7e0d93c901a0a18b81aa19d8e296907c99af4b2eb625388"
+    },
+    {
+      "path": "compact/textures/forest_ground_04/normal.jpg",
+      "bytes": 331302,
+      "sha256": "f70ca05d230468d2e78b7236953da73dfcb27d72edf29acd2802f8f731ced91d"
+    },
+    {
+      "path": "compact/textures/mossy_stone_wall/arm.jpg",
+      "bytes": 113316,
+      "sha256": "dd3d1170ae0b14ed85df9c1cc70a249c2945ee97b9e3cd581ab8ddcdee844ce1"
+    },
+    {
+      "path": "compact/textures/mossy_stone_wall/diffuse.jpg",
+      "bytes": 164191,
+      "sha256": "4c7258bef831d160ad05a37afbe72a27d1a3b02ca53014b83885d6cf979205f9"
+    },
+    {
+      "path": "compact/textures/mossy_stone_wall/normal.jpg",
+      "bytes": 306262,
+      "sha256": "0354142a169e64e4319cf0f238e9ee81e86d4b971b9ed1d9efc4ebb2d22f3c01"
+    },
+    {
+      "path": "compact/textures/oak_wood_planks/arm.jpg",
+      "bytes": 383642,
+      "sha256": "b932e9a6d0c3df7f1eb21921d8e7809cc5f2157434df830ba81c3ada12b7ebf4"
+    },
+    {
+      "path": "compact/textures/oak_wood_planks/diffuse.jpg",
+      "bytes": 242199,
+      "sha256": "af602e5e945f6d740485de8dd00f3a7e15f3594a05a364188198b649aa385f3e"
+    },
+    {
+      "path": "compact/textures/oak_wood_planks/normal.jpg",
+      "bytes": 33646,
+      "sha256": "80afe2f8773256e21ff9e30c6eba0bc2426417a2964d768d607378f1754b6901"
+    },
+    {
+      "path": "compact/textures/rough_linen/arm.jpg",
+      "bytes": 607120,
+      "sha256": "317723d05afbbc8a1daf53b580b4adf87bfc7019a6f36c0254cbe232b10c82a9"
+    },
+    {
+      "path": "compact/textures/rough_linen/diffuse.jpg",
+      "bytes": 272178,
+      "sha256": "e3504b87217ebec9cea3a5dc5a26acfffbe079975ba0626ff4bc95db0f8e41ef"
+    },
+    {
+      "path": "compact/textures/rough_linen/normal.jpg",
+      "bytes": 365394,
+      "sha256": "55ecda7199cd7c97c4d7f0241ffc749b2cf2778f1be3bc0a1cf102759e91c09d"
+    },
+    {
+      "path": "hdri/autumn_forest_02.hdr",
+      "bytes": 7595326,
+      "sha256": "2e3aa43aee5d9f31e7e1a5ec6fb5964f43556df4d1705d86b8972e471014c2fc"
+    },
+    {
+      "path": "hdri/cabin.hdr",
+      "bytes": 6582652,
+      "sha256": "5d2a8bff70a1283cde546c570fb8a5aebe80042232b48827ec473eff040c6785"
+    },
+    {
+      "path": "models/Lantern_01/Lantern_01.bin",
+      "bytes": 864852,
+      "sha256": "cb0c7eaaea361546201ba1c4324581ac7147c221851657b6e23d2f854beabe49"
+    },
+    {
+      "path": "models/Lantern_01/Lantern_01_1k.gltf",
+      "bytes": 4866,
+      "sha256": "d3f8d7a7afec96d55d3b7f20c3e329c909d19d37047902a826bc157f77c27819"
+    },
+    {
+      "path": "models/Lantern_01/textures/Lantern_01_brass_arm_1k.jpg",
+      "bytes": 229054,
+      "sha256": "479e7105b170713373fdcca0c2f7dcce81913990f60cd4cfba1631f80f550191"
+    },
+    {
+      "path": "models/Lantern_01/textures/Lantern_01_brass_diff_1k.jpg",
+      "bytes": 140998,
+      "sha256": "d19d4c9417719a89ad824ce3a142f38f5e58c47b8640edca5eacca66918b608e"
+    },
+    {
+      "path": "models/Lantern_01/textures/Lantern_01_brass_nor_gl_1k.jpg",
+      "bytes": 180646,
+      "sha256": "95f89554c659712c7591a2a3d61178c9c0c0ef2c26e133005f24e2366a10f9b8"
+    },
+    {
+      "path": "models/antique_ceramic_vase_01/antique_ceramic_vase_01.bin",
+      "bytes": 217216,
+      "sha256": "ff3224b67b0a20e5033e651c405382fbfcc26ceb034f8dc59065ea0e0b6b708e"
+    },
+    {
+      "path": "models/antique_ceramic_vase_01/antique_ceramic_vase_01_1k.gltf",
+      "bytes": 2789,
+      "sha256": "c99f063c1ba4e649e87218265b5ca34f89e3c288ff6560c76b7d9d2dd46aa8cd"
+    },
+    {
+      "path": "models/antique_ceramic_vase_01/textures/antique_ceramic_vase_01_arm_1k.jpg",
+      "bytes": 80537,
+      "sha256": "d4315346ead607ee6dada9e8e3710c0d804f47942056a2548e083133c0f8b5ce"
+    },
+    {
+      "path": "models/antique_ceramic_vase_01/textures/antique_ceramic_vase_01_diff_1k.jpg",
+      "bytes": 192337,
+      "sha256": "8ee51247bf13d76d3d4da3b99ca7d58bc9b14476250800d98385718887dd58de"
+    },
+    {
+      "path": "models/antique_ceramic_vase_01/textures/antique_ceramic_vase_01_nor_gl_1k.jpg",
+      "bytes": 33062,
+      "sha256": "98cf0dceb4a95b73f41cb63f26ad6c26cf84ff6ff642bd216f4ce5343cb66cf7"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/book_encyclopedia_set_01.bin",
+      "bytes": 2547932,
+      "sha256": "bbc726698b6e40ab5537b73e082f7bb4db97b9e6f978f52cdaf763dddc85d9ba"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+      "bytes": 55011,
+      "sha256": "89eb80fffd619ebbe5043d632bd8cf25b2d68a3614aee2f356e850c69ae498ba"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_arm_1k.jpg",
+      "bytes": 189997,
+      "sha256": "ab19b627092da77770de2212a04785940feb2df0957cab8993742a6b8b3f7bff"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_diff_1k.jpg",
+      "bytes": 126794,
+      "sha256": "a456aae6ef0ab24769527cccac5313a802ad253584c49fc10a377ce75969d382"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_nor_gl_1k.jpg",
+      "bytes": 19941,
+      "sha256": "17ad410f2d1aab487e47c729a5b988ea4e4d196679c8696331b7960e77a91c17"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_diff_1k.jpg",
+      "bytes": 115297,
+      "sha256": "b552d6829b75db7a75012bb761068c63507b69e8e944597ea53f6d1a70efa36c"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_nor_gl_1k.jpg",
+      "bytes": 193390,
+      "sha256": "705f4380c654c44d086ceb120595078e562438c6e4ba01458d2d23fd61483d9d"
+    },
+    {
+      "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_roughness_1k.jpg",
+      "bytes": 12684,
+      "sha256": "62d875e9427f5d71f1bb4d9dc9569e34465bfd3067b8b13f5644b73e23a09fa3"
+    },
+    {
+      "path": "models/brass_candleholders/brass_candleholders.bin",
+      "bytes": 1189088,
+      "sha256": "a2f406ea19e6e606ba6b618958cb496b2c18a41fa580409512afd6e644878d51"
+    },
+    {
+      "path": "models/brass_candleholders/brass_candleholders_1k.gltf",
+      "bytes": 14865,
+      "sha256": "a1de928d1c7d2241f0727dbad2c9b52d49c3245e1f7dd0c45a9a6482bc5c9101"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_01_arm_1k.jpg",
+      "bytes": 908699,
+      "sha256": "32e6de735b85ae2e1e800dac0b25e31a89bb37adff28303929ca90c40357352d"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_01_diff_1k.jpg",
+      "bytes": 942661,
+      "sha256": "f6d8ae2f8d565cddcdab836bf4d7c6210abd7fbd1a6896381dc182a926e9e9a4"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_01_nor_gl_1k.jpg",
+      "bytes": 627197,
+      "sha256": "57639408a3f29aae15381f605210b89cef60d3e69b2577252abd23e0a44e6488"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_02_arm_1k.jpg",
+      "bytes": 753959,
+      "sha256": "dce7d69149c18c148b9fccc37708d498e8c087e838653ee8745e6d627c005d0b"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_02_diff_1k.jpg",
+      "bytes": 983525,
+      "sha256": "3a8a7b81af977141549ed032b6a2d0a919d0478f225f4dbcd39ddb640cac1203"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_02_nor_gl_1k.jpg",
+      "bytes": 672717,
+      "sha256": "fbf36bfcc4c75d54f4b3b3603682dda8efee299604b5c1daec25bdad7a032c8e"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_03_arm_1k.jpg",
+      "bytes": 866977,
+      "sha256": "943b1e42d92ac9ed67f24c8c49d55172829ca35fcb98f8289cf266bae854f7a0"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_03_diff_1k.jpg",
+      "bytes": 945596,
+      "sha256": "e30b198ae61e8620aec45faf9181dc19d3ef1b852a52170d9e9fc5d8151aee1a"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_03_nor_gl_1k.jpg",
+      "bytes": 773357,
+      "sha256": "6213bf43d69f3344091262608d90729e182bfc6c558fd7bd58fec2f3942c3f13"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_candles_arm_1k.jpg",
+      "bytes": 288769,
+      "sha256": "c2d4f750067b56cb0cef19b8899e9194e9fc59ebafb7c5e6ae86712baa9da78a"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_candles_diff_1k.jpg",
+      "bytes": 271273,
+      "sha256": "4a044a1c4b79173edd19dbd2b0c503f1d5a3cb9431801f89aaaf00c41b5a43bd"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_candles_nor_gl_1k.jpg",
+      "bytes": 175178,
+      "sha256": "4655772521d11f205be8101293be6d8ab07177c6eb00a745a2eb8f5760781e9d"
+    },
+    {
+      "path": "models/brass_candleholders/textures/brass_candleholders_flame_diff_1k.jpg",
+      "bytes": 88579,
+      "sha256": "72b1ef8a6ef2b37148cd9fceb9a239748a87b6866a833c9ae3ac98e1ca81f024"
+    },
+    {
+      "path": "models/carved_wooden_plate/carved_wooden_plate.bin",
+      "bytes": 52160,
+      "sha256": "4a605b576b1e79968f668c8624733e2e0fff073ae9fc1107b55ad4d976b99787"
+    },
+    {
+      "path": "models/carved_wooden_plate/carved_wooden_plate_1k.gltf",
+      "bytes": 2836,
+      "sha256": "90ec83004a3fd256fb846c7b04fbf0b2514f0e99b2bb7aeb586f62b844ed9219"
+    },
+    {
+      "path": "models/carved_wooden_plate/textures/carved_wooden_plate_arm_1k.jpg",
+      "bytes": 450417,
+      "sha256": "54f106d208fd68e93d8f0f8da30284189bf0796e9e04425296719a9dc71dd6e8"
+    },
+    {
+      "path": "models/carved_wooden_plate/textures/carved_wooden_plate_diff_1k.jpg",
+      "bytes": 476516,
+      "sha256": "ae95d5de9e1dc18e5102d648b589f2043b1c712ac4103f624e1a9c5c5f05a7da"
+    },
+    {
+      "path": "models/carved_wooden_plate/textures/carved_wooden_plate_nor_gl_1k.jpg",
+      "bytes": 582309,
+      "sha256": "3a6c6dc2f9a7def9e6a02847743f448bd855d47dbbc36cc0b80a557faf633b61"
+    },
+    {
+      "path": "models/dead_tree_trunk_02/dead_tree_trunk_02.bin",
+      "bytes": 1974352,
+      "sha256": "2b1b7ca07d98396ddc1987e367dcff9734df16b62e997c14837512d134687ded"
+    },
+    {
+      "path": "models/dead_tree_trunk_02/dead_tree_trunk_02_1k.gltf",
+      "bytes": 2849,
+      "sha256": "b486ab1f0c7f4972e0eec97b19de53b26a34d09f07da5f9c2a70f8621f9e574c"
+    },
+    {
+      "path": "models/dead_tree_trunk_02/textures/dead_tree_trunk_02_arm_1k.jpg",
+      "bytes": 805609,
+      "sha256": "ea15561ce36572ebd0db3c997f70d68a76d4bcbfef7efb4f91c8fd3b5f766e62"
+    },
+    {
+      "path": "models/dead_tree_trunk_02/textures/dead_tree_trunk_02_diff_1k.jpg",
+      "bytes": 932059,
+      "sha256": "fac23e81ab5639dcde93db605e5dd94c65e0aa2b1fb4a303f37de9afbb9af5b4"
+    },
+    {
+      "path": "models/dead_tree_trunk_02/textures/dead_tree_trunk_02_nor_gl_1k.jpg",
+      "bytes": 1192056,
+      "sha256": "9b26c29b89afced0ddb91dbe6f917e59038bed5ba6076dfceb8d1b4b00ca04f7"
+    },
+    {
+      "path": "models/dry_branches_medium_01/dry_branches_medium_01.bin",
+      "bytes": 465172,
+      "sha256": "969da1e8cbb2d8201e7fa0fc0dac5b19ef354b32c3d8c62dd9faa7cb3833d8ca"
+    },
+    {
+      "path": "models/dry_branches_medium_01/dry_branches_medium_01_1k.gltf",
+      "bytes": 5844,
+      "sha256": "23f328ded9be1e151ccd7994b303c70221551544c4857a71474c1c01a14b8a22"
+    },
+    {
+      "path": "models/dry_branches_medium_01/textures/dry_branches_medium_01_arm_1k.jpg",
+      "bytes": 831180,
+      "sha256": "6d1ba6f4763d2815301a15bf62eaf68c345cecafb107e2681d12f26fbc657f5a"
+    },
+    {
+      "path": "models/dry_branches_medium_01/textures/dry_branches_medium_01_diff_1k.jpg",
+      "bytes": 778799,
+      "sha256": "1fbaf810a9ca29d2faf0a179834e8dce10cf4854bafe13f63af111030b3ec660"
+    },
+    {
+      "path": "models/dry_branches_medium_01/textures/dry_branches_medium_01_nor_gl_1k.jpg",
+      "bytes": 1170647,
+      "sha256": "62f5205bfec599000bb7a430e003bbada939bc8d7976a7d3ab7709fd5893413c"
+    },
+    {
+      "path": "models/fern_02/fern_02.bin",
+      "bytes": 176176,
+      "sha256": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c"
+    },
+    {
+      "path": "models/fern_02/fern_02_1k.gltf",
+      "bytes": 6899,
+      "sha256": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f"
+    },
+    {
+      "path": "models/fern_02/textures/fern_02_arm_1k.jpg",
+      "bytes": 280359,
+      "sha256": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7"
+    },
+    {
+      "path": "models/fern_02/textures/fern_02_diff_1k.jpg",
+      "bytes": 315705,
+      "sha256": "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029"
+    },
+    {
+      "path": "models/fern_02/textures/fern_02_nor_gl_1k.jpg",
+      "bytes": 367222,
+      "sha256": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621"
+    },
+    {
+      "path": "models/moss_01/moss_01.bin",
+      "bytes": 7260,
+      "sha256": "440e3cadbd93ad383cdbb9b4c17c3236774924c33ff62ac409ab00b8ed622861"
+    },
+    {
+      "path": "models/moss_01/moss_01_1k.gltf",
+      "bytes": 18481,
+      "sha256": "36fe6cb9889abb33f4dbee402928e260a3e7dfaec043d39b80b1e3afff684f65"
+    },
+    {
+      "path": "models/moss_01/textures/moss_01_arm_1k.jpg",
+      "bytes": 336140,
+      "sha256": "0cf0aabfc370a51e7d330ae01e63ca380f88a9bb0fcfa94730374476183a12cf"
+    },
+    {
+      "path": "models/moss_01/textures/moss_01_diff_1k.jpg",
+      "bytes": 170297,
+      "sha256": "7c8d0794dd9db0a82f668a276896818d195c644cfed35f0fbf984a3260e70e50"
+    },
+    {
+      "path": "models/moss_01/textures/moss_01_nor_gl_1k.jpg",
+      "bytes": 388925,
+      "sha256": "531d6bea634ac956d87b176a89740f229ec7e8137a6413e290bab640c6a8b0ec"
+    },
+    {
+      "path": "models/wooden_stool_01/textures/wooden_stool_01_diff_1k.jpg",
+      "bytes": 233863,
+      "sha256": "cb5c7ec2e27f5ad2ced7791da5e2cc9f1d03ab2c6ffbb63df8256dc271869206"
+    },
+    {
+      "path": "models/wooden_stool_01/textures/wooden_stool_01_nor_gl_1k.jpg",
+      "bytes": 230812,
+      "sha256": "10b587d76b74e752f15d03d2c4725cddb439b174dcddae2444e1534de61d77dc"
+    },
+    {
+      "path": "models/wooden_stool_01/textures/wooden_stool_01_rough_1k.jpg",
+      "bytes": 203406,
+      "sha256": "23b43e05961731de864e4902a14c614b33d804fd91821c284fa90a8d2ca23fe1"
+    },
+    {
+      "path": "models/wooden_stool_01/wooden_stool_01.bin",
+      "bytes": 290924,
+      "sha256": "a9b21b8c75719057db549dfee5b8c1cc76edc2727367790fb9fc49963e34ae7a"
+    },
+    {
+      "path": "models/wooden_stool_01/wooden_stool_01_1k.gltf",
+      "bytes": 2715,
+      "sha256": "f28566454af27175839c10645a37a2a16b373e4be8aecddd0d8a3d704cfc0330"
+    },
+    {
+      "path": "textures/bark_brown_02/arm.jpg",
+      "bytes": 849538,
+      "sha256": "d04abcb75755426cb9ae4f3190d5149f631ac35d100b921caeb565e44cd7365a"
+    },
+    {
+      "path": "textures/bark_brown_02/diffuse.jpg",
+      "bytes": 2356592,
+      "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e"
+    },
+    {
+      "path": "textures/bark_brown_02/normal.jpg",
+      "bytes": 3707907,
+      "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41"
+    },
+    {
+      "path": "textures/clay_plaster/arm.jpg",
+      "bytes": 1449174,
+      "sha256": "bd9e6161c2ec8af153a9102587da07bd034d34a16ea30c105d809d1876f8e487"
+    },
+    {
+      "path": "textures/clay_plaster/diffuse.jpg",
+      "bytes": 1621557,
+      "sha256": "e7ed1892b319d8a1ddb8b95242cc8b9d627bd2a558ec107da174a463f3dbc561"
+    },
+    {
+      "path": "textures/clay_plaster/normal.jpg",
+      "bytes": 3241213,
+      "sha256": "126f8d299022ed26fa70e0fa213d2b34db58e1f9aced1ee571902b575dced754"
+    },
+    {
+      "path": "textures/forest_ground_04/arm.jpg",
+      "bytes": 3418726,
+      "sha256": "a6086cb5611fabcc3dd4c9ac74bcf6cf8ed5d07e136ebe51255a5a3bea9e42c6"
+    },
+    {
+      "path": "textures/forest_ground_04/diffuse.jpg",
+      "bytes": 4529321,
+      "sha256": "24b8aaf4c8547305d80b0e029ec365219ab1b90748d4ca5651bdc9e75bfde5e6"
+    },
+    {
+      "path": "textures/forest_ground_04/normal.jpg",
+      "bytes": 5288849,
+      "sha256": "b37ac799ed410976541e0011c246fca254e74eaa3f096ae7a7d74178db5a6d9b"
+    },
+    {
+      "path": "textures/mossy_stone_wall/arm.jpg",
+      "bytes": 2772458,
+      "sha256": "ed51f92e22c19515fb0ebca4f7ba12cf0f3c4e601cd0993755f165e9208dad50"
+    },
+    {
+      "path": "textures/mossy_stone_wall/diffuse.jpg",
+      "bytes": 3808852,
+      "sha256": "4c41e62e3c6b0af73b89bd3c9c46c55f3723a36789475d3ff76fe112d89d45e2"
+    },
+    {
+      "path": "textures/mossy_stone_wall/normal.jpg",
+      "bytes": 5143278,
+      "sha256": "5b0bc44304093ebb2307d91fe6f7f7b0c4af1ccbd84025a8c36c97da981be5cb"
+    },
+    {
+      "path": "textures/oak_wood_planks/arm.jpg",
+      "bytes": 4016413,
+      "sha256": "f8822f8c5d87e6408ba07207fa5c8d722f3681dc292b4bc5ca7af1d59bcf521e"
+    },
+    {
+      "path": "textures/oak_wood_planks/diffuse.jpg",
+      "bytes": 2736142,
+      "sha256": "ec3d2deb1fe21150ede5f987b48c691b3c7dbffe4183850a9b8717e904917a46"
+    },
+    {
+      "path": "textures/oak_wood_planks/normal.jpg",
+      "bytes": 2125233,
+      "sha256": "340a51d81e5ec2ead28a1c864637375becb00a1e11861e47a72dde4c03950968"
+    },
+    {
+      "path": "textures/rough_linen/arm.jpg",
+      "bytes": 5194705,
+      "sha256": "c5f29705fc1843c15f48ca187bec1d8b61bccb5859cbbf9a8b793eb172f0593b"
+    },
+    {
+      "path": "textures/rough_linen/diffuse.jpg",
+      "bytes": 3607181,
+      "sha256": "e71016e08dfebea1dd4e8a2a675e3b617a889a782af782f1abb795906f4db1b4"
+    },
+    {
+      "path": "textures/rough_linen/normal.jpg",
+      "bytes": 3849356,
+      "sha256": "c5733ad50cfe0f90c546f3d4076590c1c78a4fd1a83c967cc9c92dc8175b99e6"
+    }
+  ]
+}
