@@ -303,3 +303,102 @@ test('grooming finds the live shoulder covert without sliding the feet',()=>{
     checkFinite(root);
   }finally{delete globalThis.document}
 });
+
+test('the continuous head and body actually retain all PBR maps and share the same atlas with the wing support',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5);
+    const skin=bird.root.getObjectByName('Squiky.continuousPlumage');
+    const wing=bird.root.getObjectByName('Squiky.wingSupport');
+    assert.ok(skin.material.vertexColors);
+    assert.notEqual(skin.material,wing.material);
+    assert.equal(wing.material.vertexColors,false);
+    // Regression: MeshPhysicalNodeMaterial.clone() silently dropped these.
+    for(const key of ['map','normalMap','roughnessMap']){
+      assert.equal(skin.material[key].isDataTexture,true,key+' must be on the actual displayed body');
+      assert.equal(skin.material[key],wing.material[key],'share the same GPU texture, not a second atlas');
+    }
+    assert.ok(skin.material.normalScale.x>.5);
+    assert.ok(skin.material.sheen>.3&&skin.material.roughness<1);
+    assert.equal(skin.geometry.attributes.uv.count,skin.geometry.attributes.position.count);
+  }finally{delete globalThis.document}
+});
+
+test('body plumage atlas has finer forehead relief, seamless u and nearly flat poles; map values remain physically plausible',async()=>{
+  const {buildBodyPlumageMaps}=await import('../src/renderer/PlumageSurface.ts');
+  const a=buildBodyPlumageMaps(),b=buildBodyPlumageMaps();
+  const S=512;
+  for(const key of ['albedo','normal','roughness']){
+    const t=a[key];
+    assert.notEqual(t,b[key]);assert.equal(t.image.width,S);assert.equal(t.image.height,S);
+    assert.equal(t.image.data,b[key].image.data,'reuse deterministic, immutable-by-convention source pixels');
+    assert.equal(t.image.data.byteLength,S*S*4);
+    assert.equal(t.colorSpace,key==='albedo'?THREE.SRGBColorSpace:THREE.NoColorSpace);
+    assert.equal(t.wrapS,THREE.RepeatWrapping);assert.equal(t.wrapT,THREE.ClampToEdgeWrapping);
+    assert.equal(t.minFilter,THREE.LinearMipmapLinearFilter);assert.equal(t.generateMipmaps,true);
+  }
+  const al=a.albedo.image.data,no=a.normal.image.data,ro=a.roughness.image.data;
+  let seam=0,interior=0,face=0,neck=0,f=0,n=0,maxPole=0;
+  for(let y=0;y<S;y++){
+    for(let k=0;k<2;k++){
+      seam+=Math.abs(no[y*S*4+k]-no[(y*S+S-1)*4+k]);
+      interior+=Math.abs(no[(y*S+255)*4+k]-no[(y*S+256)*4+k]);
+    }
+    for(let x=0;x<S;x++){
+      const i=(y*S+x)*4;
+      assert.ok(al[i+2]>=226&&al[i]>=235);
+      assert.ok(ro[i]>=205&&ro[i]<=245);
+      assert.equal(al[i+3],255);assert.equal(no[i+3],255);assert.equal(ro[i+3],255);
+      const nx=no[i]/127.5-1,ny=no[i+1]/127.5-1,nz=no[i+2]/127.5-1;
+      assert.ok(Math.abs(Math.hypot(nx,ny,nz)-1)<.012);
+      assert.ok(nz>.60);
+      const slope=Math.abs(nx)+Math.abs(ny);
+      if(y<3||y>S-4)maxPole=Math.max(maxPole,slope);
+      if(x>100&&x<155&&y>430&&y<475){face+=slope;f++;}
+      if(x>100&&x<155&&y>280&&y<360){neck+=slope;n++;}
+    }
+  }
+  assert.ok(seam<=interior*1.35,'UV join no more abrupt than an interior column');
+  assert.ok(maxPole<.09,'smooth polar region');
+  assert.ok(face/f<neck/n*.65,'face finer than neck');
+  assert.ok(neck/n>.1,'actual feather relief');
+  for(const key of ['albedo','normal','roughness']){a[key].dispose();b[key].dispose();}
+});
+
+test('the recessed eyes have real dark iris variation and covering eyelids, and the bill and cere keep local colours',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),eyes=[],upper=[],lower=[],ceres=[];
+    bird.root.traverse(o=>{
+      if(o.name==='Squiky.eye')eyes.push(o);
+      if(o.name==='Squiky.upperLid')upper.push(o);
+      if(o.name==='Squiky.lowerLid')lower.push(o);
+      if(o.name==='Squiky.cere')ceres.push(o);
+    });
+    assert.equal(eyes.length,2);assert.equal(ceres.length,1);
+    for(const eye of eyes){
+      assert.ok(eye.scale.z<=.41);
+      assert.ok(eye.material.vertexColors&&!eye.material.isMeshBasicMaterial);
+      assert.ok(eye.material.clearcoat>.5);
+      const a=eye.geometry.attributes.color.array;
+      assert.ok(Math.max(...a)>Math.min(...a)*4,'dark iris and limbal variation');
+    }
+    for(const n of ['Squiky.upperBill','Squiky.lowerBill','Squiky.cere']){
+      const o=bird.root.getObjectByName(n);
+      assert.ok(o.material.vertexColors&&o.geometry.attributes.color.count===o.geometry.attributes.position.count);
+    }
+    const pose={phase:'carry',root:new THREE.Vector3(0,.002,0),yaw:.72,forward:.128,
+      gripY:.155,jaw:0,walk:0,distance:0,attached:true,placed:false,done:false};
+    bird.applyDealPose({...pose,blink:1});
+    for(let i=0;i<2;i++){
+      const a=upper[i].geometry.attributes.position,b=lower[i].geometry.attributes.position;
+      assert.ok(upper[i].visible&&lower[i].visible);
+      for(let j=0;j<17;j++){
+        const point=new THREE.Vector3().fromBufferAttribute(a,8*17+j);
+        assert.ok(point.distanceTo(new THREE.Vector3().fromBufferAttribute(b,j))<1e-8,'lids meet');
+      }
+    }
+    bird.applyDealPose({...pose,blink:0});
+    assert.ok(upper.every(x=>!x.visible)&&lower.every(x=>!x.visible));
+  }finally{delete globalThis.document}
+});
