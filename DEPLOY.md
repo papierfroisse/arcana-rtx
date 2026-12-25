@@ -1,6 +1,6 @@
 # Déployer Squiky Voyance sur le VPS
 
-**Aperçu jouable v0.1.1** — 25 décembre 2026  
+**Alpha de développement optimisée** — 25 décembre 2026
 Dépôt public : https://github.com/papierfroisse/arcana-rtx  
 Branche : `feat/squiky-heure-bleue`  
 Release immuable de référence : `squiky-vps-v0.1.1`
@@ -17,14 +17,14 @@ Ce jeu de tarot/oracle est une application statique Three.js. Le GPU du téléph
 
 ## 2. Récupérer le projet
 
-Pour reproduire exactement cet aperçu :
+Pour installer l’alpha de développement actuelle (recommandé pour la prochaine recette utilisateur) :
 
 ```bash
-git clone --branch squiky-vps-v0.1.1 --depth 1 https://github.com/papierfroisse/arcana-rtx.git squiky-voyance
+git clone --branch feat/squiky-heure-bleue --depth 1 https://github.com/papierfroisse/arcana-rtx.git squiky-voyance
 cd squiky-voyance
 ```
 
-Pour suivre le développement ultérieur, utiliser la branche `feat/squiky-heure-bleue` à la place du tag, relever le SHA et reconstruire avant chaque mise en ligne. Ne pas utiliser `main` tant que la branche n'a pas été fusionnée.
+Relever le SHA exact déployé. Le tag `squiky-vps-v0.1.1` est une ancienne version immuable de secours, pas la version de recette actuelle. Ne pas utiliser `main` tant que la branche n'a pas été fusionnée.
 
 ### Ressources intégrées au déploiement
 
@@ -59,7 +59,7 @@ npm run validate:decks
 npm run build:deploy
 ```
 
-Le dossier `dist/` est autonome. Vérifier `dist/index.html`, `dist/rhosgobel/compact/manifest.json`, `dist/pbr_pilots/manifest_pbr.json`. Le servir en lecture seule avec Nginx (adapter le chemin `root` dans `nginx.squiky.conf` et le virtual host au serveur existant) ; ne pas exposer le serveur de développement Vite.
+Le dossier `dist/` est autonome. Vérifier `dist/index.html`, `dist/rhosgobel/compact/manifest.json`, `dist/pbr_pilots/manifest_pbr.json`, `dist/mobile-art/manifest.json`. Le servir en lecture seule avec Nginx (adapter le chemin `root` dans `nginx.squiky.conf` et le virtual host au serveur existant) ; ne pas exposer le serveur de développement Vite.
 
 ## 5. Reverse proxy et HTTPS
 
@@ -84,7 +84,7 @@ Tester la configuration (`nginx -t`) et la recharger par le mécanisme habituel 
 ## 6. Vérification avant partage
 
 - `curl -fsSI https://<domaine>/` → 200, certificat valide, en-têtes de sécurité présents.
-- Récupérer les URLs `/rhosgobel/compact/manifest.json`, `/rhosgobel/hdri/autumn_forest_02.hdr`, `/env/enchanted_forest_vista.jpg`, `/pbr_pilots/manifest_pbr.json` : 200 et contenu attendu. Une ressource inexistante doit produire 404.
+- Récupérer les URLs `/rhosgobel/compact/manifest.json`, `/rhosgobel/hdri/autumn_forest_02.hdr`, `/env/enchanted_forest_vista.jpg`, `/pbr_pilots/manifest_pbr.json`, `/mobile-art/manifest.json`, `/mobile-art/forest.webp` : 200 et contenu attendu. Une ressource inexistante doit produire 404.
 - Ouvrir le lien en navigation privée sur ordinateur, puis sur un vrai téléphone en paysage. Faire Belline → carré de 9 → pioche → révélation → synthèse → nouveau tirage. Tester le toucher et vérifier les neuf cartes, la cabane, Squiky, le feu ; vérifier l'absence d'erreurs bloquantes dans la console navigateur.
 - Mesurer si possible le temps de démarrage et le framerate sur le téléphone. Consigner le domaine de test, le SHA déployé, les résultats et les éventuelles erreurs ; communiquer l'URL publique au propriétaire.
 
@@ -96,4 +96,4 @@ Conserver le SHA du tag/commit et l'image ou le dossier statique précédent ava
 
 ## Message à transmettre à l'agent qui gère le VPS
 
-> Déploie Squiky Voyance, dépôt github.com/papierfroisse/arcana-rtx, tag `squiky-vps-v0.1.1`. Lis `DEPLOY.md` et le début de `HANDOFF.md`. Tous les assets de la version sont restaurables depuis la release GitHub. Vérifie le domaine, privilégie un déploiement isolé et HTTPS derrière le reverse proxy existant. Ne touche pas aux autres services, ne divulgue pas de clés, ne change pas la direction artistique. Donne-moi l'URL publique et le résultat des vérifications. Le projet continue ensuite sur `feat/squiky-heure-bleue`.
+> Déploie Squiky Voyance, dépôt github.com/papierfroisse/arcana-rtx, branche `feat/squiky-heure-bleue` (dernier commit vérifié, pas le tag ancien). Lis `DEPLOY.md` et le début de `HANDOFF.md`. Tous les assets de la version sont restaurables depuis la release GitHub. Vérifie le domaine, privilégie un déploiement isolé et HTTPS derrière le reverse proxy existant. Ne touche pas aux autres services, ne divulgue pas de clés, ne change pas la direction artistique. Donne-moi l'URL publique et le résultat des vérifications. Le projet continue ensuite sur `feat/squiky-heure-bleue`.

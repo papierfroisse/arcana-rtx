@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Simulateur 3D photoréaliste de tarots et oracles (Three.js WebGPU/TSL + Rapier3D + 6 jeux officiels)",
+  "description": "Simulateur 3D de tarots et oracles (Three.js WebGPU/TSL, 3 jeux)",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -15,11 +15,10 @@
     "tools:pbr": "node tools/build_pbr_cards.mjs",
     "validate:decks": "node tools/validate_decks.mjs",
     "assets:restore": "node tools/restore_runtime_assets.mjs",
-    "build:deploy": "npm run assets:restore && npm run build && node tools/restore_runtime_assets.mjs --verify-only --root dist/rhosgobel",
+    "build:deploy": "npm run assets:restore && npm run build && node tools/restore_runtime_assets.mjs --verify-only --root dist/rhosgobel && node tools/verify_mobile_build.mjs",
     "capture:game": "node tools/capture_game.mjs"
   },
   "dependencies": {
-    "@dimforge/rapier3d-compat": "^0.14.0",
     "three": "^0.180.0",
     "zod": "^3.24.0"
   },

@@ -8,9 +8,6 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
-  optimizeDeps: {
-    exclude: ['@dimforge/rapier3d-compat'],
-  },
   server: {
     port: 5173,
     // Windows: copying large files into these folders while Vite runs crashes the watcher (EBUSY)

@@ -20,7 +20,21 @@ Livrer d'abord une alpha jouable sur navigateur récent et téléphone en paysag
 - Les moteurs 3D et 2D respectent les phases de pioche et de révélation ; les révélations différées d'un tirage précédent ne doivent pas toucher le suivant.
 - Journal : identifiant stable par tirage, sauvegarde asynchrone (y compris Table libre), repli local et fusion des entrées en cas de retour d'IndexedDB. Le stockage n'est jamais un prérequis à la synthèse. Les questions restent sur l'appareil du joueur ; aucun journal serveur ni synchronisation inter-appareils.
 - Recette réellement passée dans le navigateur en mode compatibilité : Belline carré de 9, coupe, révélation, changement de deck annulé, synthèse/journal ; Marseille carte du jour ; Lenormand table libre de 3 cartes, mélange, synthèse/journal. 32 tests automatisés réussis, build et 150 ressources vérifiés. Le script de capture couvre également ces régressions ; son exécution sur GPU reste à faire.
-- Prochain chantier technique : optimiser la première ouverture mobile (le bundle actuel est de 3,45 Mo minifié / 1,15 Mo gzip, hors ressources) et valider le vrai rendu sur matériel.
+- Le chantier suivant a réduit les ressources de démarrage (voir ci-dessous). Le vrai rendu sur matériel reste à valider.
+
+### Optimisation mobile — deuxième passe (25 décembre 2026)
+
+- Le solveur Rapier n'influençait jamais les transformations visibles : les cartes transmettaient leurs positions au solveur mais ne lisaient aucun résultat. Il a été retiré ; trajectoires, ressorts, retournements et disposition restent pilotés par le moteur cinématique existant.
+- Le cœur de consultation et l'art Canvas2D n'importent plus Three.js. Le moteur 3D est un module chargé à la demande ; un navigateur ne présentant ni WebGPU ni un contexte WebGL2 peut démarrer directement en 2D. Le build bloque toute régression au-delà de 500 kB pour l'entrée et 1,8 Mo pour l'ensemble des scripts.
+- Mesure du build minifié : **3 446 kB → 1 390 kB** pour l'ensemble des scripts ; entrée 408 kB / 114 kB gzip, scène 3D séparée 982 kB / 278 kB gzip. Le module 3D reste conséquent ; aucune mesure FPS réelle n'est disponible ici.
+- Les cartes procédurales conservent leurs couleurs et leur albedo ; les cartes normales/ORM sont générées à demi-résolution en profil mobile. Les dos sont construits lorsqu'un jeu est utilisé, les textures de face d'un ancien tirage sont libérées et les chargements tardifs invalidés.
+- Variantes de transport WebP pour les quatre faces pilotes et la forêt : 24,52 Mo → 3,59 Mo (−85,3 %, fichiers concernés seulement, hors autres ressources). Les PNG/JPEG originaux restent en place. Ne pas confondre ces fichiers optimisés et la future refonte des illustrations.
+- L'environnement de lumière, la cabane et les catalogues s'initialisent en parallèle ; profil mobile appliqué dès la création du renderer. Le script de vérification contrôle les fichiers du build et le budget JavaScript.
+- 37 tests passent ; build npm run build:deploy validé (150 ressources + pack mobile). Le build de production a été réellement joué en paysage 844×390 et 667×375 en mode compatibilité : pioche, neuf révélations, zoom, synthèse ; une face pilote WebP a bien été résolue. Le GPU physique, Safari/Android réels et le VPS restent à confirmer.
+
+## Audit UX et nouvelle direction visuelle
+
+Voir [audit UX/UI alpha, concepts et séquence de pioche par Squiky](docs/audit-ux-alpha.md). Ce sont des objectifs à implémenter après la recette sur téléphone, pas des fonctionnalités déclarées terminées.
 
 ## Direction artistique originale — après alpha
 
