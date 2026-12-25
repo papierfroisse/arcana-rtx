@@ -6,7 +6,7 @@
  * 4. Animated Dappled Forest-Canopy Leaf Shadow Gobo texture for sunlit SpotLight
  */
 import * as THREE from 'three/webgpu';
-import { HEARTH_LIGHTING, hearthFlicker } from './CabinLighting.ts';
+import { HEARTH_LIGHTING, hearthFlicker, forestWindowTransmission } from './CabinLighting.ts';
 import {
   uv,
   time,
@@ -372,48 +372,18 @@ export function createCrystalCausticDisc(): THREE.Mesh {
 }
 
 /**
- * Generates a realistic high-resolution dappled oak-leaf canopy Gobo texture for the sunlit cabin SpotLight,
- * projecting natural moving tree-branch shadows onto the oak table, cards, and crystal ball!
+ * Low-frequency, neutral woodland transmission. The mesh window casts the
+ * actual lattice shadows; never paint a second set of bars into the gobo.
  */
-export function createForestCanopyGoboTexture(): THREE.CanvasTexture {
-  const S = 512;
-  const c = document.createElement('canvas');
-  c.width = S;
-  c.height = S;
-  const ctx = c.getContext('2d')!;
-
-  // Soft golden sunlit opening base
-  const bg = ctx.createRadialGradient(S / 2, S / 2, 40, S / 2, S / 2, S * 0.49);
-  bg.addColorStop(0, '#FFFFFF');
-  bg.addColorStop(0.65, '#E4D8BE');
-  bg.addColorStop(1, '#12100C');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, S, S);
-
-  // Softly blurred window mullions & dappled oak branches/leaves casting realistic forest shadows!
-  ctx.filter = 'blur(7px)';
-  ctx.fillStyle = 'rgba(22, 18, 12, 0.52)';
-  ctx.fillRect(S * 0.47, 0, 18, S);
-  ctx.fillRect(0, S * 0.48, S, 16);
-
-  // Organic scattered woodland leaf shadows
-  for (let i = 0; i < 42; i++) {
-    const lx = ((i * 113 + 37) % (S - 80)) + 40;
-    const ly = ((i * 197 + 23) % (S - 80)) + 40;
-    // Keep center sun-patch open so cards shine warmly
-    if (Math.hypot(lx - S * 0.5, ly - S * 0.5) < 95) continue;
-    ctx.save();
-    ctx.translate(lx, ly);
-    ctx.rotate((i * 0.83) % (Math.PI * 2));
-    ctx.fillStyle = i % 3 === 0 ? 'rgba(18, 22, 12, 0.55)' : 'rgba(24, 28, 16, 0.36)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 26 + (i % 4) * 9, 11 + (i % 3) * 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+export function createForestCanopyGoboTexture(): THREE.DataTexture {
+  const S=128,pixels=new Uint8Array(S*S*4);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const value=Math.round(255*forestWindowTransmission((x+.5)/S,(y+.5)/S));
+    pixels.set([value,value,value,255],(y*S+x)*4);
   }
-  ctx.filter = 'none';
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex=new THREE.DataTexture(pixels,S,S,THREE.RGBAFormat,THREE.UnsignedByteType);
+  tex.colorSpace=THREE.NoColorSpace;
+  tex.minFilter=tex.magFilter=THREE.LinearFilter;
+  tex.needsUpdate=true;
   return tex;
 }

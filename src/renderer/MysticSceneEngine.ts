@@ -33,6 +33,7 @@ import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
 import {CABIN_LOOK,crystalShimmer} from './CabinLighting.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import {buildCardGeometry} from './CardGeometry.ts';
+import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
@@ -298,14 +299,16 @@ export class MysticSceneEngine {
     const contactCanvas = document.createElement('canvas');
     contactCanvas.width=128;contactCanvas.height=192;
     const cc=contactCanvas.getContext('2d')!;
-    cc.fillStyle='rgba(12,9,5,.65)';
+    cc.fillStyle='rgba(21,16,10,.53)';
     cc.filter='blur(8px)';
     cc.beginPath();cc.roundRect(15,17,98,158,9);cc.fill();
     const contactTexture=new THREE.CanvasTexture(contactCanvas);
     const contactGeometry=new THREE.PlaneGeometry(1,1);
     contactGeometry.rotateX(-Math.PI/2);
     this.cardContactShadows=new THREE.InstancedMesh(contactGeometry,
-      new THREE.MeshBasicNodeMaterial({map:contactTexture,transparent:true,depthWrite:false}),128);
+      new THREE.MeshBasicNodeMaterial({map:contactTexture,transparent:true,depthWrite:false,toneMapped:false}),128);
+    this.cardContactShadows.name='Cards.linenContact';
+    this.cardContactShadows.renderOrder=-2;
     this.cardContactShadows.count=0;
     this.cardContactShadows.frustumCulled=false;
     this.cardContactShadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1912,16 +1915,32 @@ export class MysticSceneEngine {
     // Keep contact shadows level with the runner, independent of the card's
     // flip or bend. Skip airborne / macro cards; respect adaptive slot scale.
     let shadowCount=0,revealedSettled=0,placedCount=0;
-    for(const c of this.cards){
-      if(c.state!=='placed'||(c.flying&&!(this.pigeonDeal?.card===c&&this.pigeonDeal.landed))||c.slotIndex===null||shadowCount>=128)continue;
-      placedCount++;
-      if(c.revealed&&!c.flipping)revealedSettled++;
-      if(c.flipping&&c.mesh.position.y>c.targetPos.y+.016)continue;
-      this.shadowTransform.position.set(c.mesh.position.x,.00225,c.mesh.position.z);
-      this.shadowTransform.rotation.set(0,this.getSlotWorldTransform(c.slotIndex).rotY,0);
-      this.shadowTransform.scale.set(this.metrics.width*1.38*this.spreadCardScale,1,this.metrics.height*1.26*this.spreadCardScale);
+    let pileBottom:CardEntity|null=null;
+    const writeShadow=(c:CardEntity,yaw:number,shrink=1)=>{
+      if(shadowCount>=128)return;
+      this.shadowTransform.position.set(c.mesh.position.x,CONTACT_Y,c.mesh.position.z);
+      this.shadowTransform.rotation.set(0,yaw,0);
+      this.shadowTransform.scale.set(this.metrics.width*1.38*this.spreadCardScale*shrink,1,
+        this.metrics.height*1.26*this.spreadCardScale*shrink);
       this.shadowTransform.updateMatrix();
       this.cardContactShadows.setMatrixAt(shadowCount++,this.shadowTransform.matrix);
+    };
+    const compactPile=(this.activeSpread?.cardCount??0)>=9&&!this.fanFrozenByRitual;
+    for(const c of this.cards){
+      if(compactPile&&(c.state==='fan'||c.state==='stack')&&(!pileBottom||c.mesh.position.y<pileBottom.mesh.position.y))
+        pileBottom=c;
+      if(c.state!=='placed'||(c.flying&&!(this.pigeonDeal?.card===c&&this.pigeonDeal.landed))||c.slotIndex===null)continue;
+      placedCount++;
+      if(c.revealed&&!c.flipping)revealedSettled++;
+      const lift=Math.max(0,c.mesh.position.y-c.targetPos.y);
+      // Near-contact occlusion diminishes continuously as a card rises.
+      // Its directional shadow is still rendered by the window light.
+      const shrink=cardContactShrink(lift);
+      if(shrink>.02)writeShadow(c,this.getSlotWorldTransform(c.slotIndex).rotY,shrink);
+    }
+    if(pileBottom){
+      const near=1-THREE.MathUtils.smoothstep(pileBottom.mesh.position.y,.004,.018);
+      if(near>.02)writeShadow(pileBottom,this.activeSpread?.id==='box_of_nine'?NINE_STACK.yaw:.22,near);
     }
     this.cardContactShadows.count=shadowCount;
     if(shadowCount)this.cardContactShadows.instanceMatrix.needsUpdate=true;
@@ -1980,6 +1999,12 @@ export class MysticSceneEngine {
       set.albedo.dispose();set.normal.dispose();set.orm.dispose();
     }
     this.backTexturesByDeck.clear();
+    this.whitePigeon?.disposeContact();
+    if(this.cardContactShadows){
+      this.cardContactShadows.geometry.dispose();
+      const mat=this.cardContactShadows.material as THREE.MeshBasicNodeMaterial;
+      mat.map?.dispose();mat.dispose();this.cardContactShadows.dispose();
+    }
     this.postProcessing?.dispose();
     this.renderer?.dispose();
   }

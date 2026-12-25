@@ -10,6 +10,7 @@ import type { DealPose } from './SquikyDeal.ts';
 import {localRestFoot,type FootIndex,type FootContact} from './SquikyGait.ts';
 import {buildVaneMaps} from './FeatherSurface.ts';
 import {buildBodyPlumageMaps} from './PlumageSurface.ts';
+import {PigeonContactRig,PIGEON_DIGITS} from './TableContact.ts';
 
 /**
  * A single watertight loft from breast through crown, including the neck.
@@ -577,8 +578,7 @@ function buildPinkPigeonLeg(legMat: THREE.Material, clawMat: THREE.Material, fea
     ],.0040,.0029,true),
   ];
   const nails:THREE.BufferGeometry[]=[];
-  const digits=[[-.62,.023],[0,.028],[.62,.023],[Math.PI-.3,.017]];
-  for(const [angle,L] of digits){
+  for(const [angle,L] of PIGEON_DIGITS){
     const point=(d:number,y:number)=>new THREE.Vector3(Math.sin(angle)*d,y,Math.cos(angle)*d);
     skin.push(taperedDigit([
       point(0,-.0525),point(L*.28,-.053),point(L*.65,-.054),point(L,-.0534),
@@ -635,7 +635,7 @@ function updateEye(rig:EyeRig, closure:number):void {
 export class WhitePigeonOracle {
   public readonly root = new THREE.Group();
   private readonly bodyPivot = new THREE.Group();
-  private readonly shadow: THREE.Mesh;
+  private readonly contact=new PigeonContactRig();
   private readonly skin:PigeonSkin;
   private readonly headGroup = new THREE.Group();
   private readonly grip = new THREE.Object3D();
@@ -817,22 +817,10 @@ export class WhitePigeonOracle {
     // Slight natural warm-white size scaling (~24cm real domestic pigeon height on the oak table)
     this.root.scale.setScalar(SQUIKY_PERCH.scale);
     this.root.name='Squiky';
-    const canvas = document.createElement('canvas');
-    canvas.width=canvas.height=96;
-    const ctx=canvas.getContext('2d')!;
-    const shade=ctx.createRadialGradient(48,48,0,48,48,48);
-    shade.addColorStop(0,'rgba(9,5,3,.8)');
-    shade.addColorStop(.45,'rgba(9,5,3,.47)');
-    shade.addColorStop(1,'rgba(9,5,3,0)');
-    ctx.fillStyle=shade;
-    ctx.fillRect(0,0,96,96);
-    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(.21,.29),
-      new THREE.MeshBasicNodeMaterial({map:new THREE.CanvasTexture(canvas), transparent:true, depthWrite:false}));
-    this.shadow.rotation.x=-Math.PI/2;
-    this.root.add(this.shadow);
+    this.root.add(this.contact.group);
     this.root.position.set(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
     this.root.rotation.y=SQUIKY_PERCH.yaw;
-    this.shadow.position.y=(.0026-SQUIKY_PERCH.y)/SQUIKY_PERCH.scale;
+    this.updateContact();
   }
 
   /** Follow the card's actual flight from fan to slot without walking over the spread. */
@@ -855,7 +843,12 @@ export class WhitePigeonOracle {
     this.root.position.set(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
     this.root.rotation.y=SQUIKY_PERCH.yaw;
     this.resetFeet();
+    this.updateContact();
   }
+  private updateContact():void{
+    this.contact.update(this.root,this.bodyPivot,[this.feet[0].group,this.feet[1].group],localRestFoot(0).y);
+  }
+  public disposeContact():void{this.contact.dispose();}
   private resetFeet():void {
     this.feet[0].reset(0);
     this.feet[1].reset(1);
@@ -923,6 +916,7 @@ export class WhitePigeonOracle {
       this.feet[1].pose(p.feet[1],this.root,1);
     }else this.resetFeet();
     this.poseEyes(blink,blinkRight);
+    this.updateContact();
     this.root.updateMatrixWorld(true);
   }
   /** Keep a grooming nibble close to the moving shoulder covert, without
@@ -969,5 +963,6 @@ export class WhitePigeonOracle {
     this.lowerBeak.rotation.x=THREE.MathUtils.lerp(this.lowerBeak.rotation.x,p.jaw,blend);
     this.tailGroup.rotation.x=THREE.MathUtils.lerp(this.tailGroup.rotation.x,p.tailPitch,blend);
     this.poseEyes(THREE.MathUtils.lerp(this.lastBlink,p.blink,blend),THREE.MathUtils.lerp(this.lastBlinkRight,p.blinkRight,blend));
+    this.updateContact();
   }
 }

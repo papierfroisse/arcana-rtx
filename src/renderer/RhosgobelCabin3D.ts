@@ -20,7 +20,7 @@ import {
   createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
   makeBentTimber, makeCeramicBottle, makeHangingHerbs, neutralizeTextile,
 } from './CabinArtDetails.ts';
-import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, candleFlicker } from './CabinLighting.ts';
+import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, CABIN_TABLE, candleFlicker } from './CabinLighting.ts';
 import {
   createAnimatedCandleFlameMesh,
   createAnimatedHearthFire,
@@ -249,8 +249,8 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   // =========================================================================
   const tableGroup = new THREE.Group();
   const plankCount = 7;
-  const tableW = 1.58;
-  const tableD = 1.14;
+  const tableW = CABIN_TABLE.halfWidth*2;
+  const tableD = CABIN_TABLE.halfDepth*2;
   const plankD = tableD / plankCount;
   for (let i = 0; i < plankCount; i++) {
     const pz = -tableD * 0.5 + (i + 0.5) * plankD;
@@ -760,7 +760,8 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   // One shadow pass only, now genuinely passing through the mullions and
   // aperture instead of shining through the wall above it.
   forestSunSpot.castShadow=true;
-  forestSunSpot.shadow.mapSize.set(1024,1024);
+  const shadowSize=compactForest?1024:2048;
+  forestSunSpot.shadow.mapSize.set(shadowSize,shadowSize);
   forestSunSpot.shadow.camera.near=.12;
   forestSunSpot.shadow.camera.far=WINDOW_KEY.distance;
   forestSunSpot.shadow.bias=-.00015;
