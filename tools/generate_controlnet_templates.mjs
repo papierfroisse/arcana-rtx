@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { writePng } from './png_codec.mjs';
 
-const OUT_ROOT = path.resolve('e:/arcana-rtx/assets/templates');
+const OUT_ROOT = path.resolve(import.meta.dirname, '../assets/templates');
 
 export const DECK_SPECS = [
   {

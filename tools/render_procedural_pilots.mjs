@@ -8,7 +8,7 @@
 import path from 'node:path';
 import { writePng } from './png_codec.mjs';
 
-const OUT_DIR = path.resolve('e:/arcana-rtx/assets/pilots');
+const OUT_DIR = path.resolve(import.meta.dirname, '../assets/pilots');
 const W = 756;  // Fast high-res 1:2 preview (exact 29:49 Belline ratio, crisp for WebGPU & instant build)
 const H = 1280;
 

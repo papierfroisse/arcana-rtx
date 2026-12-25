@@ -16,8 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { readPng, writePng } from './png_codec.mjs';
 
-const INPUT_DIR = path.resolve(process.argv[2] || 'e:/arcana-rtx/assets/pilots');
-const OUTPUT_DIR = path.resolve(process.argv[3] || 'e:/arcana-rtx/assets/pbr_pilots');
+const INPUT_DIR = path.resolve(process.argv[2] || path.resolve(import.meta.dirname, '../assets/pilots'));
+const OUTPUT_DIR = path.resolve(process.argv[3] || path.resolve(import.meta.dirname, '../assets/pbr_pilots'));
 
 function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;

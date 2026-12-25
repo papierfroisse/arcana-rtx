@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DECKS_DIR = path.resolve('e:/arcana-rtx/src/data/decks');
+const DECKS_DIR = path.resolve(import.meta.dirname, '../src/data/decks');
 
 function assembleBelline() {
   const parts = ['belline_part1.json', 'belline_part2.json', 'belline_part3.json'];
