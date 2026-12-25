@@ -48,3 +48,26 @@ test('rounded cards keep physical thickness, smooth corner radius and separate f
     }
   }
 });
+
+import {CONTACT_Y,TOE_CONTACT_Y,cardContactShrink,contactAlpha,footContactAtLift,PIGEON_DIGITS} from '../src/renderer/TableContact.ts';
+import {CARD_CLEARANCE} from '../src/renderer/TableLayout.ts';
+test('contact layer lies above the linen but below both faces of the thinnest card',()=>{
+  assert.ok(CONTACT_Y>CLOTH_SURFACE&&TOE_CONTACT_Y>CONTACT_Y);
+  assert.ok(TOE_CONTACT_Y<CLOTH_SURFACE+CARD_CLEARANCE);
+  assert.equal(cardContactShrink(0),1);assert.equal(cardContactShrink(.018),0);
+  let previous=1;
+  for(let h=0;h<=.025;h+=.0001){const next=cardContactShrink(h);assert.ok(next<=previous&&next>=0);previous=next;}
+});
+test('contact masks are soft at the edges, have actual toe lobes, and fade on lift',()=>{
+  for(const kind of ['body','foot'])for(let i=0;i<=100;i++){
+    assert.equal(contactAlpha(kind,0,i/100),0);assert.equal(contactAlpha(kind,1,i/100),0);
+    assert.equal(contactAlpha(kind,i/100,0),0);assert.equal(contactAlpha(kind,i/100,1),0);
+  }
+  for(const [angle,L] of PIGEON_DIGITS){
+    const x=Math.sin(angle)*L*.82,z=Math.cos(angle)*L*.82;
+    assert.ok(contactAlpha('foot',.5+x/.069,.5-(z-.006)/.09)>.6);
+  }
+  assert.ok(contactAlpha('body',.5,.5)>.4&&contactAlpha('body',.82,.82)<.05);
+  const grounded=footContactAtLift(0),lifted=footContactAtLift(.014);
+  assert.ok(lifted.opacity<grounded.opacity*.25&&lifted.spread>grounded.spread);
+});

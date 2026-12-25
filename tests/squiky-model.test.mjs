@@ -402,3 +402,35 @@ test('the recessed eyes have real dark iris variation and covering eyelids, and 
     assert.ok(upper.every(x=>!x.visible)&&lower.every(x=>!x.visible));
   }finally{delete globalThis.document}
 });
+
+import {CONTACT_Y,TOE_CONTACT_Y,footContactAtLift} from '../src/renderer/TableContact.ts';
+test('actual contact decals track each world-planted foot and remain beneath the paper during a stride',async()=>{
+  const {sampleGait}=await import('../src/renderer/SquikyGait.ts');
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),from={root:bird.root.position.clone(),yaw:bird.root.rotation.y};
+    const to={root:from.root.clone().add(new THREE.Vector3(-.06,0,.14)),yaw:-.3};
+    let lifts=0;
+    for(let i=0;i<=40;i++){
+      const p=i/40,gait=sampleGait(from,to,p),root=from.root.clone().lerp(to.root,p);
+      bird.applyDealPose({phase:'carry',root,yaw:from.yaw+(to.yaw-from.yaw)*p,forward:.128,gripY:.155,
+        jaw:0,walk:gait.activity,distance:p*.14,attached:true,placed:false,done:false,feet:gait.feet,gaitPhase:gait.phase});
+      const body=bird.root.getObjectByName('Squiky.bodyContact');
+      assert.ok(Math.abs(body.getWorldPosition(new THREE.Vector3()).y-CONTACT_Y)<1e-8);
+      assert.ok(body.material.transparent&&!body.material.depthWrite&&!body.castShadow);
+      for(let j=0;j<2;j++){
+        const foot=gait.feet[j],shadow=bird.root.getObjectByName(j===0?'Squiky.leftContact':'Squiky.rightContact');
+        const expected=foot.position.clone().add(new THREE.Vector3(Math.sin(foot.yaw)*.006*bird.root.scale.x,0,Math.cos(foot.yaw)*.006*bird.root.scale.x));
+        expected.y=TOE_CONTACT_Y;
+        assert.ok(shadow.getWorldPosition(new THREE.Vector3()).distanceTo(expected)<1e-7);
+        assert.ok(Math.abs(shadow.material.opacity-footContactAtLift(foot.position.y-root.y-.056*bird.root.scale.x).opacity)<1e-7);
+        if(!foot.planted&&foot.position.y-root.y-.056*bird.root.scale.x>.008){lifts++;assert.ok(shadow.material.opacity<.3);}
+      }
+    }
+    assert.ok(lifts>0);
+    bird.resetAttention();bird.setVisible(false);assert.equal(bird.root.visible,false);
+    bird.setVisible(true);bird.root.updateMatrixWorld(true);
+    assert.ok(Math.abs(bird.root.getObjectByName('Squiky.leftContact').material.opacity-.72)<1e-6);
+    bird.disposeContact();
+  }finally{delete globalThis.document;}
+});

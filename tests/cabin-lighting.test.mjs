@@ -98,3 +98,32 @@ test('candle intensity and crystal reveal have bounded natural transitions',()=>
   assert.equal(crystalShimmer(2),0);
   assert.equal(crystalShimmer(5),0);
 });
+
+import {CABIN_TABLE,forestWindowTransmission} from '../src/renderer/CabinLighting.ts';
+import {createForestCanopyGoboTexture} from '../src/renderer/RhosgobelShadersTSL.ts';
+test('tabletop probe responds to linen and oak before the room floor',()=>{
+  const linen=cabinRadiance(towards([0,CABIN_TABLE.top,0]));
+  const oak=cabinRadiance(towards([.68,CABIN_TABLE.top,.1]));
+  const floor=cabinRadiance(towards([1.3,wall.bottom,0]));
+  assert.ok(linen[1]/linen[0]>.87,'olive linen rather than orange room floor');
+  assert.ok(oak[0]>linen[0]*1.3&&oak[1]/oak[0]<linen[1]/linen[0]);
+  assert.ok(floor[0]<oak[0]);
+  // Candle spill on linen has a small warm gradient, not emissive fabric.
+  const [x,,z]=TABLE_CANDLE.position;
+  const warm=cabinRadiance(towards([x,CABIN_TABLE.top,z]));
+  assert.ok(warm[0]>linen[0]&&warm[0]<.25&&warm[0]/warm[2]>linen[0]/linen[2]);
+});
+test('window gobo retains a neutral broad modulation, not painted duplicate bars',()=>{
+  const t=createForestCanopyGoboTexture();
+  assert.equal(t.image.width,128);assert.equal(t.image.height,128);
+  assert.equal(t.colorSpace,'');
+  const pixels=t.image.data;let lo=255,hi=0;
+  for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+    const i=(y*128+x)*4,v=pixels[i];
+    assert.equal(v,pixels[i+1]);assert.equal(v,pixels[i+2]);assert.equal(pixels[i+3],255);
+    assert.equal(v,Math.round(255*forestWindowTransmission((x+.5)/128,(y+.5)/128)));
+    lo=Math.min(lo,v);hi=Math.max(hi,v);
+    if(x>0)assert.ok(Math.abs(v-pixels[i-4])<8,'no dark hard bar painted into the light map');
+  }
+  assert.ok(lo>=198&&hi-lo>20&&hi<=253);t.dispose();
+});
