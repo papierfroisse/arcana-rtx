@@ -1555,3 +1555,7 @@ body[data-graphics-mode="lite"] .choice-pill:disabled{opacity:.5;cursor:default}
   .lite-scene[data-spread="box_of_nine"] .lite-spread {left:20%;right:39%;grid-template-columns:repeat(3,minmax(44px,64px));column-gap:clamp(7px,1.3vw,16px)}
   .lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card-visual{height:129%;aspect-ratio:.74}
 }
+
+/* Original illustrated edition: show the complete printed face, including its
+   own title field. Keep the semantic DOM label for screen readers and fallback. */
+.lite-face img.illustrated-art~strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
