@@ -97,6 +97,14 @@ async function captureSequence(context,profile){
     await page.locator('#btn-macro-current').waitFor();
     await counter('revealed',1);
     await shot('03-premiere-revelation');
+    // Browsing another deck and closing the catalogue must not reset a reading.
+    await page.locator('#btn-settings').click();
+    await page.locator('#btn-open-spreads-menu').click();
+    await page.locator('[data-pick-deck="lenormand"]').click();
+    await page.locator('[data-pick-spread="grand_tableau"]').waitFor();
+    if(await page.locator('[data-pick-spread="celtic_cross"]').count())throw new Error('Tirage incompatible proposé à Lenormand.');
+    await page.getByRole('button',{name:'Fermer le catalogue'}).click();
+    await counter('placed',9);await counter('revealed',1);
     await page.locator('#btn-macro-current').click();
     await page.locator('#btn-macro-exit').waitFor();
     await shot('03b-carte-agrandie');
@@ -116,9 +124,44 @@ async function captureSequence(context,profile){
     await page.locator('#btn-go-synthesis').click();
     await page.locator('#btn-new-consultation').waitFor();
     await shot('05-synthese');
+    await page.locator('#btn-settings').click();
+    await page.locator('#btn-open-journal-menu').click();
+    await page.locator('#journal-list .journal-item').first().waitFor();
+    await page.getByRole('button',{name:'Fermer le journal'}).click();
     await page.locator('#btn-new-consultation').click();
     await page.locator('[data-story-deck="belline"]').waitFor();
     await counter('placed',0);
+    if(!profile.isMobile){
+      // Two additional deck/spread lifecycles in the same browser session.
+      await page.locator('[data-story-deck="marseille"]').click();
+      await page.locator('[data-story-spread="daily_single"]').click();
+      await page.locator('#btn-skip-q').click();
+      await page.locator('#btn-start-picking').click();
+      await page.locator('#btn-pigeon-pick-all').click();
+      await page.locator('#btn-reveal-next').click();
+      await counter('revealed',1);
+      await page.locator('#btn-go-synthesis').click();
+      await page.locator('#btn-new-consultation').click();
+      await page.locator('[data-story-deck="lenormand"]').click();
+      await page.locator('#btn-story-all-spreads').click();
+      await page.locator('[data-pick-spread="free_table"]').click();
+      await page.locator('#story-question-input').fill('QA — table libre Lenormand');
+      await page.locator('#btn-submit-q').click();
+      await page.locator('#btn-ritual-cut').click();
+      await page.locator('#btn-start-picking').click();
+      for(let i=0;i<3;i++)await page.locator('#btn-pigeon-pick-one').click();
+      await counter('placed',3);
+      await page.locator('#btn-free-to-reveal').click();
+      await page.locator('#btn-reveal-all-fast').click();
+      await counter('revealed',3);
+      await page.locator('#btn-go-synthesis').click();
+      await page.locator('#btn-settings').click();
+      await page.locator('#btn-open-journal-menu').click();
+      await page.getByText('QA — table libre Lenormand',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Fermer le journal'}).click();
+      await page.locator('#btn-new-consultation').click();
+      await counter('placed',0);
+    }
     result.status=result.errors.length?'console-errors':'passed';
     if(result.errors.length)failed=true;
   }catch(error){
