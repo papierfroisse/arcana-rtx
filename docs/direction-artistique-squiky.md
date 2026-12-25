@@ -137,3 +137,85 @@ Aucun ajout de modèle lourd ni de texture distante à télécharger.
 La validation visuelle WebGPU/WebGL2 et les mesures sur un vrai téléphone
 restent indispensables ; ni le navigateur distant ni l'environnement de
 calcul ne disposent ici d'un GPU exploitable.
+
+## Première série illustrée : L’Herbier solaire
+
+La direction retenue est une gravure ancienne délicatement aquarellée :
+papier ivoire patiné, encre brun-noir, ocre, verts végétaux, bleu poussière,
+pas d'auréoles holographiques. Les illustrations originales sont distinctes
+de toute édition commerciale. Leur cadre et leur typographie sont composés
+séparément à partir du catalogue du jeu ; le numéro et le signe solaire
+ne sont jamais générés par IA.
+
+[Planche des huit faces compilées](oracle-herbier-solaire.jpg) —
+La Destinée et les sept lames solaires du Belline (4–10). Ce sont les
+textures intégrées au jeu, pas une capture du rendu 3D. Le reste des
+111 faces conserve provisoirement son ancien art : cette phase est
+un pilote, pas encore une édition complète.
+
+### Révision iconographique
+
+Les descriptions initiales prenaient certaines libertés qui ne conviennent
+pas à l'ambition de fidélité. Nous avons comparé les motifs documentés,
+sans reprendre une illustration ni un texte d'édition récente. Les
+descriptions du jeu ont été réécrites pour accompagner les nouveaux visuels.
+
+| Lame | Motif à conserver | Liberté de notre édition |
+| --- | --- | --- |
+| 1 — La Destinée | Grande clé | Sentier forestier, clé ouvragée |
+| 4 — La Nativité | Carte astrologique sur parchemin | Roue zodiacale au lever du jour |
+| 5 — La Réussite | Laurier, ruban et médaille | Médaille gravée et feuilles naturelles |
+| 6 — L'Élévation | Pyramide et échelle | Perspective paysagère, sommet solaire |
+| 7 — Honneurs | Couronne, sceptres croisés, main levée | Regalia détaillés |
+| 8 — Pensée-Amitié | Chien et fleur à visage humain | Chien naturaliste et pensée botanique |
+| 9 — Campagne-Santé | Maison et arbre | Chaumière forestière, prairie |
+| 10 — Présents | Main offrant des objets de valeur | Nuage, pièces et joyaux gravés |
+
+Sources secondaires consultées pour les motifs (pas des sources de
+textures ni une authentification des sens divinatoires) :
+
+- [Série solaire et structure des 53 cartes](https://oraclebelline.com/oracle-belline-les-cartes.html)
+- [La Destinée](https://oraclebelline.com/carte-oracle-belline-la-destinee.html)
+- [La Nativité](https://www.belline.fr/cartes/la-nativite.htm)
+- [La Réussite](https://oraclebelline.com/carte-oracle-belline-reussite.html)
+- [Élévation](https://oraclebelline.com/carte-oracle-belline-elevation.html)
+- [Honneurs](https://www.belline.fr/cartes/honneurs.htm)
+- [Amitié](https://oraclebelline.com/carte-oracle-belline-amitie.html)
+- [Campagne-Santé](https://oraclebelline.com/carte-oracle-belline-campagne-sante.html)
+- [Présents](https://www.belline.fr/cartes/presents.htm)
+
+### Protocole d'illustration
+
+Générateur d'images ChatGPT pour la première série. Deux planches
+sources de quatre illustrations chacune, conservées hors du répertoire
+public :
+[01](oracle-sources-01.png), [02](oracle-sources-02.png).
+
+Prompt commun (à adapter au futur modèle choisi) : illustration seule,
+verticale 2:3, gravure sur cuivre finement hachurée et colorisée à la
+main, papier ocre ancien, verts sauge, bruns profonds, or patiné, bleu
+poussière, qualité planche de livre naturaliste du XIXe siècle ;
+motif iconique central lisible en miniature, sans cadre, sans titre,
+sans chiffre, sans logo, sans photo d'une carte. Pour les lots pilotes,
+quatre cases contiguës rigoureusement égales, aucun débordement.
+
+Chaque illustration reprend les motifs du tableau. Pour la production
+définitive privilégier une génération individuelle en plus haute
+résolution, avec contrôle du motif et des détails à 100 %, puis
+validation de la cohérence de série et de la lisibilité à taille réelle.
+
+Compilation reproductible (ImageMagick 7 et DejaVu Serif) :
+
+```bash
+node tools/build_illustrated_oracle.mjs
+```
+
+Le script compose une face WebP 580 × 980 px (ratio physique Belline
+58 × 98 mm), une bordure mate commune, un titre exact et le numéro ;
+le signe solaire est dessiné en géométrie. Les deux petites cartes
+de matériau papier sont communes aux huit faces (normal plate et
+ORM mate, sans métallisation ni iridescence). Le catalogue optionnel
+priorise ces nouvelles faces en 3D et en mode de compatibilité ;
+les anciennes textures et le repli procédural restent disponibles.
+Les images sont chargées à la demande lors des tirages, pas comme
+une galerie complète au démarrage ni sur un service externe.
