@@ -1351,3 +1351,207 @@ body[data-render-state="error"] .pigeon-actions {
   display:flex;
   justify-content:flex-end;
 }
+
+/* Compatibility renderer: a real playable table rather than a GPU error page. */
+.lite-scene {
+  position:absolute; inset:0; overflow:hidden;
+  background:linear-gradient(180deg,rgba(8,15,20,.14),rgba(8,18,14,.2)),url('/cabin-compatibility.webp') center / cover no-repeat,#283a30;
+  --deck-ink:#18374c; --lite-gold:#e4bc62;
+}
+.lite-scene[data-deck="marseille"]{--deck-ink:#692c28}
+.lite-scene[data-deck="lenormand"]{--deck-ink:#2e5444}
+.lite-status {
+  position:absolute; top:max(58px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:2;
+  display:flex; gap:7px; align-items:center; padding:5px 9px;
+  color:#e4d8bf; font-size:11px; background:#161b17e8; border:1px solid #c1a26366; border-radius:12px;
+}
+.lite-status button{background:none;border:0;color:#e4bc62;text-decoration:underline;font:inherit;cursor:pointer;min-height:32px}
+.lite-spread {
+  position:absolute; left:22%; right:38%; top:57%; bottom:4%;
+  display:grid; grid-template-columns:repeat(var(--lite-cols),minmax(0,1fr));
+  grid-template-rows:repeat(var(--lite-rows),minmax(0,1fr));
+  justify-items:center; align-items:center; gap:4px;
+  padding:4px; background:radial-gradient(ellipse,#203e3150,#172d2433);
+  border:1px solid #b9985155; border-radius:12px;
+}
+.lite-card{
+  appearance:none; border:1px solid #c5a45e; border-radius:5px;
+  width:min(100%,75px); height:100%; min-width:0; max-height:108px; aspect-ratio: .59;
+  padding:0; cursor:pointer; box-shadow:0 3px 6px #0008; position:relative; overflow:hidden;
+  touch-action:manipulation; font-family:Georgia,serif;
+}
+.lite-card:focus-visible,.lite-status button:focus-visible{outline:2px solid #fff3bd;outline-offset:2px}
+.lite-card:disabled{cursor:default}
+.lite-card.empty{border:1px dashed #d9c58d80; background:#092a1e45;color:#d9c58da0;box-shadow:none;font-size:12px}
+.lite-card.back{background:radial-gradient(ellipse, #c0a76b24,transparent 58%),var(--deck-ink);color:var(--lite-gold);font-size:clamp(16px,4vw,36px);outline-offset:-5px}
+.lite-card.back::before{content:'';position:absolute;inset:4px;border:1px solid #e4bc6285;border-radius:4px;pointer-events:none}
+.lite-card.revealed{background:#eee3c5;color:#2d2316}
+.lite-card.selected{outline:2px solid #ffd981;outline-offset:2px}
+.lite-face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:3px;gap:2px;background:#eee3c5;overflow:hidden}
+.lite-face img{position:absolute;height:74%;width:100%;top:0;left:0;object-fit:contain;background:#f2e7cb}
+.lite-face img~i,.lite-face img~small:first-of-type{visibility:hidden}
+.lite-face img~strong{margin-top:auto;z-index:1;background:#eee3c5e0;width:100%}
+.lite-face strong{font-size:clamp(9px,1.15vw,15px);line-height:1.04;overflow-wrap:anywhere}
+.lite-face small{font-size:clamp(7px,.8vw,10px);line-height:1.05}
+.lite-face i{font-style:normal;color:#a7833c;font-size:clamp(14px,2vw,30px);line-height:1}
+.lite-fan{
+  position:absolute;left:3%;right:80%;bottom:7%;height:12%;
+  display:flex; gap:6px;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;
+  padding:2px 6px; overscroll-behavior:contain;touch-action:pan-x;
+}
+.lite-fan .lite-card{flex:0 0 max(44px,4%);height:100%;min-height:28px;max-width:60px;font-size:16px}
+.lite-scene:not([data-mode="draw"]) .lite-fan{opacity:.6;pointer-events:none}
+.lite-count{position:absolute;left:3%;bottom:20%;color:#e9dfc3;font-size:11px;text-shadow:0 2px 3px #000}
+.lite-scene[data-mode="intro"] .lite-spread{opacity:.7}
+.lite-inspection{position:absolute;top:15%;bottom:15%;left:30%;right:30%;background:#161912;box-shadow:0 12px 40px #000b;border:1px solid #e4bc62;border-radius:18px;overflow:hidden;z-index:3}
+.lite-inspection[hidden]{display:none}
+.lite-inspection .lite-face strong{font-size:clamp(21px,4vw,45px)}.lite-inspection .lite-face small{font-size:14px}.lite-inspection .lite-face i{font-size:10vw}
+body[data-graphics-mode="lite"] .pigeon-stage{left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));transform:none;width:clamp(220px,32vw,430px)}
+body[data-graphics-mode="lite"] .pigeon-stage .pigeon-card{max-height:calc(100dvh - 106px);overflow-y:auto}
+body[data-graphics-mode="lite"] .story-grid-3,body[data-graphics-mode="lite"] .story-grid-2{grid-template-columns:1fr}
+body[data-graphics-mode="lite"] .story-choice span{display:none}
+body[data-graphics-mode="lite"] .choice-pill:disabled{opacity:.5;cursor:default}
+@media (orientation:landscape) and (max-height:540px){
+  .lite-status{top:48px;right:8px;font-size:10px;padding:2px 5px}
+  .lite-status button{min-height:24px}
+  .lite-spread{left:20%;right:38%;top:55%;bottom:3%;gap:3px}
+  .lite-fan{left:3%;right:82%;bottom:7%;height:14%}
+  .lite-count{bottom:22%;left:3%;font-size:10px}
+  body[data-graphics-mode="lite"] .pigeon-stage{right:8px;bottom:8px;width:clamp(210px,32vw,280px)}
+  body[data-graphics-mode="lite"] .pigeon-stage .pigeon-card{max-height:calc(100dvh - 83px)}
+}
+@media (orientation:portrait){
+  .lite-scene{background-size:100% auto;background-position:top center}
+  .lite-status{top:56px;right:8px}
+  .lite-spread{left:8%;right:8%;top:30%;bottom:40%}
+  .lite-fan{left:6%;right:6%;bottom:31%;height:8%}
+  .lite-count{left:8%;bottom:39%}
+  body[data-graphics-mode="lite"] .pigeon-stage{left:8px;right:8px;bottom:8px;width:auto}
+  body[data-graphics-mode="lite"] .pigeon-stage .pigeon-card{max-height:30dvh}
+}
+@media(prefers-reduced-motion:reduce){.lite-card{animation:none;transition:none}}
+.lite-scene[data-spread="box_of_nine"] .lite-spread {
+  grid-template-columns:repeat(3,minmax(0,84px));justify-content:center;column-gap:clamp(6px,1vw,12px);
+}
+.lite-scene[data-deck="belline"] .lite-card.back {
+  background:var(--deck-ink) url('/pbr_pilots/belline_back/belline_back_albedo.png') center / 100% 100% no-repeat;
+  color:transparent;
+}
+.lite-face img{height:100%;object-fit:fill}
+.lite-face img.reverse-art{transform:rotate(180deg)}
+.lite-face img~strong{margin-top:auto;z-index:1;background:#f2e7cbf2;border-radius:2px;max-width:100%;font-size:clamp(8px,1.05vw,13px)}
+.lite-face img~small:last-of-type{visibility:hidden;height:0}
+.lite-inspection .lite-face img{object-fit:contain}
+.lite-inspection .lite-face img~strong{font-size:clamp(20px,3vw,40px)}
+.lite-scene[data-mode="reveal"] .lite-fan,.lite-scene[data-mode="reveal"] .lite-count{visibility:hidden}
+
+/* Table contact and projected card art are separate from the finger hit area. */
+.lite-spread {
+  background:none;border:0;padding:0;gap:2px;
+}
+.lite-scene[data-spread="box_of_nine"] .lite-spread {
+  grid-template-columns:repeat(3,minmax(0,84px));column-gap:clamp(4px,.9vw,13px);
+}
+.lite-spread .lite-card, .lite-spread .lite-card.back, .lite-scene[data-deck="belline"] .lite-spread .lite-card.back {
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:100%;min-height:44px;min-width:44px;max-width:none;max-height:none;
+  aspect-ratio:auto;overflow:visible;background:none;border:0;box-shadow:none;
+  color:inherit;outline:0;
+}
+.lite-spread .lite-card.back::before{display:none}
+.lite-card-visual {
+  position:relative;display:block;height:104%;width:auto;aspect-ratio:.63;max-width:100%;
+  border:1px solid #c5a45e;border-radius:4px;box-shadow:0 2px 3px #000b;
+  background:#eee3c5;overflow:hidden;
+  transform:perspective(240px) rotateX(27deg) scale(var(--row-scale,1));transform-origin:50% 70%;
+  color:#e4bc62;font-size:clamp(15px,2.4vw,27px);line-height:1;text-align:center;
+}
+.lite-spread .lite-card:nth-child(-n+3){--row-scale:.86}
+.lite-spread .lite-card:nth-child(n+4):nth-child(-n+6){--row-scale:.93}
+.lite-spread .lite-card.back .lite-card-visual {
+  background:radial-gradient(ellipse,#c0a76b24,transparent 58%),var(--deck-ink);
+  display:grid;place-items:center;
+}
+.lite-scene[data-deck="belline"] .lite-spread .lite-card.back .lite-card-visual {
+  background:var(--deck-ink) url('/pbr_pilots/belline_back/belline_back_albedo.png') center / 100% 100% no-repeat;
+  color:transparent;
+}
+.lite-spread .lite-card.empty .lite-card-visual {
+  background:#0b241e30;border:1px dashed #d9c58d66;box-shadow:none;display:grid;place-items:center;font-size:11px;color:#d9c58daa;
+}
+.lite-spread .lite-card.selected .lite-card-visual,.lite-spread .lite-card:focus-visible .lite-card-visual{outline:2px solid #ffd981;outline-offset:2px}
+.lite-spread .lite-face{padding:1px;gap:0}
+.lite-spread .lite-face img{object-fit:contain}
+.lite-spread .lite-face img~strong{font-size:clamp(6px,.75vw,10px);line-height:1.04}
+.lite-inspection{top:7%;bottom:16%;left:29%;right:29%;border-radius:14px;background:#16251ee6}
+.lite-inspection .lite-face{background:none}
+.lite-inspection .lite-face img{object-fit:contain}
+.lite-inspection .lite-face img~strong{width:auto;padding:3px 12px}
+#landscape-gate {
+  width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:24px;
+  position:fixed;inset:0;border:0;background:linear-gradient(180deg,#172b25,#101a1b);
+  color:#f6f0e4;text-align:center;overflow:hidden;
+}
+#landscape-gate[open]{display:grid;place-items:center}
+#landscape-gate::backdrop{background:#101a1b}
+.landscape-message{display:grid;gap:16px;justify-items:center;max-width:320px}
+.landscape-message h1{font-family:Georgia,serif;color:#e4bc62;font-size:clamp(22px,6vw,32px);margin:14px 0 0}
+.landscape-message p{color:#d8d0bf;font-size:16px;line-height:1.5;margin:0}
+.landscape-device{display:block;width:52px;height:86px;border:3px solid #e4bc62;border-radius:10px;position:relative;transform:rotate(90deg)}
+.landscape-device::after{content:'';position:absolute;inset:8px 4px;border:1px solid #e4bc6277;border-radius:5px}
+@media (orientation:landscape) and (max-height:540px){
+  .lite-scene[data-spread="box_of_nine"] .lite-spread {
+    left:22%;right:40%;top:55%;bottom:3%;grid-template-columns:repeat(3,minmax(44px,58px));column-gap:clamp(5px,1vw,12px);
+  }
+  .lite-spread .lite-card-visual{height:124%;aspect-ratio:.65;transform:perspective(140px) rotateX(32deg) scale(var(--row-scale,1))}
+  .lite-spread .lite-face img~strong{display:none}
+  .lite-inspection{top:6%;bottom:17%;left:30%;right:30%}
+  .macro-bar{bottom:max(5px,env(safe-area-inset-bottom));gap:4px;padding:4px 8px;max-width:96vw}
+  .macro-bar .btn-game{min-height:44px;padding-inline:12px}
+  .macro-hint{display:none}
+}
+/* One card-back artwork in both graphic modes; no competing ornamental atlas. */
+.lite-scene .lite-fan .lite-card.back,
+.lite-scene .lite-spread .lite-card.back .lite-card-visual,
+.lite-scene[data-deck="belline"] .lite-spread .lite-card.back .lite-card-visual,
+.lite-scene[data-deck="belline"] .lite-fan .lite-card.back{
+  background:var(--deck-ink) var(--lite-back-art,linear-gradient(145deg,#293d48,#152a31)) center / 100% 100% no-repeat;
+  color:transparent;
+}
+.lite-fan .lite-card.back::before{display:none}
+.lite-inspection{width:min(36vw,44dvh);height:74dvh;left:auto;right:17%;top:10%;bottom:auto;border-radius:8px;background:#1a211b;box-shadow:0 10px 24px #000b}
+.lite-inspection .lite-face{padding:0}
+.lite-inspection .lite-face img{background:none;object-fit:contain}
+.lite-inspection .lite-face img~strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+@media (orientation:landscape) and (max-height:540px){
+  .lite-inspection{right:13%;top:8%;height:74dvh;width:min(35vw,44dvh)}
+}
+
+/* Perspective comes from the earlier real 3D reference: far cards are smaller
+   and shallower; near rows widen towards the visitor, without moving hit areas. */
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card-visual {
+  height:112%;aspect-ratio:.69;
+  transform:perspective(220px) translateX(var(--fan-x,0px)) rotateX(var(--card-pitch,45deg)) scale(var(--row-scale,1));
+}
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card:nth-child(-n+3){--row-scale:.79;--card-pitch:54deg}
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card:nth-child(n+4):nth-child(-n+6){--row-scale:.92;--card-pitch:46deg}
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card:nth-child(n+7){--row-scale:1.04;--card-pitch:38deg}
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card:nth-child(1){--fan-x:6px}
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card:nth-child(3){--fan-x:-6px}
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card:nth-child(7){--fan-x:-9px}
+.lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card:nth-child(9){--fan-x:9px}
+.lite-stack{
+  position:absolute;left:11%;bottom:16%;width:clamp(34px,6.7vw,100px);height:clamp(32px,9dvh,100px);
+  transform:perspective(180px) rotateX(31deg) rotateZ(-10deg);
+  transform-origin:center bottom;border-radius:4px;
+  background:var(--deck-ink) var(--lite-back-art,linear-gradient(145deg,#293d48,#152a31)) center / 100% 100% no-repeat;
+  border:1px solid #d5bd85;
+  box-shadow:0 3px 0 #c6bda8,0 6px 0 #302c23,0 9px 0 #b0a58e,0 12px 0 #211e19,0 15px 0 #6b6250,0 19px 0 #191713,1px 23px 10px 3px #000b;
+}
+.lite-scene[data-mode="draw"] .lite-stack{display:none}
+.lite-scene:not([data-mode="draw"]) .lite-fan,.lite-scene:not([data-mode="draw"]) .lite-count{visibility:hidden}
+.lite-scene[data-macro="true"] .lite-status{visibility:hidden}
+@media (orientation:landscape) and (max-height:540px){
+  .lite-scene[data-spread="box_of_nine"] .lite-spread {left:20%;right:39%;grid-template-columns:repeat(3,minmax(44px,64px));column-gap:clamp(7px,1.3vw,16px)}
+  .lite-scene[data-spread="box_of_nine"] .lite-spread .lite-card-visual{height:129%;aspect-ratio:.74}
+}
