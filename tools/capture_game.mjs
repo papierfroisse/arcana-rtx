@@ -19,11 +19,11 @@ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const {values}=parseArgs({options:{
   url:{type:'string'},out:{type:'string',default:'screenshots'},
   channel:{type:'string',default:'chrome'},headless:{type:'boolean',default:false},
-  'keep-open':{type:'boolean',default:false},help:{type:'boolean',short:'h',default:false},
+  'keep-open':{type:'boolean',default:false},'allow-compatibility':{type:'boolean',default:false},help:{type:'boolean',short:'h',default:false},
 }});
 if(values.help){
   console.log(`Usage: npm run capture:game -- [--url=https://...] [--out=screenshots]
-  [--channel=chrome|msedge|chromium] [--headless] [--keep-open]
+  [--channel=chrome|msedge|chromium] [--headless] [--keep-open] [--allow-compatibility]
 Sans URL, ouvre le build dist/ sur un serveur de QA local (127.0.0.1:4179).
 Par défaut ouvre Chrome installé. Pour Chromium, installe d'abord son binaire
 avec npx playwright install chromium.
@@ -81,7 +81,7 @@ async function captureSequence(context,profile){
     }
     await counter('placed',0);
     result.backend=await page.locator('#viewport').getAttribute('data-render-backend');
-    if(!['WebGPU','WebGL2'].includes(result.backend))throw new Error('Backend graphique non confirmé.');
+    if(!['WebGPU','WebGL2',...(values['allow-compatibility']?['DOM']:[])].includes(result.backend))throw new Error('Backend 3D non confirmé. Pour tester la compatibilité 2D : --allow-compatibility.');
     await page.locator('#btn-audio[aria-pressed="true"]').click();
     await shot('01-accueil');
     await page.locator('[data-story-deck="belline"]').click();
@@ -97,6 +97,18 @@ async function captureSequence(context,profile){
     await page.locator('#btn-macro-current').waitFor();
     await counter('revealed',1);
     await shot('03-premiere-revelation');
+    await page.locator('#btn-macro-current').click();
+    await page.locator('#btn-macro-exit').waitFor();
+    await shot('03b-carte-agrandie');
+    await page.locator('#btn-macro-exit').click();
+    if(profile.isMobile){
+      await page.setViewportSize({width:profile.viewport.height,height:profile.viewport.width});
+      await page.locator('#landscape-gate[open]').waitFor();
+      await shot('03c-invitation-paysage');
+      await page.setViewportSize(profile.viewport);
+      await page.locator('#landscape-gate[open]').waitFor({state:'hidden'});
+      await counter('placed',9);await counter('revealed',1);
+    }
     await page.locator('#btn-reveal-all-fast').click();
     await page.locator('#btn-go-synthesis').waitFor();
     await counter('revealed',9);
