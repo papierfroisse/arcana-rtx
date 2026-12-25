@@ -146,6 +146,8 @@ export class MysticSceneEngine {
   private smokeSprites: Array<{ sprite: THREE.Sprite; phase: number; speed: number; baseX: number; baseZ: number }> = [];
   private seerHands: { left: THREE.Group; right: THREE.Group; head: THREE.Group } | null = null;
   private slotMarkersGroup = new THREE.Group();
+  private cardContactShadows!: THREE.InstancedMesh;
+  private readonly shadowTransform = new THREE.Object3D();
   private grandTableauLinesGroup = new THREE.Group();
   private fanSelectionGlow!: THREE.Mesh;
   private hoveredCard: CardEntity | null = null;
@@ -213,7 +215,7 @@ export class MysticSceneEngine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.AgXToneMapping;
-    this.renderer.toneMappingExposure = 0.78; // Rich warm chiaroscuro keeping cream card illustrations deeply crisp!
+    this.renderer.toneMappingExposure = 0.88; // Rich warm chiaroscuro keeping cream card illustrations deeply crisp!
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // Halve transmission refraction buffer when exposed on the renderer backend for higher FPS
@@ -308,6 +310,23 @@ export class MysticSceneEngine {
     this.buildRhosgobelAmbientRig();
     this.seerHands = null;
     this.scene.add(this.slotMarkersGroup);
+    // Single instanced, feathered contact shadow pass. It grounds each card
+    // even on mobile where post-process ambient occlusion is turned off.
+    const contactCanvas = document.createElement('canvas');
+    contactCanvas.width=128;contactCanvas.height=192;
+    const cc=contactCanvas.getContext('2d')!;
+    cc.fillStyle='rgba(12,9,5,.65)';
+    cc.filter='blur(8px)';
+    cc.beginPath();cc.roundRect(15,17,98,158,9);cc.fill();
+    const contactTexture=new THREE.CanvasTexture(contactCanvas);
+    const contactGeometry=new THREE.PlaneGeometry(CARD_W*1.38,CARD_H*1.26);
+    contactGeometry.rotateX(-Math.PI/2);
+    this.cardContactShadows=new THREE.InstancedMesh(contactGeometry,
+      new THREE.MeshBasicNodeMaterial({map:contactTexture,transparent:true,depthWrite:false}),128);
+    this.cardContactShadows.count=0;
+    this.cardContactShadows.frustumCulled=false;
+    this.cardContactShadows.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.scene.add(this.cardContactShadows);
     this.scene.add(this.grandTableauLinesGroup);
 
     // Soft golden velvet selection halo beneath the actively parted fan card
@@ -456,10 +475,10 @@ export class MysticSceneEngine {
    */
   private buildRhosgobelAmbientRig(): void {
     // Soft woodland hemisphere fill preserving rich shadow depth from the hearth fire & sunlit window gobo!
-    const hemi = new THREE.HemisphereLight('#A6CDFF', '#392414', 0.63);
-    const moon = new THREE.DirectionalLight('#98ceff', 1.25);
+    const hemi = new THREE.HemisphereLight('#B0D1FF', '#6A4530', 0.76);
+    const moon = new THREE.DirectionalLight('#A8D9FF', 1.48);
     moon.position.set(-1.3,1.15,-.72);
-    const warmFill = new THREE.DirectionalLight('#ffe3b9', .75);
+    const warmFill = new THREE.DirectionalLight('#FFE8CA', .91);
     warmFill.position.set(.9,.85,.5);
     this.scene.add(hemi, moon, warmFill);
 
@@ -583,6 +602,7 @@ export class MysticSceneEngine {
       }
     }
     this.cards = [];
+    if(this.cardContactShadows)this.cardContactShadows.count=0;
     this.hoveredCard = null;
     this.selectedCard = null;
     this.inspectedCard = null;
@@ -1823,6 +1843,20 @@ export class MysticSceneEngine {
         this.callbacks.onFloatingTagUpdate(null);
       }
     }
+
+    // Keep contact shadows level with the runner, independent of the card's
+    // flip or bend. Skip airborne / macro cards; respect adaptive slot scale.
+    let shadowCount=0;
+    for(const c of this.cards){
+      if(c.state!=='placed'||c.flying||c.slotIndex===null||shadowCount>=128)continue;
+      this.shadowTransform.position.set(c.mesh.position.x,.00225,c.mesh.position.z);
+      this.shadowTransform.rotation.set(0,this.activeSpread?.slots[c.slotIndex]?.rotationYRad??0,0);
+      this.shadowTransform.scale.setScalar(this.spreadCardScale);
+      this.shadowTransform.updateMatrix();
+      this.cardContactShadows.setMatrixAt(shadowCount++,this.shadowTransform.matrix);
+    }
+    this.cardContactShadows.count=shadowCount;
+    if(shadowCount)this.cardContactShadows.instanceMatrix.needsUpdate=true;
 
     // 9. Render frame via TSL PostProcessing (SSR/GTAO/Bloom) or direct WebGPU AgX
     if (this.postProcessing) {

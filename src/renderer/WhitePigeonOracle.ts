@@ -41,8 +41,8 @@ function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE
   rCtx.fillRect(0, 0, S, S);
 
   // Overlapping soft scalloped contour feathers (real pigeon neck & breast texture)
-  const rows = 26;
-  const cols = 18;
+  const rows = 36;
+  const cols = 25;
   const rw = S / cols;
   const rh = S / rows;
 
@@ -50,20 +50,20 @@ function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE
     for (let c = -1; c <= cols; c++) {
       const cx = (c + (r % 2) * 0.5) * rw;
       const cy = r * rh;
-      const tone = 242 + ((r * 7 + c * 13) % 12);
+      const tone = 245 + ((r * 7 + c * 13) % 7);
 
       // Soft shadowed feather scallop edge
       const g = ctx.createRadialGradient(cx, cy - rh * 0.15, rw * 0.1, cx, cy, rw * 0.68);
       g.addColorStop(0, `rgb(${tone}, ${tone - 2}, ${tone - 5})`);
-      g.addColorStop(0.78, `rgb(${tone - 8}, ${tone - 11}, ${tone - 15})`);
-      g.addColorStop(1, `rgba(${tone - 22}, ${tone - 26}, ${tone - 32}, 0.55)`);
+      g.addColorStop(0.78, `rgb(${tone - 4}, ${tone - 5}, ${tone - 7})`);
+      g.addColorStop(1, `rgba(${tone - 9}, ${tone - 11}, ${tone - 14}, 0.42)`);
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.ellipse(cx, cy, rw * 0.62, rh * 0.85, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Delicate central barbule quill highlight
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(cx, cy - rh * 0.5);
@@ -116,9 +116,9 @@ function buildSculptedPigeonTorsoGroup(featherMat: THREE.Material): THREE.Group 
   // Single continuous contour from belly to nape. Each section gives
   // height, lateral radius, front-to-back radius and forward shift in mm.
   const profile = [
-    [0,0,0,0],[6,26,38,-3],[17,42,58,-6],[34,54,75,-10],
-    [53,58,87,-13],[67,57,84,-10],[82,53,73,-3],[98,45,56,8],
-    [114,35,39,19],[128,29,30,25],[141,24,24,27],[150,19,19,27],[158,0,0,27],
+    [0,0,0,-8],[6,24,35,-9],[17,41,57,-12],[34,53,76,-16],
+    [53,57,88,-18],[67,55,83,-16],[82,48,69,-6],[98,39,51,7],
+    [114,29,35,19],[128,24,27,25],[141,22,22,27],[150,18,18,27],[158,0,0,27],
   ];
   const curve = new THREE.CatmullRomCurve3(profile.map(([y,x,z])=>new THREE.Vector3(x,y,z)));
   const shift = new THREE.CatmullRomCurve3(profile.map(([y,,,d])=>new THREE.Vector3(d,y,0)));
@@ -138,77 +138,168 @@ function buildSculptedPigeonTorsoGroup(featherMat: THREE.Material): THREE.Group 
   return g;
 }
 
-function buildFeatherBlade(length: number, width: number, curveZ: number): THREE.BufferGeometry {
-  const geo = new THREE.PlaneGeometry(width, length, 4, 8);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    // Clamp strictly to [0, 1] so Math.pow NEVER sees -1e-16 -> ZERO NaN boundingSphere errors!
-    const t = THREE.MathUtils.clamp((y + length * 0.5) / length, 0, 1);
-    const taper = Math.sin(Math.pow(t, 0.7) * Math.PI);
-    pos.setX(i, x * Math.max(0.08, taper));
-    const arch = Math.sin(t * Math.PI) * curveZ - x * x * 1.4;
-    pos.setZ(i, arch);
+/**
+ * A single vane map used by all flight feathers. Coordinates run from
+ * root (v=0) to tip (v=1), with a subtle rachis and slanted fine barbs.
+ * No baked direct light or external asset is needed.
+ */
+function buildFlightFeatherMaterial(): THREE.MeshPhysicalNodeMaterial {
+  const canvas=document.createElement('canvas');
+  canvas.width=256;canvas.height=512;
+  const ctx=canvas.getContext('2d')!;
+  const g=ctx.createLinearGradient(0,0,256,0);
+  g.addColorStop(0,'#dcdad4');g.addColorStop(.15,'#eeece6');
+  g.addColorStop(.48,'#fcfaf5');g.addColorStop(.51,'#e2dfd8');
+  g.addColorStop(.56,'#f9f7f1');g.addColorStop(.88,'#f0eee9');g.addColorStop(1,'#d8d6d1');
+  ctx.fillStyle=g;ctx.fillRect(0,0,256,512);
+  for(let n=0;n<150;n++){
+    const y=n*3.7;
+    ctx.strokeStyle=n%3===0?'rgba(130,123,114,.14)':'rgba(255,255,255,.25)';
+    ctx.lineWidth=n%3===0?.85:1.2;
+    ctx.beginPath();ctx.moveTo(0,y-32);ctx.quadraticCurveTo(85,y-12,128,y);
+    ctx.quadraticCurveTo(178,y-12,256,y-32);ctx.stroke();
   }
-  geo.translate(0, -length * 0.5, 0);
-  geo.computeVertexNormals();
+  ctx.strokeStyle='rgba(255,255,255,.53)';ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.moveTo(128,500);ctx.lineTo(128,10);ctx.stroke();
+  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
+  map.anisotropy=4;
+  return new THREE.MeshPhysicalNodeMaterial({
+    map, color:0xffffff,roughness:.72,metalness:0,sheen:.55,sheenRoughness:.65,
+    sheenColor:new THREE.Color('#faf3e6'),side:THREE.DoubleSide,vertexColors:true,
+  });
+}
+
+/**
+ * Thin sculpted feather, not an ellipsoid. A vane has a flattened convex
+ * cross section, narrow root, broad middle, rounded tapered tip and a
+ * tiny rachis ridge. The position callback wraps it around the wing.
+ */
+function buildVane(
+  length: number,width: number, surface:(u:number,v:number,w:number)=>THREE.Vector3,
+  seed: number,
+): THREE.BufferGeometry {
+  const along=18,across=8;
+  const positions:number[]=[],uv:number[]=[],colors:number[]=[],indices:number[]=[];
+  for(let i=0;i<=along;i++){
+    const t=i/along;
+    // Rapid broadening at the buried quill, then narrowing toward the tip.
+    const taper=Math.max(.018,Math.pow(Math.sin(Math.PI*t),.47)*(.9+.15*t));
+    for(let j=0;j<=across;j++){
+      const acrossU=j/across, v=acrossU*2-1;
+      const p=surface(t*length,v*width*.5*taper,t);
+      positions.push(p.x,p.y,p.z);uv.push(acrossU,t);
+      const edge=1-.065*Math.pow(Math.abs(v),4);
+      const root=.91+.09*Math.min(1,t*3.5);
+      const shade=edge*root*(.965+.035*Math.sin(seed*3.7));
+      colors.push(shade,shade,shade);
+      if(i<along&&j<across){
+        const k=i*(across+1)+j;
+        indices.push(k,k+1,k+across+1,k+1,k+across+2,k+across+1);
+      }
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
   return geo;
 }
 
-function buildSculptedWing(side: -1 | 1, featherMat: THREE.Material): THREE.Group {
-  const wing = new THREE.Group();
-
-  // The supporting volume ends underneath the feathers, rather than hiding them.
-  const covertGeo = new THREE.SphereGeometry(1, 18, 14);
-  covertGeo.scale(0.018, 0.036, 0.069);
-  const covert = new THREE.Mesh(covertGeo, featherMat);
-  covert.position.set(side * 0.006, -0.010, -0.033);
-  covert.rotation.x = -0.18;
-  covert.castShadow = true;
-  wing.add(covert);
-
-  const plumes: THREE.BufferGeometry[] = [];
-  const addPlume = (x: number, y: number, z: number, width: number, length: number, angle: number) => {
-    const geo = new THREE.SphereGeometry(1, 12, 10);
-    const pos = geo.attributes.position;
-    // A rounded leading edge and tapered trailing tip. Closed volume avoids
-    // double-sided paper artifacts while the bird moves.
-    for(let i=0;i<pos.count;i++){
-      const along = pos.getZ(i);
-      const taper = .82 + along * .18;
-      pos.setXYZ(i,pos.getX(i)*.0046,pos.getY(i)*width*taper,along*length);
+function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Material):THREE.Group {
+  const wing=new THREE.Group();
+  // A continuous folded shoulder volume, with flight feathers following its
+  // surface instead of protruding as a collection of separate round shapes.
+  const shell=new THREE.SphereGeometry(1,28,20);
+  const a=shell.attributes.position;
+  for(let n=0;n<a.count;n++){
+    const x=a.getX(n),y=a.getY(n),z=a.getZ(n);
+    const depth=.030+.031*z;
+    a.setXYZ(n,side*(.004+x*.020),y*.035-.007+z*.016,z*.083-.026);
+    // Keep trailing portion slimmer, naturally following the rump.
+    if(z<0)a.setX(n,a.getX(n)*(.94+depth*2));
+  }
+  if(side===-1){
+    const idx=shell.index!;
+    for(let n=0;n<idx.count;n+=3){
+      const t=idx.getX(n+1);idx.setX(n+1,idx.getX(n+2));idx.setX(n+2,t);
     }
-    geo.computeVertexNormals();
-    geo.rotateX(angle);
-    geo.translate(side*x,y,z);
-    plumes.push(geo);
+  }
+  shell.computeVertexNormals();
+  const shoulder=new THREE.Mesh(shell,bodyMat);
+  shoulder.castShadow=shoulder.receiveShadow=true;wing.add(shoulder);
+  const plumes:THREE.BufferGeometry[]=[];
+  const surfaceX=(y:number,z:number)=>{
+    const u=(z+.026)/.083;
+    const v=(y+.007-u*.016)/.035;
+    return .004+.020*Math.sqrt(Math.max(0,1-u*u-v*v));
   };
-
-  // Primaries run toward the tail. Secondary feathers follow the curve
-  // of the wing and the shorter coverts overlap their roots like roof tiles.
+  const plume=(y0:number,z0:number,y1:number,z1:number,width:number,level:number,seed:number)=>{
+    const dy=y1-y0,dz=z1-z0,L=Math.hypot(dy,dz);
+    const ny=-dz/L,nz=dy/L;
+    plumes.push(buildVane(L,width,(_u,v,t)=>{
+      const y=y0+dy*t+ny*v, z=z0+dz*t+nz*v;
+      const root=-.0038*(1-Math.min(1,t*4));
+      const camber=.0015*Math.sin(Math.PI*t)*(1-Math.pow(Math.abs(v)/(width*.5),2));
+      return new THREE.Vector3(side*(surfaceX(y,z)+level+root+camber),y,z);
+    },seed));
+  };
+  // Long primaries, laid side by side toward the tail. The lower tips step
+  // progressively rather than making an arbitrary fan hanging off the body.
+  for(let f=0;f<8;f++){
+    const t=f/7;
+    plume(-.026+.037*t,.031-.021*t,-.041+.026*t,-.069-.049*t,.017,.0018,f);
+  }
+  // Secondary coverts hide the quills of the flight feathers.
   for(let f=0;f<7;f++){
     const t=f/6;
-    addPlume(.017+.006*Math.sin(t*Math.PI),-.025+.027*t,-.067-.018*t,.011,.043+.011*t,-.20);
+    plume(.020+.005*Math.sin(t*Math.PI),.042-.076*t,-.016+.006*t,-.016-.067*t,.020,.0030,10+f);
   }
-  for(let row=0;row<2;row++){
-    for(let f=0;f<6;f++){
-      const t=f/5;
-      const z=.012-.090*t-row*.007;
-      const y=-.013+row*.023+.008*Math.sin(t*Math.PI);
-      const x=.021+.012*Math.sin(t*Math.PI)-row*.004;
-      addPlume(x,y,z,.014-row*.002,.033-row*.007,-.26);
-    }
+  // Shorter overlapping scapulars on the curved shoulder.
+  for(let f=0;f<6;f++){
+    const t=f/5;
+    plume(.032-.007*t,.036-.071*t,.009-.002*t,.003-.067*t,.018,.0041,19+f);
   }
-  const combined = mergeGeometries(plumes);
-  for(const geo of plumes) geo.dispose();
+  const combined=mergeGeometries(plumes);
+  for(const geo of plumes)geo.dispose();
   if(combined){
-    const layers=new THREE.Mesh(combined,featherMat);
-    layers.castShadow=layers.receiveShadow=true;
-    wing.add(layers);
+    const mesh=new THREE.Mesh(combined,vaneMat);
+    mesh.castShadow=mesh.receiveShadow=true;wing.add(mesh);
   }
-
   return wing;
+}
+
+/** Folded tail rectrices taper behind the rounded rump, sitting above the tabletop. */
+function buildTail(vaneMat:THREE.Material):THREE.Mesh {
+  const feathers:THREE.BufferGeometry[]=[];
+  for(let f=-4;f<=4;f++){
+    const L=.090-Math.abs(f)*.004;
+    feathers.push(buildVane(L,.022,(u,v,t)=>new THREE.Vector3(
+      f*.004+f*.004*t+v,
+      -.018*t + .0021*Math.sin(t*Math.PI)*(1-Math.abs(v)/.011) + .002*(4-Math.abs(f))/4,
+      -u,
+    ),30+f));
+  }
+  const geo=mergeGeometries(feathers)!;
+  for(const g of feathers)g.dispose();
+  const tail=new THREE.Mesh(geo,vaneMat);
+  tail.castShadow=tail.receiveShadow=true;
+  return tail;
+}
+
+/** Curved profile of the pointed pale pink bill, with a round base and gently hooked tip. */
+function buildBeak(upper:boolean):THREE.BufferGeometry {
+  const shape=new THREE.SphereGeometry(1,24,14);
+  const p=shape.attributes.position;
+  for(let n=0;n<p.count;n++){
+    const z=p.getZ(n);
+    const t=(z+1)*.5;
+    const width=(upper?.0055:.0047)*(1-.42*t);
+    const h=(upper?.0058:.0034)*(1-.30*t);
+    p.setXYZ(n,p.getX(n)*width,p.getY(n)*h-.003*t*t,z*.0105);
+  }
+  shape.computeVertexNormals();
+  return shape;
 }
 
 function buildPinkPigeonLeg(legMat: THREE.Material, clawMat: THREE.Material, featherMat: THREE.Material): THREE.Group {
@@ -301,18 +392,19 @@ export class WhitePigeonOracle {
     const featherMat = new THREE.MeshPhysicalNodeMaterial({
       map: featherTex.albedo,
       normalMap: featherTex.normal,
-      normalScale: new THREE.Vector2(0.55, 0.55),
+      normalScale: new THREE.Vector2(0.27, 0.27),
       roughnessMap: featherTex.roughness,
       roughness: 0.78,
       metalness: 0.0,
-      sheen: 0.95,
+      sheen: 0.56,
       sheenRoughness: 0.44,
       sheenColor: new THREE.Color('#FFF6E8'),
       side: THREE.DoubleSide,
     });
 
+    const vaneMat = buildFlightFeatherMaterial();
     const pinkBeakMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#E3A19A'),
+      color: new THREE.Color('#D89C94'),
       roughness: 0.34,
       clearcoat: 0.45,
       clearcoatRoughness: 0.25,
@@ -365,30 +457,22 @@ export class WhitePigeonOracle {
     this.bodyPivot.add(torso);
 
     // Left & Right sculpted feathered wings tucked naturally along flanks
-    this.leftWing = buildSculptedWing(-1, featherMat);
-    this.leftWing.position.set(-0.043, 0.061, 0.006);
-    this.rightWing = buildSculptedWing(1, featherMat);
-    this.rightWing.position.set(0.043, 0.061, 0.006);
+    this.leftWing = buildSculptedWing(-1, featherMat, vaneMat);
+    this.leftWing.position.set(-0.043, 0.067, 0.006);
+    this.rightWing = buildSculptedWing(1, featherMat, vaneMat);
+    this.rightWing.position.set(0.043, 0.067, 0.006);
     this.bodyPivot.add(this.leftWing, this.rightWing);
 
-    // 7-feather sculpted white fan tail emerging cleanly from the rump
-    this.tailGroup.position.set(0, 0.044, -0.074);
-    for (let t = -3; t <= 3; t++) {
-      const f = new THREE.Mesh(buildFeatherBlade(0.088 - Math.abs(t) * 0.006, 0.022, 0.004), featherMat);
-      f.rotation.x = Math.PI * 0.36;
-      f.rotation.z = t * 0.085;
-      f.rotation.y = t * 0.05;
-      f.castShadow = true;
-      this.tailGroup.add(f);
-    }
+    this.tailGroup.position.set(0,0.036,-0.096);
+    this.tailGroup.add(buildTail(vaneMat));
     this.bodyPivot.add(this.tailGroup);
 
     // Articulated Round Head seated snugly atop the tapered neck
     this.headGroup.position.set(0, 0.151, 0.029);
-    this.headGroup.scale.setScalar(1.19);
+    this.headGroup.scale.setScalar(1.16);
     this.bodyPivot.add(this.headGroup);
 
-    const skullGeo = new THREE.SphereGeometry(0.024, 22, 18);
+    const skullGeo = new THREE.SphereGeometry(0.024, 32, 24);
     skullGeo.scale(0.92, 0.96, 1.12);
     const skull = new THREE.Mesh(skullGeo, featherMat);
     skull.castShadow = true;
@@ -399,13 +483,13 @@ export class WhitePigeonOracle {
       const eg = new THREE.Group();
       eg.position.set(side * 0.0184, 0.0035, 0.014);
 
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0056, 0.0014, 8, 18), eyeRingMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0056, 0.00085, 8, 20), eyeRingMat);
       ring.rotation.y = side * Math.PI * 0.42;
       eg.add(ring);
 
       const orb = new THREE.Mesh(new THREE.SphereGeometry(0.0058, 16, 16), eyeMat);
       eg.add(orb);
-      const glint = new THREE.Mesh(new THREE.SphereGeometry(.0011, 8, 6), new THREE.MeshBasicNodeMaterial({color:0xffffff}));
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(.00075, 8, 6), new THREE.MeshBasicNodeMaterial({color:0xffffff}));
       glint.position.set(side*.003, .0025, .0043);
       eg.add(glint);
 
@@ -431,19 +515,21 @@ export class WhitePigeonOracle {
       this.headGroup.add(cere);
     }
 
-    // Upper curved pink pigeon beak
-    const upperBeak = new THREE.Mesh(new THREE.ConeGeometry(0.0052, 0.021, 12), pinkBeakMat);
-    upperBeak.rotation.x = Math.PI * 0.56;
-    upperBeak.scale.set(0.88, 1.0, 0.78);
-    upperBeak.position.set(0, -0.0022, 0.032);
+    // Two anatomically tapered bill volumes with a dark narrow seam between.
+    const upperBeak = new THREE.Mesh(buildBeak(true), pinkBeakMat);
+    upperBeak.position.set(0,-.0005,.033);
+    upperBeak.castShadow=true;
     this.headGroup.add(upperBeak);
-
-    // Articulated lower pink beak (opens gently when grasping a card or cooing!)
-    this.lowerBeak = new THREE.Mesh(new THREE.ConeGeometry(0.0042, 0.017, 10), pinkBeakMat);
-    this.lowerBeak.rotation.x = Math.PI * 0.53;
-    this.lowerBeak.scale.set(0.82, 1.0, 0.65);
-    this.lowerBeak.position.set(0, -0.0055, 0.029);
+    this.lowerBeak = new THREE.Mesh(buildBeak(false), pinkBeakMat);
+    this.lowerBeak.position.set(0,-.006,.032);
     this.headGroup.add(this.lowerBeak);
+    const nostrilMat=new THREE.MeshBasicNodeMaterial({color:'#8c625f'});
+    for(const side of [-1,1]){
+      const nostril=new THREE.Mesh(new THREE.SphereGeometry(.00085,8,6),nostrilMat);
+      nostril.scale.set(.45,.7,1.3);
+      nostril.position.set(side*.0038,.0016,.0282);
+      this.headGroup.add(nostril);
+    }
 
     // Slight natural warm-white size scaling (~24cm real domestic pigeon height on the oak table)
     this.root.scale.setScalar(1.3);
@@ -526,7 +612,7 @@ export class WhitePigeonOracle {
 
       // Gentle chest breathing & subtle tail counterweight
       this.bodyPivot.position.y = 0.024 + Math.sin(elapsed * 2.4) * 0.002;
-      bodyYaw = .74 + this.desiredGazeYaw * .18;
+      bodyYaw = .90 + this.desiredGazeYaw * .15;
       this.tailGroup.rotation.x = Math.sin(elapsed * 1.8) * 0.035;
     } else if (this.action === 'approach_card') {
       const p = Math.min(1, this.actionTimer / this.actionDuration);
@@ -604,7 +690,7 @@ export class WhitePigeonOracle {
     this.headGroup.rotation.set(this.gazePitch - .16, this.gazeYaw - this.root.rotation.y * .72, this.gazeRoll - .17);
 
     // Articulated lower pink beak
-    this.lowerBeak.rotation.x = Math.PI * 0.53 + beakOpen;
+    this.lowerBeak.rotation.x = beakOpen;
 
     // Articulated flapping wings
     const wingLerp = 1 - Math.exp(-dt * 14.0);

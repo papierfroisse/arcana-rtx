@@ -470,19 +470,20 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   crystalGroup.add(buildTwistedRootCrystalStand(barkMat));
   crystalGroup.add(createCrystalCausticDisc());
 
-  const opticalGlassMat = createOptical4KGlassMaterial('#FCF8F0', 0.48);
-  const crystalSphere = new THREE.Mesh(new THREE.SphereGeometry(0.062, 64, 64), opticalGlassMat);
+  const opticalGlassMat = createOptical4KGlassMaterial('#EEF7FF', 0.34);
+  const crystalSphere = new THREE.Mesh(new THREE.SphereGeometry(0.062, 40, 32), opticalGlassMat);
   crystalSphere.position.y = 0.095;
-  crystalSphere.castShadow = true;
+  crystalSphere.castShadow = false; // Glass should not cast an opaque black shadow.
   crystalGroup.add(crystalSphere);
 
   // Subtle mystical inner shimmer core (very delicate so optical refraction & dispersion shine clearly!)
   const crystalCore = new THREE.Mesh(
-    new THREE.SphereGeometry(0.018, 24, 24),
+    new THREE.SphereGeometry(0.025, 24, 24),
     new THREE.MeshBasicNodeMaterial({
-      color: new THREE.Color(1.2, 0.95, 0.55),
+      color: new THREE.Color(1.0, 1.6, 2.4),
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.20,
+      depthWrite:false,
     }),
   );
   crystalCore.position.y = 0.095;
@@ -520,17 +521,40 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
   const candle=new THREE.Group();
   candle.position.set(-.414,.002,-.116);
   const brass=new THREE.MeshStandardNodeMaterial({color:0xc38d48,metalness:.86,roughness:.31});
-  const wax=new THREE.MeshStandardNodeMaterial({color:0xffce88,roughness:.68,emissive:0x552703});
+  const wax=new THREE.MeshPhysicalNodeMaterial({color:0xe9c389,roughness:.58,emissive:0x311a08,clearcoat:.13,clearcoatRoughness:.44});
   const dish=new THREE.Mesh(new THREE.LatheGeometry(
     [[0,0],[.04,0],[.067,.009],[.074,.023],[.072,.026],[.069,.023],[.06,.014],[.032,.009],[0,.009]]
     .map(([x,y])=>new THREE.Vector2(x,y)),48),brass);
-  const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.032,.035,.092,48),wax);
-  pillar.position.y=.055;
+  // Lathed beeswax with a recessed molten crown and gently uneven rim.
+  const waxShape = new THREE.LatheGeometry(
+    [[0,.008],[.033,.008],[.035,.013],[.034,.028],[.0325,.068],[.031,.089],
+      [.032,.098],[.030,.101],[.024,.096],[.016,.091],[.007,.091],[0,.091]]
+      .map(([r,y])=>new THREE.Vector2(r,y)),64);
+  const wp=waxShape.attributes.position;
+  for(let i=0;i<wp.count;i++){
+    const x=wp.getX(i),y=wp.getY(i),z=wp.getZ(i),theta=Math.atan2(z,x);
+    const rim=Math.max(0,(y-.083)/.018)*Math.min(1,Math.hypot(x,z)/.028);
+    const wobble=1+.016*Math.sin(theta*5+.4)+.011*Math.cos(theta*9+1.2);
+    wp.setXYZ(i,x*wobble,y+rim*(.003*Math.sin(theta*3)+.0018*Math.cos(theta*7)),z*wobble);
+  }
+  waxShape.computeVertexNormals();
+  const pillar=new THREE.Mesh(waxShape,wax);
+  pillar.castShadow=pillar.receiveShadow=true;
+  const drips=new THREE.Group();
+  for(const [angle,length] of [[.45,.035],[1.75,.026],[3.3,.048],[5.3,.019]]){
+    const drip=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),wax);
+    drip.scale.set(.0031,length*.5,.0031);
+    drip.position.set(.031*Math.cos(angle),.095-length*.43,.031*Math.sin(angle));
+    drips.add(drip);
+  }
+  const wick=new THREE.Mesh(new THREE.CylinderGeometry(.0011,.0015,.008,8),
+    new THREE.MeshStandardNodeMaterial({color:'#302017',roughness:1}));
+  wick.rotation.z=.16;wick.position.set(.0008,.094,0);
   const flame=createAnimatedCandleFlameMesh(.31,1.35);
-  flame.position.y=.1;
+  flame.position.y=.097;
   const cl=new THREE.PointLight('#ffad51',.16,1.1,1.65);
   cl.position.set(0,.146,.012);
-  candle.add(dish,pillar,flame,cl);
+  candle.add(dish,pillar,drips,wick,flame,cl);
   root.add(candle);
   candleFlickerLights.push({light:cl,base:.16,phase:.9});
 
