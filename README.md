@@ -10,9 +10,15 @@ Simulateur 3D de tarots & oracles dans le navigateur (Three.js 0.180 WebGPU/TSL)
 ```powershell
 npm install
 node tools/fetch_polyhaven_assets.mjs   # retélécharge les assets CC0 Poly Haven (non versionnés)
+node tools/build_mobile_assets.mjs    # ImageMagick 7 requis (profil mobile optionnel)
 npm run dev                             # http://localhost:5173/
 npm run build ; npm test                # 16 tests (données, tirage sans remise, entropie)
 ```
+
+## Profil mobile
+Le jeu conserve la caméra en perspective du salon et le carré de neuf cartes en paysage. Sur les appareils tactiles, les textures compactes de la cabane sont sélectionnées automatiquement si leur manifeste existe ; sinon les textures d’origine sont utilisées. Le profil de rendu Performance est activé au démarrage sur mobile. Les illustrations PBR des cartes sont chargées à la demande lors de la pioche.
+
+Les assets CC0 haute définition restent disponibles pour le mode ordinateur. Exécuter le générateur avant `npm run build` sur la machine de déploiement. Le dossier `dist/` peut ensuite être servi par Nginx en HTTPS (WebGPU nécessite un contexte sécurisé).
 
 ## Structure
 - `src/main.ts` — parcours de jeu guidé par le pigeon (accueil → jeu → tirage → question → mélange → pioche → révélation → synthèse)
