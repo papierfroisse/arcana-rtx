@@ -35,7 +35,7 @@ for i,d in enumerate(json.load(open(sys.argv[sys.argv.index('--')+1]))):
     mesh.materials.append(mat)
 def point(ob,pos):ob.rotation_euler=(Vector(pos)-ob.location).to_track_quat('-Z','Y').to_euler()
 bpy.ops.mesh.primitive_plane_add(size=6)
-plane=bpy.context.object;mat=bpy.data.materials.new('perch');mat.diffuse_color=(.14,.11,.08,1);plane.data.materials.append(mat)
+plane=bpy.context.object;plane.location.z=.0015;mat=bpy.data.materials.new('perch');mat.diffuse_color=(.14,.11,.08,1);plane.data.materials.append(mat)
 scene=bpy.context.scene
 def area(name,pos,energy,color,size):
     data=bpy.data.lights.new(name,'AREA');data.energy=energy;data.color=color;data.shape='DISK';data.size=size

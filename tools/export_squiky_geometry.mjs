@@ -9,8 +9,9 @@ import * as THREE from 'three/webgpu';
 import {WhitePigeonOracle} from '../src/renderer/WhitePigeonOracle.ts';
 import {sampleGait} from '../src/renderer/SquikyGait.ts';
 import {buildCardGeometry} from '../src/renderer/CardGeometry.ts';
-import {cardMetrics,cardSurfaceY} from '../src/renderer/TableLayout.ts';
-import {cardGripLocal,cardRotationForYaw} from '../src/renderer/SquikyDeal.ts';
+import {cardMetrics,cardSurfaceY,stackLayerY,NINE_STACK,nineSlot} from '../src/renderer/TableLayout.ts';
+import {SquikyDeal,cardGripLocal,cardRotationForYaw,gripForCard} from '../src/renderer/SquikyDeal.ts';
+import {SQUIKY_PERCH} from '../src/renderer/SquikyMotion.ts';
 
 const out=path.resolve(process.argv[2]??'/tmp/squiky-geometry');
 await fs.mkdir(out,{recursive:true});
@@ -22,7 +23,8 @@ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>context
 const root=new THREE.Vector3(0,.002,0),yaw=.72;
 const viewer=new THREE.Vector3(.36,.34,.7);
 const metrics=cardMetrics([58,98]);
-function serialize(object,offset){
+function serialize(object,offset,canonicalYaw=0){
+  const rotation=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),canonicalYaw);
   object.updateMatrixWorld(true);
   const items=[];
   object.traverse(o=>{
@@ -31,8 +33,8 @@ function serialize(object,offset){
     const g=o.geometry,pp=g.attributes.position,nn=g.attributes.normal;
     const positions=[],normals=[],normalMatrix=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
     for(let i=0;i<pp.count;i++){
-      positions.push(...new THREE.Vector3().fromBufferAttribute(pp,i).applyMatrix4(o.matrixWorld).sub(offset).toArray());
-      normals.push(...new THREE.Vector3().fromBufferAttribute(nn,i).applyMatrix3(normalMatrix).normalize().toArray());
+      positions.push(...new THREE.Vector3().fromBufferAttribute(pp,i).applyMatrix4(o.matrixWorld).sub(offset).applyQuaternion(rotation).toArray());
+      normals.push(...new THREE.Vector3().fromBufferAttribute(nn,i).applyMatrix3(normalMatrix).normalize().applyQuaternion(rotation).toArray());
     }
     const index=g.index?Array.from(g.index.array):Array.from({length:pp.count},(_,i)=>i);
     items.push({name:o.name||g.type,positions,normals,index,color:o.material.color?.toArray()??[1,1,1],
@@ -41,7 +43,52 @@ function serialize(object,offset){
   });
   return items;
 }
-for(const state of ['idle','walk','grasp','carry']){
+// Opt-in: sample the real executed plan (not handcrafted demo poses).
+if(process.argv.includes('--deal')){
+  const pile=new THREE.Vector3(NINE_STACK.x,stackLayerY(40,metrics.thickness),NINE_STACK.z);
+  const slot=nineSlot(8,metrics),target=new THREE.Vector3(slot.x,slot.y,slot.z);
+  const sr=cardRotationForYaw(NINE_STACK.yaw),dr=cardRotationForYaw(slot.yaw);
+  const start=new THREE.Vector3(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
+  const plan=new SquikyDeal(start,SQUIKY_PERCH.yaw,gripForCard(pile,sr,metrics.height),NINE_STACK.yaw,
+    gripForCard(target,dr,metrics.height),slot.yaw,false,metrics.height);
+  const samples=new Map();
+  for(let t=0;t<plan.duration;t+=.001){
+    const p=plan.sample(t);
+    if(p.phase==='peel'&&p.cardPitch>.085&&!samples.has('peel'))samples.set('peel',p);
+    if(p.phase==='carry'&&p.walk>.95&&!samples.has('transport'))samples.set('transport',p);
+    if(p.phase==='settle'&&p.cardPitch>.075&&!samples.has('settle'))samples.set('settle',p);
+    if(p.phase==='check'&&Math.abs(p.lookYaw)>.105&&!samples.has('check'))samples.set('check',p);
+  }
+  for(const [name,pose] of samples){
+    const bird=new WhitePigeonOracle(),scene=new THREE.Group();
+    scene.add(bird.root);bird.applyDealPose(pose);
+    const card=new THREE.Mesh(buildCardGeometry(metrics),new THREE.MeshStandardMaterial({color:'#394a4e',roughness:.8}));
+    card.name='Physical dealt card';
+    if(pose.placed){
+      card.position.copy(target);card.quaternion.copy(dr);
+    }else if(pose.attached){
+      card.quaternion.copy(cardRotationForYaw(pose.yaw,pose.cardPitch??0));
+      card.position.copy(bird.getBillGrip()).sub(cardGripLocal(metrics.height).applyQuaternion(card.quaternion));
+    }else{card.position.copy(pile);card.quaternion.copy(sr);}
+    scene.add(card);
+    if(name==='peel'){
+      // Exact upper surface of the remaining pile, simplified into 8
+      // solid layers for a lightweight visual contact diagnostic.
+      const cloth=.0015,top=pile.y-metrics.thickness*.5-.000035,h=(top-cloth)/8;
+      const mat=new THREE.MeshStandardMaterial({color:'#947653',roughness:.9});
+      for(let j=0;j<8;j++){
+        const layer=new THREE.Mesh(new THREE.BoxGeometry(metrics.width,h-.00015,metrics.height),mat);
+        layer.position.set(pile.x,cloth+h*(j+.5),pile.z);layer.rotation.y=NINE_STACK.yaw;
+        scene.add(layer);
+      }
+    }
+    const filename=path.join(out,'deal-'+name+'.json');
+    const data=serialize(scene,new THREE.Vector3(pose.root.x,0,pose.root.z),.72-pose.yaw);
+    await fs.writeFile(filename,JSON.stringify(data));
+    console.log(name,data.length,'meshes',filename);
+  }
+  if(samples.size!==4)throw new Error('Missing choreography sample');
+}else for(const state of ['idle','walk','grasp','carry']){
   const bird=new WhitePigeonOracle();
   const scene=new THREE.Group();scene.add(bird.root);
   let poseRoot=root.clone();
