@@ -19,27 +19,34 @@ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const {values}=parseArgs({options:{
   url:{type:'string'},out:{type:'string',default:'screenshots'},
   channel:{type:'string',default:'chrome'},headless:{type:'boolean',default:false},
-  'keep-open':{type:'boolean',default:false},'allow-compatibility':{type:'boolean',default:false},help:{type:'boolean',short:'h',default:false},
+  'keep-open':{type:'boolean',default:false},'allow-compatibility':{type:'boolean',default:false},
+  software:{type:'boolean',default:false},'reduced-motion':{type:'boolean',default:false},help:{type:'boolean',short:'h',default:false},
 }});
 if(values.help){
   console.log(`Usage: npm run capture:game -- [--url=https://...] [--out=screenshots]
   [--channel=chrome|msedge|chromium] [--headless] [--keep-open] [--allow-compatibility]
+  [--software --reduced-motion]
 Sans URL, ouvre le build dist/ sur un serveur de QA local (127.0.0.1:4179).
 Par défaut ouvre Chrome installé. Pour Chromium, installe d'abord son binaire
 avec npx playwright install chromium.
-Les captures sont de vraies images du navigateur : bureau, paysage 844×390 et 667×375.`);
+Les captures sont de vraies images du navigateur : bureau, paysage 844×390 et 667×375.
+--software : SwANGLE/SwiftShader, uniquement Chromium headless sur le build local.
+--reduced-motion : parcours interactif accéléré, sans la distribution guidée complète.`);
   process.exit(0);
 }
 if(values.headless&&values['keep-open'])throw new Error('--keep-open nécessite un navigateur visible.');
+if(values.software&&(!values.headless||values.url||values.channel!=='chromium'))
+  throw new Error('--software est réservé à Chromium headless sur le build local de confiance.');
 const out=path.resolve(root,values.out);
 const url=values.url??'http://127.0.0.1:4179/';
 const parsedUrl=new URL(url);
 if(!['http:','https:'].includes(parsedUrl.protocol))throw new Error('URL HTTP(S) attendue.');
 await fs.mkdir(out,{recursive:true});
 let browser,server;
-const report={url,generatedAt:new Date().toISOString(),results:[]};
+const report={url,generatedAt:new Date().toISOString(),software:values.software,
+  reducedMotion:values['reduced-motion'],results:[]};
 let failed=false;
-const timeout=120000;
+const timeout=values.software?180000:120000;
 async function waitForServer(){
   const until=Date.now()+25000;
   while(Date.now()<until){
@@ -182,8 +189,9 @@ try{
     await waitForServer();
   }
   browser=await chromium.launch({
-    channel:values.channel==='chromium'?undefined:values.channel,
+    channel:values.software?'chromium':values.channel==='chromium'?undefined:values.channel,
     headless:values.headless,
+    args:values.software?['--use-gl=angle','--use-angle=swiftshader']:[],
   });
   const profiles=[
     {name:'desktop',viewport:{width:1365,height:768},isMobile:false,hasTouch:false},
@@ -192,7 +200,7 @@ try{
   ];
   for(const profile of profiles){
     const context=await browser.newContext({viewport:profile.viewport,screen:profile.viewport,
-      isMobile:profile.isMobile,hasTouch:profile.hasTouch,deviceScaleFactor:1,locale:'fr-FR'});
+      isMobile:profile.isMobile,hasTouch:profile.hasTouch,deviceScaleFactor:1,locale:'fr-FR',reducedMotion:values['reduced-motion']?'reduce':'no-preference'});
     await captureSequence(context,profile);
     if(!values['keep-open'])await context.close();
   }
