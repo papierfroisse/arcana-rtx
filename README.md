@@ -42,6 +42,31 @@ La branche de développement est plus récente que la préversion VPS figée. Le
 
 Squiky possède désormais un contrôleur de mouvement indépendant (`SquikyMotion.ts`) : appuis fixes, regard vers les cartes, respiration, clignements complets, lissage des plumes et réponse des ailes aux révélations. Yeux moins proéminents, paupières articulées, plumage continu du crâne au poitrail, déformation du cou et duvet plus fin vers la tête, doigts et griffes courbes. Les sept nouveaux tests couvrent les réactions rapides, le clignement, les changements de cible, la stabilité temporelle et la géométrie réelle du personnage. **23 tests passent.** [Contrôle de géométrie dans Blender](docs/squiky-modele-geometrie.png) (maillage réel exporté, éclairage et matières de diagnostic simplifiés, pas le rendu du navigateur). La capture ci-dessus date de la passe architecture précédente ; le nouveau rendu interactif devra être revalidé avant la prochaine préversion VPS.
 
+### Lumière du refuge
+
+La fenêtre et ses murs partagent une ouverture géométrique exacte ; le projecteur froid traverse désormais cette ouverture, les montants et les losanges peuvent projeter des ombres. Le feu possède un éclairage court dans le foyer et une lumière dirigée vers la table, synchronisés sans nouvelle passe d'ombres. Les flammes sont moins saturées en blanc, les particules sont confinées au rayon de la fenêtre. La caméra et le profil mobile restent les mêmes. Ces modifications sont compilées et testées structurellement ; leur aspect final nécessite encore un navigateur disposant d'un contexte GPU.
+
+## Captures réelles et contrôle navigateur
+
+Pour ouvrir Chrome sur un PC Windows et effectuer les captures du jeu (ou utiliser Edge avec `--channel=msedge`) :
+
+```powershell
+npm ci
+npm run build:deploy
+npm install --no-save --package-lock=false playwright
+npm run capture:game -- --keep-open
+```
+
+Le script démarre un serveur **uniquement pour le contrôle local**, ouvre le navigateur installé avec son accélération graphique et capture l'accueil, le carré de 9, la première révélation, les 9 cartes révélées et la synthèse, en 1365×768, 844×390 et 667×375. Le rapport et les PNG se trouvent dans `screenshots/` (ignoré par Git). Le test utilise les compteurs d'animation réels ; si WebGPU/WebGL2 ne fonctionne pas, il produit un diagnostic plutôt qu'une fausse capture de la scène. Les ressources et Playwright ne sont pas ajoutés à l'exécution du jeu.
+
+Pour vérifier la version **déjà déployée sur le VPS**, utiliser son URL HTTPS réelle (branche de développement à jour) :
+
+```powershell
+npm run capture:game -- --url=https://adresse-de-ton-vps --keep-open
+```
+
+Le navigateur de contrôle distant de cette session n'a exposé aucun contexte WebGPU ni WebGL2 utilisable. Le nouveau message explicite et le bouton Réessayer ont été vérifiés dans ce navigateur, mais aucune capture du nouveau rendu 3D n'a pu être faite. Les captures existantes restent celles des étapes précédentes.
+
 ## À reprendre après le déploiement de l’aperçu
 - [ ] Affiner l’animation et le contact des cartes avec le tapis ; le parcours 9 cartes est passé jusqu’à la synthèse et au redémarrage en émulation mobile WebGL2.
 - [ ] Tester sur téléphones physiques / WebGPU et affiner les onglets, les libellés tronqués sur petits écrans et le mode Macro 360°.
