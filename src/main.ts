@@ -40,8 +40,10 @@ import {
 } from './engine/PigeonStoryGuide.ts';
 import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
 import { GraphicsUnavailableError } from './renderer/GraphicsSupport.ts';
+import { AccessibleTableEngine } from './renderer/AccessibleTableEngine.ts';
 import {
   MysticSceneEngine,
+  type EngineCallbacks,
   type CameraPreset,
   type QualityPreset,
 } from './renderer/MysticSceneEngine.ts';
@@ -467,7 +469,7 @@ async function recomputeReadingReport(saveIfComplete: boolean): Promise<void> {
   }
 }
 
-const sceneEngine = new MysticSceneEngine(viewportEl, audio, {
+const sceneCallbacks: EngineCallbacks = {
   onNineSettled: () => {
     if (activeSpreadId === 'box_of_nine' && drawnCards.length === 9 && storyStep === 'draw_cards') {
       setStoryStep('reveal_guide');
@@ -531,6 +533,7 @@ const sceneEngine = new MysticSceneEngine(viewportEl, audio, {
     pigeonStageEl.hidden = true;
     macroBarEl.hidden = false;
     closeGrimoire(); // Keep 360° Macro view 100% open & unobstructed — open Fiche only on demand!
+    btnMacroExit.focus({preventScroll:true});
   },
   onFloatingTagUpdate: (tag) => {
     if (!tag || inMacroMode || document.body.classList.contains('immersion')) {
@@ -547,11 +550,19 @@ const sceneEngine = new MysticSceneEngine(viewportEl, audio, {
     cardFloatTagEl.style.top = `${clampedY}px`;
     cardFloatTagEl.hidden = false;
   },
-  onRenderFailure: (error) => showGraphicsFailure(error),
+  onRenderFailure: (error) => { if(document.body.dataset.renderState==='ready')void activateCompatibilityMode(error); },
   onFpsUpdate: (fps, backendLabel) => {
-    techBadgeEl.textContent = `${backendLabel} · ${fps} FPS`;
+    techBadgeEl.textContent = backendLabel==='DOM'?'2D · Compatibilité':`${backendLabel} · ${fps} FPS`;
   },
-});
+};
+
+type SceneController = Pick<MysticSceneEngine,
+  'configureDeckVisuals'|'loadPreparedDeck'|'setCameraPreset'|'setQuality'|
+  'showGrandTableauRelations3D'|'selectCardBySlot'|'setStoryCameraMode'|
+  'triggerPigeonGreeting'|'playShuffleAnimation'|'syncRemainingOrderFromLedger'|'playCutAnimation'|
+  'revealNextPlacedCard'|'revealAllPlaced'|'inspectCardBySlot'|'exitMacroInspection'> & {drawCardIntoNextSlot():boolean};
+const fullScene = new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
+let sceneEngine:SceneController=fullScene;
 
 // ================= INTERACTIVE 7-STEP WHITE PIGEON STORY MACHINE =================
 const STEP_PROGRESS_INDEX: Record<StoryStep, number> = {
@@ -903,7 +914,7 @@ function renderStoryStage(): void {
         <div class="reveal-actions-row">
           <div class="reveal-actions-right">
             ${revealedOrdered.length > 1 ? '<button type="button" class="btn-game" id="btn-prev-card" title="Lame précédente">‹</button>' : ''}
-            <button type="button" class="btn-game" id="btn-macro-current">🔍 360°</button>
+            <button type="button" class="btn-game" id="btn-macro-current" aria-label="Agrandir la carte">Agrandir</button>
             ${revealedOrdered.length > 1 && curPos < revealedOrdered.length - 1 ? '<button type="button" class="btn-game" id="btn-next-revealed" title="Lame révélée suivante">›</button>' : ''}
           </div>
           <div class="reveal-actions-right">
@@ -1153,6 +1164,7 @@ btnMacroExit.addEventListener('click', () => {
   macroBarEl.hidden = true;
   pigeonStageEl.hidden = false;
   closeGrimoire();
+  document.getElementById('btn-macro-current')?.focus({preventScroll:true});
 });
 
 // Options Dialog Controls
@@ -1236,10 +1248,52 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// Landscape is the play space on phones. A browser cannot reliably lock
+// physical orientation (notably iOS Safari), so use a non-destructive gate.
+const landscapeGate=document.getElementById('landscape-gate') as HTMLDialogElement;
+const mobilePortrait=matchMedia('(orientation: portrait) and (max-width:820px)');
+function syncLandscapeGate():void{
+  if(mobilePortrait.matches&&!landscapeGate.open)landscapeGate.showModal();
+  else if(!mobilePortrait.matches&&landscapeGate.open)landscapeGate.close();
+}
+landscapeGate.addEventListener('cancel',e=>e.preventDefault());
+mobilePortrait.addEventListener('change',syncLandscapeGate);
+syncLandscapeGate();
+
 // Keep controls inert until the real renderer and deck are ready.
 const bootControls=[btnHomePill,btnAudio,btnSettings,btnSpeak];
 function setBootControls(enabled:boolean):void{
   for(const control of bootControls)control.toggleAttribute('disabled',!enabled);
+}
+let switchingGraphics=false;
+async function activateCompatibilityMode(error:unknown):Promise<void>{
+  if(switchingGraphics||document.body.dataset.graphicsMode==='lite')return;
+  switchingGraphics=true;
+  console.warn('[SQUIKY] Passage en mode compatibilité 2D :',error);
+  try{
+    // The full engine may have failed before it could finish construction.
+    try{fullScene.dispose()}catch{/* A missing context may not be disposable. */}
+    viewportEl.replaceChildren();
+    const lite=new AccessibleTableEngine(viewportEl,audio,sceneCallbacks);
+    await lite.init();
+    sceneEngine=lite;
+    document.body.dataset.graphicsMode='lite';
+    document.querySelectorAll<HTMLButtonElement>('[data-cam], [data-pick-quality]').forEach(b=>b.disabled=true);
+    const macroHint=document.querySelector<HTMLElement>('.macro-hint');
+    if(macroHint)macroHint.textContent='Détail de la lame';
+    if(dealLedger){
+      lite.configureDeckVisuals(getActiveDeck().meta);
+      lite.restore(dealLedger,getSpreadById(activeSpreadId),drawnCards,revealedSlots);
+      if(storyStep==='draw_cards'&&activeSpreadId==='box_of_nine'&&drawnCards.length===9)storyStep='reveal_guide';
+    }else{
+      prepareFresh3DDeal(DEFAULT_SPREAD);
+      storyStep='welcome';
+    }
+    setStoryStep(storyStep);
+    document.body.dataset.renderState='ready';
+    setBootControls(true);
+  }catch(fallbackError){showGraphicsFailure(fallbackError)}
+  finally{switchingGraphics=false}
 }
 function showGraphicsFailure(error:unknown):void{
   console.error('[SQUIKY] Graphics error:',error);
@@ -1268,12 +1322,13 @@ document.body.dataset.renderState='loading';
 setBootControls(false);
 pigeonHeadingEl.textContent='Ouverture du refuge…';
 pigeonTextEl.textContent='Chargement de la cabane et des cartes.';
-sceneEngine
+fullScene
   .init()
   .then(() => {
     prepareFresh3DDeal(DEFAULT_SPREAD);
     setStoryStep('welcome');
+    document.body.dataset.graphicsMode='3d';
     document.body.dataset.renderState='ready';
     setBootControls(true);
   })
-  .catch(showGraphicsFailure);
+  .catch(activateCompatibilityMode);
