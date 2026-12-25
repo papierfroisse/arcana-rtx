@@ -71,3 +71,28 @@ test('real Squiky geometry has finite vertices, fixed planted feet and a moving 
     assert.ok(footBounds(root,'Squiky.rightFoot').equals(right));
   } finally {delete globalThis.document;}
 });
+
+test('guided pose puts the real bill marker on the requested contact point',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle();
+    const root=new THREE.Vector3(-.2,.002,-.1);
+    for(const yaw of [-1.4,0,.7,2.4]){
+      for(const [forward,gripY] of [[.19,.002],[.19,.018],[.16,.07],[.14,.155]]){
+        bird.applyDealPose({phase:'place',root,yaw,forward,gripY,jaw:0,walk:0,distance:0,attached:true,placed:false,done:false});
+        const expected=new THREE.Vector3(root.x+Math.sin(yaw)*forward,gripY,root.z+Math.cos(yaw)*forward);
+        assert.ok(bird.getBillGrip().distanceTo(expected)<1e-7);
+        checkFinite(bird.root);
+        for(const name of ['Squiky.leftFoot','Squiky.rightFoot']){
+          const b=footBounds(bird.root,name);
+          assert.ok(b.min.y>-.005&&b.min.y<.008,'planted feet at contact');
+        }
+        const body=bird.root.getObjectByName('Squiky.continuousPlumage');
+        assert.ok(new THREE.Box3().setFromObject(body,true).min.y>.0015,'belly stays above cloth');
+        const head=bird.root.getObjectByName('Squiky.head');
+        assert.ok(head.position.y>.08&&head.position.y<.20,'neck excursion '+head.position.y);
+      }
+    }
+    bird.resetAttention();
+  }finally{delete globalThis.document}
+});
