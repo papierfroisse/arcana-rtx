@@ -113,7 +113,7 @@ export class AccessibleTableEngine {
 
   private reveal(index:number):boolean {
     const placed=this.placement[index];
-    if(!placed||placed.revealed)return false;
+    if(this.mode!=='reveal'||!placed||placed.revealed)return false;
     placed.revealed=true;this.selected=index;
     this.audio.playCardFlip(undefined,placed.prepared.card.id==='belline_00');
     this.render();this.callbacks.onCardRevealed(index,placed.prepared);return true;
@@ -129,8 +129,7 @@ export class AccessibleTableEngine {
   }
   selectCardBySlot(index:number|null):void {this.selected=index;this.updateSelection();}
   inspectCardBySlot(index:number):void{
-    if(!this.placement[index])return;
-    if(!this.placement[index].revealed)this.reveal(index);
+    if(this.mode!=='reveal'||!this.placement[index]?.revealed)return;
     this.macro=true;this.selected=index;this.render();
     this.callbacks.onCardInspected(index,this.placement[index].prepared);
   }

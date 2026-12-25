@@ -1116,7 +1116,7 @@ export class MysticSceneEngine {
    * so drawing the same card twice or exceeding the remaining shoe is mathematically impossible.
    */
   public drawCardIntoNextSlot(cardEntity?: CardEntity): boolean {
-    if (!this.activeSpread || !this.dealLedger) return false;
+    if (!this.alive || this.readingStageMode !== 'draw' || !this.activeSpread || !this.dealLedger) return false;
     const totalSlots = this.activeSpread.slots.length;
     if (totalSlots > 0 && this.nextSlotToFill >= totalSlots) return false;
     if (this.dealLedger.getRemainingCount() === 0) return false;
@@ -1222,7 +1222,7 @@ export class MysticSceneEngine {
    * Smoothly flips a placed card face-up with paper arch & spatial audio chime.
    */
   public revealCard(c: CardEntity): void {
-    if (c.revealed || c.slotIndex === null || !this.cards.includes(c)) return;
+    if (!this.alive || this.readingStageMode !== 'reveal' || c.state !== 'placed' || c.revealed || c.slotIndex === null || !this.cards.includes(c)) return;
     this.ensureCardFrontLoaded(c);
     c.revealed = true;
     c.flipping = true;
@@ -1271,6 +1271,7 @@ export class MysticSceneEngine {
    * leaning over to flip and explain one card at a time!
    */
   public revealNextPlacedCard(): boolean {
+    if (!this.alive || this.readingStageMode !== 'reveal') return false;
     const next = this.cards
       .filter((c) => c.state === 'placed' && !c.revealed)
       .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0))[0];
@@ -1303,8 +1304,7 @@ export class MysticSceneEngine {
    */
   public inspectCardBySlot(slotIndex: number): void {
     const target = this.cards.find((c) => c.slotIndex === slotIndex);
-    if (!target) return;
-    if (!target.revealed) this.revealCard(target);
+    if (!this.alive || this.readingStageMode !== 'reveal' || !target?.revealed) return;
 
     if (this.inspectedCard && this.inspectedCard !== target) {
       this.exitMacroInspection();
@@ -1593,7 +1593,7 @@ export class MysticSceneEngine {
       if (c.state === 'fan') {
         this.drawCardIntoNextSlot(c);
       } else if (c.state === 'placed') {
-        if (this.activeSpread?.id === 'box_of_nine' && this.readingStageMode !== 'reveal') return;
+        if (this.readingStageMode !== 'reveal') return;
         if (!c.revealed) {
           this.revealCard(c);
         } else if (c.slotIndex !== null) {
