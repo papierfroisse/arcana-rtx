@@ -146,6 +146,7 @@ let userQuestion = '';
 let dealLedger: DeckDealLedger | null = null;
 let drawnCards: DrawnCard[] = [];
 let drawRevision = 0;
+let guidedDrawRevision = -1;
 let revealedSlots = new Set<number>();
 let latestReport: ReadingAnalysisReport | null = null;
 let lastExplainedSlot: number | null = null;
@@ -510,6 +511,13 @@ const sceneCallbacks: EngineCallbacks = {
       if (storyStep !== 'draw_cards') setStoryStep('draw_cards');
       pigeonHeadingEl.textContent = 'Squiky pose les dernières cartes…';
       pigeonActionsEl.replaceChildren();
+      if(sceneEngine.isPigeonDelivering()){
+        const skip=document.createElement('button');
+        skip.type='button';skip.className='btn-game';
+        skip.textContent='Terminer la pose';
+        skip.addEventListener('click',()=>sceneEngine.finishPigeonDeal());
+        pigeonActionsEl.append(skip);
+      }
       return;
     }
     if (spread.cardCount > 0 && drawnCards.length >= spread.cardCount) {
@@ -577,7 +585,8 @@ type SceneController = Pick<MysticSceneEngine,
   'configureDeckVisuals'|'loadPreparedDeck'|'setCameraPreset'|'setQuality'|
   'showGrandTableauRelations3D'|'selectCardBySlot'|'setStoryCameraMode'|
   'triggerPigeonGreeting'|'playShuffleAnimation'|'syncRemainingOrderFromLedger'|'playCutAnimation'|
-  'revealNextPlacedCard'|'revealAllPlaced'|'inspectCardBySlot'|'exitMacroInspection'> & {drawCardIntoNextSlot():boolean};
+  'revealNextPlacedCard'|'revealAllPlaced'|'inspectCardBySlot'|'exitMacroInspection'|
+  'drawCardWithSquiky'|'isPigeonDelivering'|'finishPigeonDeal'> & {drawCardIntoNextSlot():boolean};
 let fullScene: MysticSceneEngine | null = null;
 let sceneEngine: SceneController;
 
@@ -831,7 +840,7 @@ function renderStoryStage(): void {
         ${drawnCards.length > 0 ? '<button type="button" class="btn-game" id="btn-free-to-reveal">Révéler →</button>' : ''}
       `
       : `
-        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-all">🕊 Laisser la Colombe tirer</button>
+        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-all">${guidedDrawRevision===drawRevision ? "Passer l’animation" : "🕊 Laisser Squiky tirer"}</button>
       `;
 
     document.getElementById('btn-pigeon-pick-one')?.addEventListener('click', () => {
@@ -841,14 +850,24 @@ function renderStoryStage(): void {
       setStoryStep('reveal_guide');
     });
     document.getElementById('btn-pigeon-pick-all')?.addEventListener('click', () => {
+      const skip=guidedDrawRevision===drawRevision;
       const revision = ++drawRevision;
-      const remaining = Math.max(0, spread.cardCount - drawnCards.length);
-      const stepMs = remaining > 13 ? 45 : remaining > 7 ? 110 : 210;
-      for (let i = 0; i < remaining; i++) {
-        setTimeout(() => {
-          if(revision === drawRevision && storyStep === 'draw_cards') sceneEngine.drawCardIntoNextSlot();
-        }, i * stepMs);
-      }
+      guidedDrawRevision = revision;
+      if(skip)sceneEngine.finishPigeonDeal();
+      if(storyStep!=='draw_cards')return;
+      renderStoryStage();
+      // One in-flight delivery at a time; the ledger remains authoritative.
+      // Reduced motion and the 2D engine use the ordinary fast draw.
+      const step=()=>{
+        if(revision!==drawRevision||storyStep!=='draw_cards')return;
+        if(drawnCards.length>=spread.cardCount)return;
+        if(!sceneEngine.isPigeonDelivering()){
+          if(skip)sceneEngine.drawCardIntoNextSlot();
+          else sceneEngine.drawCardWithSquiky();
+        }
+        setTimeout(step,skip?95:125);
+      };
+      step();
     });
     return;
   }
