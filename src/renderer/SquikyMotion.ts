@@ -5,26 +5,35 @@
  */
 export interface GazePoint { x: number; y: number; z: number }
 export interface GazeAnchor extends GazePoint { yaw:number }
+/** A moving or inspected object needs continuous tracking; a resting
+ * selection is an invitation to look, not a command to stare forever. */
+export type GazeMode = 'live' | 'passive';
 export interface SquikyPose {
   bodyYaw: number; bodyPitch: number; bodyRoll: number; bodyLift: number;
   breastBreath: number; headYaw: number; headPitch: number; headRoll: number;
   headLift: number; headReach: number; leftWing: number; rightWing: number;
-  tailPitch: number; jaw: number; blink: number;
+  tailPitch: number; jaw: number; blink: number; blinkRight: number; ruffle: number; preen: number;
 }
 
 export const SQUIKY_PERCH = { x: -.134, y: .002, z: -.326, yaw: .78, scale: 1.3 } as const;
 const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 const smooth = (t: number) => { const x = clamp(t, 0, 1); return x*x*(3-2*x); };
-const pulse = (t: number) => Math.pow(Math.sin(Math.PI*clamp(t, 0, 1)), 2);
+const pulse = (t: number) => t<=0||t>=1?0:Math.pow(Math.sin(Math.PI*t),2);
 const damp = (a: number,b: number,k: number,dt: number) => b+(a-b)*Math.exp(-k*dt);
 const mix = (a: number,b: number,t: number) => a+(b-a)*t;
+// Independent rise, observation and return beats, with zero speed at joins.
+const held=(k:number,rise:number,end:number)=>smooth(k/rise)*(1-smooth((k-end)/(1-end)));
+function lidClosure(age:number,depth:number):number{
+  if(age<0||age>=.205)return 0;
+  return depth*(age<.065?smooth(age/.065):age<.085?1:1-smooth((age-.085)/.12));
+}
 type Gesture = 'none' | 'nod' | 'delight' | 'study';
 
 export class SquikyMotion {
   readonly pose: SquikyPose = {
     bodyYaw: 0, bodyPitch: 0, bodyRoll: 0, bodyLift: 0, breastBreath: 0,
     headYaw: -.35, headPitch: -.10, headRoll: -.08, headLift: 0, headReach: 0,
-    leftWing: 0, rightWing: 0, tailPitch: 0, jaw: 0, blink: 0,
+    leftWing: 0, rightWing: 0, tailPitch: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,preen:0,
   };
   private time = 0;
   private gazeUntil = 0;
@@ -42,8 +51,19 @@ export class SquikyMotion {
   private glanceRoll = -.10;
   private nextBlink = 1.9;
   private blinkStart = -10;
+  private blinkDepth = 1;
+  private blinkCount=0;
+  private secondBlink = -10;
+  private blinkLag = .012;
   private nextPreen = 11;
   private preenStart = -10;
+  private preenSide: -1|1 = -1;
+  private nextRuffle=5.8;
+  private ruffleStart=-10;
+  private readonly passivePoint:GazePoint={x:0,y:0,z:0};
+  private passiveValid=false;
+  private passiveLooking=false;
+  private passiveSwitch=0;
   private attentionWasActive = false;
 
   private readonly random: () => number;
@@ -59,6 +79,9 @@ export class SquikyMotion {
   watchFlip(point:GazePoint,duration:number):void{
     this.track(point,point,0,duration+.2,0);
     this.watchActualUntil=this.time+duration+.2;
+    // The next paper takes precedence over any previous reveal response.
+    // The filtered channels decay rather than snapping to zero.
+    this.gesture='none';
   }
 
   reveal(point: GazePoint, special: boolean|'study' = false): void {
@@ -79,7 +102,11 @@ export class SquikyMotion {
     this.watchActualUntil=this.time;
     this.gesture='none';
     this.preenStart=-10;
+    this.ruffleStart=-10;
+    this.nextRuffle=this.time+5.8;
     this.nextPreen=this.time+10;
+    this.passiveValid=false;
+    this.passiveLooking=false;
     this.nextGlance=this.time;
   }
 
@@ -92,6 +119,8 @@ export class SquikyMotion {
     this.watchActualUntil=this.time;
     this.gazeUntil = this.time + duration + hold;
     this.preenStart = -10;
+    this.ruffleStart = -10;
+    this.nextRuffle = this.time + 5.8;
     this.nextPreen = this.time + 8 + this.random()*6;
   }
 
@@ -102,14 +131,35 @@ export class SquikyMotion {
     this.gesture = kind;
     this.gestureStart = this.time;
     this.preenStart = -10;
+    this.ruffleStart = -10;
   }
 
-  update(delta: number, viewer: GazePoint, card: GazePoint | null, anchor:GazeAnchor=SQUIKY_PERCH): SquikyPose {
+  private focusPassive(card:GazePoint|null,mode:GazeMode,t:number,busy:boolean):GazePoint|null{
+    if(!card||mode==='live'){
+      this.passiveValid=false;
+      return card;
+    }
+    const p=this.passivePoint;
+    if(!this.passiveValid||Math.hypot(card.x-p.x,card.y-p.y,card.z-p.z)>.018){
+      Object.assign(p,card);this.passiveValid=true;this.passiveLooking=true;
+      this.passiveSwitch=t+2.7+this.random()*.85;
+    }
+    if(busy){
+      this.passiveLooking=true;this.passiveSwitch=Math.max(this.passiveSwitch,t+1.4);
+    }else if(t>=this.passiveSwitch){
+      this.passiveLooking=!this.passiveLooking;
+      this.passiveSwitch=t+(this.passiveLooking?.85+this.random()*.55:7.8+this.random()*4.6);
+    }
+    return this.passiveLooking?card:null;
+  }
+
+  update(delta: number, viewer: GazePoint, card: GazePoint | null, anchor:GazeAnchor=SQUIKY_PERCH,mode:GazeMode='live',reducedMotion=false): SquikyPose {
     const dt = clamp(Number.isFinite(delta) ? delta : 0, 0, .05);
     this.time += dt;
     const t = this.time, p = this.pose;
     const tracking = t < this.gazeUntil;
-    const attentive = tracking || card !== null;
+    const restingFocus=this.focusPassive(card,mode,t,tracking);
+    const attentive = tracking || restingFocus !== null;
     if (tracking) {
       // Follow the same ease-in/ease-out flight and arch as the card mesh.
       const k = this.trackDuration === 0 ? 1 : clamp((t-this.trackStart)/this.trackDuration,0,1);
@@ -118,20 +168,26 @@ export class SquikyMotion {
       this.focus.y = mix(this.origin.y,this.destination.y,ease) + Math.sin(k*Math.PI)*this.trackHeight;
       this.focus.z = mix(this.origin.z,this.destination.z,ease);
     }
-    const target = tracking ? (card&&t<this.watchActualUntil?card:this.focus) : card ?? viewer;
-    if (attentive) {
+    const target = tracking ? (card&&t<this.watchActualUntil?card:this.focus) : restingFocus ?? viewer;
+    if (attentive || this.gesture !== 'none' || reducedMotion) {
       this.preenStart = -10;
+      this.ruffleStart = -10;
       this.nextPreen = Math.max(this.nextPreen,t+8);
-    } else if (t >= this.nextPreen && this.gesture === 'none') {
+      this.nextRuffle = Math.max(this.nextRuffle,t+3.8);
+    } else if (t >= this.nextPreen) {
       this.preenStart=t;
       this.nextPreen=t+12+this.random()*8;
+      this.nextRuffle=Math.max(this.nextRuffle,t+4);
+    }else if(t>=this.nextRuffle&&t-this.preenStart>2.05){
+      this.ruffleStart=t;this.nextRuffle=t+9+this.random()*7;
     }
     if (t >= this.nextGlance || attentive !== this.attentionWasActive) {
       this.nextGlance=t+1.1+this.random()*1.9;
       // A lateral-eyed pigeon alternates a small oblique glance, rather
       // than staring straight down its beak like a person.
       this.glanceYaw=(this.random()-.5)*(attentive?.24:.68);
-      this.glanceRoll=(this.random()-.5)*(attentive?.22:.30);
+      // A glance tilts in the same direction as the lateral head turn.
+      this.glanceRoll=clamp(-this.glanceYaw*.34+(this.random()-.5)*.11,-.16,.16);
     }
     this.attentionWasActive=attentive;
 
@@ -143,45 +199,63 @@ export class SquikyMotion {
     if (this.gesture !== 'none') {
       const duration=this.gesture==='delight' ? 1.12 : this.gesture==='study' ? .92 : .64;
       const k=clamp((t-this.gestureStart)/duration,0,1);
-      if(this.gesture==='nod') nod=pulse(k);
-      else if(this.gesture==='study')study=pulse(k);
+      if(this.gesture==='nod') nod=held(k,.28,.46);
+      else if(this.gesture==='study')study=held(k,.28,.68);
       else {
-        delight=pulse(k);
-        flutter=delight*(.24+.12*Math.sin(k*Math.PI*6));
-        jaw=delight*Math.max(0,Math.sin(k*Math.PI*4))*.16;
+        delight=held(k,.38,.63);
+        // Lift the folded feathers, then two brief asymmetric shakes.
+        flutter=delight*(.24+.105*Math.sin(k*Math.PI*6));
+        jaw=delight*Math.max(0,Math.sin(k*Math.PI*4))*.13;
       }
       if(k>=1)this.gesture='none';
     }
-    const preen=pulse((t-this.preenStart)/2.05);
-    const breath=Math.sin(t*2.7)*.5+Math.sin(t*1.35)*.15;
+    if(reducedMotion){nod*=.4;study*=.5;delight*=.25;flutter*=.25;jaw*=.25;}
+    const preenK=clamp((t-this.preenStart)/2.05,0,1);
+    const preen=held(preenK,.26,.72);
+    const nibble=preen*(.5+.5*Math.sin(preenK*Math.PI*14));
+    const ruffleK=clamp((t-this.ruffleStart)/.82,0,1);
+    const ruffle=pulse(ruffleK);
+    // Quiet, slightly irregular inhalation/exhalation, not a constant
+    // scaling of the whole bird. The rig uses this only on the chest.
+    const breath=Math.sin(t*2.7+Math.sin(t*.51)*.24)*.5+Math.sin(t*1.35)*.15;
+    if(preenK>=1&&this.preenStart>=0){this.preenStart=-10;this.preenSide=this.preenSide===-1?1:-1;}
     const bodyYaw=clamp(yaw*.13,-.11,.11);
     const bodyPitch=nod*.055+delight*.035+preen*.06;
-    const bodyRoll=Math.sin(t*.87)*.018+preen*.055;
-    const headYaw=mix(clamp(yaw-bodyYaw+this.glanceYaw,-1.03,1.03),-1.42,preen);
-    const headPitch=mix(pitch-bodyPitch+nod*.12+study*.05,.58,preen);
-    const headRoll=mix(this.glanceRoll+.025*Math.sin(t*2.1)+study*(dx<0?-.19:.19),-.25,preen);
+    const bodyRoll=Math.sin(t*.87)*.018-preen*this.preenSide*.055+ruffle*.018*Math.sin(ruffleK*Math.PI*8);
+    const studySide=dx<0?-1:1;
+    const headYaw=mix(clamp(yaw-bodyYaw+this.glanceYaw+study*studySide*.12,-1.03,1.03),this.preenSide*1.42,preen);
+    const headPitch=mix(pitch-bodyPitch+nod*.12+study*.05,.53+.07*nibble,preen);
+    const headRoll=mix(this.glanceRoll+.018*Math.sin(t*2.1)+study*studySide*.19,this.preenSide*.25,preen);
     // Keep feet planted; neck extension / balance are independent of torso.
     p.bodyYaw=damp(p.bodyYaw,bodyYaw,6,dt);
     p.bodyPitch=damp(p.bodyPitch,bodyPitch,10,dt);
     p.bodyRoll=damp(p.bodyRoll,bodyRoll,6,dt);
-    p.bodyLift=damp(p.bodyLift,breath*.0018+delight*.0025,8,dt);
-    p.breastBreath=damp(p.breastBreath,breath*.014+delight*.018,7,dt);
+    p.bodyLift=damp(p.bodyLift,breath*.0008+delight*.0025,8,dt);
+    p.breastBreath=damp(p.breastBreath,breath*.020+delight*.012,7,dt);
     p.headYaw=damp(p.headYaw,headYaw,16,dt);
     p.headPitch=damp(p.headPitch,headPitch,15,dt);
     p.headRoll=damp(p.headRoll,headRoll,12,dt);
     p.headLift=damp(p.headLift,-.0035*nod+.0032*delight-.002*study-.005*preen,12,dt);
     p.headReach=damp(p.headReach,.005*nod+.002*delight+.003*study-.006*preen,14,dt);
-    p.leftWing=damp(p.leftWing,flutter+preen*.03,14,dt);
-    p.rightWing=damp(p.rightWing,flutter*.84+preen*.075,14,dt);
-    p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+Math.sin(t*1.8)*.020,9,dt);
-    p.jaw=damp(p.jaw,jaw+preen*.05*Math.max(0,Math.sin(t*21)),15,dt);
+    const shake=ruffle*(.04+.026*Math.sin(ruffleK*Math.PI*8));
+    p.leftWing=damp(p.leftWing,flutter+preen*(this.preenSide>0?.075:.03)+shake,14,dt);
+    p.rightWing=damp(p.rightWing,flutter*.84+preen*(this.preenSide<0?.075:.03)+shake*.83,14,dt);
+    p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+Math.sin(t*1.8)*.020+ruffle*.036*Math.sin(ruffleK*Math.PI*4),9,dt);
+    p.jaw=damp(p.jaw,jaw+preen*.05*nibble,15,dt);
+    p.ruffle=damp(p.ruffle,ruffle+.45*delight,13,dt);
+    p.preen=damp(p.preen,preen*this.preenSide,15,dt);
 
     if(t>=this.nextBlink) {
       this.blinkStart=t;
+      // The first blink always closes fully. Occasional shallow or double
+      // blinks break a mechanical repeating rhythm; the lids are independent.
+      this.blinkDepth=this.blinkCount++>0&&this.random()<.17?.62:1;
+      this.secondBlink=this.random()<.23?t+.28:-10;
+      this.blinkLag=(this.random()-.5)*.026+.012;
       this.nextBlink=t+2.7+this.random()*3.0;
     }
-    const b=t-this.blinkStart;
-    p.blink=b<.065 ? smooth(b/.065) : b<.085 ? 1 : 1-smooth((b-.085)/.115);
+    p.blink=Math.max(lidClosure(t-this.blinkStart,this.blinkDepth),lidClosure(t-this.secondBlink,1));
+    p.blinkRight=Math.max(lidClosure(t-this.blinkStart-this.blinkLag,this.blinkDepth),lidClosure(t-this.secondBlink-this.blinkLag,1));
     return p;
   }
 }

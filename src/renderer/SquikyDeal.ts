@@ -8,7 +8,7 @@ export interface DealPose {
   phase:DealPhase; root:THREE.Vector3; yaw:number; forward:number; gripY:number;
   jaw:number; walk:number; distance:number; attached:boolean; placed:boolean; done:boolean;
   feet?:[FootContact,FootContact]; gaitPhase?:number; blink?:number; cardPitch?:number;
-  entryBlend?:number; lookYaw?:number; lookRoll?:number;
+  entryBlend?:number; lookYaw?:number; lookRoll?:number; breath?:number;
 }
 interface Key {root:THREE.Vector3;yaw:number;forward:number;gripY:number;jaw:number;pitch:number;lookYaw:number;lookRoll:number}
 interface Segment {phase:DealPhase;from:Key;to:Key;duration:number;distance:number;attached:boolean;placed:boolean}
@@ -136,6 +136,9 @@ export class SquikyDeal {
           forward:forward+headStep+bob*.30,gripY:lerp(s.from.gripY,s.to.gripY)+bob,
           jaw:lerp(s.from.jaw,s.to.jaw),walk:gait.activity,feet:gait.feet,gaitPhase:gait.phase,blink,cardPitch:tilt,
           entryBlend:s.phase==='prepare'?q:1,
+          // Only the local chest surface breathes, even if a card is held.
+          // The contact solver, rigid skull and feet remain unchanged.
+          breath:.0065*Math.sin(Math.max(0,time)*2.7),
           lookYaw:lerp(s.from.lookYaw,s.to.lookYaw)+lead,lookRoll:lerp(s.from.lookRoll,s.to.lookRoll),
           distance:s.distance+s.from.root.distanceTo(s.to.root)*q,
           attached:s.attached,placed:s.placed,done:last&&time>=this.duration-1e-8};

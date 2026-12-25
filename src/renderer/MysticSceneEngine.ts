@@ -1252,8 +1252,7 @@ export class MysticSceneEngine {
     const baseRotY=this.getSlotWorldTransform(c.slotIndex).rotY;
     const revRot=c.prepared.orientation==='reversed'?Math.PI:0;
     c.targetQuat.setFromEuler(new THREE.Euler(0,baseRotY+revRot,0));
-    const special=c.prepared.card.id==='belline_00'||c.prepared.card.correspondences.polarity==='très_favorable';
-    this.audio.playCardFlip([c.targetPos.x,c.targetPos.y,c.targetPos.z],special);
+    this.audio.playCardFlip([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
     if(typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
       this.completeCardReveal(c);
     }else{
@@ -1274,10 +1273,11 @@ export class MysticSceneEngine {
     // The interpretation is published once per card. In a rapid batch,
     // finish watching the remaining paper before performing a reaction.
     this.callbacks.onCardRevealed(c.slotIndex,c.prepared);
-    if(this.watchedFlip?.flipping)return;
     const special=c.prepared.card.id==='belline_00'||c.prepared.card.correspondences.polarity==='très_favorable';
+    if(special)this.audio.playMysticChime([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
+    if(this.watchedFlip?.flipping)return;
     this.whitePigeon?.triggerCardReveal(c.targetPos,special?true:c.prepared.card.correspondences.polarity==='difficile'?'study':false);
-    if(special)this.audio.playPigeonCoo();
+    if(special)this.audio.playPigeonCoo(this.whitePigeon?.getBillGrip().toArray());
     this.crystalRevealTime=this.clock.elapsedTime;
   }
 
@@ -1311,7 +1311,7 @@ export class MysticSceneEngine {
    */
   public triggerPigeonGreeting(): void {
     this.whitePigeon?.triggerCelebrate();
-    this.audio.playPigeonCoo();
+    this.audio.playPigeonCoo(this.whitePigeon?.getBillGrip().toArray());
   }
 
   public selectCardBySlot(slotIndex: number | null): void {
@@ -1691,7 +1691,8 @@ export class MysticSceneEngine {
     this.mysticRoom?.update(t);
 
     if (this.whitePigeon) {
-      const focus=(this.watchedFlip?.flipping?this.watchedFlip:null)??this.hoveredCard??this.selectedCard??this.inspectedCard;
+      const movingFocus=this.watchedFlip?.flipping?this.watchedFlip:this.inspectedCard;
+      const focus=movingFocus??this.hoveredCard??this.selectedCard;
       if(this.pigeonDeal) {
         const deal=this.pigeonDeal;
         deal.elapsed+=dt;
@@ -1719,7 +1720,7 @@ export class MysticSceneEngine {
           if(this.nextSlotToFill===9&&!this.cards.some(card=>card.flying))this.callbacks.onNineSettled?.();
         }
       } else {
-        this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null);
+        this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null,movingFocus?'live':'passive');
       }
     }
 
