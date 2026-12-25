@@ -86,7 +86,7 @@ export function createVolumetricFireMaterial(phaseOffset = 0): THREE.MeshBasicNo
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
-  mat.colorNode = finalColor;
+  mat.colorNode = finalColor.mul(vec3(.62,.27,.11));
   mat.opacityNode = mask.mul(0.92);
 
   // Subtle vertex heat flutter so silhouette moves organically in 3D space!
@@ -221,7 +221,7 @@ export function createAnimatedHearthFire(): AnimatedHearthFireHandles {
       Math.sin(t * 18.4) * 0.065 +
       Math.cos(t * 4.3) * 0.075 +
       Math.sin(t * 27.1) * 0.03;
-    light.intensity = 4.2 * (1.0 + f);
+    light.intensity = 2.3 * (1.0 + f);
     light.position.x = Math.sin(t * 6.2) * 0.035;
     light.position.y = 0.28 + Math.cos(t * 8.1) * 0.028;
 

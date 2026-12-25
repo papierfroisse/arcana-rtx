@@ -112,45 +112,27 @@ function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE
 function buildSculptedPigeonTorsoGroup(featherMat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
 
-  // 1. Plump, softly rounded domestic white pigeon body/breast (closed smooth manifold sphere deformed organically)
-  const bodyGeo = new THREE.SphereGeometry(0.056, 32, 24);
-  const pos = bodyGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i);
-    let y = pos.getY(i);
-    let z = pos.getZ(i);
-    // Elongate gently back-to-front (pigeon silhouette: full puffed chest at +Z, tapered toward tail at -Z)
-    z *= 1.38;
-    const zNorm = THREE.MathUtils.clamp(z / (0.056 * 1.38), -1, 1);
-    const chestPuff = zNorm > 0 ? 1.0 + zNorm * 0.16 : 1.0 + zNorm * 0.34;
-    x *= chestPuff * 0.98;
-    y *= chestPuff * 0.96;
-    // Slight upward sweep of the breast toward the neck
-    y += zNorm * 0.014;
-    pos.setXYZ(i, x, y, z);
-  }
-  bodyGeo.computeVertexNormals();
-  const bodyMesh = new THREE.Mesh(bodyGeo, featherMat);
-  bodyMesh.position.set(0, 0.052, -0.008);
-  bodyMesh.castShadow = true;
-  bodyMesh.receiveShadow = true;
-  g.add(bodyMesh);
-
-  // 2. Smooth tapered curved white neck rooted deeply inside upper chest (zero seam!)
-  const neckPts: THREE.Vector2[] = [
-    new THREE.Vector2(0.044, 0.0),
-    new THREE.Vector2(0.039, 0.018),
-    new THREE.Vector2(0.031, 0.038),
-    new THREE.Vector2(0.024, 0.058),
-    new THREE.Vector2(0.020, 0.074),
+  // Single continuous contour from belly to nape. Each section gives
+  // height, lateral radius, front-to-back radius and forward shift in mm.
+  const profile = [
+    [0,0,0,0],[6,26,38,-3],[17,42,58,-6],[34,54,75,-10],
+    [53,58,87,-13],[67,57,84,-10],[82,53,73,-3],[98,45,56,8],
+    [114,35,39,19],[128,29,30,25],[141,24,24,27],[150,19,19,27],[158,0,0,27],
   ];
-  const neckGeo = new THREE.LatheGeometry(neckPts, 24);
-  const neckMesh = new THREE.Mesh(neckGeo, featherMat);
-  neckMesh.position.set(0, 0.074, 0.034);
-  neckMesh.rotation.x = -0.14;
-  neckMesh.castShadow = true;
-  neckMesh.receiveShadow = true;
-  g.add(neckMesh);
+  const curve = new THREE.CatmullRomCurve3(profile.map(([y,x,z])=>new THREE.Vector3(x,y,z)));
+  const shift = new THREE.CatmullRomCurve3(profile.map(([y,,,d])=>new THREE.Vector3(d,y,0)));
+  const geo = new THREE.SphereGeometry(1,48,48);
+  const pos = geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const u=1-Math.floor(i/49)/48;
+    const theta=(i%49)*Math.PI*2/48;
+    const r=curve.getPoint(u);
+    pos.setXYZ(i,-r.x*Math.cos(theta)*.001,r.y*.001,(r.z*Math.sin(theta)+shift.getPoint(u).x)*.001);
+  }
+  geo.computeVertexNormals();
+  const breast=new THREE.Mesh(geo,featherMat);
+  breast.castShadow=breast.receiveShadow=true;
+  g.add(breast);
 
   return g;
 }
@@ -178,7 +160,7 @@ function buildSculptedWing(side: -1 | 1, featherMat: THREE.Material): THREE.Grou
 
   // Smooth folded upper wing covert shell hugging the plump body
   const covertGeo = new THREE.SphereGeometry(0.052, 18, 14);
-  covertGeo.scale(0.32, 0.78, 1.42);
+  covertGeo.scale(0.34, 0.72, 1.46);
   const covert = new THREE.Mesh(covertGeo, featherMat);
   covert.position.set(side * 0.008, -0.012, -0.032);
   covert.rotation.x = -0.18;
@@ -253,6 +235,7 @@ type PigeonActionState = 'idle' | 'approach_card' | 'peck_card' | 'carry_back' |
 export class WhitePigeonOracle {
   public readonly root = new THREE.Group();
   private readonly bodyPivot = new THREE.Group();
+  private readonly shadow: THREE.Mesh;
   private readonly headGroup = new THREE.Group();
   private readonly lowerBeak: THREE.Mesh;
   private readonly leftWing: THREE.Group;
@@ -264,9 +247,9 @@ export class WhitePigeonOracle {
   private readonly rightEyelid: THREE.Mesh;
 
   // Perch anchor on the far edge of the Rhosgobel oak tarot table (facing the user!)
-  private readonly homePos = new THREE.Vector3(-0.02, 0.0, -0.35);
-  private readonly currentPos = new THREE.Vector3(-0.02, 0.0, -0.35);
-  private readonly targetWorldPos = new THREE.Vector3(-0.02, 0.0, -0.35);
+  private readonly homePos = new THREE.Vector3(-0.134, 0.002, -0.326);
+  private readonly currentPos = new THREE.Vector3(-0.134, 0.002, -0.326);
+  private readonly targetWorldPos = new THREE.Vector3(-0.134, 0.002, -0.326);
 
   // State machine for organic, crisp, non-clipping pigeon card-picking choreography
   private action: PigeonActionState = 'idle';
@@ -346,18 +329,19 @@ export class WhitePigeonOracle {
     this.root.add(this.leftLeg, this.rightLeg);
 
     // Body pivot lowered to y = 0.034 so the plump belly wraps seamlessly around the feathered thighs (ZERO gap!)
-    this.bodyPivot.position.set(0, 0.034, 0);
+    this.bodyPivot.position.set(0, 0.024, 0);
     this.root.add(this.bodyPivot);
 
     // Watertight sculpted plump white torso + seamless curved neck
     const torso = buildSculptedPigeonTorsoGroup(featherMat);
+    torso.scale.set(1.08,1.02,1.08);
     this.bodyPivot.add(torso);
 
     // Left & Right sculpted feathered wings tucked naturally along flanks
     this.leftWing = buildSculptedWing(-1, featherMat);
-    this.leftWing.position.set(-0.048, 0.068, 0.006);
+    this.leftWing.position.set(-0.043, 0.061, 0.006);
     this.rightWing = buildSculptedWing(1, featherMat);
-    this.rightWing.position.set(0.048, 0.068, 0.006);
+    this.rightWing.position.set(0.043, 0.061, 0.006);
     this.bodyPivot.add(this.leftWing, this.rightWing);
 
     // 7-feather sculpted white fan tail emerging cleanly from the rump
@@ -373,7 +357,8 @@ export class WhitePigeonOracle {
     this.bodyPivot.add(this.tailGroup);
 
     // Articulated Round Head seated snugly atop the tapered neck
-    this.headGroup.position.set(0, 0.148, 0.026);
+    this.headGroup.position.set(0, 0.151, 0.029);
+    this.headGroup.scale.setScalar(1.19);
     this.bodyPivot.add(this.headGroup);
 
     const skullGeo = new THREE.SphereGeometry(0.024, 22, 18);
@@ -385,20 +370,24 @@ export class WhitePigeonOracle {
     // Glossy dark pigeon eyes + warm pink orbital eye-rings + animated white eyelids
     const buildEye = (side: -1 | 1) => {
       const eg = new THREE.Group();
-      eg.position.set(side * 0.0175, 0.0035, 0.0115);
+      eg.position.set(side * 0.0184, 0.0035, 0.014);
 
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0056, 0.0014, 8, 18), eyeRingMat);
       ring.rotation.y = side * Math.PI * 0.42;
       eg.add(ring);
 
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.0052, 14, 14), eyeMat);
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.0058, 16, 16), eyeMat);
       eg.add(orb);
+      const glint = new THREE.Mesh(new THREE.SphereGeometry(.0011, 8, 6), new THREE.MeshBasicNodeMaterial({color:0xffffff}));
+      glint.position.set(side*.003, .0025, .0043);
+      eg.add(glint);
 
       const lid = new THREE.Mesh(
         new THREE.SphereGeometry(0.0057, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
         featherMat,
       );
       lid.rotation.x = -Math.PI * 0.55; // Open by default
+      lid.visible = false;
       eg.add(lid);
 
       this.headGroup.add(eg);
@@ -430,7 +419,20 @@ export class WhitePigeonOracle {
     this.headGroup.add(this.lowerBeak);
 
     // Slight natural warm-white size scaling (~24cm real domestic pigeon height on the oak table)
-    this.root.scale.setScalar(1.06);
+    this.root.scale.setScalar(1.3);
+    const canvas = document.createElement('canvas');
+    canvas.width=canvas.height=96;
+    const ctx=canvas.getContext('2d')!;
+    const shade=ctx.createRadialGradient(48,48,0,48,48,48);
+    shade.addColorStop(0,'rgba(9,5,3,.8)');
+    shade.addColorStop(.45,'rgba(9,5,3,.47)');
+    shade.addColorStop(1,'rgba(9,5,3,0)');
+    ctx.fillStyle=shade;
+    ctx.fillRect(0,0,96,96);
+    this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(.21,.29),
+      new THREE.MeshBasicNodeMaterial({map:new THREE.CanvasTexture(canvas), transparent:true, depthWrite:false}));
+    this.shadow.rotation.x=-Math.PI/2;
+    this.root.add(this.shadow);
     this.root.position.copy(this.homePos);
   }
 
@@ -473,7 +475,7 @@ export class WhitePigeonOracle {
     let wingFlap = 0;
     let hopY = 0;
     let beakOpen = 0;
-    let bodyYaw = 0;
+    let bodyYaw = .85;
 
     if (this.action === 'idle') {
       // Smooth return to perch home position
@@ -496,8 +498,8 @@ export class WhitePigeonOracle {
       }
 
       // Gentle chest breathing & subtle tail counterweight
-      this.bodyPivot.position.y = 0.034 + Math.sin(elapsed * 2.4) * 0.002;
-      bodyYaw = this.desiredGazeYaw * 0.22;
+      this.bodyPivot.position.y = 0.024 + Math.sin(elapsed * 2.4) * 0.002;
+      bodyYaw = .74 + this.desiredGazeYaw * .18;
       this.tailGroup.rotation.x = Math.sin(elapsed * 1.8) * 0.035;
     } else if (this.action === 'approach_card') {
       const p = Math.min(1, this.actionTimer / this.actionDuration);
@@ -562,6 +564,7 @@ export class WhitePigeonOracle {
 
     // Apply smooth crisp bird kinematics
     this.root.position.set(this.currentPos.x, this.currentPos.y + hopY, this.currentPos.z);
+    this.shadow.position.y = (.0026-this.root.position.y)/this.root.scale.y;
     this.root.rotation.y = THREE.MathUtils.lerp(this.root.rotation.y, bodyYaw, 1 - Math.exp(-dt * 9.0));
 
     this.bodyPivot.rotation.x = THREE.MathUtils.lerp(this.bodyPivot.rotation.x, bodyBow, 1 - Math.exp(-dt * 12.0));
@@ -571,7 +574,7 @@ export class WhitePigeonOracle {
     this.gazeYaw = THREE.MathUtils.lerp(this.gazeYaw, this.desiredGazeYaw, headLerp);
     this.gazePitch = THREE.MathUtils.lerp(this.gazePitch, this.desiredGazePitch, headLerp);
     this.gazeRoll = THREE.MathUtils.lerp(this.gazeRoll, this.desiredGazeRoll, headLerp);
-    this.headGroup.rotation.set(this.gazePitch, this.gazeYaw, this.gazeRoll);
+    this.headGroup.rotation.set(this.gazePitch - .16, this.gazeYaw - this.root.rotation.y * .72, this.gazeRoll - .17);
 
     // Articulated lower pink beak
     this.lowerBeak.rotation.x = Math.PI * 0.53 + beakOpen;
@@ -597,6 +600,7 @@ export class WhitePigeonOracle {
       this.blinkProgress = Math.max(0, this.blinkProgress - dt * 7.5);
       const lidClose = Math.sin(this.blinkProgress * Math.PI);
       const rot = -Math.PI * 0.55 + lidClose * 0.92;
+      this.leftEyelid.visible = this.rightEyelid.visible = lidClose > .45;
       this.leftEyelid.rotation.x = rot;
       this.rightEyelid.rotation.x = rot;
     }

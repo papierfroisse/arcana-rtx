@@ -27,6 +27,7 @@ export interface RhosgobelCabinHandles {
   root: THREE.Group;
   linenMaterial: THREE.MeshPhysicalNodeMaterial;
   crystalCore: THREE.Mesh;
+  setNineLayout: (active: boolean) => void;
   update(elapsedTime: number): void;
 }
 
@@ -214,11 +215,11 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
 
   // Grounded natural herbalist woven moss-linen runner material (ZERO plastic!)
   const linenMaterial = makePBRMaterial(linenPBR, {
-    color: '#34422D',
+    color: '#303b29',
     normalScale: 1.15,
     roughness: 0.92,
     metalness: 0.0,
-    sheen: 0.65,
+    sheen: .18,
     sheenColor: '#6C8054',
   });
 
@@ -322,7 +323,7 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
   };
 
   // Back-left stone wainscot below open window + plastered wall header above window + side piers
-  addWallSegment(1.60, 0.84, -0.95, floorY + 0.42, backZ, stoneMat); // Below window (up to y = 0.06)
+  addWallSegment(1.60, 0.51, -0.95, floorY + 0.255, backZ, stoneMat); // Below window (up to y = 0.06)
   addWallSegment(1.60, 1.35, -0.95, 1.84, backZ, plasterMat);        // Above window (from y = 1.16 upward)
   addWallSegment(1.10, 3.20, -2.05, floorY + 1.60, backZ, stoneMat); // Far left corner pier
   // Back-center & back-right solid stone & clay-plaster wall behind the fireplace
@@ -356,7 +357,7 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
 
   // Real 3D Open Mullioned Forest Window Frame (`x = -0.92, y = 0.60, z = -1.92`)
   const winGroup = new THREE.Group();
-  winGroup.position.set(-0.92, 0.61, backZ + 0.02);
+  winGroup.position.set(-0.92, 0.29, backZ + 0.02);
   const sill = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.075, 0.28), oakMat);
   sill.position.set(0, -0.57, 0.04);
   sill.receiveShadow = true;
@@ -368,6 +369,16 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
   mullionH.rotation.z = Math.PI / 2;
   mullionH.position.set(0, 0.04, 0);
   winGroup.add(sill, lintel, mullionV, mullionH);
+  // Diamond glazing, modelled in the window plane.
+  const lead = new THREE.MeshStandardNodeMaterial({color:0x282620, metalness:.62, roughness:.44});
+  for (const sign of [-1,1]) {
+    for(let i=-4;i<=4;i++) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(.008,1.74,.01),lead);
+      strip.rotation.z = sign*.39;
+      strip.position.set(i*.19,.16,-.02);
+      winGroup.add(strip);
+    }
+  }
   root.add(winGroup);
 
   // REAL 3D SUNLIT ENCHANTED FOREST EXTERIOR OUTSIDE THE OPEN WINDOW (`z = -2.4 .. -4.8`)!
@@ -376,9 +387,9 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
     forestExtTex.colorSpace = THREE.SRGBColorSpace;
     const forestBackdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(6.8, 3.8),
-      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(1.18, 1.16, 1.08) }),
+      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.22, .85, 2.15) }),
     );
-    forestBackdrop.position.set(-0.92, 0.62, -4.45);
+    forestBackdrop.position.set(-0.92, -.33, -4.45);
     exteriorGroup.add(forestBackdrop);
   }
 
@@ -399,7 +410,7 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
   // 4. HERO BACK-RIGHT: REAL 3D STACKED-STONE FIREPLACE + LIVE ANIMATED TSL 3D FIRE!
   // =========================================================================
   const fireplaceGroup = new THREE.Group();
-  fireplaceGroup.position.set(0.64, floorY, -1.66);
+  fireplaceGroup.position.set(0.98, floorY + .23, -1.62);
   fireplaceGroup.rotation.y = -0.26; // Angled warmly toward BOTH Desktop & Mobile Portrait cameras!
 
   // Stone hearth floor slab
@@ -445,13 +456,14 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
   const hearthFire: AnimatedHearthFireHandles = createAnimatedHearthFire();
   hearthFire.group.position.set(0, 0.16, 0.06);
   fireplaceGroup.add(hearthFire.group);
+  hearthFire.group.scale.y = .73;
   root.add(fireplaceGroup);
 
   // =========================================================================
   // 5. TRUE 4K OPTICAL CRYSTAL BALL (CHROMATIC DISPERSION + ROOT CRADLE + CAUSTIC DISC)
   // =========================================================================
   const crystalGroup = new THREE.Group();
-  crystalGroup.position.set(0.51, 0.0, -0.02);
+  crystalGroup.position.set(0.235, 0.0, -0.255);
 
   crystalGroup.add(buildTwistedRootCrystalStand(barkMat));
   crystalGroup.add(createCrystalCausticDisc());
@@ -479,7 +491,6 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
   // 6. LOAD GENUINE LASER-SCANNED POLY HAVEN CC0 `.gltf` 3D HERO MODELS!
   // =========================================================================
   const [
-    candlesGltf,
     lanternGltf,
     fernGltf,
     mossGltf,
@@ -490,7 +501,6 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
     booksGltf,
     stoolGltf,
   ] = await Promise.all([
-    loadNormalizedGltf(gltfLoader, 'brass_candleholders', 0.30),
     loadNormalizedGltf(gltfLoader, 'Lantern_01', 0.28),
     loadNormalizedGltf(gltfLoader, 'fern_02', 0.58),
     loadNormalizedGltf(gltfLoader, 'moss_01', 0.42),
@@ -504,66 +514,65 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
 
   const candleFlickerLights: Array<{ light: THREE.PointLight; base: number; phase: number }> = [];
 
-  // A. Real laser-scanned Antique Brass Candleholders on Left-Back Oak Rim + AUTO-ALIGNED REAL TSL Animated Flames on EVERY wick!
-  if (candlesGltf) {
-    candlesGltf.position.set(-0.52, 0.0, -0.25);
-    candlesGltf.rotation.y = 0.45;
-    root.add(candlesGltf);
-    candlesGltf.updateMatrixWorld(true);
+  // A single short beeswax candle in a turned brass saucer.
+  const candle=new THREE.Group();
+  candle.position.set(-.414,.002,-.116);
+  const brass=new THREE.MeshStandardNodeMaterial({color:0xc38d48,metalness:.86,roughness:.31});
+  const wax=new THREE.MeshStandardNodeMaterial({color:0xffce88,roughness:.68,emissive:0x552703});
+  const dish=new THREE.Mesh(new THREE.LatheGeometry(
+    [[0,0],[.04,0],[.067,.009],[.074,.023],[.072,.026],[.069,.023],[.06,.014],[.032,.009],[0,.009]]
+    .map(([x,y])=>new THREE.Vector2(x,y)),48),brass);
+  const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.032,.035,.092,48),wax);
+  pillar.position.y=.055;
+  const flame=createAnimatedCandleFlameMesh(.31,1.35);
+  flame.position.y=.1;
+  const cl=new THREE.PointLight('#ffad51',.16,1.1,1.65);
+  cl.position.set(0,.146,.012);
+  candle.add(dish,pillar,flame,cl);
+  root.add(candle);
+  candleFlickerLights.push({light:cl,base:.16,phase:.9});
 
-    // Inspect the exact world bounding boxes of every flame/candle sub-mesh inside the glTF so TSL flames sit flush on real wicks!
-    let flameIdx = 0;
-    const tempBox = new THREE.Box3();
-    const tempCenter = new THREE.Vector3();
-    const tempSize = new THREE.Vector3();
-    candlesGltf.traverse((obj) => {
-      if (!(obj as THREE.Mesh).isMesh) return;
-      const m = obj as THREE.Mesh;
-      const nm = `${m.name} ${(m.material as { name?: string })?.name ?? ''}`.toLowerCase();
-      if (nm.includes('flame')) {
-        // Hide static glTF flame card and replace at its EXACT world position with our living animated TSL flame!
-        m.visible = false;
-        tempBox.setFromObject(m);
-        tempBox.getCenter(tempCenter);
-        const fl = createAnimatedCandleFlameMesh(flameIdx * 1.9, 0.82);
-        fl.position.set(tempCenter.x, tempBox.min.y - 0.002, tempCenter.z);
-        root.add(fl);
-        flameIdx++;
-      } else if (nm.includes('candle') && !nm.includes('holder')) {
-        tempBox.setFromObject(m);
-        tempBox.getSize(tempSize);
-        // Only place flame on individual candle meshes if no dedicated flame meshes existed
-        if (tempSize.x < 0.04 && tempSize.z < 0.04 && flameIdx === 0) {
-          tempBox.getCenter(tempCenter);
-          const fl = createAnimatedCandleFlameMesh(flameIdx * 1.9, 0.78);
-          fl.position.set(tempCenter.x, tempBox.max.y - 0.002, tempCenter.z);
-          root.add(fl);
-          flameIdx++;
-        }
-      }
-    });
-
-    const cl = new THREE.PointLight('#FFB156', 1.55, 3.2, 1.6);
-    cl.position.set(-0.50, 0.28, -0.24);
-    cl.castShadow = false; // Keeps GPU locked at 60 FPS!
-    root.add(cl);
-    candleFlickerLights.push({ light: cl, base: 1.55, phase: 0.9 });
+  // Recessed shelves between the jamb and the hearth.
+  for(const height of [-.14,.122,.39]){
+    const board=new THREE.Mesh(new THREE.BoxGeometry(.78,.04,.235),mantelOakMat);
+    board.position.set(.085,height,-1.7);
+    root.add(board);
+  }
+  if(booksGltf){
+    for(const [x,y] of [[-.08,-.12],[.265,.142]]){
+      const stack=booksGltf.clone();
+      stack.position.set(x,y,-1.71);
+      stack.rotation.y=-.09;
+      root.add(stack);
+    }
+  }
+  if(vaseGltf){
+    const small=vaseGltf.clone();
+    small.scale.multiplyScalar(.67);
+    small.position.set(.24,-.12,-1.7);
+    root.add(small);
+  }
+  if(fernGltf){
+    const fern=fernGltf.clone();
+    fern.position.set(-.18,.14,-1.7);
+    fern.scale.multiplyScalar(.53);
+    root.add(fern);
   }
 
   // B. Real laser-scanned Antique Cottage Iron & Glass Lantern on Right-Back Oak Rim + Live TSL Inner Flame!
   if (lanternGltf) {
-    lanternGltf.position.set(0.54, 0.0, -0.27);
+    lanternGltf.position.set(0.72, 0.0, -0.37);
     lanternGltf.rotation.y = -0.55;
     root.add(lanternGltf);
 
     const lanFlame = createAnimatedCandleFlameMesh(4.4, 1.1);
-    lanFlame.position.set(0.54, 0.108, -0.27);
+    lanFlame.position.set(0.72, 0.108, -0.37);
     root.add(lanFlame);
 
-    const ll = new THREE.PointLight('#FFAE48', 1.45, 3.4, 1.6);
-    ll.position.set(0.54, 0.15, -0.27);
+    const ll = new THREE.PointLight('#FFAE48', .16, 1.1, 1.6);
+    ll.position.set(0.72, 0.15, -0.37);
     root.add(ll);
-    candleFlickerLights.push({ light: ll, base: 1.45, phase: 2.7 });
+    candleFlickerLights.push({ light: ll, base: .16, phase: 2.7 });
   }
 
   // C. Real laser-scanned Carved Wooden Plate on Left Rim — richly oiled aged walnut tint (zero chalky pale look!)
@@ -624,7 +633,7 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
   }
   if (mossGltf) {
     const mossSpots: Array<[number, number, number, number, number]> = [
-      [-0.92, 0.08, backZ + 0.08, 0.2, 0.65],  // Creeping moss on open window sill!
+      [-0.92, -.24, backZ + 0.08, 0.2, 0.65],  // Creeping moss on open window sill!
       [0.02, 1.14, 0.22, 0.6, 0.55],           // Moss tucked on fireplace mantel (local to fireplace!)
       [-1.12, floorY, -1.42, 1.4, 1.1],
     ];
@@ -660,7 +669,7 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
   // 7. CINEMATIC SUNLIT FOREST GOBO SPOTLIGHT + VOLUMETRIC DUST MOTES!
   // =========================================================================
   const goboTex = createForestCanopyGoboTexture();
-  const forestSunSpot = new THREE.SpotLight('#FFE3A6', 4.6, 7.5, Math.PI * 0.26, 0.55, 1.25);
+  const forestSunSpot = new THREE.SpotLight('#9DD8FF', 6.4, 7.5, Math.PI * 0.26, 0.55, 1.25);
   forestSunSpot.position.set(-1.35, 1.65, -2.55);
   forestSunSpot.target.position.set(0.05, 0.0, 0.08);
   forestSunSpot.map = goboTex;
@@ -733,5 +742,14 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
     pAttr.needsUpdate = true;
   };
 
-  return { root, linenMaterial, crystalCore, update };
+  const setNineLayout = (active: boolean) => {
+    if (active) {
+      crystalGroup.position.set(.235,0,-.255);
+      candle.position.set(-.414,.002,-.116);
+    } else {
+      crystalGroup.position.set(.58,0,-.28);
+      candle.position.set(-.585,.002,-.28);
+    }
+  };
+  return { root, linenMaterial, crystalCore, update, setNineLayout };
 }

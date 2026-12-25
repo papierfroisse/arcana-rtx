@@ -734,10 +734,10 @@ function buildMarseilleCardTextures(card: OfficialCardEntry): CardPBRTextureSet 
  * Generates authentic deck-specific card back PBR textures (Marseille indigo domino-rosette
  * & Lenormand Viennese burgundy damask).
  */
-export function buildProceduralDeckBack(deckId: 'marseille' | 'lenormand'): CardPBRTextureSet {
+export function buildProceduralDeckBack(deckId: 'marseille' | 'lenormand' | 'belline'): CardPBRTextureSet {
   const W = 512;
   const H = deckId === 'marseille' ? 930 : 814;
-  const bg = deckId === 'marseille' ? '#141D38' : '#4D1522';
+  const bg = deckId === 'belline' ? '#09162F' : deckId === 'marseille' ? '#141D38' : '#4D1522';
   const gold = deckId === 'marseille' ? '#E5C158' : '#DEC06C';
 
   const alb = document.createElement('canvas');
@@ -763,6 +763,35 @@ export function buildProceduralDeckBack(deckId: 'marseille' | 'lenormand'): Card
     t.lineWidth = 2;
     t.strokeRect(m + 10, m + 10, W - 2 * (m + 10), H - 2 * (m + 10));
 
+    if (deckId === 'belline') {
+      t.save();
+      t.translate(W/2,H/2);
+      for(const r of [155,180,190]) {
+        t.beginPath(); t.arc(0,0,r,0,Math.PI*2); t.stroke();
+      }
+      t.fillStyle = isF ? 'white' : '#f4cc85';
+      for(let i=0;i<24;i++){
+        t.rotate(Math.PI/12);
+        const size = i%6===0 ? 13 : 3;
+        t.fillRect(-size,-169,size*2,3);
+        t.fillRect(-1,-168-size,3,size*2);
+      }
+      t.rotate(.43);
+      t.lineWidth=7;
+      t.beginPath(); t.moveTo(0,290); t.quadraticCurveTo(-40,10,26,-287); t.stroke();
+      for(const side of [-1,1]){
+        for(let i=0;i<63;i++){
+          const u=i/62, y=195-u*465;
+          const x=-13+36*(u-.14)**2;
+          const d=side*(8+73*Math.sin(u*Math.PI)**.72)*(i%13===0?.81:1);
+          t.lineWidth=4;
+          t.beginPath(); t.moveTo(x,y);
+          t.quadraticCurveTo(x+d*.85,y-23,x+d,y-40-35*Math.sin(u*Math.PI)); t.stroke();
+        }
+      }
+      t.restore();
+      continue;
+    }
     // Symmetrical floral/geometric lattice
     const step = 64;
     t.lineWidth = 1.6;
