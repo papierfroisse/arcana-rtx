@@ -1,9 +1,9 @@
 /**
- * ARCANA RTX — Photorealistic 3D WebGPU / TSL Engine + Rapier3D Physics
+ * ARCANA RTX — Photorealistic 3D WebGPU / TSL Engine + kinematic card animation
  * Uses Three.js 0.180 WebGPURenderer (automatic WebGPU with WebGL2 fallback),
  * TSL PostProcessing with MRT (SSR + GTAO + Selective HDR Bloom + AgX ToneMapping),
  * dynamic flickering candles, refractive crystal ball, bevelled gilded tarot cards with
- * TSL vertex curvature, Rapier3D physics collisions, and 5 cinematic camera presets.
+ * TSL vertex curvature, critically damped card movement, and 5 cinematic camera presets.
  */
 import * as THREE from 'three/webgpu';
 import {
@@ -24,7 +24,6 @@ import {
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { ssr } from 'three/addons/tsl/display/SSRNode.js';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
-import RAPIER from '@dimforge/rapier3d-compat';
 
 import type { DeckId, DeckMetadata, GrandTableauRelations, SpreadDefinition } from '../data/schema.ts';
 import type { PreparedCard } from '../engine/divination/CryptoShuffler.ts';
@@ -34,6 +33,7 @@ import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { GraphicsUnavailableError, isUnavailableWebGLBackend } from './GraphicsSupport.ts';
+import { loadArtworkCatalog, resolveCabinAssetRoot, type CardArtSource } from './ArtworkAssets.ts';
 import {
   buildDeckCardTextures,
   buildProceduralDeckBack,
@@ -50,7 +50,6 @@ interface CardEntity {
   prepared: PreparedCard;
   mesh: THREE.Mesh;
   bendUniform: ReturnType<typeof uniform<number>>;
-  rigidBody: RAPIER.RigidBody | null;
   state: 'stack' | 'fan' | 'placed' | 'macro';
   slotIndex: number | null;
   revealed: boolean;
@@ -122,9 +121,6 @@ export class MysticSceneEngine {
   private quality: QualityPreset = 'balanced';
   private backendLabel = 'WebGPU';
 
-  // Physics world (Rapier3D WASM)
-  private physicsWorld: RAPIER.World | null = null;
-
   // Shared card assets (multi-deck dynamic backs & gilded edges)
   private cardGeometry!: THREE.BoxGeometry;
   private backTexturesByDeck = new Map<DeckId, CardPBRTextureSet>();
@@ -133,10 +129,13 @@ export class MysticSceneEngine {
   private edgeMaterial!: THREE.MeshPhysicalNodeMaterial;
   private velvetMaterial!: THREE.MeshPhysicalNodeMaterial;
   private frontTextureCache = new Map<string, CardPBRTextureSet>();
-  private diskFronts = new Map<string, string>();
+  private diskFronts = new Map<string, CardArtSource>();
   private pendingFronts = new Map<string, Promise<CardPBRTextureSet | null>>();
   private diskFrontCache = new Map<string, CardPBRTextureSet>();
   private alive = true;
+  private contextLost = false;
+  private compactProfile = false;
+  private frontGeneration = 0;
   private ritualAnimationRevision = 0;
 
   // Scene objects & animated elements
@@ -199,6 +198,9 @@ export class MysticSceneEngine {
   public async init(): Promise<void> {
     const w = Math.max(320, this.container.clientWidth);
     const h = Math.max(240, this.container.clientHeight);
+    const mobile = matchMedia('(pointer: coarse)').matches || Math.min(w,h) <= 540;
+    this.compactProfile = mobile;
+    if (mobile) this.quality = 'performance';
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#1B1710');
@@ -214,7 +216,7 @@ export class MysticSceneEngine {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 0.88; // Rich warm chiaroscuro keeping cream card illustrations deeply crisp!
@@ -241,66 +243,27 @@ export class MysticSceneEngine {
     this.renderer.onDeviceLost=(info)=>{
       originalDeviceLoss(info);
       this.animFrameRunning=false;
+      this.contextLost=true;
       this.callbacks.onRenderFailure?.(new Error('Contexte graphique interrompu : '+info.message));
     };
 
     this.container.appendChild(this.renderer.domElement);
 
-    // Initialize Rapier3D WASM physics world
-    try {
-      await RAPIER.init();
-      this.physicsWorld = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
-      const tableDesc = RAPIER.ColliderDesc.cuboid(0.65, 0.05, 0.65)
-        .setTranslation(0, -0.05, 0)
-        .setFriction(0.85)
-        .setRestitution(0.05);
-      this.physicsWorld.createCollider(tableDesc);
-    } catch (err) {
-      console.warn('[ARCANA RTX] Rapier3D physics fallback to kinematic springs:', err);
-      this.physicsWorld = null;
-    }
-
-    // Real 32-bit Poly Haven HDRI IBL environment for authentic 4K glass dispersion, brass & gold foil!
-    const mobile = matchMedia('(pointer: coarse)').matches || Math.min(w,h) <= 540;
-    let assetRoot = '/rhosgobel';
-    if (mobile) {
-      this.quality = 'performance';
-      try {
-        const response = await fetch('/rhosgobel/compact/manifest.json');
-        if (response.ok && (await response.json()).version === 1) assetRoot += '/compact';
-      } catch {
-        // Original source assets remain a supported fallback.
-      }
-    }
-    this.scene.environment = await createMysticSalonEnvironment(this.renderer, mobile);
+    // Start independent network/IBL work concurrently. The lightweight profile
+    // uses compact cabin assets and the same camera and geometry as desktop.
+    const environmentTask = createMysticSalonEnvironment(this.renderer, mobile);
+    const artworkTask = loadArtworkCatalog(mobile);
+    const cabinTask = resolveCabinAssetRoot(mobile)
+      .then(assetRoot=>buildRhosgobelCabin3D(assetRoot,mobile));
+    const [environment,artwork,cabin] = await Promise.all([environmentTask,artworkTask,cabinTask]);
+    this.scene.environment = environment;
     this.scene.environmentIntensity = 0.30;
+    this.diskFronts = artwork.cards;
 
-    // Shared bevel-subdivided card geometry + auto-load ALL verified disk PBR sets from /pbr_pilots/manifest_pbr.json!
     this.cardGeometry = new THREE.BoxGeometry(CARD_W, CARD_T, CARD_H, 10, 1, 16);
-    const backPbr = buildProceduralDeckBack('belline');
+    const backPbr = buildProceduralDeckBack('belline',this.compactProfile);
     this.backTexturesByDeck.set('belline', backPbr);
-    this.backTexturesByDeck.set('marseille', buildProceduralDeckBack('marseille'));
-    this.backTexturesByDeck.set('lenormand', buildProceduralDeckBack('lenormand'));
     this.backTextures = backPbr;
-
-    try {
-      const resp = await fetch('/pbr_pilots/manifest_pbr.json');
-      if (resp.ok) {
-        const manifest = (await resp.json()) as { cards?: Array<{ cardId: string }> };
-        const diskCardIds = (manifest.cards ?? [])
-          .map((entry) => entry.cardId)
-          .filter((id) => id !== 'belline_back');
-
-        for (const diskId of diskCardIds) {
-            // Map filenames like "belline_05_reussite" -> official deck card ID "belline_05"
-            const match = diskId.match(/^([a-z]+_\d{2})/);
-            const canonicalId = match ? match[1] : diskId;
-            this.diskFronts.set(canonicalId, `/pbr_pilots/${diskId}/${diskId}`);
-        }
-      }
-    } catch (err) {
-      console.warn('[ARCANA RTX] Optional disk PBR manifest preload skipped:', err);
-    }
 
     this.backMaterial = this.createCardSideMaterial(this.backTextures, 0.55);
     this.edgeMaterial = new THREE.MeshPhysicalNodeMaterial({
@@ -314,7 +277,7 @@ export class MysticSceneEngine {
     });
 
     // Build 100% REAL 3D Rhosgobel Sanctuary (zero flat JPEG walls, real Poly Haven 2K PBR & glTF scans, live TSL fire!)
-    this.mysticRoom = await buildRhosgobelCabin3D(assetRoot);
+    this.mysticRoom = cabin;
     this.scene.add(this.mysticRoom.root);
     this.velvetMaterial = this.mysticRoom.linenMaterial;
     this.crystalCore = this.mysticRoom.crystalCore;
@@ -378,6 +341,7 @@ export class MysticSceneEngine {
       button.classList.toggle('active',button.dataset.pickQuality === this.quality);
     }
 
+    if (this.contextLost) throw new GraphicsUnavailableError();
     this.bindInputEvents();
     this.animFrameRunning = true;
     this.renderer.setAnimationLoop(() => this.tick());
@@ -418,6 +382,7 @@ export class MysticSceneEngine {
   public setQuality(preset: QualityPreset): void {
     this.quality = preset;
     if (this.postProcessing) {
+      this.postProcessing.dispose();
       this.postProcessing = null;
     }
 
@@ -538,9 +503,18 @@ export class MysticSceneEngine {
    * to match the selected official deck (Belline, Tarot de Marseille, Petit Lenormand...).
    */
   public configureDeckVisuals(meta: DeckMetadata): void {
-    const deckBack = this.backTexturesByDeck.get(meta.deckId) ?? this.backTexturesByDeck.get('belline')!;
-    this.backTextures = deckBack;
-    this.backMaterial = this.createCardSideMaterial(deckBack, 0.55);
+    const id = meta.deckId === 'marseille' || meta.deckId === 'lenormand' ? meta.deckId : 'belline';
+    let deckBack = this.backTexturesByDeck.get(id);
+    if (!deckBack) {
+      deckBack = buildProceduralDeckBack(id,this.compactProfile);
+      this.backTexturesByDeck.set(id, deckBack);
+    }
+    if (this.backTextures !== deckBack) {
+      const previous = this.backMaterial;
+      this.backTextures = deckBack;
+      this.backMaterial = this.createCardSideMaterial(deckBack, 0.55);
+      previous?.dispose();
+    }
     this.edgeMaterial.color.set(meta.edgeColorHex);
 
     if (this.velvetMaterial) {
@@ -607,17 +581,15 @@ export class MysticSceneEngine {
     this.ritualAnimationRevision++;
     this.dealLedger = ledger;
     const preparedDeck = ledger.getRemainingSnapshot();
-    // Clean previous card meshes & bodies
+    // Release the previous reading before creating its replacement.
     for (const c of this.cards) {
       this.scene.remove(c.mesh);
       const mats = c.mesh.material as THREE.Material[];
       mats[3].dispose();
       if(c.frontLoaded) mats[2].dispose();
-      if (c.rigidBody && this.physicsWorld) {
-        this.physicsWorld.removeRigidBody(c.rigidBody);
-      }
     }
     this.cards = [];
+    this.releaseFronts();
     if(this.cardContactShadows)this.cardContactShadows.count=0;
     this.hoveredCard = null;
     this.selectedCard = null;
@@ -658,27 +630,12 @@ export class MysticSceneEngine {
       mesh.quaternion.copy(faceDownQuat);
       mesh.userData.cardIndex = idx;
 
-      let rigidBody: RAPIER.RigidBody | null = null;
-      if (this.physicsWorld) {
-        const rbDesc = RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(
-          stackPos.x,
-          stackPos.y,
-          stackPos.z,
-        );
-        rigidBody = this.physicsWorld.createRigidBody(rbDesc);
-        this.physicsWorld.createCollider(
-          RAPIER.ColliderDesc.cuboid(CARD_W * 0.5, CARD_T * 0.5, CARD_H * 0.5).setFriction(0.85),
-          rigidBody,
-        );
-      }
-
       this.scene.add(mesh);
       this.cards.push({
         indexInDeck: idx,
         prepared,
         mesh,
         bendUniform,
-        rigidBody,
         state: 'stack',
         slotIndex: null,
         revealed: false,
@@ -1174,18 +1131,21 @@ export class MysticSceneEngine {
     const id = c.prepared.card.id;
     const cached = this.diskFrontCache.get(id);
     if(cached) return Promise.resolve(cached);
-    const url = this.diskFronts.get(id);
-    if(!url) return Promise.resolve(null);
+    const source = this.diskFronts.get(id);
+    if(!source) return Promise.resolve(null);
     const pending = this.pendingFronts.get(id);
     if(pending) return pending;
-    const request = loadDiskPBRSetAsync(url).then(texSet => {
-      if(!this.alive) {
+    const generation = this.frontGeneration;
+    const request = loadDiskPBRSetAsync(source.prefix,source.extension).then(texSet => {
+      if(!this.alive || generation !== this.frontGeneration) {
         texSet.albedo.dispose();texSet.normal.dispose();texSet.orm.dispose();
         return null;
       }
       this.diskFrontCache.set(id,texSet);
       return texSet;
-    }).catch(() => null).finally(() => {this.pendingFronts.delete(id);});
+    }).catch(() => null).finally(() => {
+      if (this.pendingFronts.get(id) === request) this.pendingFronts.delete(id);
+    });
     this.pendingFronts.set(id,request);
     return request;
   }
@@ -1208,13 +1168,17 @@ export class MysticSceneEngine {
     }
     let texSet = this.frontTextureCache.get(id);
     if(!texSet) {
-      texSet = buildDeckCardTextures(c.prepared.card,this.frontTextureCache);
+      texSet = buildDeckCardTextures(c.prepared.card,this.frontTextureCache,this.compactProfile);
       this.frontTextureCache.set(id,texSet);
     }
     this.applyFront(c,texSet);
     // Reveal immediately. Swap to the preserved disk illustration once decoded.
     void this.prefetchCardFront(c).then(high => {
-      if(high && this.alive && this.cards.includes(c) && c.frontLoaded) this.applyFront(c,high);
+      if(high && this.alive && this.cards.includes(c) && c.frontLoaded) {
+        this.applyFront(c,high);
+        const temporary = this.frontTextureCache.get(id);
+        if(temporary){temporary.albedo.dispose();temporary.normal.dispose();temporary.orm.dispose();this.frontTextureCache.delete(id);}
+      }
     });
   }
 
@@ -1635,11 +1599,6 @@ export class MysticSceneEngine {
     const dt = Math.min(0.05, this.clock.getDelta());
     const t = this.clock.elapsedTime;
 
-    // 1. Step Rapier3D physics world
-    if (this.physicsWorld) {
-      this.physicsWorld.step();
-    }
-
     // 2. Organic multi-octave flickering candlelight
     for (const c of this.candles) {
       const f =
@@ -1811,13 +1770,7 @@ export class MysticSceneEngine {
       c.mesh.quaternion.slerp(desiredQuat, rotLerp);
       c.bendUniform.value = THREE.MathUtils.lerp(c.bendUniform.value, desiredBend, moveLerp);
 
-      if (c.rigidBody) {
-        c.rigidBody.setNextKinematicTranslation({
-          x: c.mesh.position.x,
-          y: c.mesh.position.y,
-          z: c.mesh.position.z,
-        });
-      }
+
     }
 
     // 8. Project diegetic 3D floating card pill above hovered (or selected) revealed card!
@@ -1882,6 +1835,7 @@ export class MysticSceneEngine {
       else this.renderer.render(this.scene,this.camera);
     } catch (error) {
       this.animFrameRunning=false;
+      this.contextLost=true;
       this.callbacks.onRenderFailure?.(error);
       return;
     }
@@ -1904,17 +1858,28 @@ export class MysticSceneEngine {
     }
   }
 
-  public dispose(): void {
-    this.alive = false;
-    this.animFrameRunning = false;
-    this.renderer.setAnimationLoop(null);
-    this.resizeObserver?.disconnect();
+  private releaseFronts(): void {
+    this.frontGeneration++;
+    this.pendingFronts.clear();
     for(const cache of [this.frontTextureCache,this.diskFrontCache]){
       for(const set of cache.values()){
         set.albedo.dispose();set.normal.dispose();set.orm.dispose();
       }
       cache.clear();
     }
-    this.renderer.dispose();
+  }
+
+  public dispose(): void {
+    this.alive = false;
+    this.animFrameRunning = false;
+    this.renderer?.setAnimationLoop(null);
+    this.resizeObserver?.disconnect();
+    this.releaseFronts();
+    for (const set of this.backTexturesByDeck.values()) {
+      set.albedo.dispose();set.normal.dispose();set.orm.dispose();
+    }
+    this.backTexturesByDeck.clear();
+    this.postProcessing?.dispose();
+    this.renderer?.dispose();
   }
 }

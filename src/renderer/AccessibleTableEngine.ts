@@ -5,7 +5,8 @@
 import type { DeckMetadata, DrawnCard, GrandTableauRelations, SpreadDefinition } from '../data/schema.ts';
 import type { DeckDealLedger, PreparedCard } from '../engine/divination/RitualEntropyEngine.ts';
 import type { MysticAudioEngine } from '../audio/MysticAudioEngine.ts';
-import { buildFlatCardFace, buildProceduralDeckBack } from './CardTextureFactory.ts';
+import { buildFlatCardFace, drawDeckBack } from './CardCanvasArt.ts';
+import { loadArtworkCatalog } from './ArtworkAssets.ts';
 import type { CameraPreset, EngineCallbacks, QualityPreset } from './MysticSceneEngine.ts';
 
 type Mode = 'intro' | 'draw' | 'reveal';
@@ -46,16 +47,11 @@ export class AccessibleTableEngine {
     this.container.replaceChildren(this.root);
     this.container.dataset.renderBackend = 'DOM';
     this.container.setAttribute('aria-label','Table de tirage en mode compatibilité 2D');
-    try {
-      const response=await fetch('/pbr_pilots/manifest_pbr.json');
-      if(response.ok) {
-        const manifest=await response.json() as {cards?: {cardId:string}[]};
-        for(const entry of manifest.cards??[]){
-          const id=entry.cardId.match(/^([a-z]+_\d{2})/)?.[1];
-          if(id)this.faces.set(id,`/pbr_pilots/${entry.cardId}/${entry.cardId}_albedo.png`);
-        }
-      }
-    } catch { /* Named, accessible faces work without optional art. */ }
+    // Optional illustrations must not delay the accessible game's first frame.
+    void loadArtworkCatalog(true).then(art => {
+      for(const [id,source] of art.cards) this.faces.set(id,`${source.prefix}_albedo.${source.extension}`);
+      if (this.placement.some(p => p.revealed)) this.render();
+    });
     this.callbacks.onFpsUpdate?.(0,'DOM');
     this.render();
   }
@@ -65,7 +61,7 @@ export class AccessibleTableEngine {
     if(meta.deckId==='belline'||meta.deckId==='marseille'||meta.deckId==='lenormand'){
       try{
         let url=this.backs.get(meta.deckId);
-        if(!url){url=buildProceduralDeckBack(meta.deckId,true).toDataURL('image/webp',.88);this.backs.set(meta.deckId,url);}
+        if(!url){url=drawDeckBack(meta.deckId).albedo.toDataURL('image/webp',.88);this.backs.set(meta.deckId,url);}
         this.root.style.setProperty('--lite-back-art',`url("${url}")`);
       }catch{this.root.style.removeProperty('--lite-back-art')}
     }

@@ -195,10 +195,22 @@ function buildTwistedRootCrystalStand(barkMat: THREE.Material): THREE.Group {
 /**
  * Builds the complete 100% REAL 3D Rhosgobel Forest Sanctuary around the tarot table!
  */
-export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<RhosgobelCabinHandles> {
+export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactForest = false): Promise<RhosgobelCabinHandles> {
   const root = new THREE.Group();
   const texLoader = new THREE.TextureLoader();
   const gltfLoader = new GLTFLoader();
+
+  const modelsTask = Promise.all([
+    loadNormalizedGltf(gltfLoader, assetRoot, 'Lantern_01', 0.28),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'fern_02', 0.58),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'moss_01', 0.42),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'dead_tree_trunk_02', 1.75),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'dry_branches_medium_01', 1.15),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'antique_ceramic_vase_01', 0.28),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'carved_wooden_plate', 0.18),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'book_encyclopedia_set_01', 0.32),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'wooden_stool_01', 0.52),
+  ]);
 
   // 1. Load ALL 6 genuine CC0 Poly Haven 2K photogrammetry PBR texture triples + sunlit forest exterior in parallel!
   const [stonePBR, oakPBR, mantelOakPBR, linenPBR, barkPBR, groundPBR, plasterPBR, forestExtTex] = await Promise.all([
@@ -209,7 +221,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
     loadPolyHavenPBR(texLoader, assetRoot, 'bark_brown_02', 1.5, 3.0),
     loadPolyHavenPBR(texLoader, assetRoot, 'forest_ground_04', 3.5, 3.5),
     loadPolyHavenPBR(texLoader, assetRoot, 'clay_plaster', 2.4, 1.6),
-    texLoader.loadAsync('/env/enchanted_forest_vista.jpg').catch(() => null),
+    texLoader.loadAsync(compactForest?'/mobile-art/forest.webp':'/env/enchanted_forest_vista.jpg').catch(() => compactForest?texLoader.loadAsync('/env/enchanted_forest_vista.jpg').catch(()=>null):null),
   ]);
 
   const stoneMat = makePBRMaterial(stonePBR, { normalScale: 1.45, roughness: 0.94, metalness: 0.02 });
@@ -552,17 +564,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<R
     plateGltf,
     booksGltf,
     stoolGltf,
-  ] = await Promise.all([
-    loadNormalizedGltf(gltfLoader, assetRoot, 'Lantern_01', 0.28),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'fern_02', 0.58),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'moss_01', 0.42),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'dead_tree_trunk_02', 1.75),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'dry_branches_medium_01', 1.15),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'antique_ceramic_vase_01', 0.28),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'carved_wooden_plate', 0.18),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'book_encyclopedia_set_01', 0.32),
-    loadNormalizedGltf(gltfLoader, assetRoot, 'wooden_stool_01', 0.52),
-  ]);
+  ] = await modelsTask;
 
   const candleFlickerLights: Array<{ light: THREE.PointLight; base: number; phase: number }> = [];
 
