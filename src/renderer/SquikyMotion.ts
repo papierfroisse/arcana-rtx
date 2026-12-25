@@ -17,7 +17,7 @@ const smooth = (t: number) => { const x = clamp(t, 0, 1); return x*x*(3-2*x); };
 const pulse = (t: number) => Math.pow(Math.sin(Math.PI*clamp(t, 0, 1)), 2);
 const damp = (a: number,b: number,k: number,dt: number) => b+(a-b)*Math.exp(-k*dt);
 const mix = (a: number,b: number,t: number) => a+(b-a)*t;
-type Gesture = 'none' | 'nod' | 'delight';
+type Gesture = 'none' | 'nod' | 'delight' | 'study';
 
 export class SquikyMotion {
   readonly pose: SquikyPose = {
@@ -52,9 +52,15 @@ export class SquikyMotion {
     this.react('nod');
   }
 
-  reveal(point: GazePoint, special = false): void {
+  reveal(point: GazePoint, special: boolean|'study' = false): void {
     this.track(point, point, 0, 1.15);
-    this.react(special ? 'delight' : 'nod');
+    this.react(special==='study'?'study':special?'delight':'nod');
+  }
+
+  /** A curious lateral glance when the player studies another revealed card. */
+  study(point:GazePoint):void{
+    this.track(point,point,0,.95);
+    this.react('study');
   }
 
   celebrate(): void { this.react('delight'); }
@@ -121,11 +127,12 @@ export class SquikyMotion {
     const relativeYaw=Math.atan2(dx,dz)-SQUIKY_PERCH.yaw;
     const yaw=Math.atan2(Math.sin(relativeYaw),Math.cos(relativeYaw));
     const pitch=clamp(Math.atan2(.229-target.y,Math.max(.09,Math.hypot(dx,dz))),-.38,.60);
-    let nod=0, delight=0, flutter=0, jaw=0;
+    let nod=0, delight=0, study=0, flutter=0, jaw=0;
     if (this.gesture !== 'none') {
-      const duration=this.gesture==='delight' ? 1.12 : .64;
+      const duration=this.gesture==='delight' ? 1.12 : this.gesture==='study' ? .92 : .64;
       const k=clamp((t-this.gestureStart)/duration,0,1);
       if(this.gesture==='nod') nod=pulse(k);
+      else if(this.gesture==='study')study=pulse(k);
       else {
         delight=pulse(k);
         flutter=delight*(.24+.12*Math.sin(k*Math.PI*6));
@@ -139,8 +146,8 @@ export class SquikyMotion {
     const bodyPitch=nod*.055+delight*.035+preen*.06;
     const bodyRoll=Math.sin(t*.87)*.018+preen*.055;
     const headYaw=mix(clamp(yaw-bodyYaw+this.glanceYaw,-1.03,1.03),-1.42,preen);
-    const headPitch=mix(pitch-bodyPitch+nod*.12,.58,preen);
-    const headRoll=mix(this.glanceRoll+.025*Math.sin(t*2.1),-.25,preen);
+    const headPitch=mix(pitch-bodyPitch+nod*.12+study*.05,.58,preen);
+    const headRoll=mix(this.glanceRoll+.025*Math.sin(t*2.1)+study*(dx<0?-.19:.19),-.25,preen);
     // Keep feet planted; neck extension / balance are independent of torso.
     p.bodyYaw=damp(p.bodyYaw,bodyYaw,6,dt);
     p.bodyPitch=damp(p.bodyPitch,bodyPitch,10,dt);
@@ -150,8 +157,8 @@ export class SquikyMotion {
     p.headYaw=damp(p.headYaw,headYaw,16,dt);
     p.headPitch=damp(p.headPitch,headPitch,15,dt);
     p.headRoll=damp(p.headRoll,headRoll,12,dt);
-    p.headLift=damp(p.headLift,-.0035*nod+.0032*delight-.005*preen,12,dt);
-    p.headReach=damp(p.headReach,.005*nod+.002*delight-.006*preen,14,dt);
+    p.headLift=damp(p.headLift,-.0035*nod+.0032*delight-.002*study-.005*preen,12,dt);
+    p.headReach=damp(p.headReach,.005*nod+.002*delight+.003*study-.006*preen,14,dt);
     p.leftWing=damp(p.leftWing,flutter+preen*.03,14,dt);
     p.rightWing=damp(p.rightWing,flutter*.84+preen*.075,14,dt);
     p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+Math.sin(t*1.8)*.020,9,dt);

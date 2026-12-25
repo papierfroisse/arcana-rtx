@@ -620,10 +620,11 @@ export class WhitePigeonOracle {
     this.motion.draw(cardWorldPos,slotWorldPos);
   }
 
-  public triggerCardReveal(position: THREE.Vector3, special: boolean): void {
+  public triggerCardReveal(position: THREE.Vector3, special: boolean|'study'): void {
     this.motion.reveal(position,special);
   }
 
+  public triggerCardStudy(position:THREE.Vector3):void {this.motion.study(position);}
   public triggerCelebrate():void { this.motion.celebrate(); }
   public resetAttention():void { this.motion.resetAttention(); }
   public setVisible(visible:boolean):void {

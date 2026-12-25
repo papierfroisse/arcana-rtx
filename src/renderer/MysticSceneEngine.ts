@@ -1238,7 +1238,7 @@ export class MysticSceneEngine {
       c.prepared.card.id === 'belline_00' ||
       c.prepared.card.correspondences.polarity === 'très_favorable';
     this.audio.playCardFlip([c.targetPos.x, c.targetPos.y, c.targetPos.z], isSpecial);
-    this.whitePigeon?.triggerCardReveal(c.targetPos, isSpecial);
+    this.whitePigeon?.triggerCardReveal(c.targetPos,isSpecial?true:c.prepared.card.correspondences.polarity==='difficile'?'study':false);
     if (isSpecial) {
       this.audio.playPigeonCoo();
     }
@@ -1293,6 +1293,7 @@ export class MysticSceneEngine {
       return;
     }
     const target = this.cards.find((c) => c.slotIndex === slotIndex && c.revealed);
+    if(target&&target!==this.selectedCard&&!target.flipping)this.whitePigeon?.triggerCardStudy(target.targetPos);
     this.selectedCard = target ?? null;
   }
 
@@ -1309,6 +1310,7 @@ export class MysticSceneEngine {
       this.exitMacroInspection();
     }
 
+    if(!target.flipping)this.whitePigeon?.triggerCardStudy(target.targetPos);
     this.inspectedCard = target;
     target.state = 'macro';
     this.cameraPreset = 'macro';
@@ -1581,12 +1583,9 @@ export class MysticSceneEngine {
 
     dom.addEventListener('click', (ev) => {
       // Allow 1-finger touch drag to inspect gold foil in Macro mode without accidentally closing!
-      if (this.inspectedCard) {
-        if (this.pointerMovedDist < 12) {
-          this.exitMacroInspection();
-        }
-        return;
-      }
+      // Only the shared "Reposer la lame" action exits inspection. A canvas tap
+      // must not desynchronize the engine's macro state and the narrative UI.
+      if (this.inspectedCard) return;
 
       const c = this.pickCardAtClientPos(ev.clientX, ev.clientY, true) ?? this.hoveredCard;
       if (!c) return;
@@ -1598,10 +1597,14 @@ export class MysticSceneEngine {
         if (!c.revealed) {
           this.revealCard(c);
         } else if (c.slotIndex !== null) {
-          // Single tap/click selects the card gently on the table (lightweight dock + floating 3D badge, NO full-screen takeover!)
-          this.selectedCard = c;
+          // Touch or compact landscape: the next tap on a revealed card opens
+          // its readable close-up; desktop clicks keep selecting the card.
+          this.selectCardBySlot(c.slotIndex);
           this.audio.playHoverRustle([c.mesh.position.x, 0.02, c.mesh.position.z]);
           this.callbacks.onCardSelected?.(c.slotIndex, c.prepared);
+          if(ev.pointerType==='touch'||matchMedia('(pointer:coarse), (orientation:landscape) and (max-height:540px)').matches){
+            this.inspectCardBySlot(c.slotIndex);
+          }
         }
       }
     });
