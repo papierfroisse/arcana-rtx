@@ -44,7 +44,8 @@ area('Key',(-.55,-.12,.8),42,(1,.89,.73),.52)
 area('Fill',(.45,.3,.45),22,(.77,.86,1),.6)
 area('Rim',(-.2,.95,.5),38,(1,.84,.66),.4)
 bpy.ops.object.camera_add(location=(.55,.33,.27));cam=bpy.context.object;point(cam,(.015,-.015,.13));cam.data.type='ORTHO';cam.data.ortho_scale=.59;scene.camera=cam
-scene.render.engine='CYCLES';scene.cycles.samples=20;scene.cycles.use_denoising=False
+scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False
+scene.view_settings.exposure=-.65
 scene.world.color=(.11,.11,.11)
 scene.render.resolution_x=680;scene.render.resolution_y=580;scene.render.resolution_percentage=100
 scene.render.filepath=sys.argv[sys.argv.index('--')+2]
