@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SquikyMotion, SQUIKY_PERCH } from './SquikyMotion.ts';
 import type { DealPose } from './SquikyDeal.ts';
 import {localRestFoot,type FootIndex,type FootContact} from './SquikyGait.ts';
+import {buildVaneMaps} from './FeatherSurface.ts';
 
 function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE.CanvasTexture; roughness: THREE.CanvasTexture } {
   const S = 512;
@@ -125,7 +126,6 @@ class PigeonSkin {
   private readonly v=new THREE.Vector3();
   private readonly n=new THREE.Vector3();
   private readonly transformed=new THREE.Vector3();
-  private readonly warpedNormal=new THREE.Vector3();
   private readonly center=new THREE.Vector3();
   private readonly ringRotation=new THREE.Quaternion();
   private readonly tangentRotation=new THREE.Quaternion();
@@ -213,8 +213,7 @@ class PigeonSkin {
     const seed=(a:number,b:number)=>{const f=Math.sin(a*71.73+b*19.35)*84397.253;return f-Math.floor(f);};
     // Larger overlapping mantle feathers; progressively smaller on neck.
     const rows=[
-      [.061,23,.019],[.076,24,.021],[.090,25,.020],[.103,23,.017],
-      [.115,25,.013],[.126,26,.010],[.136,25,.0075],[.145,23,.0055],[.154,21,.0045],
+      [.061,23,.019],[.076,24,.021],[.090,25,.017],[.099,24,.012],
     ] as const;
     const along=7,across=5;
     for(let row=0;row<rows.length;row++){
@@ -222,9 +221,9 @@ class PigeonSkin {
       for(let n=0;n<count;n++){
         const theta=(n+.5*(row%2)+(seed(row,n)-.5)*.24)*Math.PI*2/count;
         const front=Math.sin(theta);
-        // Keep eyes, bill and fine facial plumage unobstructed.
-        if(y>.126&&front>-.22)continue;
-        if(y<.090&&front>.70)continue; // the lower breast stays soft and continuous
+        // Small neck and facial feathers are represented by the surface map.
+        // Limiting geometry to the mantle prevents lifted scales in a bow.
+        if(front>.70)continue;
         const localLen=len*(.81+.30*seed(row+1,n))*(front>.05?.78:1);
         const width=(Math.PI*2/count)*(.88+.21*seed(row+2,n));
         const start=positions.length/3;
@@ -240,7 +239,7 @@ class PigeonSkin {
             const vertical=point(yy+.0004,th).sub(point(yy-.0004,th));
             const norm=tangent.cross(vertical).normalize();
             // Quills emerge from the skin and feather tips barely separate.
-            const detail=y>.119?.46:front>.52?.38:1;
+            const detail=y>.090?.36:front>.52?.38:.73;
             const lift=detail*(-.0004*(1-t)+(.00044+.00039*(1-front)*.5)*Math.sin(Math.PI*t)**.7*(1-.45*v*v)+.00028*t);
             p.addScaledVector(norm,lift);
             positions.push(p.x,p.y,p.z);uv.push(j/across,t);
@@ -272,6 +271,9 @@ class PigeonSkin {
     this.restTangent.set(0,span,topSlope*span);
     this.tangentDelta.copy(this.restTangent).applyQuaternion(joint.quaternion).sub(this.restTangent);
     const bow=THREE.MathUtils.smoothstep(Math.abs(joint.rotation.x),.30,.90);
+    // A folded neck compresses in its sagittal plane, not like an inflated
+    // rubber hose. The skull retains its dimensions and the breast is fixed.
+    const tuck=THREE.MathUtils.smoothstep(top-joint.position.y,.021,.070);
     for(const layer of this.layers){
       const p=layer.mesh.geometry.attributes.position,n=layer.mesh.geometry.attributes.normal;
       for(let i=0;i<layer.weights.length;i++){
@@ -298,14 +300,37 @@ class PigeonSkin {
             this.ringRotation.slerp(this.tangentRotation,.65*4*u*(1-u)*bow);
           }
         }
-        const bend=THREE.MathUtils.clamp(Math.abs(joint.rotation.x)/.8,0,1);
-        const fullness=1+.16*bend*Math.sin(Math.PI*w);
-        this.v.sub(this.center).applyQuaternion(this.ringRotation).multiplyScalar(fullness).add(this.transformed);
+        const u=THREE.MathUtils.clamp((this.v.y-bottom)/span,0,1);
+        const fold=Math.sin(Math.PI*u)**2*tuck;
+        this.v.sub(this.center);
+        this.v.x*=1-.15*fold;
+        this.v.z*=1-.62*fold;
+        this.v.applyQuaternion(this.ringRotation).add(this.transformed);
         p.setXYZ(i,this.v.x,this.v.y,this.v.z);
-        this.n.fromArray(layer.normals,i*3);
-        this.warpedNormal.copy(this.n).applyQuaternion(this.ringRotation).normalize();
-        this.n.copy(this.warpedNormal);
-        n.setXYZ(i,this.n.x,this.n.y,this.n.z);
+        if(layer.mesh!==this.mesh){
+          this.n.fromArray(layer.normals,i*3);
+          this.n.x/=1-.15*fold;this.n.z/=1-.62*fold;
+          this.n.applyQuaternion(this.ringRotation).normalize();
+          n.setXYZ(i,this.n.x,this.n.y,this.n.z);
+        }
+      }
+      // Use actual deformed surface normals rather than rotating the rest
+      // normals through a non-rigid fold. Weld the duplicate UV seam normals.
+      if(layer.mesh===this.mesh){
+        layer.mesh.geometry.computeVertexNormals();
+        const radial=49,vertical=52;
+        // The UV poles are duplicated as well; average all incident faces.
+        for(const row of [0,vertical]){
+          this.n.set(0,0,0);
+          for(let col=0;col<radial;col++)this.n.add(this.v.fromBufferAttribute(n,row*radial+col));
+          this.n.normalize();
+          for(let col=0;col<radial;col++)n.setXYZ(row*radial+col,this.n.x,this.n.y,this.n.z);
+        }
+        for(let row=1;row<vertical;row++){
+          const a=row*radial,b=a+radial-1;
+          this.n.fromBufferAttribute(n,a).add(this.v.fromBufferAttribute(n,b)).normalize();
+          n.setXYZ(a,this.n.x,this.n.y,this.n.z);n.setXYZ(b,this.n.x,this.n.y,this.n.z);
+        }
       }
       p.needsUpdate=n.needsUpdate=true;
     }
@@ -318,27 +343,10 @@ class PigeonSkin {
  * No baked direct light or external asset is needed.
  */
 function buildFlightFeatherMaterial(): THREE.MeshPhysicalNodeMaterial {
-  const canvas=document.createElement('canvas');
-  canvas.width=256;canvas.height=512;
-  const ctx=canvas.getContext('2d')!;
-  const g=ctx.createLinearGradient(0,0,256,0);
-  g.addColorStop(0,'#dad8d2');g.addColorStop(.15,'#efede8');
-  g.addColorStop(.48,'#f9f8f4');g.addColorStop(.505,'#eae7df');
-  g.addColorStop(.56,'#f9f7f2');g.addColorStop(.88,'#f1efeb');g.addColorStop(1,'#e0ddd7');
-  ctx.fillStyle=g;ctx.fillRect(0,0,256,512);
-  for(let n=0;n<210;n++){
-    const y=n*2.6;
-    ctx.strokeStyle=n%3===0?'rgba(118,109,98,.12)':'rgba(255,255,255,.22)';
-    ctx.lineWidth=n%3===0?.65:.85;
-    ctx.beginPath();ctx.moveTo(0,y-32);ctx.quadraticCurveTo(85,y-12,128,y);
-    ctx.quadraticCurveTo(178,y-12,256,y-32);ctx.stroke();
-  }
-  ctx.strokeStyle='rgba(255,255,255,.34)';ctx.lineWidth=1.15;
-  ctx.beginPath();ctx.moveTo(128,500);ctx.lineTo(128,10);ctx.stroke();
-  const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;
-  map.anisotropy=4;
+  const maps=buildVaneMaps();
   return new THREE.MeshPhysicalNodeMaterial({
-    map, color:0xffffff,roughness:.79,metalness:0,sheen:.32,sheenRoughness:.72,
+    map:maps.albedo,normalMap:maps.normal,normalScale:new THREE.Vector2(.47,.47),
+    roughnessMap:maps.roughness,color:0xffffff,roughness:.89,metalness:0,sheen:.32,sheenRoughness:.72,
     sheenColor:new THREE.Color('#faf3e6'),side:THREE.DoubleSide,vertexColors:true,
   });
 }
@@ -358,7 +366,7 @@ function buildVane(
     const t=i/along;
     // Rapid broadening at the buried quill, then narrowing toward the tip.
     const rootEase=Math.min(1,t/.20),tipEase=Math.min(1,(1-t)/.17);
-    const taper=Math.max(.035,Math.sin(rootEase*Math.PI*.5)*Math.sqrt(Math.max(0,tipEase))*(.82+.18*t));
+    const taper=Math.max(.09,Math.sin(rootEase*Math.PI*.5)*Math.pow(Math.max(0,tipEase),.42)*(.82+.18*t));
     const asymmetric=.09*Math.sin(seed*2.3)*t;
     for(let j=0;j<=across;j++){
       const acrossU=j/across, v=acrossU*2-1;
@@ -467,10 +475,10 @@ function buildTail(vaneMat:THREE.Material):THREE.Mesh {
   const feathers:THREE.BufferGeometry[]=[];
   for(let i=0;i<12;i++){
     const f=i-5.5;
-    const L=.076-Math.abs(f)*.0019;
+    const L=.076-Math.abs(f)*.0017+.0011*Math.sin(i*2.7);
     feathers.push(buildVane(L,.019,(u,v,t)=>new THREE.Vector3(
-      f*.0028+f*.0018*t+v,
-      -.013*t+.0021*Math.sin(t*Math.PI)*(1-Math.abs(v)/.010)+.0012*(5.5-Math.abs(f))/5.5,
+      f*.0028+f*.0023*t+v,
+      -.013*t+.0024*Math.sin(t*Math.PI)*(1-Math.abs(v)/.010)+.004*(5.5-Math.abs(f))/5.5-.0018*(f/5.5)**2*t,
       -u,
     ),80+i));
   }
@@ -657,7 +665,6 @@ export class WhitePigeonOracle {
   private readonly shadow: THREE.Mesh;
   private readonly skin:PigeonSkin;
   private readonly headGroup = new THREE.Group();
-  private readonly neckUnderplumage:THREE.Mesh;
   private readonly grip = new THREE.Object3D();
   private readonly feet:[PigeonFootRig,PigeonFootRig];
   private readonly lowerBeak: THREE.Group;
@@ -739,14 +746,6 @@ export class WhitePigeonOracle {
     // Watertight sculpted plump white torso + seamless curved neck
     this.skin=new PigeonSkin(featherMat,vaneMat);
     this.bodyPivot.add(this.skin.mesh);
-    // Flexible volume of under-plumage at the folded throat. It sits inside
-    // the continuous outer skin in upright poses and supports the crease
-    // during the deep bow, where narrow loft rings otherwise self-occlude.
-    this.neckUnderplumage=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),featherMat);
-    this.neckUnderplumage.name='Squiky.neckUnderplumage';
-    this.neckUnderplumage.castShadow=this.neckUnderplumage.receiveShadow=true;
-    this.bodyPivot.add(this.neckUnderplumage);
-
     // Left & Right sculpted feathered wings tucked naturally along flanks
     this.leftWing = buildSculptedWing(-1, featherMat, vaneMat);
     this.leftWing.position.set(-0.043, 0.066, 0.005);
@@ -846,7 +845,6 @@ export class WhitePigeonOracle {
     this.root.position.set(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
     this.root.rotation.y=SQUIKY_PERCH.yaw;
     this.shadow.position.y=(.0026-SQUIKY_PERCH.y)/SQUIKY_PERCH.scale;
-    this.poseNeckVolume();
   }
 
   /** Follow the card's actual flight from fan to slot without walking over the spread. */
@@ -873,17 +871,6 @@ export class WhitePigeonOracle {
   private resetFeet():void {
     this.feet[0].reset(0);
     this.feet[1].reset(1);
-  }
-  private poseNeckVolume():void {
-    const base=new THREE.Vector3(0,.097,.017);
-    const delta=this.headGroup.position.clone().sub(base);
-    const len=delta.length();
-    const bend=THREE.MathUtils.clamp(Math.abs(this.headGroup.rotation.x)/.8,0,1);
-    const patch=this.neckUnderplumage;
-    patch.visible=bend>.30||this.headGroup.position.distanceToSquared(NECK_JOINT)>.00017;
-    patch.position.copy(base).addScaledVector(delta,.52);
-    patch.scale.set(.024+.011*bend,.021+len*.42,.024+.009*bend);
-    patch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.lengthSq()>1e-8?delta.normalize():new THREE.Vector3(0,1,0));
   }
   /** Snapshot the real rig before a new guided sequence. Only the first
    * stationary, unattached beat blends from this; contact remains exact. */
@@ -933,7 +920,6 @@ export class WhitePigeonOracle {
       blink=THREE.MathUtils.lerp(entry.blink,blink,blend);
     }else this.dealEntry=null;
     this.skin.pose(this.headGroup);
-    this.poseNeckVolume();
     this.root.updateMatrixWorld(true);
     if(p.feet){
       this.feet[0].pose(p.feet[0],this.root,0);
@@ -964,7 +950,6 @@ export class WhitePigeonOracle {
     this.headGroup.position.lerp(new THREE.Vector3(0,NECK_JOINT.y+p.headLift,NECK_JOINT.z+p.headReach),blend);
     rot(this.headGroup,p.headPitch,p.headYaw,p.headRoll,'YXZ');
     this.skin.pose(this.headGroup);
-    this.poseNeckVolume();
     this.lowerBeak.rotation.x=THREE.MathUtils.lerp(this.lowerBeak.rotation.x,p.jaw,blend);
     rot(this.leftWing,0,-p.leftWing*.32,-p.leftWing);
     rot(this.rightWing,0,p.rightWing*.32,p.rightWing);
