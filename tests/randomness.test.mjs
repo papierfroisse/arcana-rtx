@@ -23,7 +23,7 @@ import {
 } from '../src/engine/divination/RitualEntropyEngine.ts';
 
 const bellineDeck = JSON.parse(
-  fs.readFileSync(path.resolve('e:/arcana-rtx/src/data/decks/belline.json'), 'utf8'),
+  fs.readFileSync(path.resolve(import.meta.dirname, '../src/data/decks/belline.json'), 'utf8'),
 );
 
 function bytesToHex(bytes) {

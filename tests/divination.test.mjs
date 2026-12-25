@@ -21,10 +21,10 @@ import {
   analyzeReading,
 } from '../src/engine/divination/EsotericAnalyzer.ts';
 
-const bellinePath = path.resolve('e:/arcana-rtx/src/data/decks/belline.json');
+const bellinePath = path.resolve(import.meta.dirname, '../src/data/decks/belline.json');
 const bellineDeck = JSON.parse(fs.readFileSync(bellinePath, 'utf8'));
-const lenormandDeck = JSON.parse(fs.readFileSync(path.resolve('e:/arcana-rtx/src/data/decks/lenormand.json'), 'utf8'));
-const marseilleDeck = JSON.parse(fs.readFileSync(path.resolve('e:/arcana-rtx/src/data/decks/marseille.json'), 'utf8'));
+const lenormandDeck = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../src/data/decks/lenormand.json'), 'utf8'));
+const marseilleDeck = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../src/data/decks/marseille.json'), 'utf8'));
 
 test('Oracle de Belline JSON has all 53 official cards with 100% referential integrity', () => {
   const errors = validateBellineDeck(bellineDeck);
