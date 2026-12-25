@@ -55,3 +55,46 @@ test('missing WebGL2 context is diagnosed without hiding unrelated renderer erro
   assert.equal(error.cause,cause);
   assert.equal(error.name,'GraphicsUnavailableError');
 });
+
+import {CABIN_LOOK,FIREPLACE,TABLE_CANDLE,candleFlicker,crystalShimmer,
+  REFLECTION_ORIGIN,cabinRadiance,reflectionDirection} from '../src/renderer/CabinLighting.ts';
+function towards(p){
+  const d=p.map((v,i)=>v-REFLECTION_ORIGIN[i]);
+  const l=Math.hypot(...d);return d.map(v=>v/l);
+}
+test('indoor HDR probe places cool window panes and warm hearth in their actual directions',()=>{
+  const window=cabinRadiance(towards([-.70,.49,opening.z]));
+  const mullion=cabinRadiance(towards([-.92,.49,opening.z]));
+  const wood=cabinRadiance(towards([0,.6,opening.z]));
+  const fireplace=cabinRadiance(towards([FIREPLACE.position[0],FIREPLACE.position[1]+.31,FIREPLACE.position[2]+.24]));
+  assert.ok(window[2]>window[0]*1.6&&window[2]>1);
+  assert.ok(window[2]>mullion[2]*8);
+  assert.ok(wood.every(v=>v<.2));
+  assert.ok(fireplace[0]>2&&fireplace[0]>fireplace[2]*5);
+  assert.ok(cabinRadiance([0,1,0]).every(v=>v<.2));
+  assert.ok(cabinRadiance([0,0,1]).every(v=>v<.2));
+  const [x,y,z]=TABLE_CANDLE.position;
+  const candle=cabinRadiance(towards([x,y+.123,z]));
+  assert.ok(candle[0]>5&&candle[0]>candle[2]*4);
+  assert.ok(CABIN_LOOK.exposure>0&&CABIN_LOOK.exposure<1.3);
+});
+test('reflection sampling is finite, nonnegative, seamless and unit length',()=>{
+  for(let y=0;y<=64;y++){
+    const v=y/64;
+    const a=reflectionDirection(0,v),b=reflectionDirection(1,v);
+    assert.ok(a.every((n,i)=>Math.abs(n-b[i])<1e-10));
+    for(let x=0;x<=128;x++){
+      const d=reflectionDirection(x/128,v);
+      assert.ok(Math.abs(Math.hypot(...d)-1)<1e-10);
+      assert.ok(cabinRadiance(d).every(n=>Number.isFinite(n)&&n>=0&&n<=15));
+    }
+  }
+});
+test('candle intensity and crystal reveal have bounded natural transitions',()=>{
+  for(let t=0;t<120;t+=.029)assert.ok(candleFlicker(t,.9)>.86&&candleFlicker(t,.9)<1.14);
+  assert.equal(crystalShimmer(-Infinity),0);
+  assert.equal(crystalShimmer(0),0);
+  assert.equal(crystalShimmer(1),1);
+  assert.equal(crystalShimmer(2),0);
+  assert.equal(crystalShimmer(5),0);
+});
