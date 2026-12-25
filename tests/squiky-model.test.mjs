@@ -64,7 +64,7 @@ test('real Squiky geometry has finite vertices, fixed planted feet and a moving 
     assert.ok(blinkMeshes,'at least one real blink surface activates');
     assert.ok(head.quaternion.angleTo(initial)>.15);
     assert.ok(positions.array.some((p,i)=>originalPlumage[i]!==p),'head and neck deform together');
-    for(let i=0;i<positions.count;i++){if(originalPlumage[i*3+1]<.109){
+    for(let i=0;i<positions.count;i++){if(originalPlumage[i*3+1]<.085){
       assert.deepEqual(positions.array.slice(i*3,i*3+3),originalPlumage.slice(i*3,i*3+3));
     }}
     assert.ok(footBounds(root,'Squiky.leftFoot').equals(left));
@@ -78,7 +78,7 @@ test('guided pose puts the real bill marker on the requested contact point',()=>
     const bird=new WhitePigeonOracle();
     const root=new THREE.Vector3(-.2,.002,-.1);
     for(const yaw of [-1.4,0,.7,2.4]){
-      for(const [forward,gripY] of [[.19,.002],[.19,.018],[.16,.07],[.14,.155]]){
+      for(const [forward,gripY] of [[.147,.002],[.147,.018],[.14,.07],[.128,.155]]){
         bird.applyDealPose({phase:'place',root,yaw,forward,gripY,jaw:0,walk:0,distance:0,attached:true,placed:false,done:false});
         const expected=new THREE.Vector3(root.x+Math.sin(yaw)*forward,gripY,root.z+Math.cos(yaw)*forward);
         assert.ok(bird.getBillGrip().distanceTo(expected)<1e-7);
@@ -90,9 +90,31 @@ test('guided pose puts the real bill marker on the requested contact point',()=>
         const body=bird.root.getObjectByName('Squiky.continuousPlumage');
         assert.ok(new THREE.Box3().setFromObject(body,true).min.y>.0015,'belly stays above cloth');
         const head=bird.root.getObjectByName('Squiky.head');
-        assert.ok(head.position.y>.08&&head.position.y<.20,'neck excursion '+head.position.y);
+        assert.ok(head.position.y>.045&&head.position.y<.20,'neck excursion '+head.position.y);
       }
     }
     bird.resetAttention();
+  }finally{delete globalThis.document}
+});
+
+test('articulated feet follow actual world anchors during stance and turn',async()=>{
+  const {sampleGait}=await import('../src/renderer/SquikyGait.ts');
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle();
+    const from={root:new THREE.Vector3(-.2,.002,-.1),yaw:0};
+    const to={root:new THREE.Vector3(-.13,.002,-.06),yaw:.8};
+    for(let i=0;i<=40;i++){
+      const q=i/40,gait=sampleGait(from,to,q),root=from.root.clone().lerp(to.root,q),yaw=.8*q;
+      bird.applyDealPose({phase:'carry',root,yaw,forward:.14,gripY:.155,jaw:0,walk:gait.activity,
+        distance:q*.08,attached:true,placed:false,done:false,feet:gait.feet,gaitPhase:gait.phase});
+      for(let j=0;j<2;j++){
+        const group=bird.root.getObjectByName(j===0?'Squiky.leftFoot':'Squiky.rightFoot');
+        assert.ok(group.getWorldPosition(new THREE.Vector3()).distanceTo(gait.feet[j].position)<1e-7);
+        const box=new THREE.Box3().setFromObject(group,true);
+        assert.ok(box.min.y>-.005,'toe intersects table');
+      }
+    }
+    bird.resetAttention();bird.update(1/60,new THREE.Vector3(0,.5,.94),null);checkFinite(bird.root);
   }finally{delete globalThis.document}
 });

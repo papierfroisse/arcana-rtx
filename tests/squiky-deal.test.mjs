@@ -6,6 +6,7 @@ import {SquikyDeal,cardRotationForYaw,cardGripLocal,gripForCard} from '../src/re
 import {SQUIKY_PERCH} from '../src/renderer/SquikyMotion.ts';
 
 const decks=[[58,98],[66,120],[56,89]];
+const CLOTH_FLOOR=cardSurfaceY(.00035)-.000175-1e-6;
 const center=s=>new THREE.Vector3(s.x,s.y,s.z);
 function bounds(s,m){return {
   x:m.width/2*Math.abs(Math.cos(s.yaw))+m.height/2*Math.abs(Math.sin(s.yaw)),
@@ -50,16 +51,31 @@ test('all nine guided deals are sequential, grip is exact at pickup and placemen
         }
         if(p.attached){
           assert.ok(!placed);
-          const q=cardRotationForYaw(p.yaw);
+          const q=cardRotationForYaw(p.yaw,p.cardPitch??0);
           const c=tip.clone().sub(cardGripLocal(m.height).applyQuaternion(q));
           assert.ok(gripForCard(c,q,m.height).distanceTo(tip)<1e-8);
           assert.ok(c.y>=cardSurfaceY(m.thickness)-1e-6);
+          const corners=[-1,1].flatMap(x=>[-1,1].map(z=>new THREE.Vector3(x*m.width/2,-m.thickness/2,z*m.height/2).applyQuaternion(q).add(c)));
+          assert.ok(Math.min(...corners.map(v=>v.y))>=CLOTH_FLOOR,'paper penetrates table during carry');
         }
         for(const s of laid){
           const b=bounds(s,m);
           // Root centre plus lateral toe footprint; actual mesh test separately.
           assert.ok(Math.abs(p.root.x-s.x)>b.x+.040||Math.abs(p.root.z-s.z)>b.z+.040,
             'route crosses laid card '+JSON.stringify({mm,i,phase:p.phase,x:p.root.x,z:p.root.z,s}));
+          // Test each actual planted / low swing toe against all previous
+          // cards in their own rotated local coordinates.
+          for(const foot of p.feet??[]){
+            if(foot.position.y>.002+.056*SQUIKY_PERCH.scale+.004)continue;
+            for(const [a,length] of [[-.62,.0285],[0,.0335],[.62,.0285],[Math.PI-.3,.0225]]){
+              for(const fraction of [0,.5,1]){
+                const toe=foot.position.clone().add(new THREE.Vector3(Math.sin(foot.yaw+a),0,Math.cos(foot.yaw+a)).multiplyScalar(length*fraction*SQUIKY_PERCH.scale));
+                const local=toe.sub(center(s)).applyAxisAngle(new THREE.Vector3(0,1,0),-s.yaw);
+                assert.ok(Math.abs(local.x)>m.width*.5+.002||Math.abs(local.z)>m.height*.5+.002,
+                  'toe crosses previously laid card '+JSON.stringify({mm,i,phase:p.phase,s}));
+              }
+            }
+          }
         }
       }
       const end=plan.sample(plan.duration);
@@ -67,5 +83,38 @@ test('all nine guided deals are sequential, grip is exact at pickup and placemen
     }
     assert.ok(root.distanceTo(new THREE.Vector3(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z))<1e-8);
     assert.ok(total<85,'nine deals must not be excessively long: '+total);
+  }
+});
+
+test('footfall anchors lock throughout stance, even while pivoting in place',async()=>{
+  const {sampleGait,restFoot}=await import('../src/renderer/SquikyGait.ts');
+  for(const [to,turn] of [
+    [new THREE.Vector3(.26,.002,.10),0],
+    [new THREE.Vector3(.0,.002,0),Math.PI*.78],
+    [new THREE.Vector3(.15,.002,.04),-.9],
+  ]){
+    const from={root:new THREE.Vector3(0,.002,0),yaw:0};
+    const end={root:to,yaw:turn};
+    const start=sampleGait(from,end,0),last=sampleGait(from,end,1);
+    let previous=start,steps=0;
+    for(let i=1;i<=2000;i++){
+      const sample=sampleGait(from,end,i/2000);
+      assert.ok(sample.feet.some(f=>f.planted),'both feet airborne');
+      for(let f=0;f<2;f++){
+        const a=previous.feet[f],b=sample.feet[f];
+        if(a.planted&&b.planted){
+          assert.ok(a.position.distanceTo(b.position)<1e-9,'stance slid');
+          assert.ok(Math.abs(Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw)))<1e-9,'stance rotated');
+        }
+        if(!a.planted&&b.planted)steps++;
+        if(b.planted)assert.ok(Math.abs(b.position.y-(.002+.056*SQUIKY_PERCH.scale))<1e-10);
+      }
+      previous=sample;
+    }
+    assert.ok(steps>=2);
+    for(let f=0;f<2;f++){
+      assert.ok(start.feet[f].position.distanceTo(restFoot(from,f).position)<1e-10);
+      assert.ok(last.feet[f].position.distanceTo(restFoot(end,f).position)<1e-10);
+    }
   }
 });
