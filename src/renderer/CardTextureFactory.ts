@@ -35,11 +35,11 @@ function configureTexture(tex: THREE.Texture, isColor: boolean, anisotropy = 8):
  * Asynchronously loads a real disk-backed 3-map PBR set (albedo + normal + ORM) from publicDir (/pbr_pilots/...).
  * Awaits full image decode so WebGPURenderer never encounters a null-image texture.
  */
-export async function loadDiskPBRSetAsync(baseUrlPrefix: string, extension: 'png'|'webp' = 'png'): Promise<CardPBRTextureSet> {
+export async function loadDiskPBRSetAsync(baseUrlPrefix: string, extension: 'png'|'webp' = 'png', materialPrefix = baseUrlPrefix): Promise<CardPBRTextureSet> {
   const results = await Promise.allSettled([
     textureLoader.loadAsync(`${baseUrlPrefix}_albedo.${extension}`),
-    textureLoader.loadAsync(`${baseUrlPrefix}_normal.${extension}`),
-    textureLoader.loadAsync(`${baseUrlPrefix}_orm.${extension}`),
+    textureLoader.loadAsync(`${materialPrefix}_normal.${extension}`),
+    textureLoader.loadAsync(`${materialPrefix}_orm.${extension}`),
   ]);
   if(results.some(result=>result.status==='rejected')){
     for(const result of results)if(result.status==='fulfilled')result.value.dispose();

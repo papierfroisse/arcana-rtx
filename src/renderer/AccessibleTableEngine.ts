@@ -154,7 +154,7 @@ export class AccessibleTableEngine {
       }catch{/* A text face is still playable if Canvas2D is forbidden. */}
     }
     if(art){
-      const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';if(prepared.orientation==='reversed')img.classList.add('reverse-art');
+      const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';if(art.startsWith('/oracle-art/'))img.classList.add('illustrated-art');if(prepared.orientation==='reversed')img.classList.add('reverse-art');
       img.addEventListener('error',()=>img.remove());face.append(img);
     }
     const numeral=document.createElement('small');numeral.textContent=card.displayNumeral;

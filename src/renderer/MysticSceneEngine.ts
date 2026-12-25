@@ -1182,7 +1182,7 @@ export class MysticSceneEngine {
     const pending = this.pendingFronts.get(id);
     if(pending) return pending;
     const generation = this.frontGeneration;
-    const request = loadDiskPBRSetAsync(source.prefix,source.extension).then(texSet => {
+    const request = loadDiskPBRSetAsync(source.prefix,source.extension,source.materialPrefix).then(texSet => {
       if(!this.alive || generation !== this.frontGeneration) {
         texSet.albedo.dispose();texSet.normal.dispose();texSet.orm.dispose();
         return null;
