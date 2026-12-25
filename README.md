@@ -1,6 +1,10 @@
 # ARCANA RTX — La Colombe de Rhosgobel
 
+> **Reprise du projet → lire [HANDOFF.md](HANDOFF.md) en premier.**
+
 Simulateur 3D de tarots & oracles dans le navigateur (Three.js 0.180 WebGPU/TSL).
+
+![Desktop](docs/screenshot_desktop.png)
 
 ## Démarrer
 ```powershell

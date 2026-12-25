@@ -1,0 +1,115 @@
+# HANDOFF — ARCANA RTX « La Colombe de Rhosgobel »
+
+> Document de passation pour la prochaine IA / le prochain développeur.
+> Écrit le 25/12/2026. Lis-le en entier avant de toucher au code.
+> Dépôt : https://github.com/papierfroisse/arcana-rtx
+
+---
+
+## 1. Le projet en une phrase
+
+Jeu de tirage de tarot/oracle **dans le navigateur**, en **3D photoréaliste** (Three.js 0.180 **WebGPU/TSL**). Un **pigeon blanc animé** guide le joueur étape par étape dans une **cabane forestière façon Radagast (Seigneur des Anneaux)**. Version **desktop ET téléphone**.
+
+## 2. Ce que veut l'utilisateur (à respecter absolument)
+
+L'utilisateur est francophone, exigeant sur le **rendu visuel**, et réagit mal aux raccourcis. Il a explicitement :
+
+- ✅ **Veut** : rendu 3D spectaculaire et réaliste, vraie lumière, **feu qui bouge**, vrais objets 3D, cartes fidèles aux vrais jeux, symbolique et interprétations **conformes aux livres officiels**, aléatoire **mathématiquement honnête** (pas deux fois la même carte, tirage sans remise), plusieurs tirages au choix (pas seulement la croix), une **vraie expérience de jeu** guidée (pas un tableau de bord rempli de boutons), une version **mobile pensée pour le mobile**.
+- ❌ **A rejeté** :
+  - les **fonds `.jpg` plats et pixelisés** derrière la scène (« jpg en fond pixelisé, objets 3D dégueu ») ;
+  - un **feu figé** (« le feu bouge même pas ») ;
+  - le **cliché sorcière** (nez crochu, balai, néons violets) → direction **Radagast/Rhosgobel**, bois brut, mousse, pierre, sobre ;
+  - une **voyante humaine** → remplacée par un **pigeon blanc** (photos de référence de SON pigeon dans `docs/references/`) ;
+  - **Tripo 3D** (payant / rendu jugé moche) → on utilise des **assets CC0 Poly Haven** gratuits ;
+  - les **cartes qui se traversent** quand on les survole ;
+  - les **panneaux d'info qui prennent tout l'écran** (dernière demande, voir §5).
+- Il veut **voir** le résultat : toujours vérifier dans le navigateur avec des captures, ne pas juste affirmer « c'est beau ».
+
+## 3. Lancer le projet
+
+```powershell
+npm install
+node tools/fetch_polyhaven_assets.mjs   # télécharge assets/rhosgobel/ (HDRI, textures 2K, 10 modèles glTF) — NON versionné
+npm run dev                             # http://localhost:5173/
+npm run build                           # tsc --noEmit && vite build
+npm test                                # 16 tests node:test (données + aléatoire)
+```
+
+Navigateur requis : Chrome/Edge récent (WebGPU ; repli automatique WebGL2).
+
+## 4. Architecture
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Interface minimale : pastille `✦ ARCANA` + points de progression, `🔊`, `⚙` (réglages), boîte de dialogue du pigeon, dialogs natifs (réglages, catalogue de tirages, journal, grimoire en popover) |
+| `src/main.ts` | **Machine à états du jeu** : `welcome → choose_spread → ask_question → ritual_shuffle → draw_cards → reveal_guide → synthesis`. Branche l'UI au moteur 3D. ~1200 lignes |
+| `src/engine/PigeonStoryGuide.ts` | Textes du pigeon pour chaque étape + synthèse vocale FR (Web Speech API) |
+| `src/engine/divination/RitualEntropyEngine.ts` | Pool d'entropie SHA-256 (CSPRNG OS + gestes souris/clavier), `DeckDealLedger` (registre de tirage **sans remise**) |
+| `src/engine/divination/CryptoShuffler.ts` | Battage Gilbert-Shannon-Reeds (Bayer-Diaconis, 7+ passes) + Fisher-Yates, coupe, renversements (jamais pour la Carte Bleue) |
+| `src/engine/divination/SpreadDefinitions.ts` | 10 tirages (1 carte, 3 cartes, croix, 6, fer à cheval, carré 9, croix celtique, roue astro 13, Grand Tableau 36, table libre) |
+| `src/engine/divination/EsotericAnalyzer.ts` | Analyse : dominante planétaire Belline, réduction théosophique Marseille, dignités élémentaires, maisons/miroirs Lenormand… |
+| `src/engine/SeerNarratorLocal.ts` | Compose la lecture en 4 actes (climat, cartes, synergies, synthèse) — 100 % local, pas d'API |
+| `src/data/schema.ts` + `src/data/decks/*.json` | Encyclopédie : **Belline 53**, **Marseille 22 majeurs**, **Lenormand 36**. Les `*_part*.json` et `marseille_majors.json` sont des sources de fusion, **non importées** |
+| `src/renderer/MysticSceneEngine.ts` | **Moteur 3D principal** (~1700 lignes) : renderer WebGPU, post-process TSL (bloom ; SSR+GTAO en « Ultra »), cartes, éventail, vol, retournement, macro 360°, caméras, carrousel mobile, étiquette flottante |
+| `src/renderer/RhosgobelCabin3D.ts` | Cabane 3D : murs pierre moussue, poutres, fenêtre ouverte sur forêt, cheminée, table en chêne, tapis, props Poly Haven |
+| `src/renderer/RhosgobelShadersTSL.ts` | Feu volumétrique animé TSL, flammes de bougies, verre optique (boule de cristal) + caustiques, gobo de feuillage |
+| `src/renderer/WhitePigeonOracle.ts` | Pigeon blanc procédural (sculpté en code) : regard qui suit le curseur, sautille, picore, bat des ailes |
+| `src/renderer/ProceduralHDRI.ts` | Charge le HDRI forêt via `RGBELoader` → `PMREMGenerator.fromSceneAsync` |
+| `src/renderer/CardTextureFactory.ts` | Génère les faces de cartes en canvas (albedo + normal + ORM) ou charge les PNG de `assets/pbr_pilots/` |
+| `src/audio/MysticAudioEngine.ts` | Audio procédural WebAudio : feu qui crépite, battage, retournement, roucoulement du pigeon |
+| `src/storage/ReadingJournal.ts` | Sauvegarde des tirages (IndexedDB) |
+| `src/renderer/WitchCabinBuilder.ts`, `MysticRoomBuilder.ts` | ⚠️ **Code mort** (anciennes versions rejetées). Non importés. Peuvent être supprimés |
+| `tools/` | Scripts : téléchargement Poly Haven, génération de gabarits/cartes PBR, validation des jeux |
+| `assets/pbr_pilots/` | 4 cartes Belline illustrées (Nano Banana) + dos de carte, avec maps PBR. **Seules vraies illustrations existantes** |
+| `docs/` | Étude complète tarot + tech, prompt maître, plan de refonte, audit UX, captures, photos de référence (cabane + pigeon) |
+
+## 5. État : ce qui marche / ce qui ne marche pas
+
+### ✅ Vérifié et fonctionnel (captures dans `docs/screenshot_*.png`)
+- Build TypeScript + Vite **OK**, **16/16 tests OK** (0 doublon sur 106 000 tirages, χ² uniforme, entropie 7,997 bits/octet).
+- Cabane 3D complète, feu animé, bougies, lanterne, boule de cristal, pigeon blanc : **0 erreur console** desktop 1280×800 et mobile 390×844.
+- Parcours guidé en 7 étapes complet de bout en bout (desktop + mobile).
+- Éventail sans interpénétration (desktop) ; carrousel tactile 7 cartes (mobile).
+- Caméra qui se recadre à l'étape de révélation pour que les 5 cartes restent visibles au-dessus de la boîte de dialogue.
+
+### ⚠️ Codé mais PAS vérifié dans le navigateur (dernières modifications)
+Demande utilisateur : *« trouver un meilleur moyen d'afficher les infos de la carte, ça prend tout l'écran »*. Implémenté :
+- Clic sur une carte révélée = **sélection légère** (la carte se soulève + étiquette flottante 3D `#card-float-tag` au-dessus d'elle). **Double-clic** = macro 360°.
+- La boîte du pigeon en révélation a des **mini-onglets** (Essentiel / Amour / Travail / Conseil / Symboles) au lieu d'un gros pavé de texte ; boutons `‹ ›` pour naviguer entre cartes révélées.
+- Le Grimoire est devenu une **petite carte flottante** à 4 onglets (max ~335 px de haut) au lieu d'un panneau pleine hauteur.
+- Le mode macro ne rouvre plus automatiquement le Grimoire.
+→ **À tester en priorité** (desktop + mobile), surtout la position de l'étiquette flottante et la hauteur réelle de la boîte sur mobile.
+
+### ❌ Bug connu, NON diagnostiqué
+- **« L'animation des cartes est buguée »** (signalé par l'utilisateur juste avant la passation, sans détail). Pistes :
+  - `MysticSceneEngine.tick()` §8 : les cartes `placed` utilisent un `lerp` simple, les cartes `fan` un ressort ; le passage `flying → placed` peut sauter.
+  - `setCameraPreset()` repositionne les cartes depuis `slot.position3D` **sans** passer par `getSlotWorldTransform()` (ignore le recalage portrait) → saut de position au changement de caméra.
+  - `revealNextPlacedCard()` appelle `whitePigeon.triggerCardPick(pos, pos)` puis `revealCard()` le même frame.
+  - Le nouveau soulèvement de la carte sélectionnée (`selectedCard`, +4,5 mm) peut se combiner avec `flipping` et le survol.
+  - `revealAllPlaced()` + `onCardRevealed` → `renderStoryStage()` est rappelé à chaque carte (re-render de l'UI pendant l'animation).
+  - **Demander d'abord à l'utilisateur ce qu'il voit** (saut, traversée, retournement raté, cartes qui tremblent ?).
+
+### 🟡 Limites / dette connue
+- Cartes : seules 4 Belline ont une vraie illustration. Les autres faces sont **générées en canvas** (sceau planétaire + titre) → lisibles mais pas « vraies cartes ». Marseille et Lenormand idem.
+- Jeux prévus mais absents : **Rider-Waite-Smith 78, Thoth 78, Oracle Gé 61** (l'analyseur les gère déjà en partie, pas les JSON).
+- Bundle JS de 3,4 Mo (pas de code-splitting).
+- Le pigeon est sculpté en code (pas un modèle riggé) : correct mais pas photoréaliste.
+- Sur la vue desktop de révélation, la fenêtre sur la forêt sort presque du cadre.
+
+## 6. Pièges techniques (déjà rencontrés, ne pas refaire)
+
+- **Three.js 0.180 WebGPU** : `PMREMGenerator` n'a pas `fromEquirectangular` → mapper le HDR sur une sphère inversée puis `fromSceneAsync`. `transmissionResolutionScale` absent des types → garde `'x' in renderer`.
+- **Ombres** : `castShadow` uniquement sur le spot soleil principal. Jamais sur les `PointLight` (6 passes chacune → FPS effondrés).
+- **Windows + Vite** : copier/télécharger de gros fichiers dans le projet pendant que Vite tourne fait planter le watcher (`EBUSY`). `docs/`, `assets/rhosgobel/` et `dist/` sont désormais ignorés par le watcher (`vite.config.ts`), mais arrêter Vite avant les gros téléchargements reste plus sûr.
+- **Sandbox de l'agent (Antigravity)** : les commandes `npm`/`node`/`git` dans `e:\arcana-rtx` échouent en `EPERM`/« Accès refusé » dans le sandbox → les lancer hors sandbox.
+- **Mobile** : ne jamais « reculer la caméra » pour faire tenir la table desktop dans 390 px. Caméras portrait dédiées dans `applyCameraPresetGeometry()`, coordonnées de slots recalculées dans `getSlotWorldTransform()`.
+- **Géométrie du pigeon** : `Math.pow(négatif, 0.7)` → NaN dans le bounding sphere. Clamper `t` dans `[0,1]`.
+
+## 7. Prochaines étapes suggérées (dans l'ordre)
+
+1. Relancer `npm run dev`, **tester la nouvelle fiche carte compacte** (desktop + mobile), capturer.
+2. **Diagnostiquer et corriger le bug d'animation des cartes** (après avoir demandé le symptôme exact).
+3. Supprimer le code mort (`WitchCabinBuilder.ts`, `MysticRoomBuilder.ts`, JSON `_part`).
+4. Générer de vraies illustrations pour les 53 Belline puis Marseille (prompts dans `docs/prompt_maitre_simulateur_tarot_3d.md`, manifest dans `assets/pbr_pilots/manifest_pbr.json`).
+5. Ajouter RWS, Thoth, Oracle Gé (données + accueil du pigeon).
+6. Polish visuel (fenêtre/forêt mieux cadrée, pigeon plus réaliste).
