@@ -30,6 +30,8 @@ export class SquikyMotion {
   private gazeUntil = 0;
   private trackStart = 0;
   private trackDuration = 0;
+  private trackHeight = .095;
+  private watchActualUntil=0;
   private readonly origin: GazePoint = {x:0,y:0,z:0};
   private readonly destination: GazePoint = {x:0,y:0,z:0};
   private readonly focus: GazePoint = {x:0,y:0,z:0};
@@ -53,6 +55,12 @@ export class SquikyMotion {
     this.react('nod');
   }
 
+  /** Watch the paper lift first, then let reveal() perform the reaction. */
+  watchFlip(point:GazePoint,duration:number):void{
+    this.track(point,point,0,duration+.2,0);
+    this.watchActualUntil=this.time+duration+.2;
+  }
+
   reveal(point: GazePoint, special: boolean|'study' = false): void {
     this.track(point, point, 0, 1.15);
     this.react(special==='study'?'study':special?'delight':'nod');
@@ -68,17 +76,20 @@ export class SquikyMotion {
 
   resetAttention():void {
     this.gazeUntil=this.time;
+    this.watchActualUntil=this.time;
     this.gesture='none';
     this.preenStart=-10;
     this.nextPreen=this.time+10;
     this.nextGlance=this.time;
   }
 
-  private track(from: GazePoint, to: GazePoint, duration: number, hold: number): void {
+  private track(from: GazePoint, to: GazePoint, duration: number, hold: number,height=.095): void {
     Object.assign(this.origin, from);
     Object.assign(this.destination, to);
     this.trackStart = this.time;
     this.trackDuration = duration;
+    this.trackHeight=height;
+    this.watchActualUntil=this.time;
     this.gazeUntil = this.time + duration + hold;
     this.preenStart = -10;
     this.nextPreen = this.time + 8 + this.random()*6;
@@ -104,10 +115,10 @@ export class SquikyMotion {
       const k = this.trackDuration === 0 ? 1 : clamp((t-this.trackStart)/this.trackDuration,0,1);
       const ease = k < .5 ? 2*k*k : 1-2*(1-k)*(1-k);
       this.focus.x = mix(this.origin.x,this.destination.x,ease);
-      this.focus.y = mix(this.origin.y,this.destination.y,ease) + Math.sin(k*Math.PI)*.095;
+      this.focus.y = mix(this.origin.y,this.destination.y,ease) + Math.sin(k*Math.PI)*this.trackHeight;
       this.focus.z = mix(this.origin.z,this.destination.z,ease);
     }
-    const target = tracking ? this.focus : card ?? viewer;
+    const target = tracking ? (card&&t<this.watchActualUntil?card:this.focus) : card ?? viewer;
     if (attentive) {
       this.preenStart = -10;
       this.nextPreen = Math.max(this.nextPreen,t+8);

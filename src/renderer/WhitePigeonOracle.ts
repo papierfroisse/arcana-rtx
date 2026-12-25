@@ -668,6 +668,8 @@ export class WhitePigeonOracle {
   private readonly motion = new SquikyMotion();
   private guideHold=0;
   private guideToIdle=0;
+  private dealEntry:{parts:{group:THREE.Object3D;position:THREE.Vector3;quaternion:THREE.Quaternion;scale:THREE.Vector3}[];blink:number}|null=null;
+  private lastBlink=0;
 
   constructor() {
     const featherTex = buildFeatherPBRTextures();
@@ -852,6 +854,8 @@ export class WhitePigeonOracle {
     this.motion.draw(cardWorldPos,slotWorldPos);
   }
 
+  public triggerCardTurning(position:THREE.Vector3,duration:number):void{this.motion.watchFlip(position,duration);}
+
   public triggerCardReveal(position: THREE.Vector3, special: boolean|'study'): void {
     this.motion.reveal(position,special);
   }
@@ -861,6 +865,7 @@ export class WhitePigeonOracle {
   public resetAttention():void {
     this.motion.resetAttention();
     this.guideHold=this.guideToIdle=0;
+    this.dealEntry=null;
     this.root.position.set(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
     this.root.rotation.y=SQUIKY_PERCH.yaw;
     this.resetFeet();
@@ -880,6 +885,18 @@ export class WhitePigeonOracle {
     patch.scale.set(.024+.011*bend,.021+len*.42,.024+.009*bend);
     patch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.lengthSq()>1e-8?delta.normalize():new THREE.Vector3(0,1,0));
   }
+  /** Snapshot the real rig before a new guided sequence. Only the first
+   * stationary, unattached beat blends from this; contact remains exact. */
+  public beginDeal():void{
+    this.motion.resetAttention();
+    const parts=[this.bodyPivot,this.headGroup,this.leftWing,this.rightWing,this.tailGroup,this.lowerBeak];
+    this.dealEntry={parts:parts.map(group=>({group,position:group.position.clone(),
+      quaternion:group.quaternion.clone(),scale:group.scale.clone()})),blink:this.lastBlink};
+  }
+  private poseEyes(blink:number):void{
+    this.lastBlink=blink;
+    for(const eye of this.eyes)updateEye(eye,blink);
+  }
   /** Solve the neck against the actual bill-tip marker, not a floating card proxy. */
   public applyDealPose(p:DealPose):void {
     this.root.position.copy(p.root);
@@ -892,25 +909,37 @@ export class WhitePigeonOracle {
     this.bodyPivot.position.set(balance,.024+.006*crouch+.0014*p.walk*Math.sin(gait*2),.018*crouch);
     this.bodyPivot.rotation.set(.15+.36*crouch,0,-balance*12+.026*Math.sin(gait)*p.walk);
     this.bodyPivot.scale.set(1,1,1);
-    this.headGroup.rotation.set(.13+.85*crouch,0,0,'YXZ');
+    const lookYaw=p.attached?0:(p.lookYaw??0),lookRoll=p.attached?0:(p.lookRoll??0);
+    this.headGroup.rotation.set(.13+.85*crouch,lookYaw,lookRoll,'YXZ');
     // Compute bill vector in the head's coordinate frame, then solve for the
     // head joint in the body frame. The continuous plumage follows the joint.
     const markerInHead=this.grip.position.clone().multiplyScalar(1.14).add(new THREE.Vector3(0,.007*1.14,.002*1.14));
-    const localTip=new THREE.Vector3(0,(p.gripY-p.root.y)/SQUIKY_PERCH.scale,p.forward/SQUIKY_PERCH.scale);
+    const localTip=new THREE.Vector3(Math.sin(lookYaw)*p.forward/SQUIKY_PERCH.scale,
+      (p.gripY-p.root.y)/SQUIKY_PERCH.scale,Math.cos(lookYaw)*p.forward/SQUIKY_PERCH.scale);
     localTip.sub(this.bodyPivot.position).applyQuaternion(this.bodyPivot.quaternion.clone().invert());
     this.headGroup.position.copy(localTip.sub(markerInHead.applyQuaternion(this.headGroup.quaternion)));
-    this.skin.pose(this.headGroup);
-    this.poseNeckVolume();
     this.lowerBeak.rotation.x=p.jaw;
     this.leftWing.rotation.set(0,0,-.04*p.walk);
     this.rightWing.rotation.set(0,0,.04*p.walk);
     this.tailGroup.rotation.x=-.32*crouch-.045*p.walk*Math.sin(gait*2);
+    let blink=p.blink??0;
+    const blend=p.entryBlend??1,entry=this.dealEntry;
+    if(entry&&blend<1){
+      for(const {group,position,quaternion,scale} of entry.parts){
+        group.position.lerp(position,1-blend);
+        group.quaternion.slerp(quaternion,1-blend);
+        group.scale.lerp(scale,1-blend);
+      }
+      blink=THREE.MathUtils.lerp(entry.blink,blink,blend);
+    }else this.dealEntry=null;
+    this.skin.pose(this.headGroup);
+    this.poseNeckVolume();
     this.root.updateMatrixWorld(true);
     if(p.feet){
       this.feet[0].pose(p.feet[0],this.root,0);
       this.feet[1].pose(p.feet[1],this.root,1);
     }else this.resetFeet();
-    for(const eye of this.eyes)updateEye(eye,p.blink??0);
+    this.poseEyes(blink);
     this.root.updateMatrixWorld(true);
   }
   public getBillGrip():THREE.Vector3 {return this.grip.getWorldPosition(new THREE.Vector3());}
@@ -940,6 +969,6 @@ export class WhitePigeonOracle {
     rot(this.leftWing,0,-p.leftWing*.32,-p.leftWing);
     rot(this.rightWing,0,p.rightWing*.32,p.rightWing);
     this.tailGroup.rotation.x=THREE.MathUtils.lerp(this.tailGroup.rotation.x,p.tailPitch,blend);
-    for(const eye of this.eyes)updateEye(eye,p.blink);
+    this.poseEyes(p.blink);
   }
 }

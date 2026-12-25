@@ -36,6 +36,7 @@ import {buildCardGeometry} from './CardGeometry.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
+import {CARD_REVEAL_DURATION,sampleCardReveal,type RevealOrigin} from './CardReveal.ts';
 import { GraphicsUnavailableError, isUnavailableWebGLBackend } from './GraphicsSupport.ts';
 import { loadArtworkCatalog, resolveCabinAssetRoot, type CardArtSource } from './ArtworkAssets.ts';
 import {
@@ -71,6 +72,7 @@ interface CardEntity {
   // Flip animation state
   flipProgress: number;
   flipping: boolean;
+  flipOrigin:RevealOrigin|null;
   frontLoaded: boolean;
 }
 
@@ -171,6 +173,7 @@ export class MysticSceneEngine {
   private activeSpread: SpreadDefinition | null = null;
   private dealLedger: DeckDealLedger | null = null;
   private nextSlotToFill = 0;
+  private watchedFlip:CardEntity|null=null;
   private pigeonDeal: {card:CardEntity;plan:SquikyDeal;elapsed:number;source:THREE.Vector3;sourceQuat:THREE.Quaternion;landed:boolean}|null=null;
   private spreadCardScale = 1.0;
   private spreadOffsetZ = -0.06;
@@ -579,6 +582,7 @@ export class MysticSceneEngine {
     this.showGrandTableauRelations3D(undefined);
     this.ritualAnimationRevision++;
     this.pigeonDeal=null;
+    this.watchedFlip=null;
     this.dealLedger = ledger;
     const preparedDeck = ledger.getRemainingSnapshot();
     // Release the previous reading before creating its replacement.
@@ -654,6 +658,7 @@ export class MysticSceneEngine {
         flightStartPos: stackPos.clone(),
         flipProgress: 0,
         flipping: false,
+        flipOrigin:null,
         frontLoaded: false,
       });
     });
@@ -822,7 +827,7 @@ export class MysticSceneEngine {
           stackLayerY(count-1-i,this.metrics.thickness*this.spreadCardScale) + lift,
           (nine ? NINE_STACK.z : .30) + slideOut,
         );
-        c.targetQuat.setFromEuler(new THREE.Euler(isTopHovered ? -0.08 : 0, 0.22, Math.PI));
+        c.targetQuat.setFromEuler(new THREE.Euler(isTopHovered ? -0.08 : 0, nine ? NINE_STACK.yaw : 0.22, Math.PI));
         c.targetBend = 0;
         c.shingleRoll = 0;
       });
@@ -1158,9 +1163,10 @@ export class MysticSceneEngine {
       // Attach to the real edge at pickup, using the very same local edge at delivery.
       const sourceGrip=gripForCard(source,sourceQuat,this.metrics.height);
       const targetGrip=gripForCard(destPos,candidate.targetQuat,this.metrics.height);
+      this.whitePigeon.beginDeal();
       this.pigeonDeal={card:candidate,elapsed:0,source,sourceQuat,landed:false,
         plan:new SquikyDeal(this.whitePigeon.root.position,this.whitePigeon.root.rotation.y,
-          sourceGrip,NINE_STACK.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots)};
+          sourceGrip,NINE_STACK.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots,this.metrics.height)};
     }else{
       this.whitePigeon?.triggerCardPick(candidate.flightStartPos, destPos);
     }
@@ -1231,35 +1237,48 @@ export class MysticSceneEngine {
   }
 
   /**
-   * Smoothly flips a placed card face-up with paper arch & spatial audio chime.
+   * Reserve the card immediately (no duplicate reveal), but publish the
+   * interpretation and Squiky's reaction only when the paper has landed.
    */
   public revealCard(c: CardEntity): void {
     if (!this.alive || this.readingStageMode !== 'reveal' || c.state !== 'placed' || c.revealed || c.slotIndex === null || !this.cards.includes(c)) return;
     this.ensureCardFrontLoaded(c);
-    c.revealed = true;
-    c.flipping = true;
-    c.flipProgress = 0;
-
-    const slot = this.activeSpread?.slots[c.slotIndex];
-    const baseRotY = slot ? this.getSlotWorldTransform(c.slotIndex).rotY : 0;
-    const revRot = c.prepared.orientation === 'reversed' ? Math.PI : 0;
-
-    c.targetQuat.setFromEuler(new THREE.Euler(0, baseRotY + revRot, 0));
-
-    const isSpecial =
-      c.prepared.card.id === 'belline_00' ||
-      c.prepared.card.correspondences.polarity === 'très_favorable';
-    this.audio.playCardFlip([c.targetPos.x, c.targetPos.y, c.targetPos.z], isSpecial);
-    this.whitePigeon?.triggerCardReveal(c.targetPos,isSpecial?true:c.prepared.card.correspondences.polarity==='difficile'?'study':false);
-    if (isSpecial) {
-      this.audio.playPigeonCoo();
+    c.revealed=true;
+    c.flipping=true;
+    c.flying=false;
+    c.flipProgress=0;
+    c.flipOrigin={position:c.mesh.position.clone(),rotation:c.mesh.quaternion.clone()};
+    this.watchedFlip=c;
+    const baseRotY=this.getSlotWorldTransform(c.slotIndex).rotY;
+    const revRot=c.prepared.orientation==='reversed'?Math.PI:0;
+    c.targetQuat.setFromEuler(new THREE.Euler(0,baseRotY+revRot,0));
+    const special=c.prepared.card.id==='belline_00'||c.prepared.card.correspondences.polarity==='très_favorable';
+    this.audio.playCardFlip([c.targetPos.x,c.targetPos.y,c.targetPos.z],special);
+    if(typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+      this.completeCardReveal(c);
+    }else{
+      this.whitePigeon?.triggerCardTurning(c.targetPos,CARD_REVEAL_DURATION);
     }
+  }
 
-    // Brief warm glint in the optical glass, independent of card polarity.
-    // Avoid coloured signals that would pre-judge the interpretation.
+  private completeCardReveal(c:CardEntity):void{
+    if(!c.flipping||c.slotIndex===null||!this.cards.includes(c))return;
+    c.flipping=false;
+    c.flipOrigin=null;
+    c.flipProgress=1;
+    c.mesh.position.copy(c.targetPos);
+    c.mesh.quaternion.copy(c.targetQuat);
+    c.bendUniform.value=0;
+    c.mesh.scale.setScalar(this.spreadCardScale);
+    if(this.watchedFlip===c)this.watchedFlip=this.cards.find(card=>card.flipping)??null;
+    // The interpretation is published once per card. In a rapid batch,
+    // finish watching the remaining paper before performing a reaction.
+    this.callbacks.onCardRevealed(c.slotIndex,c.prepared);
+    if(this.watchedFlip?.flipping)return;
+    const special=c.prepared.card.id==='belline_00'||c.prepared.card.correspondences.polarity==='très_favorable';
+    this.whitePigeon?.triggerCardReveal(c.targetPos,special?true:c.prepared.card.correspondences.polarity==='difficile'?'study':false);
+    if(special)this.audio.playPigeonCoo();
     this.crystalRevealTime=this.clock.elapsedTime;
-
-    this.callbacks.onCardRevealed(c.slotIndex, c.prepared);
   }
 
   public revealAllPlaced(): void {
@@ -1300,8 +1319,8 @@ export class MysticSceneEngine {
       this.selectedCard = null;
       return;
     }
-    const target = this.cards.find((c) => c.slotIndex === slotIndex && c.revealed);
-    if(target&&target!==this.selectedCard&&!target.flipping)this.whitePigeon?.triggerCardStudy(target.targetPos);
+    const target = this.cards.find((c) => c.slotIndex === slotIndex && c.revealed && !c.flipping);
+    if(target&&target!==this.selectedCard&&!this.watchedFlip?.flipping)this.whitePigeon?.triggerCardStudy(target.targetPos);
     this.selectedCard = target ?? null;
   }
 
@@ -1311,7 +1330,7 @@ export class MysticSceneEngine {
    */
   public inspectCardBySlot(slotIndex: number): void {
     const target = this.cards.find((c) => c.slotIndex === slotIndex);
-    if (!this.alive || this.readingStageMode !== 'reveal' || !target?.revealed) return;
+    if (!this.alive || this.readingStageMode !== 'reveal' || !target?.revealed || target.flipping) return;
 
     if (this.inspectedCard && this.inspectedCard !== target) {
       this.exitMacroInspection();
@@ -1602,7 +1621,7 @@ export class MysticSceneEngine {
         if (this.readingStageMode !== 'reveal') return;
         if (!c.revealed) {
           this.revealCard(c);
-        } else if (c.slotIndex !== null) {
+        } else if (c.slotIndex !== null && !c.flipping) {
           // Touch or compact landscape: the next tap on a revealed card opens
           // its readable close-up; desktop clicks keep selecting the card.
           this.selectCardBySlot(c.slotIndex);
@@ -1618,7 +1637,7 @@ export class MysticSceneEngine {
     dom.addEventListener('dblclick', (ev) => {
       if (this.inspectedCard) return;
       const c = this.pickCardAtClientPos(ev.clientX, ev.clientY, true);
-      if (c && c.state === 'placed' && c.revealed && c.slotIndex !== null) {
+      if (c && c.state === 'placed' && c.revealed && !c.flipping && c.slotIndex !== null) {
         this.inspectCardBySlot(c.slotIndex);
       }
     });
@@ -1672,7 +1691,7 @@ export class MysticSceneEngine {
     this.mysticRoom?.update(t);
 
     if (this.whitePigeon) {
-      const focus = this.hoveredCard ?? this.selectedCard ?? this.inspectedCard;
+      const focus=(this.watchedFlip?.flipping?this.watchedFlip:null)??this.hoveredCard??this.selectedCard??this.inspectedCard;
       if(this.pigeonDeal) {
         const deal=this.pigeonDeal;
         deal.elapsed+=dt;
@@ -1770,7 +1789,7 @@ export class MysticSceneEngine {
       let desiredQuat = c.targetQuat.clone();
       let desiredBend = c.targetBend;
 
-      if (!this.pigeonDeal && c.state === 'placed' && (c === this.hoveredCard || c === this.selectedCard) && !this.inspectedCard && !c.flying) {
+      if (this.activeSpread?.id!=='box_of_nine' && !this.pigeonDeal && c.state === 'placed' && (c === this.hoveredCard || c === this.selectedCard) && !this.inspectedCard && !c.flying) {
         // Gentle elevation on hovered/selected placed card (strictly vertical so neighboring spread cards never clip!)
         desiredPos.y += c === this.hoveredCard ? 0.008 : 0.0045;
       } else if (c.state === 'macro') {
@@ -1790,14 +1809,16 @@ export class MysticSceneEngine {
         desiredBend = 0;
       }
 
-      if (c.flipping) {
-        c.flipProgress = Math.min(1, c.flipProgress + dt * 3.9);
-        const lift = Math.sin(c.flipProgress * Math.PI) * 0.062;
-        desiredPos.y += lift;
-        desiredBend = Math.sin(c.flipProgress * Math.PI) * 0.012;
-        if (c.flipProgress >= 1) {
-          c.flipping = false;
-        }
+      if(c.flipping&&c.flipOrigin){
+        c.flipProgress=Math.min(1,c.flipProgress+dt/CARD_REVEAL_DURATION);
+        const pose=sampleCardReveal(c.flipOrigin,{position:c.targetPos,rotation:c.targetQuat},
+          this.metrics,this.spreadCardScale,c.flipProgress);
+        c.mesh.position.copy(pose.position);
+        c.mesh.quaternion.copy(pose.rotation);
+        c.mesh.scale.setScalar(this.spreadCardScale);
+        c.bendUniform.value=pose.bend;
+        if(pose.done)this.completeCardReveal(c);
+        continue;
       }
 
       if (c.state === 'macro') {
@@ -1849,9 +1870,9 @@ export class MysticSceneEngine {
     // 8. Project diegetic 3D floating card pill above hovered (or selected) revealed card!
     if (this.callbacks.onFloatingTagUpdate) {
       const tagCard =
-        !this.inspectedCard && this.hoveredCard?.state === 'placed' && this.hoveredCard.revealed
+        !this.inspectedCard && this.hoveredCard?.state === 'placed' && this.hoveredCard.revealed && !this.hoveredCard.flipping
           ? this.hoveredCard
-          : !this.inspectedCard && this.selectedCard?.state === 'placed' && this.selectedCard.revealed
+          : !this.inspectedCard && this.selectedCard?.state === 'placed' && this.selectedCard.revealed && !this.selectedCard.flipping
             ? this.selectedCard
             : null;
 
@@ -1889,15 +1910,17 @@ export class MysticSceneEngine {
 
     // Keep contact shadows level with the runner, independent of the card's
     // flip or bend. Skip airborne / macro cards; respect adaptive slot scale.
-    let shadowCount=0,revealedSettled=0;
+    let shadowCount=0,revealedSettled=0,placedCount=0;
     for(const c of this.cards){
       if(c.state!=='placed'||(c.flying&&!(this.pigeonDeal?.card===c&&this.pigeonDeal.landed))||c.slotIndex===null||shadowCount>=128)continue;
+      placedCount++;
+      if(c.revealed&&!c.flipping)revealedSettled++;
+      if(c.flipping&&c.mesh.position.y>c.targetPos.y+.016)continue;
       this.shadowTransform.position.set(c.mesh.position.x,.00225,c.mesh.position.z);
       this.shadowTransform.rotation.set(0,this.getSlotWorldTransform(c.slotIndex).rotY,0);
       this.shadowTransform.scale.set(this.metrics.width*1.38*this.spreadCardScale,1,this.metrics.height*1.26*this.spreadCardScale);
       this.shadowTransform.updateMatrix();
       this.cardContactShadows.setMatrixAt(shadowCount++,this.shadowTransform.matrix);
-      if(c.revealed&&!c.flipping)revealedSettled++;
     }
     this.cardContactShadows.count=shadowCount;
     if(shadowCount)this.cardContactShadows.instanceMatrix.needsUpdate=true;
@@ -1916,7 +1939,7 @@ export class MysticSceneEngine {
     // DOM-visible, non-sensitive render markers for the screenshot/QA tool.
     // Publish only after a frame succeeds, not when the deal ledger changes.
     const ds=this.container.dataset;
-    const placed=String(shadowCount),revealed=String(revealedSettled);
+    const placed=String(placedCount),revealed=String(revealedSettled);
     if(ds.placedCards!==placed)ds.placedCards=placed;
     if(ds.revealedCards!==revealed)ds.revealedCards=revealed;
 
