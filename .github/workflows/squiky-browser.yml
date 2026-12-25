@@ -1,0 +1,47 @@
+name: Squiky — recette navigateur 3D
+on:
+  push:
+    branches: [feat/squiky-heure-bleue]
+    paths:
+      - '.github/workflows/squiky-browser.yml'
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'index.html'
+      - 'package*.json'
+      - 'vite.config.ts'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: squiky-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:deploy
+      # Playwright is a QA-only dependency, never bundled with the game.
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      # Software renderer on an isolated runner, serving only the local build.
+      # Reduced motion checks the whole reading lifecycle, not full choreography.
+      # Deliberately do not pass --allow-compatibility: DOM fallback is a failure.
+      - name: Capture actual 3D browser frames
+        run: npm run capture:game -- --channel=chromium --headless --software --reduced-motion --out=qa-browser
+      - name: Archive captures and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: squiky-browser-${{ github.sha }}
+          path: qa-browser/
+          if-no-files-found: warn
+          retention-days: 14
