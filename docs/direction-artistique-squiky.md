@@ -219,3 +219,49 @@ priorise ces nouvelles faces en 3D et en mode de compatibilité ;
 les anciennes textures et le repli procédural restent disponibles.
 Les images sont chargées à la demande lors des tirages, pas comme
 une galerie complète au démarrage ni sur un service externe.
+
+## Passe d'anatomie — plumage et articulation
+
+[Contrôle de quatre poses du maillage](squiky-plumage-articulation.jpg) :
+repos, marche, saisie, transport (lecture de gauche à droite puis de haut en
+bas). Le rendu est un **diagnostic Blender CPU** exporté depuis les
+véritables géométries Three.js, avec des matériaux unis approximatifs,
+une exposition neutre revue et sans les textures du moteur. Il ne
+constitue pas une capture du jeu ni une animation finale.
+
+La nouvelle silhouette repose sur les photos de Squiky conservées
+dans les références du dépôt : poitrine plus ronde, cou moins allongé,
+ailes repliées et queue courte. Les deux ailes comportent désormais
+10 rémiges primaires, 9 plumes secondaires, trois rangées décalées de
+couvertures et une rangée scapulaire. Les vanes les plus petites
+utilisent moins de subdivisions, et le débit des matériaux reste local
+au navigateur. La queue est une superposition de 12 rectrices et 7
+couvertures. Les fibres, le rachis et la teinte des plumes sont plus
+discrets ; les matériaux visent un blanc mat, pas un vernis brillant.
+
+Les deux volumes du bec se referment à proximité du même point de
+contact, avec une mandibule inférieure effectivement mobile. Le cou
+conserve une liaison rigide au crâne : lorsqu'elle s'incline fortement,
+une interpolation guidée par la tangente de la ligne centrale et un
+volume de soutien réduisent les replis. Le contrôle visuel des quatre
+poses a permis de corriger un raccord trop creusé dans une première
+itération de ce maillage. Le maintien de la matière et le comportement
+entre les poses restent à examiner dans le jeu sur GPU.
+
+La marche ajoute une bascule continue du poids en fonction de la
+hauteur des pieds et un petit mouvement de stabilisation de la tête
+pendant les pas, atténué si le bec tient une carte. Les contacts de
+départ et de dépôt sont inchangés. Le regard est maintenant calculé
+depuis la position et le cap réels de Squiky, y compris si elle vient
+de déposer une lame loin de son perchoir.
+
+Contrôles : 49 tests automatisés réussis, dont le contact réel des
+deux pointes du bec, l'ouverture de la mandibule, le budget de
+triangles de l'oiseau (< 60 000), les neuf trajets et la cible du regard
+après déplacement. Le build de déploiement vérifie toujours les
+150 ressources de cabane et les 8 illustrations de l'Herbier solaire.
+Pas de nouvelle texture lourde ; ces détails sont des maillages
+procéduraux. Le modèle reste stylisé par rapport à la cible
+photoréaliste. Les performances GPU, le rendu des plumes dans la
+lumière de la cabane et le mouvement complet sur un téléphone doivent
+être évalués sur le build déployé avant de figer cette étape.
