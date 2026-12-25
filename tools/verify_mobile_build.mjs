@@ -19,3 +19,8 @@ for(const card of manifest.cards)for(const map of ['albedo','normal','orm']){
 }
 if(bytes!==manifest.compactBytes)throw Error('Incomplete compact art pack');
 console.log(`[mobile] Entry ${(entryBytes.length/1000).toFixed(0)} kB (${(gzipSync(entryBytes).length/1000).toFixed(0)} kB gzip); all scripts ${(total/1000).toFixed(0)} kB; art pack ${(bytes/1e6).toFixed(2)} MB`);
+const edition=JSON.parse(readFileSync(join(root,'oracle-art/manifest.json'),'utf8'));
+const editionBytes=[...edition.cards.map(id=>id+'_albedo.webp'),'paper_normal.webp','paper_orm.webp']
+  .reduce((n,f)=>n+statSync(join(root,'oracle-art',f)).size,0);
+if(editionBytes!==edition.bytes||editionBytes>2_000_000)throw Error('Illustrated oracle pack incomplete or too large');
+console.log(`[mobile] Illustrated faces: ${edition.cards.length}, ${(editionBytes/1e6).toFixed(2)} MB total, on demand`);
