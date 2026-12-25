@@ -25,6 +25,10 @@ for i,d in enumerate(json.load(open(sys.argv[sys.argv.index('--')+1]))):
     if base==[1,1,1] and not d.get('emissive',False):base=[.85,.82,.77]
     bs.inputs['Base Color'].default_value=(*base,1)
     bs.inputs['Roughness'].default_value=d['roughness']
+    for socket,value in [('Metallic',d.get('metalness',0)),('Coat Weight',d.get('clearcoat',0)),
+                         ('Coat Roughness',d.get('clearcoatRoughness',.2)),('Sheen Weight',d.get('sheen',0)),
+                         ('Sheen Roughness',d.get('sheenRoughness',.5)),('Sheen Tint',(*d.get('sheenColor',[1,1,1]),1))]:
+        if socket in bs.inputs:bs.inputs[socket].default_value=value
     if d.get('emissive',False):
         bs.inputs['Emission Color'].default_value=(*base,1);bs.inputs['Emission Strength'].default_value=.5
     if d['vertexColors']:
@@ -34,7 +38,7 @@ for i,d in enumerate(json.load(open(sys.argv[sys.argv.index('--')+1]))):
         vc=mat.node_tree.nodes.new('ShaderNodeVertexColor');vc.layer_name='vColor'
         mul=mat.node_tree.nodes.new('ShaderNodeMixRGB');mul.blend_type='MULTIPLY';mul.inputs[0].default_value=1;mul.inputs[1].default_value=(*base,1)
         mat.node_tree.links.new(vc.outputs['Color'],mul.inputs[2]);mat.node_tree.links.new(mul.outputs[0],bs.inputs['Base Color'])
-    # Optional actual generated vane maps. The Cycles lighting and BSDF
+    # Optional actual generated material maps. The Cycles lighting and BSDF
     # remain approximate; browser-only canvas textures are not included.
     if d.get('maps'):
         uv=mesh.uv_layers.new(name='VaneUV')
@@ -44,7 +48,7 @@ for i,d in enumerate(json.load(open(sys.argv[sys.argv.index('--')+1]))):
         for field,info in d['maps'].items():
             key=info['id']
             if key not in map_cache:
-                img=bpy.data.images.new('vane_'+field,width=info['width'],height=info['height'],alpha=True)
+                img=bpy.data.images.new('surface_'+field,width=info['width'],height=info['height'],alpha=True)
                 img.colorspace_settings.name='sRGB' if info['srgb'] else 'Non-Color'
                 img.pixels.foreach_set(array('f',(x/255 for x in base64.b64decode(info['pixels']))))
                 map_cache[key]=img
@@ -70,10 +74,13 @@ def area(name,pos,energy,color,size):
 area('Key',(-.55,-.12,.8),42,(1,.89,.73),.52)
 area('Fill',(.45,.3,.45),22,(.77,.86,1),.6)
 area('Rim',(-.2,.95,.5),38,(1,.84,.66),.4)
-bpy.ops.object.camera_add(location=(.55,.33,.27));cam=bpy.context.object;point(cam,(.015,-.015,.13));cam.data.type='ORTHO';cam.data.ortho_scale=.59;scene.camera=cam
+portrait='--detail' in sys.argv[sys.argv.index('--')+3:]
+bpy.ops.object.camera_add(location=(.58,-.27,.30) if portrait else (.55,.33,.27))
+cam=bpy.context.object;point(cam,(.038,-.045,.173) if portrait else (.015,-.015,.13))
+cam.data.type='ORTHO';cam.data.ortho_scale=.238 if portrait else .59;scene.camera=cam
 scene.render.engine='CYCLES';scene.cycles.samples=48;scene.cycles.use_denoising=False
 scene.view_settings.exposure=-.65
 scene.world.color=(.11,.11,.11)
-scene.render.resolution_x=680;scene.render.resolution_y=580;scene.render.resolution_percentage=100
+scene.render.resolution_x=760 if portrait else 680;scene.render.resolution_y=760 if portrait else 580;scene.render.resolution_percentage=100
 scene.render.filepath=sys.argv[sys.argv.index('--')+2]
 bpy.ops.render.render(write_still=True)

@@ -2,7 +2,7 @@
  * CPU diagnostic for the actual procedural rig, independent of WebGPU.
  * node tools/export_squiky_geometry.mjs /tmp/squiky-geometry
  * Outputs mesh samples with exact world-space vertices. Optional --maps adds
- * CPU-readable vane textures and UVs (canvas maps are not exported).
+ * CPU-readable material textures and UVs (canvas maps are not exported).
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -39,7 +39,11 @@ function serialize(object,offset,canonicalYaw=0){
     }
     const index=g.index?Array.from(g.index.array):Array.from({length:pp.count},(_,i)=>i);
     const item={name:o.name||g.type,positions,normals,index,color:o.material.color?.toArray()??[1,1,1],
-      roughness:o.material.roughness??.7,emissive:o.material.isMeshBasicMaterial,
+      roughness:o.material.roughness??.7,metalness:o.material.metalness??0,
+      sheen:o.material.sheen??0,sheenRoughness:o.material.sheenRoughness??.5,
+      sheenColor:o.material.sheenColor?.toArray()??[1,1,1],
+      clearcoat:o.material.clearcoat??0,clearcoatRoughness:o.material.clearcoatRoughness??.2,
+      emissive:o.material.isMeshBasicMaterial,
       vertexColors:o.material.vertexColors?Array.from(g.attributes.color?.array??[]):null};
     if(process.argv.includes('--maps')&&g.attributes.uv&&o.material.map?.isDataTexture){
       item.uvs=Array.from(g.attributes.uv.array);
@@ -61,8 +65,16 @@ function serialize(object,offset,canonicalYaw=0){
   });
   return items;
 }
-// Reproduce four idle/reactive moments through the actual motion controller.
-if(process.argv.includes('--expressions')){
+// Front three-quarter portrait in a reproducible neutral idle frame.
+if(process.argv.includes('--portrait')){
+  const bird=new WhitePigeonOracle(()=>.5),scene=new THREE.Group();
+  scene.add(bird.root);
+  const target=new THREE.Vector3(SQUIKY_PERCH.x+Math.sin(SQUIKY_PERCH.yaw)*.65,.23,
+    SQUIKY_PERCH.z+Math.cos(SQUIKY_PERCH.yaw)*.65);
+  for(let i=0;i<60;i++)bird.update(1/60,target,null);
+  const data=serialize(scene,new THREE.Vector3(bird.root.position.x,0,bird.root.position.z),.72-bird.root.rotation.y);
+  await fs.writeFile(path.join(out,'portrait.json'),JSON.stringify(data));
+}else if(process.argv.includes('--expressions')){
   const slot=nineSlot(1,metrics);
   const target=new THREE.Vector3(slot.x,slot.y,slot.z);
   for(const name of ['rest','study','delight','preen']){
