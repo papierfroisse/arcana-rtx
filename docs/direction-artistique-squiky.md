@@ -87,3 +87,53 @@ rapide doit permettre de passer la chorégraphie sans dommage au tirage.
    traité comme une donnée historique.
 5. Mesures de démarrage, mémoire, FPS et stabilité sur appareils réels ;
    conserver la version alpha stable et une procédure de retour arrière.
+
+## Passe d'animation et de matières — contrôle suivant
+
+La saisie au bec est désormais accompagnée d'un plan de pas et de pivots.
+Les deux points d'appui restent fixés dans l'espace pendant la phase de
+contact ; chaque patte se fléchit pour conserver sa jonction au corps et
+n'est levée que dans sa propre phase de pas. Les tests simulent les trois
+jeux sur les neuf poses, vérifient les doigts par rapport aux cartes déjà
+déposées, les coordonnées du bec et du bord de la lame, ainsi que l'absence
+de pénétration des coins de carte pendant le transport incliné.
+Le passage de la pose guidée à l'attitude de repos est amorti. La prise
+reste une cinématique procédurale, et non une animation capturée ou une
+simulation dynamique intégrale.
+
+Nouvelles couches de plumage sculpté, flexion du cou élargie et volume de
+soutien du duvet pendant la révérence, bec et yeux calibrés, queue raccourcie.
+Les formes exactes du personnage ont été exportées depuis le moteur et
+contrôlées sous Blender. L'essai révèle encore une silhouette stylisée :
+le plumage, la jonction du cou et la démarche doivent recevoir une revue
+sur le modèle du vrai pigeon, puis dans le rendu temps réel.
+
+[Contrôle de géométrie des trois poses (repos / saisie / transport)](squiky-controle-maillage-poses.jpg).
+Cette planche est un **rendu de diagnostic CPU dans Blender des vrais
+maillages de jeu**, avec couleurs et lumière simplifiées, pas une capture
+du navigateur, pas une image IA et pas le rendu artistique final.
+
+Reproduire le contrôle (Node 22.18+ ou 24, Blender installé ; sous Windows
+remplacer les chemins temporaires et utiliser `blender.exe`) :
+
+```bash
+node tools/export_squiky_geometry.mjs /tmp/squiky-geometry
+blender -b --python tools/render_squiky_geometry.py -- /tmp/squiky-geometry/grasp.json /tmp/squiky-geometry/grasp.png
+```
+
+La cabane possède un véritable tissu olive aux lisières non rectilignes,
+plis géométriques près des bords et quelques fibres effilées. Sous le
+carré et sur le trajet du pigeon, le tissu reste à la cote physique
+prévue. Le nouveau maillage arrondit les coins du papier et les faces
+et tranches partagent la même courbure. La cire est plus mate, avec des
+coulures raccordées et une flaque à sa base ; le verre est moins bleuté
+et la lueur interne plus discrète. Le cadrage reste une perspective
+assise, légèrement rapprochée.
+
+**Contrôle de livraison :** 44 tests CPU, compilation TypeScript/Vite et
+restauration/vérification des 150 ressources de déploiement. Le contrôle
+mobile du build continue de passer (pack artistique mobile 3,59 Mo).
+Aucun ajout de modèle lourd ni de texture distante à télécharger.
+La validation visuelle WebGPU/WebGL2 et les mesures sur un vrai téléphone
+restent indispensables ; ni le navigateur distant ni l'environnement de
+calcul ne disposent ici d'un GPU exploitable.
