@@ -14,6 +14,14 @@ Livrer d'abord une alpha jouable sur navigateur récent et téléphone en paysag
 
 État de fin de cette itération : recette du mode compatibilité vérifiée en navigateur aux dimensions mobiles ; compilation et tests de mouvement réussis. La recette de la 3D **sur GPU réel**, les téléphones physiques et le déploiement VPS restent à faire. Aucune affirmation de rendu final photoréaliste avant ces vérifications.
 
+### Fiabilisation des consultations (25 décembre 2026)
+
+- Catalogue : sélectionner un autre jeu est une intention provisoire, pas un nouveau tirage. Fermer sans choisir préserve les cartes, la question et la progression. Les tirages incompatibles ne sont plus proposés.
+- Les moteurs 3D et 2D respectent les phases de pioche et de révélation ; les révélations différées d'un tirage précédent ne doivent pas toucher le suivant.
+- Journal : identifiant stable par tirage, sauvegarde asynchrone (y compris Table libre), repli local et fusion des entrées en cas de retour d'IndexedDB. Le stockage n'est jamais un prérequis à la synthèse. Les questions restent sur l'appareil du joueur ; aucun journal serveur ni synchronisation inter-appareils.
+- Recette réellement passée dans le navigateur en mode compatibilité : Belline carré de 9, coupe, révélation, changement de deck annulé, synthèse/journal ; Marseille carte du jour ; Lenormand table libre de 3 cartes, mélange, synthèse/journal. 32 tests automatisés réussis, build et 150 ressources vérifiés. Le script de capture couvre également ces régressions ; son exécution sur GPU reste à faire.
+- Prochain chantier technique : optimiser la première ouverture mobile (le bundle actuel est de 3,45 Mo minifié / 1,15 Mo gzip, hors ressources) et valider le vrai rendu sur matériel.
+
 ## Direction artistique originale — après alpha
 
 Un refuge de sorcière bienveillante dans les bois, habité par Squiky. Bois usé, pierre irrégulière, lumière chaude du foyer opposée à la forêt nocturne, objets patinés, petits désordres intentionnels. Pas de casino luxueux, de brillances uniformes, d'accessoires impeccablement alignés ni d'empilement d'ornements décoratifs. La composition du tirage reste lisible et volontaire, mais les matériaux et accessoires doivent paraître vécus.
