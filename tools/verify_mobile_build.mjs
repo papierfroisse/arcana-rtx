@@ -1,0 +1,21 @@
+import { readFileSync,statSync,readdirSync } from 'node:fs';
+import { join,resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
+const root=resolve(process.argv[2]??'dist');
+const html=readFileSync(join(root,'index.html'),'utf8');
+const entry=html.match(/<script[^>]+type="module"[^>]+src="([^"]+\.js)"/)?.[1];
+if(!entry)throw Error('Vite entry missing');
+const entryBytes=readFileSync(join(root,entry));
+const scripts=readdirSync(join(root,'assets')).filter(n=>n.endsWith('.js'));
+const renderer=scripts.find(n=>n.startsWith('MysticSceneEngine-'));
+if(!renderer)throw Error('3D renderer must be a separately loaded chunk');
+const total=scripts.reduce((n,f)=>n+statSync(join(root,'assets',f)).size,0);
+if(entryBytes.length>500_000||total>1_800_000)throw Error('JavaScript budget exceeded: '+entryBytes.length+' / '+total);
+if(/modulepreload[^>]+MysticSceneEngine/.test(html))throw Error('Renderer must not preload on no-GPU clients');
+const manifest=JSON.parse(readFileSync(join(root,'mobile-art/manifest.json'),'utf8'));
+let bytes=statSync(join(root,'mobile-art/forest.webp')).size;
+for(const card of manifest.cards)for(const map of ['albedo','normal','orm']){
+  bytes+=statSync(join(root,'mobile-art',card+'_'+map+'.webp')).size;
+}
+if(bytes!==manifest.compactBytes)throw Error('Incomplete compact art pack');
+console.log(`[mobile] Entry ${(entryBytes.length/1000).toFixed(0)} kB (${(gzipSync(entryBytes).length/1000).toFixed(0)} kB gzip); all scripts ${(total/1000).toFixed(0)} kB; art pack ${(bytes/1e6).toFixed(2)} MB`);
