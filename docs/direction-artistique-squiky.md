@@ -1,0 +1,89 @@
+# Squiky — référence artistique validée
+
+**Image maître approuvée par Novelastre :** [révélation en cours](concept-squiky-revelation.png).
+C'est un concept de direction artistique, pas une capture du moteur ni un
+modèle d'édition d'oracle. La cible est cette qualité d'image, en 3D temps
+réel interactive, et non un décor fixe recouvert de boutons. La version
+[cartes cachées](concept-squiky-cartes-cachees.png) est la référence
+complémentaire.
+
+## Cadrage et lumière
+
+- Une caméra assise, à hauteur du bord de la table, légère plongée dans le
+  carré 3 × 3. Pas de vue zénithale imposée sur mobile. Garder Squiky, la
+  fenêtre forestière à gauche, la cheminée réelle et la boule de cristal à
+  droite dans le même axe visuel.
+- L'heure bleue au dehors / feu et cire chaude à l'intérieur. Filmer le
+  bois, la pierre, le verre et le lin avec des textures PBR de matière,
+  pas une saturation magique permanente ni une lumière blanche de showroom.
+- Table de bois ancien, tissu olive froissé, paquet latéral, objets
+  artisanaux. Pas de tapis de casino, dorures miroir, cartes flottantes
+  ni marqueurs lumineux par défaut.
+
+## Échelle et cartes
+
+Les dimensions des éditions déclarées dans les données du projet sont
+exprimées en mètres : Belline 58 × 98 mm, Marseille 66 × 120 mm,
+Lenormand 56 × 89 mm. Papier 0,35 mm ; paquet Belline ~20 mm pour
+53 cartes, jeu de la couche supérieure conforme au ledger. Le carré
+reçoit une légère variation stable de position et d'angle, sans
+intersection. Le mobile n'agrandit pas artificiellement l'objet : une
+pression ouvre la lecture de la lame et son illustration.
+
+Le verso signé (plume gravée, couronne botanique, bleu pétrole vieilli,
+filet de papier ocre, encre mate) est une création du projet. Les faces
+du concept ne sont **pas** des cartes historiques exactes : numéros,
+noms et symboles de l'image ne constituent pas une source. La série
+complète doit être illustrée et contrôlée carte par carte avec des
+références d'édition autorisées. Valider d'abord les planches pilotes
+et la typographie, à taille réelle et en macro.
+
+## Squiky : acteur de la consultation
+
+Le personnage est inspiré du véritable pigeon blanc de Novelastre :
+démarche courte, appuis visibles, attitude curieuse, plumes distinctes,
+respiration, regard et clignements discrets, réactions individuelles aux
+lames. Priorité au comportement naturel, pas à une mascotte caricaturale.
+
+Chorégraphie du carré : approche du paquet, inclinaison, saisie du bord
+au bec, transport, dépôt, redressement. Les neuf lames sont confiées
+au ledger sans remise. Poser les rangées du joueur vers le fond évite
+que Squiky marche sur celles déjà posées ; les significations restent
+en ordre sémantique 0–8 et la révélation en ordre de lecture. Le mode
+rapide doit permettre de passer la chorégraphie sans dommage au tirage.
+
+## État de la production
+
+- **Intégré :** métriques de cartes par jeu, tranche mate et empilement
+  cohérent, disposition irrégulière précise, cadrage rapproché du carré,
+  verso Belline d'étude, première trajectoire cinématique de Squiky
+  avec point de contact réel au bec et carte attachée à ce point jusqu'au
+  dépôt ; séquence automatique non concurrente et mode rapide. Tests
+  CPU des contacts, de la continuité logique et du passage derrière les rangées.
+- **À valider sur vrai GPU :** qualité des appuis et du mouvement (premier
+  rig procédural, pas encore animation finale), occultations du décor,
+  silhouettes et raccord cou/torse, composition et rendu visuel complet,
+  confort de lecture et performances thermiques sur iPhone/Android.
+  Les tests mathématiques ne remplacent pas cette validation.
+- **À produire :** passe modelage/rig de personnage avec référence
+  photographique du vrai Squiky, animations de pas à appuis verrouillés
+  et micro-gestes, illustration professionnelle des 111 faces, matière
+  papier et coins patinés, tissu plus organique, optique du cristal, ambiance
+  sonore et lumière de qualité cinéma. Valider un plan de 20–40 secondes
+  du tirage avant de décliner la production à tous les decks.
+
+## Critères d'acceptation avant version finale
+
+1. Une capture du vrai rendu, comparée côte à côte au concept, avec les
+   mêmes éléments et proportions naturelles. Ni maquette générée ni
+   rendu hors moteur présenté comme capture du jeu.
+2. Sur ordinateur ET téléphone en paysage, neuf cartes entièrement
+   accessibles ; lecture de chaque carte et retour à la table sans perdre
+   le tirage. Un GPU non compatible garde un parcours 2D fonctionnel.
+3. Un film réel du tirage : bec en contact, pas de carte téléportée,
+   pas de glissement visible des pieds, aucune intersection oiseau/cartes,
+   pas de collision avec les objets de la scène, gestes variés et silencieux.
+4. Illustrations vérifiées, lisibles en macro ; aucun symbole inventé
+   traité comme une donnée historique.
+5. Mesures de démarrage, mémoire, FPS et stabilité sur appareils réels ;
+   conserver la version alpha stable et une procédure de retour arrière.
