@@ -31,6 +31,7 @@ import type { DeckDealLedger } from '../engine/divination/RitualEntropyEngine.ts
 import { globalRitualEntropyPool } from '../engine/divination/RitualEntropyEngine.ts';
 import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
+import {buildCardGeometry} from './CardGeometry.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
@@ -121,10 +122,9 @@ export class MysticSceneEngine {
 
   // Shared card assets (multi-deck dynamic backs & gilded edges)
   private metrics = cardMetrics([58,98]);
-  private cardGeometry!: THREE.BoxGeometry;
+  private cardGeometry!: THREE.BufferGeometry;
   private backTexturesByDeck = new Map<DeckId, CardPBRTextureSet>();
   private backTextures!: CardPBRTextureSet;
-  private backMaterial!: THREE.MeshPhysicalNodeMaterial;
   private edgeMaterial!: THREE.MeshPhysicalNodeMaterial;
   private velvetMaterial!: THREE.MeshPhysicalNodeMaterial;
   private frontTextureCache = new Map<string, CardPBRTextureSet>();
@@ -260,12 +260,11 @@ export class MysticSceneEngine {
     this.scene.environmentIntensity = 0.30;
     this.diskFronts = artwork.cards;
 
-    this.cardGeometry = new THREE.BoxGeometry(this.metrics.width, this.metrics.thickness, this.metrics.height, 10, 1, 16);
+    this.cardGeometry = buildCardGeometry(this.metrics);
     const backPbr = buildProceduralDeckBack('belline',this.compactProfile);
     this.backTexturesByDeck.set('belline', backPbr);
     this.backTextures = backPbr;
 
-    this.backMaterial = this.createCardSideMaterial(this.backTextures, .02);
     this.edgeMaterial = new THREE.MeshPhysicalNodeMaterial({
       color: new THREE.Color('#B5A68C'),
       metalness: 0.0,
@@ -369,14 +368,15 @@ export class MysticSceneEngine {
       iridescenceThicknessRange: [180, 460],
     });
 
-    if (bendUniform) {
-      // Smooth physical TSL paper arch along card length while shuffling or flipping
-      const normZ = positionLocal.z.div(float(this.metrics.height * 0.5));
-      const arch = cos(normZ.mul(float(Math.PI * 0.5))).mul(bendUniform);
-      mat.positionNode = positionLocal.add(vec3(float(0), arch, float(0)));
-    }
-
+    if(bendUniform)this.applyCardBend(mat,bendUniform);
     return mat;
+  }
+  /** All three surfaces of the same thin card share the same flex uniform.
+   * Otherwise the faces bow away from the straight paper edge. */
+  private applyCardBend(mat:THREE.MeshPhysicalNodeMaterial,bendUniform:ReturnType<typeof uniform<number>>):void {
+    const normZ=positionLocal.z.div(float(this.metrics.height*.5));
+    const arch=cos(normZ.mul(float(Math.PI*.5))).mul(bendUniform);
+    mat.positionNode=positionLocal.add(vec3(float(0),arch,float(0)));
   }
 
   public setQuality(preset: QualityPreset): void {
@@ -511,10 +511,7 @@ export class MysticSceneEngine {
       this.backTexturesByDeck.set(id, deckBack);
     }
     if (this.backTextures !== deckBack) {
-      const previous = this.backMaterial;
       this.backTextures = deckBack;
-      this.backMaterial = this.createCardSideMaterial(deckBack, .02);
-      previous?.dispose();
     }
     this.edgeMaterial.color.set(meta.deckId==='marseille'?'#B7A183':'#B5A68C');
 
@@ -587,12 +584,11 @@ export class MysticSceneEngine {
     for (const c of this.cards) {
       this.scene.remove(c.mesh);
       const mats = c.mesh.material as THREE.Material[];
-      mats[3].dispose();
-      if(c.frontLoaded) mats[2].dispose();
+      for(const mat of new Set(mats))mat.dispose();
     }
     this.cards = [];
     this.cardGeometry.dispose();
-    this.cardGeometry = new THREE.BoxGeometry(this.metrics.width, this.metrics.thickness, this.metrics.height, 10, 1, 16);
+    this.cardGeometry = buildCardGeometry(this.metrics);
     this.releaseFronts();
     if(this.cardContactShadows)this.cardContactShadows.count=0;
     this.hoveredCard = null;
@@ -613,15 +609,17 @@ export class MysticSceneEngine {
       const bendUniform = uniform(0);
       const backMatWithBend = this.createCardSideMaterial(this.backTextures, .02, bendUniform);
       // Lazy-load front texture on reveal for instant 60 FPS startup (pre-build Carte Bleue)
-      const placeholderFront = this.backMaterial;
+      const placeholderFront=backMatWithBend;
+      const paperEdge=this.edgeMaterial.clone();
+      this.applyCardBend(paperEdge,bendUniform);
 
       const materials = [
-        this.edgeMaterial,
-        this.edgeMaterial,
+        paperEdge,
+        paperEdge,
         placeholderFront, // +Y = Front (Recto)
         backMatWithBend,  // -Y = Back (Verso)
-        this.edgeMaterial,
-        this.edgeMaterial,
+        paperEdge,
+        paperEdge,
       ];
 
       const mesh = new THREE.Mesh(this.cardGeometry, materials);
@@ -1369,9 +1367,9 @@ export class MysticSceneEngine {
     if (!isPortrait) {
       if (this.cameraPreset === 'seer' && this.activeSpread?.id === 'box_of_nine') {
         // Keep the seated perspective throughout the reading. Leave space on the right for the dialogue.
-        this.camTargetPos.set(-.042, .27, .54);
-        this.camTargetLook.set(-.042, .054, -.10);
-        this.camera.fov = 46 + Math.max(0,1.78-aspect)*14 + Math.max(0,this.metrics.height-.098)*140;
+        this.camTargetPos.set(-.042, .265, .49);
+        this.camTargetLook.set(-.042, .032, -.10);
+        this.camera.fov = 48 + Math.max(0,1.78-aspect)*14 + Math.max(0,this.metrics.height-.098)*140;
       } else if (this.cameraPreset === 'seer' && this.readingStageMode === 'reveal') {
         // Desktop Reveal Framing: frames Pigeon + Fire + ALL 5 revealed cards slightly left-of-center
         // so the sleek bottom-right White Pigeon explanation card covers ZERO cards!
@@ -1685,13 +1683,15 @@ export class MysticSceneEngine {
         this.whitePigeon.applyDealPose(pose);
         const c=deal.card;
         if(pose.placed){
+          c.bendUniform.value=0;
           c.mesh.position.copy(c.targetPos);c.mesh.quaternion.copy(c.targetQuat);
           if(!deal.landed){
             deal.landed=true;
             this.audio.playCardSlide([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
           }
         }else if(pose.attached){
-          c.mesh.quaternion.copy(cardRotationForYaw(pose.yaw));
+          c.bendUniform.value=.0018*Math.sin((pose.cardPitch??0)/.19*Math.PI*.5);
+          c.mesh.quaternion.copy(cardRotationForYaw(pose.yaw,pose.cardPitch??0));
           c.mesh.position.copy(this.whitePigeon.getBillGrip())
             .sub(cardGripLocal(this.metrics.height).applyQuaternion(c.mesh.quaternion));
         }else{
@@ -1768,10 +1768,7 @@ export class MysticSceneEngine {
       this.hoveredCard && this.hoveredCard.state === 'fan' ? this.hoveredCard.indexInDeck : -1;
 
     for (const c of this.cards) {
-      if(this.pigeonDeal?.card===c){
-        c.bendUniform.value=0;
-        continue;
-      }
+      if(this.pigeonDeal?.card===c)continue;
       let desiredPos = c.targetPos.clone();
       let desiredQuat = c.targetQuat.clone();
       let desiredBend = c.targetBend;
@@ -1953,6 +1950,10 @@ export class MysticSceneEngine {
     this.animFrameRunning = false;
     this.renderer?.setAnimationLoop(null);
     this.resizeObserver?.disconnect();
+    for(const c of this.cards)for(const mat of new Set(c.mesh.material as THREE.Material[]))mat.dispose();
+    this.cards=[];
+    this.cardGeometry?.dispose();
+    this.edgeMaterial?.dispose();
     this.releaseFronts();
     for (const set of this.backTexturesByDeck.values()) {
       set.albedo.dispose();set.normal.dispose();set.orm.dispose();

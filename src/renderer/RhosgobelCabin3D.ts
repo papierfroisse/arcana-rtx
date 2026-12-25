@@ -12,12 +12,13 @@
  *   - True 4K optical chromatic-dispersion crystal ball cradled in twisted oak roots + caustic disc
  *   - Animated dappled forest-canopy leaf shadow Gobo SpotLight shining through a real 3D open window!
  */
+import {buildLinenRunnerGeometry,buildRunnerThreads} from './LinenRunner.ts';
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
-  makeBentTimber, makeCeramicBottle, makeHangingHerbs, neutralizeTextile, makeLinenFringe,
+  makeBentTimber, makeCeramicBottle, makeHangingHerbs, neutralizeTextile,
 } from './CabinArtDetails.ts';
 import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget } from './CabinLighting.ts';
 import {
@@ -234,8 +235,8 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   // Grounded natural herbalist woven moss-linen runner material (ZERO plastic!)
   const linenMaterial = makePBRMaterial({...linenPBR,diffuse:neutralizeTextile(linenPBR.diffuse)}, {
-    color: '#706D4B',
-    normalScale: .92,
+    color: '#615D48',
+    normalScale: 1.02,
     roughness: 0.92,
     metalness: 0.0,
     sheen: .10,
@@ -280,42 +281,15 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     }
   }
 
-  // Woven raw-linen herbalist tarot runner with soft organic edge drape & subtle woven gold border
-  const runnerGeo = new THREE.BoxGeometry(1.04, 0.004, 0.78, 24, 1, 20);
-  const rPos = runnerGeo.attributes.position;
-  for (let i = 0; i < rPos.count; i++) {
-    const x = rPos.getX(i);
-    const y = rPos.getY(i);
-    const z = rPos.getZ(i);
-    // Keep inner card play area completely flat (0mm bump), gently ripple only the outer 6cm cloth edges!
-    const edgeFactor = Math.max(0, Math.max(Math.abs(x) - 0.44, Math.abs(z) - 0.32) * 8.0);
-    if (edgeFactor > 0) {
-      rPos.setY(i, y + Math.sin(x * 28 + z * 19) * 0.0012 * Math.min(1, edgeFactor));
-    }
-  }
-  runnerGeo.computeVertexNormals();
-  const linenRunner = new THREE.Mesh(runnerGeo, linenMaterial);
-  linenRunner.position.set(0, -0.0005, -0.01);
-  linenRunner.receiveShadow = true;
-  tableGroup.add(linenRunner,makeLinenFringe());
-
-  // Subtle stitched antique gold rectangular frame embroidered into the linen runner
-  const stitchMat = new THREE.MeshPhysicalNodeMaterial({
-    color: new THREE.Color('#B1A17C'),
-    metalness: 0.13,
-    roughness: 0.84,
-  });
-  const borderEdges: Array<[number, number, number, number]> = [
-    [0.98, 0.002, 0, -0.36],
-    [0.98, 0.002, 0, 0.34],
-    [0.002, 0.70, -0.49, -0.01],
-    [0.002, 0.70, 0.49, -0.01],
-  ];
-  for (const [bw, bd, bx, bz] of borderEdges) {
-    const line = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.0012, bd), stitchMat);
-    line.position.set(bx, 0.0015, bz);
-    tableGroup.add(line);
-  }
+  // Organic woven linen. The play surface is planar in metric coordinates;
+  // the uneven hem and folds exist in geometry instead of a flat decal.
+  linenMaterial.vertexColors=true;
+  linenMaterial.side=THREE.DoubleSide;
+  const linenRunner=new THREE.Mesh(buildLinenRunnerGeometry(),linenMaterial);
+  linenRunner.name='Cabin.linenRunner';
+  linenRunner.receiveShadow=true;
+  linenRunner.castShadow=true;
+  tableGroup.add(linenRunner,buildRunnerThreads());
   root.add(tableGroup);
 
   // =========================================================================
@@ -531,7 +505,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   crystalGroup.add(buildTwistedRootCrystalStand(barkMat));
   crystalGroup.add(createCrystalCausticDisc());
 
-  const opticalGlassMat = createOptical4KGlassMaterial('#EEF7FF', 0.34);
+  const opticalGlassMat = createOptical4KGlassMaterial('#F8F3E9', 0.13);
   const crystalSphere = new THREE.Mesh(new THREE.SphereGeometry(0.062, 40, 32), opticalGlassMat);
   crystalSphere.position.y = 0.095;
   crystalSphere.castShadow = false; // Glass should not cast an opaque black shadow.
@@ -541,9 +515,9 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const crystalCore = new THREE.Mesh(
     new THREE.SphereGeometry(0.025, 24, 24),
     new THREE.MeshBasicNodeMaterial({
-      color: new THREE.Color(1.0, 1.6, 2.4),
+      color: new THREE.Color(.85, .72, .48),
       transparent: true,
-      opacity: 0.20,
+      opacity: 0.035,
       depthWrite:false,
     }),
   );
@@ -572,7 +546,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const candle=new THREE.Group();
   candle.position.set(-.414,.002,-.255);
   const brass=new THREE.MeshStandardNodeMaterial({color:0xc38d48,metalness:.86,roughness:.31});
-  const wax=new THREE.MeshPhysicalNodeMaterial({color:0xe9c389,roughness:.58,emissive:0x311a08,clearcoat:.13,clearcoatRoughness:.44});
+  const wax=new THREE.MeshPhysicalNodeMaterial({color:0xe9c389,roughness:.70,emissive:0x241306,clearcoat:.06,clearcoatRoughness:.62});
   const dish=new THREE.Mesh(new THREE.LatheGeometry(
     [[0,0],[.04,0],[.067,.009],[.074,.023],[.072,.026],[.069,.023],[.06,.014],[.032,.009],[0,.009]]
     .map(([x,y])=>new THREE.Vector2(x,y)),48),brass);
@@ -592,11 +566,28 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const pillar=new THREE.Mesh(waxShape,wax);
   pillar.castShadow=pillar.receiveShadow=true;
   const drips=new THREE.Group();
-  for(const [angle,length] of [[.45,.035],[1.75,.026],[3.3,.048],[5.3,.019]]){
-    const drip=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),wax);
-    drip.scale.set(.0031,length*.5,.0031);
-    drip.position.set(.031*Math.cos(angle),.095-length*.43,.031*Math.sin(angle));
-    drips.add(drip);
+  const poolGeo=new THREE.LatheGeometry(
+    [[0,.009],[.034,.009],[.043,.010],[.044,.013],[.032,.016],[0,.016]]
+    .map(([r,y])=>new THREE.Vector2(r,y)),44);
+  const waxPool=poolGeo.attributes.position;
+  for(let i=0;i<waxPool.count;i++){
+    const x=waxPool.getX(i),z=waxPool.getZ(i),theta=Math.atan2(z,x);
+    const w=1+.09*Math.sin(theta*5+.6)+.045*Math.sin(theta*11);
+    waxPool.setXYZ(i,x*w,waxPool.getY(i),z*w);
+  }
+  poolGeo.computeVertexNormals();drips.add(new THREE.Mesh(poolGeo,wax));
+  for(const [angle,length,offset] of [[.45,.055,.12],[1.45,.034,-.14],[2.12,.071,.09],
+      [3.3,.048,-.1],[4.4,.030,.15],[5.3,.062,-.08]]){
+    const pts:Array<THREE.Vector3>=[];
+    for(let i=0;i<5;i++){
+      const t=i/4,a=angle+offset*Math.sin(t*2.7),r=.0309+.0036*Math.sin(t*Math.PI*.85);
+      pts.push(new THREE.Vector3(r*Math.cos(a),.098-length*t,r*Math.sin(a)));
+    }
+    const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.0020,7,false);
+    const drip=new THREE.Mesh(geo,wax);drip.castShadow=true;
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.0025,10,8),wax);
+    tip.position.copy(pts[4]!);tip.scale.y=1.65;
+    drips.add(drip,tip);
   }
   const wick=new THREE.Mesh(new THREE.CylinderGeometry(.0011,.0015,.008,8),
     new THREE.MeshStandardNodeMaterial({color:'#302017',roughness:1}));
