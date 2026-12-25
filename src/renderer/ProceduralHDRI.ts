@@ -10,12 +10,13 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 export async function createMysticSalonEnvironment(
   renderer: THREE.WebGPURenderer,
+  compact = false,
 ): Promise<THREE.Texture> {
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color('#221E16');
 
   let loadedRealHdr = false;
-  try {
+  if (!compact) try {
     const rgbe = new RGBELoader();
     const hdrTex = await rgbe.loadAsync('/rhosgobel/hdri/autumn_forest_02.hdr');
     hdrTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -36,6 +37,15 @@ export async function createMysticSalonEnvironment(
     loadedRealHdr = true;
   } catch (err) {
     console.warn('[ARCANA RTX] Real HDRI load fallback to studio orbs:', err);
+  }
+
+  // The window occupies a large solid angle in the cabin's reflection environment.
+  const windowMat = new THREE.MeshBasicNodeMaterial({color:new THREE.Color(1.3,2.7,4.3),side:THREE.DoubleSide});
+  for (const x of [-.24,.24]) {
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(.4,1.08),windowMat);
+    pane.position.set(x-1.6,.58,-1.7);
+    pane.rotation.y=.4;
+    envScene.add(pane);
   }
 
   // Layer warm indoor hearth-fire & beeswax candle HDR specular accents so gold foil & crystal catch fiery glints!

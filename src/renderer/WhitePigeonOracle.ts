@@ -13,6 +13,7 @@
  *       * Celebrate: joyful wing flutter + head bow on major / Carte Bleue reveals
  */
 import * as THREE from 'three/webgpu';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 function buildFeatherPBRTextures(): { albedo: THREE.CanvasTexture; normal: THREE.CanvasTexture; roughness: THREE.CanvasTexture } {
   const S = 512;
@@ -158,27 +159,53 @@ function buildFeatherBlade(length: number, width: number, curveZ: number): THREE
 function buildSculptedWing(side: -1 | 1, featherMat: THREE.Material): THREE.Group {
   const wing = new THREE.Group();
 
-  // Smooth folded upper wing covert shell hugging the plump body
-  const covertGeo = new THREE.SphereGeometry(0.052, 18, 14);
-  covertGeo.scale(0.34, 0.72, 1.46);
+  // The supporting volume ends underneath the feathers, rather than hiding them.
+  const covertGeo = new THREE.SphereGeometry(1, 18, 14);
+  covertGeo.scale(0.018, 0.036, 0.069);
   const covert = new THREE.Mesh(covertGeo, featherMat);
-  covert.position.set(side * 0.008, -0.012, -0.032);
+  covert.position.set(side * 0.006, -0.010, -0.033);
   covert.rotation.x = -0.18;
   covert.castShadow = true;
   wing.add(covert);
 
-  // 7 overlapping sculpted primary & secondary white flight feathers
-  for (let f = 0; f < 7; f++) {
-    const frac = f / 6;
-    const len = 0.095 + frac * 0.042;
-    const wid = 0.022 - frac * 0.004;
-    const blade = new THREE.Mesh(buildFeatherBlade(len, wid, 0.006), featherMat);
-    blade.position.set(side * (0.014 - frac * 0.005), -0.006 - frac * 0.006, -0.025 - frac * 0.016);
-    blade.rotation.x = Math.PI * 0.44 + frac * 0.05;
-    blade.rotation.z = side * (0.10 + frac * 0.06);
-    blade.rotation.y = side * (0.14 - frac * 0.08);
-    blade.castShadow = true;
-    wing.add(blade);
+  const plumes: THREE.BufferGeometry[] = [];
+  const addPlume = (x: number, y: number, z: number, width: number, length: number, angle: number) => {
+    const geo = new THREE.SphereGeometry(1, 12, 10);
+    const pos = geo.attributes.position;
+    // A rounded leading edge and tapered trailing tip. Closed volume avoids
+    // double-sided paper artifacts while the bird moves.
+    for(let i=0;i<pos.count;i++){
+      const along = pos.getZ(i);
+      const taper = .82 + along * .18;
+      pos.setXYZ(i,pos.getX(i)*.0046,pos.getY(i)*width*taper,along*length);
+    }
+    geo.computeVertexNormals();
+    geo.rotateX(angle);
+    geo.translate(side*x,y,z);
+    plumes.push(geo);
+  };
+
+  // Primaries run toward the tail. Secondary feathers follow the curve
+  // of the wing and the shorter coverts overlap their roots like roof tiles.
+  for(let f=0;f<7;f++){
+    const t=f/6;
+    addPlume(.017+.006*Math.sin(t*Math.PI),-.025+.027*t,-.067-.018*t,.011,.043+.011*t,-.20);
+  }
+  for(let row=0;row<2;row++){
+    for(let f=0;f<6;f++){
+      const t=f/5;
+      const z=.012-.090*t-row*.007;
+      const y=-.013+row*.023+.008*Math.sin(t*Math.PI);
+      const x=.021+.012*Math.sin(t*Math.PI)-row*.004;
+      addPlume(x,y,z,.014-row*.002,.033-row*.007,-.26);
+    }
+  }
+  const combined = mergeGeometries(plumes);
+  for(const geo of plumes) geo.dispose();
+  if(combined){
+    const layers=new THREE.Mesh(combined,featherMat);
+    layers.castShadow=layers.receiveShadow=true;
+    wing.add(layers);
   }
 
   return wing;

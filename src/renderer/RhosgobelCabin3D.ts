@@ -39,11 +39,12 @@ interface PBRTextureTriple {
 
 async function loadPolyHavenPBR(
   loader: THREE.TextureLoader,
+  assetRoot: string,
   folder: string,
   repeatX: number,
   repeatY: number,
 ): Promise<PBRTextureTriple> {
-  const base = `/rhosgobel/textures/${folder}`;
+  const base = `${assetRoot}/textures/${folder}`;
   const [diffuse, normal, arm] = await Promise.all([
     loader.loadAsync(`${base}/diffuse.jpg`),
     loader.loadAsync(`${base}/normal.jpg`),
@@ -99,11 +100,12 @@ function makePBRMaterial(
 
 async function loadNormalizedGltf(
   gltfLoader: GLTFLoader,
+  assetRoot: string,
   id: string,
   targetMaxDim: number,
 ): Promise<THREE.Group | null> {
   try {
-    const gltf = await gltfLoader.loadAsync(`/rhosgobel/models/${id}/${id}_1k.gltf`);
+    const gltf = await gltfLoader.loadAsync(`${assetRoot}/models/${id}/${id}_1k.gltf`);
     const wrapper = new THREE.Group();
     const model = gltf.scene;
     model.traverse((obj) => {
@@ -187,21 +189,21 @@ function buildTwistedRootCrystalStand(barkMat: THREE.Material): THREE.Group {
 /**
  * Builds the complete 100% REAL 3D Rhosgobel Forest Sanctuary around the tarot table!
  */
-export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
+export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel'): Promise<RhosgobelCabinHandles> {
   const root = new THREE.Group();
   const texLoader = new THREE.TextureLoader();
   const gltfLoader = new GLTFLoader();
 
   // 1. Load ALL 6 genuine CC0 Poly Haven 2K photogrammetry PBR texture triples + sunlit forest exterior in parallel!
   const [stonePBR, hearthStonePBR, oakPBR, mantelOakPBR, linenPBR, barkPBR, groundPBR, plasterPBR, forestExtTex] = await Promise.all([
-    loadPolyHavenPBR(texLoader, 'mossy_stone_wall', 2.4, 1.4),
-    loadPolyHavenPBR(texLoader, 'mossy_stone_wall', 0.48, 0.95), // Exact world-scale stone UV for fireplace piers (ZERO stretching!)
-    loadPolyHavenPBR(texLoader, 'oak_wood_planks', 1.6, 1.4),
-    loadPolyHavenPBR(texLoader, 'oak_wood_planks', 0.9, 0.25),
-    loadPolyHavenPBR(texLoader, 'rough_linen', 3.5, 2.5),
-    loadPolyHavenPBR(texLoader, 'bark_brown_02', 1.5, 3.0),
-    loadPolyHavenPBR(texLoader, 'forest_ground_04', 3.5, 3.5),
-    loadPolyHavenPBR(texLoader, 'clay_plaster', 2.4, 1.6),
+    loadPolyHavenPBR(texLoader, assetRoot, 'mossy_stone_wall', 2.4, 1.4),
+    loadPolyHavenPBR(texLoader, assetRoot, 'mossy_stone_wall', 0.48, 0.95), // Exact world-scale stone UV for fireplace piers (ZERO stretching!)
+    loadPolyHavenPBR(texLoader, assetRoot, 'oak_wood_planks', 1.6, 1.4),
+    loadPolyHavenPBR(texLoader, assetRoot, 'oak_wood_planks', 0.9, 0.25),
+    loadPolyHavenPBR(texLoader, assetRoot, 'rough_linen', 3.5, 2.5),
+    loadPolyHavenPBR(texLoader, assetRoot, 'bark_brown_02', 1.5, 3.0),
+    loadPolyHavenPBR(texLoader, assetRoot, 'forest_ground_04', 3.5, 3.5),
+    loadPolyHavenPBR(texLoader, assetRoot, 'clay_plaster', 2.4, 1.6),
     texLoader.loadAsync('/env/enchanted_forest_vista.jpg').catch(() => null),
   ]);
 
@@ -215,7 +217,7 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
 
   // Grounded natural herbalist woven moss-linen runner material (ZERO plastic!)
   const linenMaterial = makePBRMaterial(linenPBR, {
-    color: '#303b29',
+    color: '#414323',
     normalScale: 1.15,
     roughness: 0.92,
     metalness: 0.0,
@@ -501,15 +503,15 @@ export async function buildRhosgobelCabin3D(): Promise<RhosgobelCabinHandles> {
     booksGltf,
     stoolGltf,
   ] = await Promise.all([
-    loadNormalizedGltf(gltfLoader, 'Lantern_01', 0.28),
-    loadNormalizedGltf(gltfLoader, 'fern_02', 0.58),
-    loadNormalizedGltf(gltfLoader, 'moss_01', 0.42),
-    loadNormalizedGltf(gltfLoader, 'dead_tree_trunk_02', 1.75),
-    loadNormalizedGltf(gltfLoader, 'dry_branches_medium_01', 1.15),
-    loadNormalizedGltf(gltfLoader, 'antique_ceramic_vase_01', 0.28),
-    loadNormalizedGltf(gltfLoader, 'carved_wooden_plate', 0.18),
-    loadNormalizedGltf(gltfLoader, 'book_encyclopedia_set_01', 0.32),
-    loadNormalizedGltf(gltfLoader, 'wooden_stool_01', 0.52),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'Lantern_01', 0.28),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'fern_02', 0.58),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'moss_01', 0.42),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'dead_tree_trunk_02', 1.75),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'dry_branches_medium_01', 1.15),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'antique_ceramic_vase_01', 0.28),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'carved_wooden_plate', 0.18),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'book_encyclopedia_set_01', 0.32),
+    loadNormalizedGltf(gltfLoader, assetRoot, 'wooden_stool_01', 0.52),
   ]);
 
   const candleFlickerLights: Array<{ light: THREE.PointLight; base: number; phase: number }> = [];
