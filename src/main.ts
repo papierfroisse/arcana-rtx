@@ -39,6 +39,7 @@ import {
   type StoryStep,
 } from './engine/PigeonStoryGuide.ts';
 import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
+import { GraphicsUnavailableError } from './renderer/GraphicsSupport.ts';
 import {
   MysticSceneEngine,
   type CameraPreset,
@@ -546,6 +547,7 @@ const sceneEngine = new MysticSceneEngine(viewportEl, audio, {
     cardFloatTagEl.style.top = `${clampedY}px`;
     cardFloatTagEl.hidden = false;
   },
+  onRenderFailure: (error) => showGraphicsFailure(error),
   onFpsUpdate: (fps, backendLabel) => {
     techBadgeEl.textContent = `${backendLabel} · ${fps} FPS`;
   },
@@ -1226,6 +1228,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
 }
 
 window.addEventListener('keydown', (e) => {
+  if(document.body.dataset.renderState !== 'ready')return;
   if (document.activeElement?.tagName === 'INPUT') return;
   if (e.key === 'h' || e.key === 'H') toggleImmersion();
   if (e.key === 'Escape' && inMacroMode) {
@@ -1233,15 +1236,44 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Boot the 100% Real 3D Rhosgobel Sanctuary & Greet the Player via the White Pigeon Oracle!
+// Keep controls inert until the real renderer and deck are ready.
+const bootControls=[btnHomePill,btnAudio,btnSettings,btnSpeak];
+function setBootControls(enabled:boolean):void{
+  for(const control of bootControls)control.toggleAttribute('disabled',!enabled);
+}
+function showGraphicsFailure(error:unknown):void{
+  console.error('[SQUIKY] Graphics error:',error);
+  const unsupported=error instanceof GraphicsUnavailableError;
+  document.body.dataset.renderState=unsupported?'unsupported':'error';
+  document.body.classList.remove('immersion');
+  pigeonStageEl.hidden=false;
+  pigeonStageEl.classList.remove('compact','reveal-dock','folded');
+  pigeonStageEl.dataset.step='graphics_error';
+  pigeonStageEl.setAttribute('role','alert');
+  pigeonMiniTabsEl.hidden=true;
+  pigeonSubtextEl.hidden=true;
+  btnStepBack.hidden=btnToggleFold.hidden=true;
+  setBootControls(false);
+  settingsDialog.close();
+  pigeonHeadingEl.textContent=unsupported?'Rendu 3D indisponible sur ce navigateur':'Le refuge n’a pas pu démarrer';
+  pigeonTextEl.textContent=unsupported
+    ? 'Ce navigateur ne permet pas de lancer WebGPU ou WebGL2. Ouvre Squiky sur un navigateur récent avec l’accélération graphique activée, puis réessaie.'
+    : 'La scène 3D n’a pas pu être affichée. Recharge le jeu pour réessayer.';
+  const retry=document.createElement('button');
+  retry.type='button';retry.id='btn-graphics-retry';retry.className='btn-game btn-gold';
+  retry.textContent='Réessayer';retry.addEventListener('click',()=>location.reload());
+  pigeonActionsEl.replaceChildren(retry);
+}
+document.body.dataset.renderState='loading';
+setBootControls(false);
+pigeonHeadingEl.textContent='Ouverture du refuge…';
+pigeonTextEl.textContent='Chargement de la cabane et des cartes.';
 sceneEngine
   .init()
   .then(() => {
     prepareFresh3DDeal(DEFAULT_SPREAD);
     setStoryStep('welcome');
+    document.body.dataset.renderState='ready';
+    setBootControls(true);
   })
-  .catch((err) => {
-    console.error('[ARCANA RTX] Boot error:', err);
-    pigeonHeadingEl.textContent = 'Erreur d’initialisation 3D';
-    pigeonTextEl.textContent = String(err);
-  });
+  .catch(showGraphicsFailure);
