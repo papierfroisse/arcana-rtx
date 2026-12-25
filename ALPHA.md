@@ -1,0 +1,43 @@
+# Squiky Voyance — priorité alpha
+
+## Objectif
+
+Livrer d'abord une alpha jouable sur navigateur récent et téléphone en paysage, hébergée sur le VPS en HTTPS. La scène de référence reste une **vraie cabane forestière en 3D**, avec Squiky visible, le carré de neuf cartes en perspective sur le tapis et le paquet à gauche. Le mode statique 2D de compatibilité est un secours clairement signalé, non la direction finale.
+
+## Recette obligatoire avant une version alpha candidate
+
+- WebGPU et repli WebGL2 : lancer la scène en Chrome/Edge Windows, vérifier la lumière, les ombres, le feu, la stabilité de la caméra et les gestes de Squiky. Vérifier également l'absence d'erreur fatale.
+- Téléphones réels : Safari iOS et Chrome Android en HTTPS ; mesurer chargement et fluidité en paysage. Contrôler 844×390 et 667×375, ainsi que l'invitation à tourner en portrait sans perdre le tirage.
+- Parcours : choix du jeu, carré de neuf par défaut, question facultative, mélange/coupe, sélection manuelle et automatique sans doublon ; révélation individuelle et globale, interprétation, carte agrandie, retour au tapis, synthèse, journal et nouveau tirage.
+- Vérifier les trois jeux (53 Belline, 22 Marseille, 36 Lenormand) et leurs autres tirages. Le mode de secours doit partager les mêmes données et le même ledger.
+- Vérifier le build reproductible, le pack de 150 ressources et les tests. Déployer une candidate sur le VPS avant de promouvoir la version stable. Le tag actuel `squiky-vps-v0.1.1` reste figé.
+
+État de fin de cette itération : recette du mode compatibilité vérifiée en navigateur aux dimensions mobiles ; compilation et tests de mouvement réussis. La recette de la 3D **sur GPU réel**, les téléphones physiques et le déploiement VPS restent à faire. Aucune affirmation de rendu final photoréaliste avant ces vérifications.
+
+## Direction artistique originale — après alpha
+
+Un refuge de sorcière bienveillante dans les bois, habité par Squiky. Bois usé, pierre irrégulière, lumière chaude du foyer opposée à la forêt nocturne, objets patinés, petits désordres intentionnels. Pas de casino luxueux, de brillances uniformes, d'accessoires impeccablement alignés ni d'empilement d'ornements décoratifs. La composition du tirage reste lisible et volontaire, mais les matériaux et accessoires doivent paraître vécus.
+
+Squiky doit respirer, cligner, suivre chaque carte des yeux, pencher la tête en l'examinant et réagir discrètement à ses révélations. Les gestes doivent rester naturels et liés aux événements réels plutôt qu'aux répétitions mécaniques. La version sans GPU reste un secours fonctionnel.
+
+### Refonte iconographique des 111 cartes
+
+1. Créer un référentiel par deck : édition historique/autorisation, numéro, titre, symboles obligatoires, placement, couleurs et correspondances. Ne pas altérer la symbolique attestée ; ne pas recopier une édition moderne non autorisée.
+2. Choisir quelques cartes pilotes représentatives, par exemple La Carte Bleue, L'Amour, Le Cloître / Vol-Perte, puis une lame de Marseille et une de Lenormand. Comparer les sources autorisées et définir une bible stylistique : illustrations expressives, pigments, gravure/papier, symboles sans ambiguïté.
+3. Écrire un prompt précis **par carte**, puis envisager Nano Banana 3 pour générer les nouvelles illustrations, comme souhaité par Novelastre. Le modèle sert à restituer les motifs de référence autorisés ou à produire une illustration originale fidèle au sens ; ne pas lui confier les numéros ni la typographie.
+4. Composer les titres, numéros, médaillons et dimensions de façon déterministe ; faire relire chaque illustration par rapport au référentiel. Ne pas produire toute la série avant validation des pilotes en macro et dans le tirage.
+5. Textures albedo/normal/ORM cohérentes : matière papier mate, dorure discrète seulement si justifiée, tranches légèrement patinées, ombres de contact naturelles. Variantes mobiles compactes et chargement progressif.
+6. Renseigner provenance, édition, autorisation et statut de chaque image dans le manifeste. Remplacer les cartes procédurales provisoires progressivement, garder les tests et interprétations existants.
+
+Sources à examiner avant import : [Mucem — oracle du mage Edmond](https://mucem.org/notice/c/268488/), [BnF — tarot de Jean Dodal, 1701–1715](https://catalogue.bnf.fr/ark:/12148/cb40918567t), une édition historique du Petit Lenormand avec ses 36 symboles. Contrôler les conditions de réutilisation des numérisations.
+
+### Bible de style des illustrations (à valider avec Novelastre)
+
+Donner à chaque famille son langage visuel, tout en réconciliant les matériaux physiques avec la cabane. Pas de médaillon générique répété, de vignette de stock, de bleu saturé/chrome façon casino, de texte généré dans l'image ni de cadre géométrique occupant la moitié de la lame.
+
+- **Belline :** grimoire divinatoire français du XIXe siècle, gouache/gravure délicatement encrée sur papier crème chaud, représentation centrale réellement narrative. Palette de pigments sourds et différences subtiles par famille planétaire. Les symboles, glyphes, numéros et exceptions (notamment La Carte Bleue) sont vérifiés dans la source autorisée.
+- **Marseille :** esthétique de gravure sur bois et couleurs au pochoir, anatomie et attributs de l'arcane selon l'édition historique retenue ; ne pas transformer les arcanes en illustrations fantastiques déconnectées de leur iconographie.
+- **Lenormand :** illustration de petit objet ou scène très identifiable, gravure colorée/biedermeier compatible avec le tirage rapide, miniature de carte à jouer exacte.
+- **Unité du studio :** papier fibreux mat, encre légèrement irrégulière, rayons des coins et épaisseur plausibles, traces physiques légères, couleurs lisibles à la bougie. Le matériau ne transforme pas le dessin historique en objet de casino.
+
+Exemple de prompt à construire après vérification : **Découverte (Belline 14)**. Le référentiel actuel décrit une longue-vue orientée vers la voûte céleste et le signe de la Lune : ces motifs doivent former une scène lisible, pas être remplacés par un disque bleu générique. Illustration sans texte, cadrage vertical, marges prévues pour cartouches typographiques, palette nocturne sourde et trait artisanal. Vérifier ces motifs dans l'édition retenue avant génération. Pour **Le Cloître (52)**, le référentiel décrit des arcades anciennes et un jardin clos : la composition doit raconter le retrait et le recueillement, non simplement afficher le glyphe de Saturne. Ces exemples ne prétendent pas reproduire une planche historique avant vérification.
