@@ -13,7 +13,9 @@
     "tools:templates": "node tools/generate_controlnet_templates.mjs",
     "tools:pilots": "node tools/render_procedural_pilots.mjs",
     "tools:pbr": "node tools/build_pbr_cards.mjs",
-    "validate:decks": "node tools/validate_decks.mjs"
+    "validate:decks": "node tools/validate_decks.mjs",
+    "assets:restore": "node tools/restore_runtime_assets.mjs",
+    "build:deploy": "npm run assets:restore && npm run build && node tools/restore_runtime_assets.mjs --verify-only --root dist/rhosgobel"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",

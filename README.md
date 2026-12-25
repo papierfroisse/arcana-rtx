@@ -6,19 +6,27 @@ Simulateur 3D de tarots & oracles dans le navigateur (Three.js 0.180 WebGPU/TSL)
 
 ![Desktop](docs/screenshot_desktop.png)
 
-## Démarrer
-```powershell
-npm install
-node tools/fetch_polyhaven_assets.mjs   # retélécharge les assets CC0 Poly Haven (non versionnés)
-node tools/build_mobile_assets.mjs    # ImageMagick 7 requis (profil mobile optionnel)
-npm run dev                             # http://localhost:5173/
-npm run build ; npm test                # 16 tests (données, tirage sans remise, entropie)
+## Déploiement et développement
+
+**Branche de travail :** `feat/squiky-heure-bleue`. L'ensemble du code est dans Git ; le pack des 150 ressources CC0 HD + mobile est conservé dans la [release GitHub de référence](https://github.com/papierfroisse/arcana-rtx/releases/tag/squiky-vps-v0.1.1), avec empreintes SHA-256 dans `tools/runtime-assets-v1.json`.
+
+Pour construire et lancer le jeu (Node.js 22+, npm, tar) :
+
+```bash
+npm ci
+npm run assets:restore   # récupère et vérifie le pack GitHub, sans ImageMagick
+npm run dev              # http://localhost:5173/
+npm run build:deploy     # compilation et contrôle des 150 ressources dans dist/
+npm test
+npm run validate:decks
 ```
+
+Le VPS peut servir `dist/` comme site statique. **[Guide VPS complet et consignes pour l'autre agent](DEPLOY.md)**. Configuration Docker Compose fournie ; le serveur ne calcule pas la 3D, elle s'exécute sur l'appareil du joueur. Aucun abonnement IA ni clé d'API requis pour jouer.
 
 ## Profil mobile
 Le jeu conserve la caméra en perspective du salon et le carré de neuf cartes en paysage. Sur les appareils tactiles, les textures compactes de la cabane sont sélectionnées automatiquement si leur manifeste existe ; sinon les textures d’origine sont utilisées. Le profil de rendu Performance est activé au démarrage sur mobile. Les illustrations PBR des cartes sont chargées à la demande lors de la pioche.
 
-Les assets CC0 haute définition restent disponibles pour le mode ordinateur. Exécuter le générateur avant `npm run build` sur la machine de déploiement. Le dossier `dist/` peut ensuite être servi par Nginx en HTTPS (WebGPU nécessite un contexte sécurisé).
+Les assets CC0 haute définition restent disponibles pour le mode ordinateur. Le pack de la release contient les deux profils complets. Le générateur `tools/build_mobile_assets.mjs` (ImageMagick 7) reste utile si l'équipe modifie les ressources à l'avenir. Le dossier `dist/` doit être servi en HTTPS pour WebGPU.
 
 ## Structure
 - `src/main.ts` — parcours de jeu guidé par le pigeon (accueil → jeu → tirage → question → mélange → pioche → révélation → synthèse)
@@ -29,8 +37,8 @@ Les assets CC0 haute définition restent disponibles pour le mode ordinateur. Ex
 - `src/data/decks/*.json` — Belline (53), Marseille (22), Lenormand (36)
 - `assets/pbr_pilots/` — cartes générées (Nano Banana) + maps PBR
 
-## À reprendre (état au 25/12/2026)
-- [ ] **Animation des cartes buguée** (signalée, pas encore diagnostiquée) — vérifier pioche/vol/retournement dans `MysticSceneEngine.tick()`
-- [ ] Vérifier en direct la nouvelle fiche carte compacte (onglets Essentiel/Amour/Travail/Conseil/Symboles, étiquette flottante, double-clic = Macro 360°)
+## À reprendre après le déploiement de l’aperçu
+- [ ] Affiner l’animation et le contact des cartes avec le tapis ; le parcours 9 cartes est passé jusqu’à la synthèse et au redémarrage en émulation mobile WebGL2.
+- [ ] Tester sur téléphones physiques / WebGPU et affiner les onglets, les libellés tronqués sur petits écrans et le mode Macro 360°.
 - [ ] Ajouter Rider-Waite, Thoth, Oracle Gé
 - [ ] Générer plus d'illustrations de cartes

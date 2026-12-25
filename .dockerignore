@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+assets/rhosgobel
+.runtime-assets-*
+.rhosgobel-backup-*
+.env
+.env.*
+*.log
+docs

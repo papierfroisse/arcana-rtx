@@ -1,8 +1,19 @@
-# HANDOFF — ARCANA RTX « La Colombe de Rhosgobel »
+# HANDOFF — SQUIKY VOYANCE / ARCANA RTX
 
 > Document de passation pour la prochaine IA / le prochain développeur.
 > Écrit le 25/12/2026. Lis-le en entier avant de toucher au code.
 > Dépôt : https://github.com/papierfroisse/arcana-rtx
+
+## État actuel — à lire en premier
+
+- **Code à déployer :** branche `feat/squiky-heure-bleue`, et non `main` (ancienne base). Release d'aperçu `squiky-vps-v0.1.1`.
+- **Installation :** lire [DEPLOY.md](DEPLOY.md) ; utiliser `npm ci && npm run build:deploy` ou Docker Compose. Les ressources d'exécution CC0, HD et compactes, sont livrées via le pack release GitHub vérifié par SHA-256. Les autres assets, le code et les jeux sont versionnés dans Git.
+- **Direction actuelle :** Squiky, la pigeonne blanche de Nicolas, une cabane originale en forêt à l'heure bleue, feu chaud, caméra basse assise. Mobile **paysage**, même angle qu'en ordinateur. Tirage **carré de 9** par défaut.
+- **Contrôle 25/12/2026 :** compilation OK, 16/16 tests, 111 cartes validées. Formats simulés 844×390 et 667×375, repli WebGL2, neuf cartes, révélation, synthèse et nouveau tirage. Démarrage mobile mesuré à 18,6 Mo au lieu de 113 Mo. Aucun test sur un téléphone physique ni de déploiement VPS effectif pour l'instant.
+- **Encore à améliorer :** rendu trop synthétique, plumage et anatomie du pigeon, ombres de contact, cristal, illustrations, lisibilité de l'interface et vrais benchmarks mobile / WebGPU. Ne pas traiter la release comme une version finale.
+- **Consigne à l'agent VPS :** déployer l'aperçu sans redessiner le jeu ni remplacer les autres services. Garder les secrets hors du dépôt. Demander le domaine/sous-domaine si absent et vérifier le HTTPS avec le propriétaire.
+
+Les sections historiques ci-dessous donnent le contexte et les choix techniques initiaux ; en cas de divergence, appliquer l'état actuel ci-dessus.
 
 ---
 
