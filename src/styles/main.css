@@ -1679,3 +1679,70 @@ body[data-reading-view="card"] .lite-scene .lite-count {pointer-events:none}
   .pigeon-stage[data-step="synthesis"] {top:48%}
   .reading-footer .macro-hint{display:none}
 }
+
+/* Only one reading surface at a time. */
+#btn-screen {min-height:44px;padding:6px 12px;font-size:14px}
+#grimoire-panel[open] {
+  display:grid;grid-template-rows:auto auto minmax(0,1fr);
+  inset:0;margin:auto;width:min(720px,94vw);height:min(640px,90dvh);
+  max-height:none;overflow:hidden;background:#1a201b;padding:0;
+}
+#grimoire-panel::backdrop,dialog.modal-dialog::backdrop {display:block;background:#0e0c09dc}
+#grimoire-panel .sheet-handle {display:none}
+#grimoire-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
+#grimoire-tabs button {min-height:44px;padding:5px;font-size:15px}
+#grimoire-body {min-height:0;font-size:16px;touch-action:pan-y;overscroll-behavior:contain}
+body:has(#grimoire-panel[open]) :is(.pigeon-stage,.game-topbar,.card-float-tag){visibility:hidden}
+@media (orientation:landscape) and (max-height:540px) {
+  :root {--mt:max(4px,env(safe-area-inset-top));--mb:max(4px,env(safe-area-inset-bottom));--ml:max(6px,env(safe-area-inset-left));--mr:max(6px,env(safe-area-inset-right))}
+  .game-topbar {top:var(--mt);left:var(--ml);right:var(--mr)}
+  .game-topbar :is(.session-chip,.step-dots),.card-float-tag {display:none}
+  .game-topbar .brand-pill {padding:4px 10px;min-height:44px}
+  .topbar-right {gap:4px}
+  .topbar-right .round-btn,.close-btn {width:44px;height:44px}
+  #grimoire-panel[open],dialog.modal-dialog[open] {
+    position:fixed;inset:var(--mt) var(--mr) var(--mb) var(--ml);
+    width:auto;height:auto;max-height:none;max-width:none;margin:0;
+    padding:0;border-radius:12px;overflow:hidden;background:#191d18;
+  }
+  dialog :is(.dialog-kicker,.sheet-handle) {display:none}
+  dialog :is(.modal-header,.grimoire-header) {padding:2px 12px;align-items:center;flex:none}
+  dialog :is(.settings-body,.spread-grid,.journal-list) {min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  .settings-body > *,.deck-pill-bar {flex-shrink:0}
+  .settings-body button,.deck-pill-bar button {min-height:44px}
+  #grimoire-body {padding:10px max(16px,5vw) 24px}
+  #pigeon-stage:not([data-step="synthesis"]) {right:var(--mr);bottom:var(--mb)}
+  #pigeon-stage:not([data-step="synthesis"]) .pigeon-card {
+    max-height:calc(100dvh - var(--mt) - var(--mb) - 48px);
+    overflow-y:auto;overscroll-behavior:contain
+  }
+  #pigeon-stage .pigeon-actions {flex-wrap:nowrap}
+  #pigeon-stage:is([data-step="welcome"],[data-step="choose_spread"],[data-step="ask_question"]) {width:clamp(282px,43vw,440px)}
+  #pigeon-stage:is([data-step="welcome"],[data-step="choose_spread"]) .pigeon-text,
+  #pigeon-stage:not([data-step="reveal_guide"]) .pigeon-subtext {display:none}
+  #pigeon-stage .story-grid-2,#pigeon-stage .story-grid-3 {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #pigeon-stage .story-choice {grid-column:auto;padding:5px;min-width:0}
+  #pigeon-stage .story-choice:first-child:nth-last-child(3){grid-column:1/-1}
+  #pigeon-stage .story-choice strong {font-size:14px;white-space:normal}
+  #story-question-input {font-size:16px}
+  #pigeon-stage[data-step="synthesis"] {
+    inset:var(--mt) var(--mr) var(--mb) var(--ml);width:auto;z-index:32;
+  }
+  body:has(#pigeon-stage[data-step="synthesis"]:not([hidden])) .game-topbar {visibility:hidden}
+  #pigeon-stage[data-step="synthesis"] .pigeon-card {
+    grid-template-columns:minmax(0,1fr) clamp(150px,24vw,212px);
+    grid-template-rows:auto minmax(0,1fr);padding:6px 12px;gap:4px 14px;
+    background:#1b211b;max-height:none;
+  }
+  #pigeon-stage[data-step="synthesis"] .pigeon-head {grid-column:1/-1;border-bottom:1px solid #ad925e55}
+  #pigeon-stage[data-step="synthesis"] .pigeon-actions {display:contents}
+  #pigeon-stage[data-step="synthesis"] .reading-actions {display:flex;flex-direction:column;align-items:stretch;overflow:auto;flex-wrap:nowrap;padding-top:5px}
+  #pigeon-stage[data-step="synthesis"] .reading-actions button {flex:none}
+  #pigeon-stage[data-step="synthesis"] .synthesis-reading {padding:8px 8px 20px}
+  #macro-bar.reading-drawer {top:var(--mt);bottom:var(--mb);right:var(--mr);width:min(54vw,480px)}
+  .reading-header {padding:4px 10px}
+  .reading-footer {padding:2px 10px}
+  .reading-scroll {padding:8px 12px}
+  .lite-status {left:var(--ml);right:auto;top:52px}
+}
+#grimoire-body .card-summary-btn {font:inherit;line-height:1.5;overflow-wrap:anywhere}

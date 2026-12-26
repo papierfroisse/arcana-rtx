@@ -2,7 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>ARCANA RTX — La Colombe de Rhosgobel · Tarots &amp; Oracles 3D</title>
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
@@ -28,6 +28,7 @@
       </button>
 
       <div class="topbar-right">
+        <button type="button" class="btn-game" id="btn-screen" aria-pressed="false">Plein écran</button>
         <button type="button" class="round-btn" id="btn-audio" aria-pressed="true" aria-label="Son du refuge" title="Son & Foyer">
           🔊
         </button>
@@ -152,8 +153,11 @@
       <div id="spread-grid" class="spread-grid"></div>
     </dialog>
 
-    <!-- Compact Non-Modal Grimoire Mini-Card (<dialog popover="manual"> — NEVER covers the whole screen!) -->
-    <dialog id="grimoire-panel" popover="manual" class="grimoire-drawer" aria-labelledby="grimoire-title">
+    <dialog id="screen-help" class="modal-dialog" aria-label="Plein écran">
+      <div class="modal-header"><h1>Plein écran indisponible</h1><form method="dialog"><button class="close-btn" aria-label="Fermer">✕</button></form></div>
+      <p class="settings-body">Ce navigateur ne permet pas de masquer ses barres ici. Ouvre le lien dans Chrome depuis le menu ⋮ et réessaie. Sur iPhone, essaie Partager puis Sur l’écran d’accueil.</p>
+    </dialog>
+    <dialog id="grimoire-panel" closedby="any" class="grimoire-drawer" aria-labelledby="grimoire-title">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="grimoire-header">
         <div>

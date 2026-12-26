@@ -120,10 +120,7 @@ const btnMacroExit = document.getElementById('btn-macro-exit')!;
 const settingsDialog = document.getElementById('settings-dialog') as HTMLDialogElement;
 const spreadPickerDialog = document.getElementById('spread-picker-dialog') as HTMLDialogElement;
 const spreadGridEl = document.getElementById('spread-grid')!;
-const grimoireDialog = document.getElementById('grimoire-panel') as HTMLDialogElement & {
-  showPopover(): void;
-  hidePopover(): void;
-};
+const grimoireDialog = document.getElementById('grimoire-panel') as HTMLDialogElement;
 const grimoireCloseBtn = document.getElementById('grimoire-close')!;
 const grimoireTitleEl = document.getElementById('grimoire-title')!;
 const grimoireTabsEl = document.getElementById('grimoire-tabs')!;
@@ -156,7 +153,7 @@ let lastExplainedSlot: number | null = null;
 let selectedSlotForSheet: number | null = null;
 let activeGrimoireMode: 'reading' | 'card' = 'reading';
 let activeGrimoireSubTab: GrimoireSubTab = 'climat';
-let grimoireOpen = false;
+
 let inMacroMode = false;
 let dialogueFolded = false;
 let currentSpeechText = '';
@@ -262,28 +259,17 @@ function openGrimoire(mode?: 'reading' | 'card'): void {
     activeGrimoireSubTab = 'climat';
   }
   syncGrimoireTabs();
-  if (!grimoireOpen) {
-    if (typeof grimoireDialog.showPopover === 'function') {
-      grimoireDialog.showPopover();
-    } else {
-      grimoireDialog.setAttribute('open', '');
-    }
-    grimoireOpen = true;
-  }
+  if (!grimoireDialog.open) grimoireDialog.showModal();
   renderGrimoire();
 }
 
 function closeGrimoire(): void {
-  if (!grimoireOpen) return;
-  if (typeof grimoireDialog.hidePopover === 'function') {
-    grimoireDialog.hidePopover();
-  } else {
-    grimoireDialog.removeAttribute('open');
-  }
-  grimoireOpen = false;
+  grimoireDialog.close();
 }
 
 function renderGrimoire(): void {
+  grimoireBodyEl.scrollTop = 0;
+
   if (activeGrimoireMode === 'card') {
     const entry = drawnCards.find((d) => d.slotIndex === selectedSlotForSheet);
     grimoireTitleEl.textContent = entry ? entry.card.nameFr : 'Fiche Carte';
@@ -1091,6 +1077,23 @@ function toggleImmersion(force?: boolean): void {
 }
 
 // ================= WIRE MINIMAL TOPBAR, OPTIONS MENU & ACCESSIBILITY =================
+const screenButton = document.getElementById('btn-screen')!;
+function syncScreenButton(): void {
+  const full = !!document.fullscreenElement;
+  screenButton.textContent = full ? 'Quitter le plein écran' : 'Plein écran';
+  screenButton.setAttribute('aria-pressed', String(full));
+}
+document.addEventListener('fullscreenchange', syncScreenButton);
+screenButton.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen({navigationUI:'hide'});
+  } catch {
+    (document.getElementById('screen-help') as HTMLDialogElement).showModal();
+  }
+  syncScreenButton();
+});
+
 btnHomePill.addEventListener('click', () => {
   if (storyStep === 'welcome') return;
   if (drawnCards.length === 0) {
@@ -1231,6 +1234,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
 }
 
 window.addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;
   if(document.body.dataset.renderState !== 'ready')return;
   if (document.activeElement?.tagName === 'INPUT') return;
   if ((e.key === 'h' || e.key === 'H') && !inMacroMode) toggleImmersion();
