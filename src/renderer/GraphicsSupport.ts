@@ -28,3 +28,12 @@ export function canAttempt3D(
     return true;
   } catch { return false; }
 }
+
+/** navigator.gpu may be exposed even when no adapter is available. */
+export async function chooseGraphics(
+  requestAdapter=async()=>navigator.gpu?.requestAdapter({powerPreference:'high-performance'}),
+  probeGL=()=>canAttempt3D(false)
+):Promise<'webgpu'|'webgl2'|'cpu'>{
+  try{if(await requestAdapter())return 'webgpu'}catch{/* try WebGL2 */}
+  return probeGL()?'webgl2':'cpu';
+}

@@ -60,3 +60,11 @@ test('Compact artwork and forest conserve original source files and are under 25
   assert.equal(small,compact.compactBytes);
   assert.ok(small/full<.25);
 });
+
+import {chooseGraphics} from '../src/renderer/GraphicsSupport.ts';
+test('renderer selection checks actual adapters and recovers from GPU denial',async()=>{
+  assert.equal(await chooseGraphics(async()=>({}),()=>false),'webgpu');
+  assert.equal(await chooseGraphics(async()=>null,()=>true),'webgl2');
+  assert.equal(await chooseGraphics(async()=>{throw Error('denied')},()=>true),'webgl2');
+  assert.equal(await chooseGraphics(async()=>null,()=>false),'cpu');
+});

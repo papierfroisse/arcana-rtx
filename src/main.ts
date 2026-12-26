@@ -39,7 +39,7 @@ import {
   type StoryStep,
 } from './engine/PigeonStoryGuide.ts';
 import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
-import { GraphicsUnavailableError, canAttempt3D } from './renderer/GraphicsSupport.ts';
+import { GraphicsUnavailableError, chooseGraphics } from './renderer/GraphicsSupport.ts';
 import { AccessibleTableEngine } from './renderer/AccessibleTableEngine.ts';
 import { cardReadingSections } from './ui/ReadingContent.ts';
 import type {
@@ -1324,21 +1324,36 @@ async function bootRenderer(): Promise<void> {
       await activateCompatibilityMode(null);
       return;
     }
-    if (!canAttempt3D()) throw new GraphicsUnavailableError();
-    const { MysticSceneEngine } = await import('./renderer/MysticSceneEngine.ts');
-    fullScene = new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
-    sceneEngine = fullScene;
-    await fullScene.init();
-    prepareFresh3DDeal(DEFAULT_SPREAD);
-    if(new URLSearchParams(location.search).get('scene')==='squiky'){
+    const testing=new URLSearchParams(location.search).get('scene')==='squiky';
+    const mode=await chooseGraphics();
+    if(mode==='cpu'&&!testing)throw new GraphicsUnavailableError();
+    const {MysticSceneEngine,softwareTurn}=await import('./renderer/MysticSceneEngine.ts');
+    if(mode!=='cpu'){
+      fullScene=new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
+      sceneEngine=fullScene;
+      try{
+        await fullScene.init(mode==='webgl2');
+        prepareFresh3DDeal(DEFAULT_SPREAD);
+      }catch(error){
+        if(!testing)throw error;
+        console.warn('Rendu logiciel de la scène',error);
+        try{fullScene.dispose()}catch{/* Renderer not initialized */}
+        fullScene=null;
+      }
+    }
+    if(testing){
       const controls=document.createElement('nav');
       controls.id='turn-controls';
       controls.innerHTML='<a class="btn-game" href="/">Retour au jeu</a><button type="button" class="btn-game btn-gold">Lancer la scène</button>';
       const button=controls.querySelector('button')!;
-      const play=fullScene.prepareTurnTest(()=>{button.textContent='Rejouer';button.disabled=false});
+      const finish=()=>{button.textContent='Rejouer';button.disabled=false};
+      const play=fullScene?fullScene.prepareTurnTest(finish):await softwareTurn(viewportEl,audio,finish);
+      const label=document.createElement('small');
+      label.textContent=fullScene?'3D · '+viewportEl.dataset.renderBackend:'3D logicielle · décor simplifié';
+      controls.append(label);
       button.onclick=()=>{button.disabled=true;button.textContent='Squiky en action…';play()};
       document.body.append(controls);
-      document.body.dataset.graphicsMode='3d';
+      document.body.dataset.graphicsMode=fullScene?'3d':'cpu';
       document.body.dataset.renderState='ready';
       return;
     }

@@ -268,7 +268,7 @@ export class MysticSceneEngine {
     this.callbacks = callbacks;
   }
 
-  public async init(): Promise<void> {
+  public async init(forceWebGL=false): Promise<void> {
     const w = Math.max(320, this.container.clientWidth);
     const h = Math.max(240, this.container.clientHeight);
     const mobile = matchMedia('(pointer: coarse)').matches || Math.min(w,h) <= 540;
@@ -286,6 +286,7 @@ export class MysticSceneEngine {
 
     // Three.js 0.180 native WebGPURenderer (auto WebGPU with transparent WebGL2 fallback)
     this.renderer = new THREE.WebGPURenderer({
+      forceWebGL,
       antialias: true,
       powerPreference: 'high-performance',
     });
@@ -2156,3 +2157,4 @@ export class MysticSceneEngine {
     this.renderer?.dispose();
   }
 }
+export {softwareTurn} from './SoftwareTurn.ts';

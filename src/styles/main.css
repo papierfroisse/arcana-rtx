@@ -1813,3 +1813,4 @@ body:has(#turn-controls)>:not(#turn-controls,#viewport){display:none!important}
 #turn-controls{position:fixed;z-index:200;inset:auto 0 max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;align-items:center}
 #turn-controls .btn-game{min-height:44px;font-size:14px;text-decoration:none;padding:9px 14px}
 #turn-controls button:disabled{visibility:hidden}
+#turn-controls small{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;color:#f5e6bf;background:#171108bf;border-radius:20px;padding:6px 12px;font:12px system-ui}
