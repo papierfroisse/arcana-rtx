@@ -66,14 +66,21 @@
       </div>
     </section>
 
-    <!-- Macro 360° Minimal Floating Bar (shown only while inspecting a card up close) -->
-    <div class="macro-bar" id="macro-bar" hidden>
-      <span class="macro-hint">Glissez sur la lame pour admirer la dorure</span>
-      <div class="macro-btns">
-        <button type="button" class="btn-game" id="btn-macro-sheet">📖 Fiche complète</button>
-        <button type="button" class="btn-game btn-gold" id="btn-macro-exit">Reposer la lame</button>
-      </div>
-    </div>
+    <!-- Temporary reading space: live card on the left, scrollable interpretation on the right. -->
+    <section class="macro-bar reading-drawer" id="macro-bar" hidden aria-labelledby="reading-title">
+      <header class="reading-header">
+        <div class="reading-title-block">
+          <p class="reading-meta" id="reading-meta"></p>
+          <h2 id="reading-title"></h2>
+        </div>
+        <button type="button" class="btn-game reading-return" id="btn-macro-exit">← Reposer</button>
+      </header>
+      <div class="reading-scroll" id="reading-content" tabindex="0" aria-label="Interprétation complète"></div>
+      <footer class="reading-footer">
+        <button type="button" class="btn-game" id="btn-macro-speak">Écouter</button>
+        <span class="macro-hint">Glisse sur la carte pour l’observer</span>
+      </footer>
+    </section>
 
     <!-- ================= CLEAN NATIVE DIALOGS (Hidden until requested!) ================= -->
 

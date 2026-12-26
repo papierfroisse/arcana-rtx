@@ -35,6 +35,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
+import {nineConsultationFrame,macroComposition} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
 import {CARD_REVEAL_DURATION,sampleCardReveal,type RevealOrigin} from './CardReveal.ts';
@@ -181,6 +182,7 @@ export class MysticSceneEngine {
 
   // Camera smooth spring state
   private cameraPreset: CameraPreset = 'table';
+  private preMacroPreset: Exclude<CameraPreset,'macro'> = 'seer';
   private readingStageMode: 'intro' | 'draw' | 'reveal' = 'intro';
   private camTargetPos = CAMERA_PRESETS.table.pos.clone();
   private camTargetLook = CAMERA_PRESETS.table.look.clone();
@@ -258,9 +260,10 @@ export class MysticSceneEngine {
     // Start independent network/IBL work concurrently. The lightweight profile
     // uses compact cabin assets and the same camera and geometry as desktop.
     const environmentTask = createMysticSalonEnvironment(this.renderer, mobile);
-    const artworkTask = loadArtworkCatalog(mobile);
-    const cabinTask = resolveCabinAssetRoot(mobile)
-      .then(assetRoot=>buildRhosgobelCabin3D(assetRoot,mobile));
+    const compactAssets = mobile || document.documentElement.dataset.assets === 'compact';
+    const artworkTask = loadArtworkCatalog(compactAssets);
+    const cabinTask = resolveCabinAssetRoot(compactAssets)
+      .then(assetRoot=>buildRhosgobelCabin3D(assetRoot,compactAssets));
     const [environment,artwork,cabin] = await Promise.all([environmentTask,artworkTask,cabinTask]);
     this.scene.environment = environment;
     this.scene.environmentIntensity = CABIN_LOOK.environmentIntensity;
@@ -1340,6 +1343,7 @@ export class MysticSceneEngine {
     }
 
     if(!target.flipping)this.whitePigeon?.triggerCardStudy(target.targetPos);
+    if(this.cameraPreset!=='macro')this.preMacroPreset=this.cameraPreset;
     this.inspectedCard = target;
     target.state = 'macro';
     this.cameraPreset = 'macro';
@@ -1358,7 +1362,7 @@ export class MysticSceneEngine {
       c.targetQuat.setFromEuler(new THREE.Euler(0, tf.rotY + revRot, 0));
       c.targetBend = 0;
     }
-    this.setCameraPreset(this.activeSpread?.recommendedCamera ?? 'table');
+    this.setCameraPreset(this.preMacroPreset);
   }
 
   /**
@@ -1385,10 +1389,12 @@ export class MysticSceneEngine {
 
     if (!isPortrait) {
       if (this.cameraPreset === 'seer' && this.activeSpread?.id === 'box_of_nine') {
-        // Keep the seated perspective throughout the reading. Leave space on the right for the dialogue.
-        this.camTargetPos.set(-.042, .265, .49);
-        this.camTargetLook.set(-.042, .032, -.10);
-        this.camera.fov = 48 + Math.max(0,1.78-aspect)*14 + Math.max(0,this.metrics.height-.098)*140;
+        // A closer seated view projects a larger square without altering physical size.
+        // Leave the right-hand corner for the short interaction dock.
+        const frame=nineConsultationFrame(aspect,this.metrics);
+        this.camTargetPos.set(...frame.position);
+        this.camTargetLook.set(...frame.look);
+        this.camera.fov=frame.fov;
       } else if (this.cameraPreset === 'seer' && this.readingStageMode === 'reveal') {
         // Desktop Reveal Framing: frames Pigeon + Fire + ALL 5 revealed cards slightly left-of-center
         // so the sleek bottom-right White Pigeon explanation card covers ZERO cards!
@@ -1783,7 +1789,7 @@ export class MysticSceneEngine {
     // 8. Update all physical 3D cards (critically-damped spring physics, parabolic flight arc, flip, macro 360°)
     const moveLerp = 1 - Math.exp(-dt * 9.5);
     const rotLerp = 1 - Math.exp(-dt * 10.5);
-    const macroBaseQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI * 0.34, 0, 0));
+    const macroBaseQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI/2, 0, 0));
     const hoveredIdxForWave =
       this.hoveredCard && this.hoveredCard.state === 'fan' ? this.hoveredCard.indexInDeck : -1;
 
@@ -1797,20 +1803,20 @@ export class MysticSceneEngine {
         // Gentle elevation on hovered/selected placed card (strictly vertical so neighboring spread cards never clip!)
         desiredPos.y += c === this.hoveredCard ? 0.008 : 0.0045;
       } else if (c.state === 'macro') {
-        if (isPortrait) {
-          desiredPos.set(0, 0.335 + Math.sin(t * 2.0) * 0.003, 0.14);
-        } else {
-          desiredPos.set(-0.045, 0.275 + Math.sin(t * 2.0) * 0.003, 0.14);
-        }
-        const tiltQ = new THREE.Quaternion().setFromEuler(
-          new THREE.Euler(this.pointerNdc.y * 0.55, this.pointerNdc.x * 0.65, 0),
-        );
-        const revQ =
-          c.prepared.orientation === 'reversed'
-            ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI, 0))
-            : new THREE.Quaternion();
-        desiredQuat = tiltQ.multiply(macroBaseQuat).multiply(revQ);
-        desiredBend = 0;
+        const layout=macroComposition(this.camera.aspect,this.metrics);
+        const halfHeight=layout.distance*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));
+        // Position relative to the actual camera, so the real mesh stays in the
+        // empty left-hand area during resize, rotation and the camera transition.
+        desiredPos.set(layout.x*halfHeight*this.camera.aspect,layout.y*halfHeight,-layout.distance)
+          .applyQuaternion(this.camera.quaternion).add(this.camera.position);
+        const tiltQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(
+          THREE.MathUtils.clamp(this.pointerNdc.y*.20,-.20,.20),
+          THREE.MathUtils.clamp((this.pointerNdc.x-layout.x)*.24,-.24,.24),0));
+        const revQ=c.prepared.orientation==='reversed'
+          ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI,0))
+          : new THREE.Quaternion();
+        desiredQuat=this.camera.quaternion.clone().multiply(tiltQ).multiply(macroBaseQuat).multiply(revQ);
+        desiredBend=0;
       }
 
       if(c.flipping&&c.flipOrigin){
@@ -1826,7 +1832,9 @@ export class MysticSceneEngine {
       }
 
       if (c.state === 'macro') {
-        c.mesh.scale.lerp(new THREE.Vector3().setScalar(.132/this.metrics.height), moveLerp);
+        const layout=macroComposition(this.camera.aspect,this.metrics);
+        const visibleHeight=2*layout.distance*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));
+        c.mesh.scale.lerp(new THREE.Vector3().setScalar(visibleHeight*layout.heightFraction/this.metrics.height),moveLerp);
       } else {
         c.mesh.scale.lerp(new THREE.Vector3(this.spreadCardScale, this.spreadCardScale, this.spreadCardScale), moveLerp);
       }

@@ -1559,3 +1559,123 @@ body[data-graphics-mode="lite"] .choice-pill:disabled{opacity:.5;cursor:default}
 /* Original illustrated edition: show the complete printed face, including its
    own title field. Keep the semantic DOM label for screen readers and fallback. */
 .lite-face img.illustrated-art~strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+
+/* ============================================================
+   Consultation layout v2 · the tabletop is for playing; a
+   dedicated, temporary reading surface is for the full text.
+   ============================================================ */
+.pigeon-stage[data-step="reveal_guide"] {
+  left:auto;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));
+  transform:none;width:clamp(210px,29vw,320px);
+}
+.pigeon-stage[data-step="reveal_guide"] .pigeon-card {
+  padding:12px;gap:8px;max-height:none;overflow:visible;
+  background:linear-gradient(150deg,#302b20f5,#1e211bf9);
+  border:1px solid #a68a5480;border-radius:12px;
+}
+.pigeon-stage[data-step="reveal_guide"] .pigeon-avatar,
+.pigeon-stage[data-step="reveal_guide"] .pigeon-head-tools,
+.pigeon-stage[data-step="reveal_guide"] .pigeon-mini-tabs {display:none}
+.pigeon-stage[data-step="reveal_guide"] .pigeon-heading {
+  white-space:normal;overflow:visible;font-size:clamp(16px,1.6vw,21px);line-height:1.2;
+}
+.pigeon-stage[data-step="reveal_guide"] .pigeon-text {
+  font-size:14px;line-height:1.4;max-height:none;overflow:visible;color:#e5ddcb;
+}
+.pigeon-stage[data-step="reveal_guide"] .pigeon-subtext {display:none}
+.pigeon-stage[data-step="reveal_guide"] .btn-row {
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;
+}
+.pigeon-stage[data-step="reveal_guide"] .btn-game {min-height:44px;font-size:13px;padding:8px 11px}
+.pigeon-stage[data-step="reveal_guide"] .read-current {
+  width:100%;font-size:15px;border-color:#c4a66f;background:#8c71333d;
+}
+.reading-actions {display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.reading-actions .btn-game {flex:1;min-height:44px;white-space:normal}
+.pigeon-stage[data-step="reveal_guide"].has-reading .pigeon-text {font-size:12px;color:#cabda4}
+.pigeon-stage[data-step="reveal_guide"].has-reading .pigeon-actions {gap:6px}
+
+/* Reading is not a miniature popover. It has a stable column with its own
+   vertical scrolling, and the card occupies the rest of the same scene. */
+body[data-reading-view="card"] .game-topbar {visibility:hidden}
+body[data-reading-view="card"] .lite-scene .lite-spread,
+body[data-reading-view="card"] .lite-scene .lite-stack,
+body[data-reading-view="card"] .lite-scene .lite-fan,
+body[data-reading-view="card"] .lite-scene .lite-count {pointer-events:none}
+.reading-drawer.macro-bar {
+  position:fixed;left:auto;right:clamp(10px,2.4vw,36px);
+  top:max(12px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));
+  transform:none;width:clamp(310px,46vw,590px);max-width:calc(100vw - 20px);
+  padding:0;gap:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;justify-content:stretch;
+  align-items:stretch;border-radius:16px;overflow:hidden;
+  background:linear-gradient(155deg,#292a21fb 0%,#1a211cfb 100%);
+  border:1px solid #a38654ad;box-shadow:0 12px 45px #0009;
+  z-index:49;color:#f5eee0;
+}
+.reading-drawer.macro-bar[hidden]{display:none}
+.reading-header {
+  display:flex;align-items:start;gap:10px;justify-content:space-between;
+  padding:clamp(12px,2vw,22px);border-bottom:1px solid #a78d523b;
+}
+.reading-title-block{min-width:0}
+.reading-meta{margin:0 0 5px;color:#c5b794;font-size:12px;line-height:1.3}
+.reading-header h2{margin:0;font:normal clamp(20px,2.6vw,32px)/1.15 var(--font-serif);overflow-wrap:anywhere}
+.reading-return{min-height:44px;flex-shrink:0;padding:8px 12px;white-space:nowrap}
+.reading-scroll {
+  overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;
+  padding:clamp(12px,2vw,22px);color:#f3ebdc;
+  font-size:16px;line-height:1.55;user-select:text;scrollbar-color:#a68a54 #24261e;
+}
+.reading-scroll section+section,.synthesis-reading section+section{padding-top:16px;border-top:1px solid #a78d5230;margin-top:16px}
+.reading-scroll h3,.synthesis-reading h3 {margin:0 0 7px;font:normal 19px/1.3 var(--font-serif);color:#e4c990}
+.reading-scroll p,.synthesis-reading p {margin:0 0 10px;overflow-wrap:anywhere}
+.reading-scroll p:last-child,.synthesis-reading p:last-child {margin-bottom:0}
+.reading-footer{display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid #a78d523b}
+.reading-footer .btn-game{min-height:44px}
+.reading-footer .macro-hint {display:block;font-size:12px;color:#c5b794}
+.lite-scene[data-macro="true"]::after {
+  content:"";position:absolute;inset:0;background:#100e0870;pointer-events:none;z-index:4;
+}
+.lite-scene[data-macro="true"] .lite-inspection {
+  z-index:5;left:25%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);
+  height:73dvh;width:min(42vw,43dvh);background:#29271e;box-shadow:0 16px 42px #000c;
+}
+.pigeon-stage[data-step="synthesis"] {
+  left:auto;right:max(12px,env(safe-area-inset-right));top:max(60px,env(safe-area-inset-top));bottom:max(12px,env(safe-area-inset-bottom));
+  transform:none;width:clamp(310px,47vw,610px);
+}
+.pigeon-stage[data-step="synthesis"] .pigeon-card {
+  display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;max-height:none;
+  padding:16px;gap:12px;overflow:hidden;background:linear-gradient(150deg,#2c2d23fc,#1b231dfc);
+}
+.pigeon-stage[data-step="synthesis"] .pigeon-heading {font-size:clamp(19px,2.5vw,27px);white-space:normal}
+.pigeon-stage[data-step="synthesis"] .pigeon-text,
+.pigeon-stage[data-step="synthesis"] .pigeon-subtext,
+.pigeon-stage[data-step="synthesis"] .pigeon-avatar {display:none}
+.pigeon-stage[data-step="synthesis"] .pigeon-actions {min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
+.synthesis-reading {overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y;font-size:16px;line-height:1.55;color:#f3ebdc;padding-right:4px;user-select:text}
+.synthesis-reading .save-warning{color:#f5ce92}
+.pigeon-stage[data-step="synthesis"] .mini-tool-btn{width:44px;height:44px}
+.pigeon-stage[data-step="synthesis"] .btn-game{min-height:44px;font-size:14px}
+@media (orientation:landscape) and (max-height:540px) {
+  body[data-graphics-mode="lite"] .pigeon-stage[data-step="reveal_guide"],
+  .pigeon-stage[data-step="reveal_guide"] {right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:clamp(190px,29vw,250px)}
+  .pigeon-stage[data-step="reveal_guide"] .pigeon-card {padding:9px;gap:5px}
+  .pigeon-stage[data-step="reveal_guide"] .pigeon-heading {font-size:16px}
+  .pigeon-stage[data-step="reveal_guide"] .pigeon-text {font-size:13px}
+  .reading-drawer.macro-bar {width:clamp(300px,47vw,390px);right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom))}
+  .reading-header {padding:10px 12px}
+  .reading-scroll {padding:12px}
+  .reading-footer {padding:5px 10px}
+  .reading-footer .macro-hint {font-size:11px}
+  body[data-graphics-mode="lite"] .pigeon-stage[data-step="synthesis"],.pigeon-stage[data-step="synthesis"] {width:clamp(300px,47vw,440px);right:8px;top:52px;bottom:8px}
+  body[data-graphics-mode="lite"] .pigeon-stage[data-step="synthesis"] .pigeon-card,.pigeon-stage[data-step="synthesis"] .pigeon-card {max-height:none;padding:10px;gap:8px}
+}
+@media (orientation:portrait) {
+  .reading-drawer.macro-bar {width:auto;left:8px;right:8px;top:52%;bottom:8px}
+  .lite-scene[data-macro="true"] .lite-inspection {left:50%;top:26%;height:43dvh;width:min(70vw,26dvh)}
+  .pigeon-stage[data-step="reveal_guide"],body[data-graphics-mode="lite"] .pigeon-stage[data-step="reveal_guide"],
+  .pigeon-stage[data-step="synthesis"],body[data-graphics-mode="lite"] .pigeon-stage[data-step="synthesis"] {left:8px;right:8px;width:auto;top:auto;bottom:8px}
+  .pigeon-stage[data-step="synthesis"] {top:48%}
+  .reading-footer .macro-hint{display:none}
+}

@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import fs from 'node:fs';
+import {nineSlot,cardMetrics} from '../src/renderer/TableLayout.ts';
+import {nineConsultationFrame,macroComposition} from '../src/renderer/ConsultationFraming.ts';
+import {cardReadingSections} from '../src/ui/ReadingContent.ts';
+
+function screenBounds(aspect,frame,metrics) {
+  const camera=new THREE.PerspectiveCamera(frame.fov,aspect,.02,24);
+  camera.position.set(...frame.position);camera.lookAt(...frame.look);camera.updateMatrixWorld();
+  const positions=[];
+  for(let i=0;i<9;i++){
+    const slot=nineSlot(i,metrics);
+    for(const x of [-metrics.width/2,metrics.width/2])
+      for(const z of [-metrics.height/2,metrics.height/2]){
+        const v=new THREE.Vector3(x,0,z).applyAxisAngle(new THREE.Vector3(0,1,0),slot.yaw)
+          .add(new THREE.Vector3(slot.x,slot.y,slot.z)).project(camera);
+        positions.push([(v.x+1)/2,(1-v.y)/2]);
+      }
+  }
+  return [0,1].flatMap(k=>[Math.min(...positions.map(p=>p[k])),Math.max(...positions.map(p=>p[k]))]);
+}
+test('Landscape square fits screen and the right interaction dock in both mobile widths',()=>{
+  for(const a of [844/390,667/375,1365/768])for(const dims of [[58,98],[66,120],[56,89]]){
+    const m=cardMetrics(dims);
+    const [left,right,top,bottom]=screenBounds(a,nineConsultationFrame(a,m),m);
+    assert.ok(left>.08&&right<.66&&top>.35&&bottom<.97,JSON.stringify({a,dims,left,right,top,bottom}));
+  }
+});
+test('Closer Belline composition increases projected width without changing physical dimensions',()=>{
+  const aspect=667/375,m=cardMetrics([58,98]);
+  const old=screenBounds(aspect,{position:[-.042,.265,.49],look:[-.042,.032,-.10],fov:48},m);
+  const recent=screenBounds(aspect,nineConsultationFrame(aspect,m),m);
+  assert.ok(recent[1]-recent[0]>(old[1]-old[0])*1.1);
+  assert.equal(m.width,.058);assert.equal(m.height,.098);
+});
+test('Macro reading card belongs to the left side in landscape and above text in portrait',()=>{
+  for(const a of [844/390,667/375,1.33,.75])for(const dims of [[58,98],[66,120],[56,89]]){
+    const m=cardMetrics(dims),v=macroComposition(a,m),width=v.heightFraction*m.width/m.height/a;
+    const cx=(v.x+1)/2,cy=(1-v.y)/2;
+    if(a>=1)assert.ok(cx-width/2>.025&&cx+width/2<.48&&cy-v.heightFraction/2>.10&&cy+v.heightFraction/2<.90);
+    else assert.ok(cy+v.heightFraction/2<.50&&cy-v.heightFraction/2>0);
+  }
+});
+test('Reading retains every symbol and proper reversed interpretation for all three decks',()=>{
+  for(const id of ['belline','marseille','lenormand']){
+    const deck=JSON.parse(fs.readFileSync(new URL('../src/data/decks/'+id+'.json',import.meta.url)));
+    for(const card of deck.cards){
+      const orientation=card.meanings.reversedOrIllDignified.applicableAsReversed?'reversed':'upright';
+      const sections=cardReadingSections({card,orientation,slotIndex:0,slotLabel:'Première carte'});
+      assert.equal(sections.length,7);
+      const symbols=sections.find(s=>s.title==='Symboles');
+      assert.equal(symbols.paragraphs.length,card.visualSymbolism.keySymbols.length+1);
+      assert.equal(sections[0].paragraphs[0],orientation==='reversed'?card.meanings.reversedOrIllDignified.generalEssence:card.meanings.upright.generalEssence);
+    }
+  }
+});

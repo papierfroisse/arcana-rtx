@@ -41,6 +41,7 @@ import {
 import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
 import { GraphicsUnavailableError, canAttempt3D } from './renderer/GraphicsSupport.ts';
 import { AccessibleTableEngine } from './renderer/AccessibleTableEngine.ts';
+import { cardReadingSections } from './ui/ReadingContent.ts';
 import type {
   MysticSceneEngine,
   EngineCallbacks,
@@ -108,7 +109,11 @@ const btnToggleFold = document.getElementById('btn-toggle-fold')!;
 
 // Macro Inspection Bar
 const macroBarEl = document.getElementById('macro-bar')!;
-const btnMacroSheet = document.getElementById('btn-macro-sheet')!;
+const readingTitleEl = document.getElementById('reading-title')!;
+const readingMetaEl = document.getElementById('reading-meta')!;
+const readingContentEl = document.getElementById('reading-content')!;
+const btnMacroSpeak = document.getElementById('btn-macro-speak')!;
+const gameTopbar = document.getElementById('game-topbar')!;
 const btnMacroExit = document.getElementById('btn-macro-exit')!;
 
 // Dialogs
@@ -127,8 +132,6 @@ const journalDialog = document.getElementById('journal-dialog') as HTMLDialogEle
 const journalListEl = document.getElementById('journal-list')!;
 const btnExitImmersion = document.getElementById('btn-exit-immersion')!;
 
-type CardDomainTab = 'essence' | 'love' | 'work' | 'advice' | 'symbols';
-type SynthesisMiniTab = 'climat' | 'liens' | 'conseil';
 type GrimoireSubTab = 'climat' | 'lames' | 'synergies' | 'conseil';
 
 // Game State
@@ -151,8 +154,6 @@ let revealedSlots = new Set<number>();
 let latestReport: ReadingAnalysisReport | null = null;
 let lastExplainedSlot: number | null = null;
 let selectedSlotForSheet: number | null = null;
-let activeCardDomainTab: CardDomainTab = 'essence';
-let activeSynthMiniTab: SynthesisMiniTab = 'climat';
 let activeGrimoireMode: 'reading' | 'card' = 'reading';
 let activeGrimoireSubTab: GrimoireSubTab = 'climat';
 let grimoireOpen = false;
@@ -491,6 +492,32 @@ function recomputeReadingReport(saveIfComplete: boolean): void {
   }
 }
 
+function renderCardReading(slotIndex:number):void {
+  const entry=drawnCards.find(d=>d.slotIndex===slotIndex);
+  if(!entry||!revealedSlots.has(slotIndex))return;
+  readingTitleEl.textContent=entry.card.nameFr;
+  readingMetaEl.textContent=[entry.slotLabel,entry.card.groupOrSuit,
+    entry.orientation==='reversed'?'Renversée':'Droite'].filter(Boolean).join(' · ');
+  const sections=cardReadingSections(entry);
+  readingContentEl.replaceChildren(...sections.map(section=>{
+    const block=document.createElement('section');
+    const heading=document.createElement('h3');heading.textContent=section.title;block.append(heading);
+    for(const text of section.paragraphs){const para=document.createElement('p');para.textContent=text;block.append(para);}
+    return block;
+  }));
+  readingContentEl.scrollTop=0;
+}
+
+function resetReadingView():void {
+  inMacroMode=false;
+  delete document.body.dataset.readingView;
+  gameTopbar.inert=false;
+  macroBarEl.hidden=true;
+  pigeonStageEl.hidden=false;
+  stopOracleSpeech();
+  btnMacroSpeak.textContent='Écouter';
+}
+
 const sceneCallbacks: EngineCallbacks = {
   onNineSettled: () => {
     if (activeSpreadId === 'box_of_nine' && drawnCards.length === 9 && storyStep === 'draw_cards') {
@@ -531,9 +558,9 @@ const sceneCallbacks: EngineCallbacks = {
   onCardRevealed: (slotIndex) => {
     if (switchingGraphics || storyStep !== 'reveal_guide' || !drawnCards.some(d => d.slotIndex === slotIndex) || revealedSlots.has(slotIndex)) return;
     revealedSlots.add(slotIndex);
+    if(inMacroMode){recomputeReadingReport(true);renderStoryStage();return;}
     lastExplainedSlot = slotIndex;
     selectedSlotForSheet = slotIndex;
-    activeCardDomainTab = 'essence';
     dialogueFolded = false;
     sceneEngine.selectCardBySlot(slotIndex);
     recomputeReadingReport(true);
@@ -542,7 +569,6 @@ const sceneCallbacks: EngineCallbacks = {
   onCardSelected: (slotIndex) => {
     lastExplainedSlot = slotIndex;
     selectedSlotForSheet = slotIndex;
-    activeCardDomainTab = 'essence';
     dialogueFolded = false;
     if (storyStep === 'synthesis' || storyStep === 'reveal_guide') {
       storyStep = 'reveal_guide';
@@ -554,10 +580,16 @@ const sceneCallbacks: EngineCallbacks = {
     selectedSlotForSheet = slotIndex;
     lastExplainedSlot = slotIndex;
     inMacroMode = true;
+    document.body.dataset.readingView='card';
+    toggleImmersion(false);
+    gameTopbar.inert=true;
+    stopOracleSpeech();
+    btnMacroSpeak.textContent='Écouter';
+    renderCardReading(slotIndex);
     cardFloatTagEl.hidden = true;
     pigeonStageEl.hidden = true;
     macroBarEl.hidden = false;
-    closeGrimoire(); // Keep 360° Macro view 100% open & unobstructed — open Fiche only on demand!
+    closeGrimoire();
     btnMacroExit.focus({preventScroll:true});
   },
   onFloatingTagUpdate: (tag) => {
@@ -607,9 +639,8 @@ function setStoryStep(next: StoryStep): void {
   btnSpeak.classList.remove('active');
   storyStep = next;
   dialogueFolded = false;
-  inMacroMode = false;
-  macroBarEl.hidden = true;
-  pigeonStageEl.hidden = false;
+  if(inMacroMode)sceneEngine.exitMacroInspection();
+  resetReadingView();
   sceneEngine.setStoryCameraMode(
     next === 'reveal_guide' || next === 'synthesis'
       ? 'reveal'
@@ -658,8 +689,10 @@ function renderStoryStage(): void {
   pigeonStageEl.classList.toggle('compact', storyStep === 'draw_cards');
   pigeonStageEl.classList.toggle('reveal-dock', isRevealOrSynth);
   pigeonStageEl.classList.toggle('folded', isRevealOrSynth && dialogueFolded);
-  btnStepBack.hidden = storyStep === 'welcome' || storyStep === 'draw_cards';
-  btnToggleFold.hidden = !isRevealOrSynth;
+  btnStepBack.hidden = storyStep === 'welcome' || storyStep === 'draw_cards' || storyStep === 'reveal_guide';
+  btnToggleFold.hidden = true;
+  btnSpeak.hidden = storyStep === 'draw_cards' || storyStep === 'reveal_guide';
+  pigeonStageEl.classList.remove('has-reading');
   btnToggleFold.textContent = dialogueFolded ? '⌃' : '⌄';
   pigeonKickerEl.textContent = 'LA COLOMBE DE RHOSGOBEL';
   pigeonMiniTabsEl.hidden = true;
@@ -887,95 +920,22 @@ function renderStoryStage(): void {
       `;
     } else {
       const explained = drawnCards.find((d) => d.slotIndex === lastExplainedSlot) ?? drawnCards[0];
-      const baseSpeech = getCardRevealSpeech(explained, revealedSlots.size, totalToReveal);
-      const cardObj = explained.card;
-      const u = cardObj.meanings.upright;
-      const rev = cardObj.meanings.reversedOrIllDignified;
-      const isRev = explained.orientation === 'reversed' && rev.applicableAsReversed;
+      const baseSpeech=getCardRevealSpeech(explained,revealedSlots.size,totalToReveal);
+      const shortTitle=explained.card.nameFr;
+      pigeonStageEl.classList.add('has-reading');
+      applySpeechCard({mood:baseSpeech.mood,title:shortTitle,text:
+        `${revealedSlots.size}/${totalToReveal} révélées · ${explained.slotLabel}`});
+      currentSpeechText=[baseSpeech.text,baseSpeech.subtext].filter(Boolean).join(' ');
+      const nextBtnHtml=unrevealedCount>0
+        ? '<button type="button" class="btn-game btn-gold" id="btn-reveal-next">Suivante</button>'
+        : '<button type="button" class="btn-game btn-gold" id="btn-go-synthesis">Synthèse</button>';
+      pigeonActionsEl.innerHTML=`
+        <button type="button" class="btn-game read-current" id="btn-macro-current" aria-label="Lire et agrandir la carte">Lire la carte</button>
+        <div class="reading-actions">
+          ${unrevealedCount>1?'<button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout</button>':''}
+          ${nextBtnHtml}
+        </div>`;
 
-      // Render instant micro-tabs inside the ultra-slim bar so ALL card info fits in ~155px without ever filling the screen!
-      const domainTabs: Array<{ id: CardDomainTab; label: string }> = [
-        { id: 'essence', label: '✦ Essentiel' },
-        { id: 'love', label: '♡ Amour' },
-        { id: 'work', label: '⚒ Travail' },
-        { id: 'advice', label: '🌿 Conseil' },
-        { id: 'symbols', label: '🔮 Symboles' },
-      ];
-      pigeonMiniTabsEl.hidden = false;
-      pigeonMiniTabsEl.innerHTML = domainTabs
-        .map(
-          (t) =>
-            `<button type="button" class="mini-domain-tab ${activeCardDomainTab === t.id ? 'active' : ''}" data-card-tab="${t.id}" role="tab" aria-selected="${activeCardDomainTab === t.id}">${t.label}</button>`,
-        )
-        .join('');
-      for (const tabBtn of pigeonMiniTabsEl.querySelectorAll<HTMLButtonElement>('[data-card-tab]')) {
-        tabBtn.addEventListener('click', () => {
-          activeCardDomainTab = tabBtn.dataset.cardTab as CardDomainTab;
-          renderStoryStage();
-        });
-      }
-
-      let tabBody = baseSpeech.text;
-      if (activeCardDomainTab === 'love') {
-        tabBody = u.love;
-      } else if (activeCardDomainTab === 'work') {
-        tabBody = `${u.work} ${u.finances}`;
-      } else if (activeCardDomainTab === 'advice') {
-        tabBody = `${isRev ? rev.correctiveAdvice : u.advice} Vigilance : ${u.warning}`;
-      } else if (activeCardDomainTab === 'symbols') {
-        const syms = cardObj.visualSymbolism.keySymbols
-          .slice(0, 3)
-          .map((s) => `${s.symbol} (${s.meaning})`)
-          .join(' · ');
-        tabBody = `${syms || cardObj.visualSymbolism.summary} · Timing : ${cardObj.correspondences.timingIndication}`;
-      }
-
-      applySpeechCard({
-        mood: baseSpeech.mood,
-        title: baseSpeech.title,
-        text: tabBody,
-      });
-
-      const revealedOrdered = drawnCards
-        .filter((d) => revealedSlots.has(d.slotIndex))
-        .sort((a, b) => a.slotIndex - b.slotIndex);
-      const curPos = revealedOrdered.findIndex((d) => d.slotIndex === explained.slotIndex);
-
-      const nextBtnHtml =
-        unrevealedCount > 0
-          ? `<button type="button" class="btn-game btn-gold" id="btn-reveal-next">🕊 Suivante (${revealedSlots.size + 1}/${totalToReveal}) →</button>`
-          : `<button type="button" class="btn-game btn-gold" id="btn-go-synthesis">✦ Synthèse →</button>`;
-
-      pigeonActionsEl.innerHTML = `
-        <div class="reveal-actions-row">
-          <div class="reveal-actions-right">
-            ${revealedOrdered.length > 1 ? '<button type="button" class="btn-game" id="btn-prev-card" title="Lame précédente">‹</button>' : ''}
-            <button type="button" class="btn-game" id="btn-macro-current" aria-label="Agrandir la carte">Agrandir</button>
-            ${revealedOrdered.length > 1 && curPos < revealedOrdered.length - 1 ? '<button type="button" class="btn-game" id="btn-next-revealed" title="Lame révélée suivante">›</button>' : ''}
-          </div>
-          <div class="reveal-actions-right">
-            ${unrevealedCount > 1 ? '<button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout</button>' : ''}
-            ${nextBtnHtml}
-          </div>
-        </div>
-      `;
-
-      document.getElementById('btn-prev-card')?.addEventListener('click', () => {
-        if (revealedOrdered.length <= 1) return;
-        const prev = revealedOrdered[(curPos - 1 + revealedOrdered.length) % revealedOrdered.length];
-        lastExplainedSlot = prev.slotIndex;
-        selectedSlotForSheet = prev.slotIndex;
-        sceneEngine.selectCardBySlot(prev.slotIndex);
-        renderStoryStage();
-      });
-      document.getElementById('btn-next-revealed')?.addEventListener('click', () => {
-        if (revealedOrdered.length <= 1) return;
-        const next = revealedOrdered[(curPos + 1) % revealedOrdered.length];
-        lastExplainedSlot = next.slotIndex;
-        selectedSlotForSheet = next.slotIndex;
-        sceneEngine.selectCardBySlot(next.slotIndex);
-        renderStoryStage();
-      });
     }
 
     document.getElementById('btn-reveal-next')?.addEventListener('click', () => {
@@ -997,47 +957,20 @@ function renderStoryStage(): void {
   // STEP 6: FINAL SYNTHESIS & CLOSING (Ultra-Slim Tabbed Bar — NEVER fills the screen!)
   if (storyStep === 'synthesis' && latestReport) {
     const n = composeSeerReading(latestReport);
-    const synthTabs: Array<{ id: SynthesisMiniTab; label: string }> = [
-      { id: 'climat', label: '✦ Climat' },
-      { id: 'liens', label: '❖ Liens' },
-      { id: 'conseil', label: '🌿 Conseil' },
-    ];
-    pigeonMiniTabsEl.hidden = false;
-    pigeonMiniTabsEl.innerHTML = synthTabs
-      .map(
-        (t) =>
-          `<button type="button" class="mini-domain-tab ${activeSynthMiniTab === t.id ? 'active' : ''}" data-synth-tab="${t.id}" role="tab" aria-selected="${activeSynthMiniTab === t.id}">${t.label}</button>`,
-      )
-      .join('');
-    for (const tabBtn of pigeonMiniTabsEl.querySelectorAll<HTMLButtonElement>('[data-synth-tab]')) {
-      tabBtn.addEventListener('click', () => {
-        activeSynthMiniTab = tabBtn.dataset.synthTab as SynthesisMiniTab;
-        renderStoryStage();
-      });
-    }
-
-    const synthText =
-      activeSynthMiniTab === 'liens'
-        ? n.act3Synergies.join(' · ')
-        : activeSynthMiniTab === 'conseil'
-          ? n.act4Synthesis
-          : n.act1Opening.replaceAll('**', '');
-
-    applySpeechCard({
-      mood: 'joyful',
-      title: 'Synthèse de la Colombe',
-      text: synthText,
-    });
-    if (journalStatus === 'failed') {
-      pigeonSubtextEl.textContent = 'Tirage terminé, mais le navigateur n’a pas autorisé sa sauvegarde.';
-      pigeonSubtextEl.hidden = false;
-    }
-    pigeonActionsEl.innerHTML = `
-      <div class="reveal-actions-row">
-        <button type="button" class="btn-game" id="btn-open-full-grimoire">📖 Grimoire</button>
-        <button type="button" class="btn-game btn-gold" id="btn-new-consultation">✦ Nouveau tirage</button>
+    applySpeechCard({mood:'joyful',title:'Synthèse du tirage',text:n.act1Opening.replaceAll('**','')});
+    currentSpeechText=[n.act1Opening,...n.act3Synergies,n.act4Synthesis].join(' ');
+    const saveWarning=journalStatus==='failed'?'Tirage terminé, mais le navigateur n’a pas autorisé sa sauvegarde.':'';
+    pigeonActionsEl.innerHTML=`
+      <div class="synthesis-reading" tabindex="0" aria-label="Synthèse complète">
+        <section><h3>Climat du tirage</h3><p>${escapeHtml(n.act1Opening).replaceAll('**','')}</p></section>
+        ${n.act3Synergies.length?`<section><h3>Liens entre les cartes</h3>${n.act3Synergies.map(text=>`<p>${escapeHtml(text)}</p>`).join('')}</section>`:''}
+        <section><h3>Conseil de Squiky</h3><p>${escapeHtml(n.act4Synthesis)}</p></section>
+        ${saveWarning?`<p class="save-warning">${escapeHtml(saveWarning)}</p>`:''}
       </div>
-    `;
+      <div class="reading-actions">
+        <button type="button" class="btn-game" id="btn-open-full-grimoire">Grimoire</button>
+        <button type="button" class="btn-game btn-gold" id="btn-new-consultation">Nouveau tirage</button>
+      </div>`;
     document.getElementById('btn-open-full-grimoire')?.addEventListener('click', () => {
       openGrimoire('reading');
     });
@@ -1208,14 +1141,22 @@ btnToggleFold.addEventListener('click', () => {
   renderStoryStage();
 });
 
-// Macro Bar Controls
-btnMacroSheet.addEventListener('click', () => openGrimoire('card'));
+// Reading panel controls: the card stays in the renderer while the text scrolls.
+btnMacroSpeak.addEventListener('click',()=>{
+  if(isOracleSpeaking()){stopOracleSpeech();btnMacroSpeak.textContent='Écouter';return;}
+  const entry=drawnCards.find(d=>d.slotIndex===selectedSlotForSheet);
+  if(!entry)return;
+  btnMacroSpeak.textContent='Arrêter';
+  const sections=cardReadingSections(entry);
+  speakOracleFrench([entry.card.nameFr,...sections.flatMap(s=>[s.title,...s.paragraphs])].join('. '),()=>{
+    btnMacroSpeak.textContent='Écouter';
+  });
+});
 btnMacroExit.addEventListener('click', () => {
   sceneEngine.exitMacroInspection();
-  inMacroMode = false;
-  macroBarEl.hidden = true;
-  pigeonStageEl.hidden = false;
+  resetReadingView();
   closeGrimoire();
+  renderStoryStage();
   document.getElementById('btn-macro-current')?.focus({preventScroll:true});
 });
 
@@ -1292,7 +1233,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
 window.addEventListener('keydown', (e) => {
   if(document.body.dataset.renderState !== 'ready')return;
   if (document.activeElement?.tagName === 'INPUT') return;
-  if (e.key === 'h' || e.key === 'H') toggleImmersion();
+  if ((e.key === 'h' || e.key === 'H') && !inMacroMode) toggleImmersion();
   if (e.key === 'Escape' && inMacroMode) {
     btnMacroExit.click();
   }
@@ -1356,6 +1297,7 @@ function showGraphicsFailure(error:unknown):void{
   const unsupported=error instanceof GraphicsUnavailableError;
   document.body.dataset.renderState=unsupported?'unsupported':'error';
   document.body.classList.remove('immersion');
+  resetReadingView();
   pigeonStageEl.hidden=false;
   pigeonStageEl.classList.remove('compact','reveal-dock','folded');
   pigeonStageEl.dataset.step='graphics_error';

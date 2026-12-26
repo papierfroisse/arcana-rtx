@@ -1,0 +1,21 @@
+import type {CardMetrics} from './TableLayout.ts';
+
+/** Portrait-safe variants are still managed by the renderer. Landscape camera
+ * stays seated: perspective changes apparent size, not actual card dimensions. */
+export function nineConsultationFrame(aspect:number,metrics:CardMetrics) {
+  const narrow=Math.max(0,1.72-aspect);
+  return {
+    position:[-.005-narrow*.08,.235,.44+narrow*.075] as const,
+    look:[-.005-narrow*.08,.033,-.12] as const,
+    fov:51+Math.max(0,metrics.height-.098)*400+narrow*17,
+  };
+}
+
+/** Macro card and reading panel occupy separate parts of the same view. The
+ * world-space card remains an object, not a second screenshot of the face. */
+export function macroComposition(aspect:number,metrics:CardMetrics) {
+  const landscape=aspect>=1;
+  const widthFraction=landscape?.42:.82;
+  const heightFraction=Math.min(landscape?.73:.40,widthFraction*aspect/(metrics.width/metrics.height));
+  return {x:landscape?-.5:0,y:landscape?0:.48,heightFraction, distance:.29};
+}
