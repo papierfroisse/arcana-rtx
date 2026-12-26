@@ -70,7 +70,10 @@ export function createVolumetricFireMaterial(phaseOffset = 0): THREE.MeshBasicNo
     float(1.0),
   );
 
-  const mask = smoothstep(float(0.08), float(0.70), density);
+  // Thin, torn edges fed by the same turbulence as the hot core. This
+  // preserves gaps through which the charred logs remain visible.
+  const tongues = turbFine.sub(.5).mul(.33).mul(y.add(.18));
+  const mask = smoothstep(float(.08),float(.62),density.add(tongues.mul(radial)));
 
   // Physical blackbody ramp: crimson tips -> roaring amber orange -> incandescent white-gold core!
   const deepRed = vec3(1.15, 0.14, 0.01);
@@ -88,8 +91,8 @@ export function createVolumetricFireMaterial(phaseOffset = 0): THREE.MeshBasicNo
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
-  mat.colorNode = finalColor.mul(vec3(.36,.21,.095));
-  mat.opacityNode = mask.mul(.44);
+  mat.colorNode = finalColor.mul(vec3(.45,.30,.15));
+  mat.opacityNode = mask.mul(.39);
 
   // Subtle vertex heat flutter so silhouette moves organically in 3D space!
   const sway = sin(positionLocal.y.mul(12.0).sub(t.mul(2.1))).mul(positionLocal.y).mul(0.06);

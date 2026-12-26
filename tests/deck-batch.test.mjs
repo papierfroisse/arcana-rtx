@@ -6,7 +6,7 @@ import {buildCardGeometry} from '../src/renderer/CardGeometry.ts';
 
 test('53 backs share three groups, remaining individually pickable and leaving the batch on draw',()=>{
   const geometry=buildCardGeometry({width:.058,height:.098,thickness:.00035});
-  const edge=new THREE.MeshBasicMaterial(),back=new THREE.MeshBasicMaterial();
+  const edge=new THREE.MeshPhysicalNodeMaterial(),back=new THREE.MeshPhysicalNodeMaterial();
   const batch=new DeckBatch(geometry,edge,back,53);
   const scene=new THREE.Scene();
   scene.add(batch.mesh);
@@ -23,8 +23,59 @@ test('53 backs share three groups, remaining individually pickable and leaving t
   cards[52].state='placed';cards[51].flying=true;cards[50].bendUniform.value=.001;
   cards[49].frontLoaded=true;cards[48].flipping=true;
   batch.sync(cards);
-  assert.equal(batch.mesh.count,48);assert.ok(cards.slice(48).every(c=>c.mesh.visible));
+  assert.equal(batch.mesh.count,49);
+  assert.deepEqual(cards.slice(48).map(c=>c.mesh.visible),[true,true,false,true,true]);
+  const lift=batch.mesh.geometry.getAttribute('paperLift');
+  assert.ok(Math.abs(lift.getY(48)+.001)<1e-8);
+  assert.equal(batch.mesh.material[0].positionNode,batch.mesh.material[3].positionNode);
+  assert.ok(batch.mesh.material[0].positionNode);
+  for(const c of cards){c.state='fan';c.flying=c.flipping=c.frontLoaded=false;c.bendUniform.value=-.011;}
+  batch.sync(cards);
+  assert.equal(batch.mesh.count,53);
+  assert.ok(cards.every(c=>!c.mesh.visible));
+  assert.ok(Math.abs(lift.getY(0)-.011)<1e-8);
   const m=new THREE.Matrix4();batch.mesh.getMatrixAt(47,m);
   assert.ok(Math.abs(m.elements[13]-47*.0004)<1e-8);
   batch.dispose();assert.equal(batch.mesh.parent,null);
+});
+
+test('table herbs remain outside the square, above the cloth, in one draw',async()=>{
+  const {makeTableHerbs}=await import('../src/renderer/CabinArtDetails.ts');
+  const sprig=makeTableHerbs(),g=sprig.geometry;
+  g.computeBoundingBox();
+  assert.ok(g.boundingBox.min.x>.14&&g.boundingBox.max.x<.37);
+  assert.ok(g.boundingBox.min.y>=.0015);
+  assert.ok(g.attributes.normal.array.every(Number.isFinite));
+  assert.equal(g.groups.length,0);
+});
+
+test('repeat shuffle retains the physical pack, refreshes card orientations, and settles in ledger order',async()=>{
+  const {MysticSceneEngine}=await import('../src/renderer/MysticSceneEngine.ts');
+  for(const size of [22,36,53]){
+    const engine=Object.create(MysticSceneEngine.prototype);
+    const spread={id:'box_of_nine',cardCount:9};
+    const cards=Array.from({length:size},(_,i)=>({
+      prepared:{card:{id:'card_'+i},orientation:'upright'},state:'fan',
+      targetPos:new THREE.Vector3(),targetQuat:new THREE.Quaternion(),targetBend:0
+    }));
+    const next=cards.map(c=>({card:c.prepared.card,orientation:'reversed'})).reverse();
+    Object.assign(engine,{activeSpread:spread,nextSlotToFill:0,cards,ritualAnimationRevision:0,
+      metrics:{width:.058,height:.098,thickness:.00035},spreadCardScale:1,
+      grandTableauLinesGroup:new THREE.Group(),camera:{aspect:.48}});
+    engine.loadPreparedDeck({getRemainingSnapshot:()=>next},spread);
+    assert.equal(engine.cards,cards);
+    cards.forEach((c,i)=>assert.equal(c.prepared,next[i]));
+    engine.riffleAge=0;engine.fanFrozenByRitual=true;
+    engine.advanceRiffle(.25);
+    assert.ok(cards[0].targetPos.x<0&&cards[1].targetPos.x>0);
+    assert.ok(cards.every(c=>c.targetBend<0));
+    engine.advanceRiffle(.23);
+    assert.ok(Math.abs(cards.at(-1).targetBend)<1e-8);
+    assert.ok(cards[0].targetBend<0);
+    engine.advanceRiffle(.38);
+    assert.ok(cards.every(c=>c.targetPos.x===0&&c.targetBend===0));
+    for(let i=1;i<size;i++)assert.ok(cards[i-1].targetPos.y>cards[i].targetPos.y);
+    engine.advanceRiffle(.2);
+    assert.equal(engine.fanFrozenByRitual,false);
+  }
 });

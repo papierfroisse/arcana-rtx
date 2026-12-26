@@ -146,6 +146,7 @@ export class MysticSceneEngine {
   private compactProfile = false;
   private frontGeneration = 0;
   private ritualAnimationRevision = 0;
+  private riffleAge:number|null=null;
 
   // Scene objects & animated elements
   private cards: CardEntity[] = [];
@@ -269,13 +270,15 @@ export class MysticSceneEngine {
     const artworkTask = loadArtworkCatalog(compactAssets);
     const cabinTask = resolveCabinAssetRoot(compactAssets)
       .then(assetRoot=>buildRhosgobelCabin3D(assetRoot,compactAssets));
-    const [environment,artwork,cabin] = await Promise.all([environmentTask,artworkTask,cabinTask]);
+    const backs=loadDiskPBRSetAsync('/oracle-art/quill','webp','/oracle-art/paper')
+      .catch(()=>buildProceduralDeckBack('belline',this.compactProfile));
+    const [environment,artwork,cabin,backPbr] = await Promise.all([environmentTask,artworkTask,cabinTask,backs]);
     this.scene.environment = environment;
     this.scene.environmentIntensity = CABIN_LOOK.environmentIntensity;
     this.diskFronts = artwork.cards;
 
     this.cardGeometry = buildCardGeometry(this.metrics);
-    const backPbr = buildProceduralDeckBack('belline',this.compactProfile);
+
     this.backTexturesByDeck.set('belline', backPbr);
     this.backTextures = backPbr;
 
@@ -596,6 +599,21 @@ export class MysticSceneEngine {
     this.watchedFlip=null;
     this.dealLedger = ledger;
     const preparedDeck = ledger.getRemainingSnapshot();
+    this.riffleAge=null;
+    // A repeat shuffle replaces card identities, including reversed flags.
+    // Reuse only a complete, untouched shoe from the same deck and spread.
+    const incomingIds=new Set(preparedDeck.map(p=>p.card.id));
+    const reuse=this.activeSpread?.id===spread.id && this.nextSlotToFill===0 &&
+      preparedDeck.length===this.cards.length && preparedDeck.length>0 &&
+      this.cards.every(c=>incomingIds.has(c.prepared.card.id) &&
+        (c.state==='stack'||c.state==='fan')&&!c.frontLoaded&&!c.flying&&!c.flipping);
+    if(reuse){
+      this.hoveredCard=null;
+      this.fanFrozenByRitual=false;
+      this.cards.forEach((card,i)=>{card.prepared=preparedDeck[i];});
+      this.arrangeFan();
+      return;
+    }
     // Release the previous reading before creating its replacement.
     for (const c of this.cards) {
       this.scene.remove(c.mesh);
@@ -1016,40 +1034,53 @@ export class MysticSceneEngine {
    * Animated 3D riffle shuffle cascade with strict non-intersecting vertical spacing & cardstock arch.
    */
   public playShuffleAnimation(): void {
-    const revision = ++this.ritualAnimationRevision;
+    this.ritualAnimationRevision++;
+    this.hoveredCard=null;
     this.audio.playRiffleShuffle();
-    this.fanFrozenByRitual = true;
-    this.hoveredCard = null;
-    const unplaced = this.cards.filter((c) => c.state !== 'placed' && c.state !== 'macro');
-    unplaced.forEach((c, idx) => {
-      const side = idx % 2 === 0 ? -1 : 1;
-      const halfRank = Math.floor(idx / 2);
-      c.targetPos.set(side * 0.125, stackLayerY(halfRank,this.metrics.thickness), 0.25);
-      c.targetQuat.setFromEuler(new THREE.Euler(0, side * 0.12, Math.PI));
-      c.targetBend = 0.011;
-    });
-
-    setTimeout(() => {
-      if(!this.alive || revision !== this.ritualAnimationRevision) return;
-      unplaced.forEach((c, idx) => {
-        if (c.state === "placed" || c.state === "macro") return;
-        c.targetPos.set(0, stackLayerY(idx,this.metrics.thickness), 0.25);
-        c.targetQuat.setFromEuler(new THREE.Euler(0, 0, Math.PI));
-        c.targetBend = 0.003;
-      });
-    }, 360);
-
-    setTimeout(() => {
-      if(!this.alive || revision !== this.ritualAnimationRevision) return;
-      this.fanFrozenByRitual = false;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      this.fanFrozenByRitual=false;
+      this.riffleAge=null;
       this.arrangeFan();
-    }, 780);
+      return;
+    }
+    this.fanFrozenByRitual=true;
+    this.riffleAge=0;
+  }
+
+  private advanceRiffle(dt:number):void {
+    if(this.riffleAge===null)return;
+    const age=this.riffleAge+=dt;
+    if(age>=1.02){
+      this.riffleAge=null;
+      this.fanFrozenByRitual=false;
+      return;
+    }
+    const count=this.cards.length;
+    const portrait=this.isPortraitViewport();
+    const halfGap=portrait?.062:.087;
+    const z=portrait?.085:.045;
+    for(let i=0;i<count;i++){
+      const c=this.cards[i];
+      if(c.state!=='stack'&&c.state!=='fan')continue;
+      // The ledger's first card belongs on top. Release bottom pairs first.
+      const depth=count-1-i, side=i%2===0?-1:1;
+      const progress=THREE.MathUtils.smoothstep(age,.26+.36*depth/count,.43+.36*depth/count);
+      const offset=side*halfGap*(1-progress);
+      const layer=THREE.MathUtils.lerp(Math.floor(depth/2),depth,progress);
+      const flex=.009*(1-progress)*THREE.MathUtils.smoothstep(age,0,.24);
+      c.targetPos.set(offset,stackLayerY(layer,this.metrics.thickness*this.spreadCardScale)+
+        .012*Math.sin(Math.PI*progress),z);
+      c.targetQuat.setFromEuler(new THREE.Euler(0,side*.11*(1-progress),Math.PI));
+      // Face-down local Y points at the cloth. Negative flex lifts the arch.
+      c.targetBend=-flex;
+    }
   }
 
   /**
    * Animated physical deck cut into two strictly non-intersecting halves and restack.
    */
   public playCutAnimation(): void {
+    this.riffleAge=null;
     const revision = ++this.ritualAnimationRevision;
     this.audio.playCardSlide([0, 0.02, 0.22]);
     this.fanFrozenByRitual = true;
@@ -1127,6 +1158,11 @@ export class MysticSceneEngine {
   }
   public drawCardIntoNextSlot(cardEntity?: CardEntity,guided=false): boolean {
     if(this.pigeonDeal)return false;
+    if(this.riffleAge!==null && this.readingStageMode==='draw'){
+      this.riffleAge=null;
+      this.fanFrozenByRitual=false;
+      this.arrangeFan();
+    }
     if (!this.alive || this.readingStageMode !== 'draw' || !this.activeSpread || !this.dealLedger) return false;
     const totalSlots = this.activeSpread.slots.length;
     if (totalSlots > 0 && this.nextSlotToFill >= totalSlots) return false;
@@ -1783,6 +1819,7 @@ export class MysticSceneEngine {
     this.camCurrentLook.lerp(this.camTargetLook, camLerp);
     this.camera.lookAt(this.camCurrentLook);
 
+    this.advanceRiffle(dt);
     // 7. Recompute live collision-free shingled fan parting targets every frame (clearance-gated!)
     if (!this.fanFrozenByRitual) {
       this.arrangeFan();
@@ -1943,6 +1980,7 @@ export class MysticSceneEngine {
     // flip or bend. Skip airborne / macro cards; respect adaptive slot scale.
     let shadowCount=0,revealedSettled=0,placedCount=0;
     let pileBottom:CardEntity|null=null;
+    let leftBase:CardEntity|null=null,rightBase:CardEntity|null=null;
     const writeShadow=(c:CardEntity,yaw:number,shrink=1)=>{
       if(shadowCount>=128)return;
       this.shadowTransform.position.set(c.mesh.position.x,CONTACT_Y,c.mesh.position.z);
@@ -1954,6 +1992,11 @@ export class MysticSceneEngine {
     };
     const compactPile=(this.activeSpread?.cardCount??0)>=9&&!this.fanFrozenByRitual;
     for(const c of this.cards){
+      if(this.fanFrozenByRitual && (c.state==='fan'||c.state==='stack')){
+        if(c.mesh.position.x<0){
+          if(!leftBase||c.mesh.position.y<leftBase.mesh.position.y)leftBase=c;
+        }else if(!rightBase||c.mesh.position.y<rightBase.mesh.position.y)rightBase=c;
+      }
       if(compactPile&&(c.state==='fan'||c.state==='stack')&&(!pileBottom||c.mesh.position.y<pileBottom.mesh.position.y))
         pileBottom=c;
       if(c.state!=='placed'||(c.flying&&!(this.pigeonDeal?.card===c&&this.pigeonDeal.landed))||c.slotIndex===null)continue;
@@ -1964,6 +2007,12 @@ export class MysticSceneEngine {
       // Its directional shadow is still rendered by the window light.
       const shrink=cardContactShrink(lift);
       if(shrink>.02)writeShadow(c,this.getSlotWorldTransform(c.slotIndex).rotY,shrink);
+    }
+    if(leftBase)writeShadow(leftBase,-.11);
+    if(rightBase){
+      const separation=leftBase?Math.abs(rightBase.mesh.position.x-leftBase.mesh.position.x):1;
+      const weight=THREE.MathUtils.smoothstep(separation,.004,this.metrics.width);
+      if(weight>.02)writeShadow(rightBase,.11,weight);
     }
     if(pileBottom){
       const near=1-THREE.MathUtils.smoothstep(pileBottom.mesh.position.y,.004,.018);

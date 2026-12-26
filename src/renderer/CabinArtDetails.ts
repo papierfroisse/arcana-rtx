@@ -218,3 +218,56 @@ export function makeLinenFringe():THREE.Mesh{
   }
   return mergeArtBatch(parts,new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));
 }
+
+/** A sprig of sage and three dry flower spikes laid on the unused right
+ * margin of the nine-card runner. Folded blades and their veins share one
+ * opaque batch, including the stems and tiny flower calyces. */
+export function makeTableHerbs():THREE.Mesh{
+  const parts:THREE.BufferGeometry[]=[];
+  const V=THREE.Vector3;
+  const stem=(a:THREE.Vector3,b:THREE.Vector3,c:THREE.Vector3,r:number,color:string)=>{
+    const curve=new THREE.QuadraticBezierCurve3(a,b,c);
+    const tube=new THREE.TubeGeometry(curve,10,r,5,false);
+    tintGeometry(tube,new THREE.Color(color));parts.push(tube);return curve;
+  };
+  const branch=stem(new V(.337,.006,.192),new V(.269,.009,.165),new V(.186,.007,.077),.0014,'#856141');
+  for(let n=0;n<11;n++){
+    const p=branch.getPoint(.16+n*.074);
+    const angle=-2.42+(n%2?1:-1)*(.59+hash(n,4,0)*.62);
+    const length=.026+.026*hash(n,7,0),width=.006+.005*hash(n,9,0);
+    const blade=new THREE.PlaneGeometry(1,1,6,12);
+    const pos=blade.attributes.position,uv=blade.attributes.uv;
+    const rgb=new Float32Array(pos.count*3);
+    const tone=new THREE.Color(n%3===0?'#99a16e':'#788154').multiplyScalar(.73+.32*hash(n,1,7));
+    for(let i=0;i<pos.count;i++){
+      const s=uv.getX(i)*2-1,t=uv.getY(i),arch=Math.sin(Math.PI*t);
+      const side=s*width*Math.pow(arch,.72)*(1+.045*Math.sin(t*37+n));
+      const rise=arch*(.004+.005*hash(n,1,8)+Math.abs(s)*.003+s*.0016*Math.cos(n+t*4));
+      pos.setXYZ(i,p.x+length*t*Math.cos(angle)-side*Math.sin(angle),
+        p.y*(1-t)+.003*t+rise,p.z+length*t*Math.sin(angle)+side*Math.cos(angle));
+      const vein=(Math.abs(s)<.01?.26:0)+.07*Math.sin((t-Math.abs(s)*.14)*42);
+      const value=.70+.28*t+vein+.08*s;
+      rgb.set([tone.r*value,tone.g*value,tone.b*value],3*i);
+    }
+    blade.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+    blade.computeVertexNormals();parts.push(blade);
+  }
+  for(let k=0;k<3;k++){
+    const top=new V(.164+.025*k,.014+.005*k,.126-.048*k);
+    const flower=stem(new V(.328,.008,.176+k*.005),new V(.237,.020,.132-k*.025),top,.00085,'#958056');
+    for(let n=0;n<24;n++){
+      const t=.69+.31*n/23,angle=n*2.399+k;
+      const p=flower.getPoint(t),r=.0029*(1-.48*(t-.69)/.31);
+      const bud=new THREE.IcosahedronGeometry(r,0);
+      bud.scale(1.48,.81,.87).rotateY(-.74+k*.28);
+      bud.translate(p.x,p.y+Math.cos(angle)*r,p.z+Math.sin(angle)*r);
+      tintGeometry(bud,new THREE.Color(n%4?'#85617c':'#d7adab').multiplyScalar(.72+.49*hash(n,2,k)));
+      parts.push(bud);
+    }
+  }
+  const sprig=mergeArtBatch(parts,new THREE.MeshStandardNodeMaterial({
+    vertexColors:true,side:THREE.DoubleSide,roughness:.89,
+  }));
+  sprig.name='Cabin.tableHerbs';sprig.castShadow=true;
+  return sprig;
+}

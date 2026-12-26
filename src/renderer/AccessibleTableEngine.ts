@@ -62,7 +62,7 @@ export class AccessibleTableEngine {
     this.root.dataset.deck=meta.deckId;
     if(meta.deckId==='belline'||meta.deckId==='marseille'||meta.deckId==='lenormand'){
       try{
-        let url=this.backs.get(meta.deckId);
+        let url=meta.deckId==='belline'?'/oracle-art/quill_albedo.webp':this.backs.get(meta.deckId);
         if(!url){url=drawDeckBack(meta.deckId).albedo.toDataURL('image/webp',.88);this.backs.set(meta.deckId,url);}
         this.root.style.setProperty('--lite-back-art',`url("${url}")`);
       }catch{this.root.style.removeProperty('--lite-back-art')}

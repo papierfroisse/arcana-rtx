@@ -18,7 +18,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
-  makeBentTimber, makeCeramicBottle, makeHangingHerbs, neutralizeTextile,
+  makeBentTimber, makeCeramicBottle, makeHangingHerbs, makeTableHerbs, neutralizeTextile,
 } from './CabinArtDetails.ts';
 import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, CABIN_TABLE, candleFlicker } from './CabinLighting.ts';
 import {
@@ -289,7 +289,26 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   linenRunner.name='Cabin.linenRunner';
   linenRunner.receiveShadow=true;
   linenRunner.castShadow=true;
-  tableGroup.add(linenRunner,buildRunnerThreads());
+  const sprig=makeTableHerbs();
+  tableGroup.add(linenRunner,buildRunnerThreads(),sprig);
+  // Broad textile occlusion from props. Restore the original dye when the
+  // candle and crystal move out onto bare oak for wider layouts.
+  const cloth=linenRunner.geometry.attributes;
+  const originalDye=cloth.color.array.slice();
+  function dressRunner(active:boolean){
+    sprig.visible=active;
+    for(let i=0;i<cloth.position.count;i++){
+      const x=cloth.position.getX(i),z=cloth.position.getZ(i);
+      const candleDistance=Math.hypot(x-TABLE_CANDLE.position[0],z-TABLE_CANDLE.position[2]);
+      const ballDistance=Math.hypot(x-.235,z+.255);
+      const candleShade=.60*(1-THREE.MathUtils.smoothstep(candleDistance,.041,.096));
+      const glassShade=.39*(1-THREE.MathUtils.smoothstep(ballDistance,.023,.09));
+      const stemShade=.31*Math.exp(-(((x-.246)/.088)**2+((z-.125-(x-.246)*.68)/.036)**2));
+      const weight=active?1-candleShade-glassShade-stemShade:1;
+      cloth.color.setXYZ(i,originalDye[3*i]*weight,originalDye[3*i+1]*weight,originalDye[3*i+2]*weight);
+    }
+    cloth.color.needsUpdate=true;
+  }
   root.add(tableGroup);
 
   // =========================================================================
@@ -854,6 +873,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   };
 
   const setNineLayout = (active: boolean) => {
+    dressRunner(active);
     if (active) {
       crystalGroup.position.set(.235,0,-.255);
       candle.position.set(...TABLE_CANDLE.position);
