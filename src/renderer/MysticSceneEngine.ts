@@ -632,7 +632,7 @@ export class MysticSceneEngine {
     this.activeSpread = spread;
     this.crystalRevealTime=-Infinity;
     this.whitePigeon?.resetAttention();
-    this.mysticRoom?.setNineLayout(spread.id === 'box_of_nine');
+    this.mysticRoom?.setNineLayout(spread.id === 'box_of_nine',this.isPortraitViewport());
     this.nextSlotToFill = 0;
 
     // Adaptive card scale & table centering (boosts card scale generously on Portrait Smartphones!)
@@ -1710,6 +1710,7 @@ export class MysticSceneEngine {
       this.renderer.setSize(w, h);
       this.applyCameraPresetGeometry();
       if (this.activeSpread) {
+        this.mysticRoom?.setNineLayout(this.activeSpread.id==='box_of_nine',this.isPortraitViewport());
         this.recomputeSpreadScaleAndMarkers(this.activeSpread);
         if (!this.fanFrozenByRitual) this.arrangeFan();
       }

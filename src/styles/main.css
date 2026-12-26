@@ -1355,7 +1355,7 @@ body[data-render-state="error"] .pigeon-actions {
 /* Compatibility renderer: a real playable table rather than a GPU error page. */
 .lite-scene {
   position:absolute; inset:0; overflow:hidden;
-  background:linear-gradient(180deg,rgba(8,15,20,.14),rgba(8,18,14,.2)),url('/cabin-compatibility.webp') center / cover no-repeat,#283a30;
+  background:#283a30 url('/cabin-dusk.webp') center / cover no-repeat;
   --deck-ink:#18374c; --lite-gold:#e4bc62;
 }
 .lite-scene[data-deck="marseille"]{--deck-ink:#692c28}
@@ -1421,7 +1421,7 @@ body[data-graphics-mode="lite"] .choice-pill:disabled{opacity:.5;cursor:default}
   body[data-graphics-mode="lite"] .pigeon-stage .pigeon-card{max-height:calc(100dvh - 83px)}
 }
 @media (orientation:portrait){
-  .lite-scene{background-size:100% auto;background-position:top center}
+  .lite-scene{background-image:url('/cabin-portrait.webp');background-size:100% 100%;background-position:top center}
   .lite-status{top:56px;right:8px}
   .lite-spread{left:8%;right:8%;top:30%;bottom:40%}
   .lite-fan{left:6%;right:6%;bottom:31%;height:8%}
@@ -1796,4 +1796,15 @@ body:has(#grimoire-panel[open]) :is(.pigeon-stage,.game-topbar,.card-float-tag){
   #pigeon-stage[data-step="ask_question"] .btn-row {display:grid;grid-template-columns:2fr 3fr;gap:6px}
   #pigeon-stage[data-step="ask_question"] .btn-row button {width:100%;min-width:0}
   #pigeon-stage[data-step="ask_question"]:focus-within .pigeon-card {max-height:calc(100dvh - var(--foot) - var(--head) - 52px)}
+}
+
+body:has(#pigeon-stage:not([data-step="welcome"])) .lite-status,
+body.immersion .lite-status {display:none}
+@media (orientation:portrait){
+  .lite-scene .lite-status {top:auto;bottom:48dvh;left:8px;right:auto}
+  .lite-scene .lite-status button {min-height:44px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .lite-scene .lite-status {top:auto;bottom:5px;left:6px;right:auto}
+  .lite-scene .lite-status button {min-height:40px}
 }

@@ -63,3 +63,18 @@ test('Portrait square stays above the bottom controls and inside the glass',()=>
     assert.ok(left>.025&&right<.975&&top>.15&&bottom<.70,JSON.stringify({a,dims,left,right,top,bottom}));
   }
 });
+
+import {FIREPLACE,TABLE_CANDLE} from '../src/renderer/CabinLighting.ts';
+test('portrait keeps the live hearth, candle, window and pigeon inside the nine-card frame',()=>{
+  for(const a of [.42,.46,.56,.67,.78])for(const dims of [[58,98],[66,120],[56,89]]){
+    const frame=nineConsultationFrame(a,cardMetrics(dims));
+    const camera=new THREE.PerspectiveCamera(frame.fov,a,.02,24);
+    camera.position.set(...frame.position);camera.lookAt(...frame.look);camera.updateMatrixWorld();
+    const [x,y,z]=FIREPLACE.position;
+    const [px,py,pz]=TABLE_CANDLE.portraitPosition;
+    for(const point of [[x,y+.32,z+.1],[px,py+.12,pz],[-.44,.15,-1.94],[-.134,.19,-.326]]){
+      const p=new THREE.Vector3(...point).project(camera);
+      assert.ok(Math.abs(p.x)<.94&&Math.abs(p.y)<.96,JSON.stringify({a,dims,point,p}));
+    }
+  }
+});

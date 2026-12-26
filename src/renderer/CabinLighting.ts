@@ -63,7 +63,7 @@ export const CABIN_LOOK={
 } as const;
 export const FIREPLACE={position:[.98,-.32,-1.62] as XYZ,yaw:-.20,openingRadius:.29,springY:.35} as const;
 export const TABLE_CANDLE={
-  position:[-.414,.002,-.255] as XYZ,widePosition:[-.585,.002,-.28] as XYZ,
+  position:[-.414,.002,-.255] as XYZ,portraitPosition:[-.288,.002,-.177] as XYZ,widePosition:[-.585,.002,-.28] as XYZ,
   flameY:.097,lightY:.132,color:'#FFBD73',intensity:.38,distance:1.12,decay:1.78,
 } as const;
 

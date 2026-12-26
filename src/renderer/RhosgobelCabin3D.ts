@@ -12,6 +12,7 @@
  *   - True 4K optical chromatic-dispersion crystal ball cradled in twisted oak roots + caustic disc
  *   - Animated dappled forest-canopy leaf shadow Gobo SpotLight shining through a real 3D open window!
  */
+import {makeWindowIvy,makeMortar,makeFireDogs} from './CottageDetails.ts';
 import {buildLinenRunnerGeometry,buildRunnerThreads} from './LinenRunner.ts';
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -34,7 +35,7 @@ export interface RhosgobelCabinHandles {
   root: THREE.Group;
   linenMaterial: THREE.MeshPhysicalNodeMaterial;
   crystalCore: THREE.Mesh;
-  setNineLayout: (active: boolean) => void;
+  setNineLayout: (active: boolean,portrait?:boolean) => void;
   update(elapsedTime: number): void;
 }
 
@@ -222,7 +223,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     loadPolyHavenPBR(texLoader, assetRoot, 'bark_brown_02', 1.5, 3.0),
     loadPolyHavenPBR(texLoader, assetRoot, 'forest_ground_04', 3.5, 3.5),
     loadPolyHavenPBR(texLoader, assetRoot, 'clay_plaster', 2.4, 1.6),
-    texLoader.loadAsync(compactForest?'/mobile-art/forest.webp':'/env/enchanted_forest_vista.jpg').catch(() => compactForest?texLoader.loadAsync('/env/enchanted_forest_vista.jpg').catch(()=>null):null),
+    texLoader.loadAsync('/woodland-dusk.webp').catch(()=>texLoader.loadAsync(compactForest?'/mobile-art/forest.webp':'/env/enchanted_forest_vista.jpg').catch(() => compactForest?texLoader.loadAsync('/env/enchanted_forest_vista.jpg').catch(()=>null):null)),
   ]);
 
   const stoneMat = makePBRMaterial(stonePBR, { normalScale: 1.45, roughness: 0.94, metalness: 0.02 });
@@ -299,7 +300,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     sprig.visible=active;
     for(let i=0;i<cloth.position.count;i++){
       const x=cloth.position.getX(i),z=cloth.position.getZ(i);
-      const candleDistance=Math.hypot(x-TABLE_CANDLE.position[0],z-TABLE_CANDLE.position[2]);
+      const candleDistance=Math.hypot(x-candle.position.x,z-candle.position.z);
       const ballDistance=Math.hypot(x-.235,z+.255);
       const candleShade=.60*(1-THREE.MathUtils.smoothstep(candleDistance,.041,.096));
       const glassShade=.39*(1-THREE.MathUtils.smoothstep(ballDistance,.023,.09));
@@ -403,17 +404,17 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     const jamb=new THREE.Mesh(new RoundedBoxGeometry(.078,1.14,.24,2,.006),mantelOakMat);
     jamb.position.set(x,0,.045);jamb.castShadow=jamb.receiveShadow=true;winGroup.add(jamb);
   }
-  root.add(winGroup);
+  root.add(winGroup,makeWindowIvy());
 
-  // REAL 3D SUNLIT ENCHANTED FOREST EXTERIOR OUTSIDE THE OPEN WINDOW (`z = -2.4 .. -4.8`)!
+  // Cool woodland at dusk, behind dimensional trunks and the lead lattice.
   const exteriorGroup = new THREE.Group();
   if (forestExtTex) {
     forestExtTex.colorSpace = THREE.SRGBColorSpace;
     const forestBackdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(6.8, 3.8),
-      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.19, .48, 1.08) }),
+      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.80, .96, 1.08) }),
     );
-    forestBackdrop.position.set(-0.92, -.33, -4.45);
+    forestBackdrop.position.set(-1.72, .18, -4.45);
     exteriorGroup.add(forestBackdrop);
   }
 
@@ -512,7 +513,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const hearthFire:AnimatedHearthFireHandles=createAnimatedHearthFire();
   hearthFire.group.position.set(0,.14,.015);
   hearthFire.group.scale.set(.91,.70,.91);
-  fireplaceGroup.add(hearthFire.group);
+  fireplaceGroup.add(hearthFire.group,makeFireDogs());
   root.add(fireplaceGroup);
 
   // =========================================================================
@@ -667,9 +668,10 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     const small=vaseGltf.clone();small.scale.multiplyScalar(.68);
     small.position.set(.25,-.115,-1.67);root.add(small);
   }
+  root.add(makeMortar());
   for(const [x,y,r,h,clr] of [
-    [-.18,.145,.041,.148,'#8e7960'],[-.055,.145,.031,.119,'#5d6e65'],
-    [.10,.145,.035,.092,'#9b7952'],[-.11,.415,.051,.157,'#777263'],
+    [-.18,.145,.041,.148,'#8e7960'],[-.081,.146,.031,.119,'#5d6e65'],
+    [-.11,.415,.051,.157,'#777263'],
     [.09,.415,.042,.118,'#735849'],[.28,.415,.036,.16,'#a18c6a'],
   ] as const){
     const bottle=makeCeramicBottle(r,h,clr,x*12);bottle.position.set(x,y,-1.62);root.add(bottle);
@@ -678,7 +680,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     const fern=fernGltf.clone();fern.position.set(-.31,-.117,-1.61);
     fern.scale.multiplyScalar(.46);root.add(fern);
   }
-  for(const [x,y,z,length,seed] of [[-.20,.52,-1.48,.24,2],[.02,.54,-1.50,.19,3],[.37,.53,-1.50,.27,4]]){
+  for(const [x,y,z,length,seed] of [[-.20,.677,-1.53,.39,2],[.02,.675,-1.54,.28,3],[.37,.674,-1.54,.33,4]]){
     const herbs=makeHangingHerbs(length,seed);herbs.position.set(x,y,z);root.add(herbs);
   }
 
@@ -872,15 +874,19 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     pAttr.needsUpdate = true;
   };
 
-  const setNineLayout = (active: boolean) => {
-    dressRunner(active);
+  let lastLayout='';
+  const setNineLayout = (active: boolean,portrait=false) => {
+    const layout=active?(portrait?'vertical':'horizontal'):'wide';
+    if(lastLayout===layout)return;
+    lastLayout=layout;
     if (active) {
       crystalGroup.position.set(.235,0,-.255);
-      candle.position.set(...TABLE_CANDLE.position);
+      candle.position.set(...(portrait?TABLE_CANDLE.portraitPosition:TABLE_CANDLE.position));
     } else {
       crystalGroup.position.set(.58,0,-.28);
       candle.position.set(...TABLE_CANDLE.widePosition);
     }
+    dressRunner(active);
   };
   return { root, linenMaterial, crystalCore, update, setNineLayout };
 }

@@ -37,9 +37,16 @@ export class AccessibleTableEngine {
     this.root.className = 'lite-scene';
     this.root.setAttribute('aria-label', 'Table de tirage en mode compatibilité');
     const status = document.createElement('div'); status.className = 'lite-status';
-    status.textContent = 'Mode compatibilité · 2D';
-    const retry = document.createElement('button'); retry.type='button'; retry.textContent='Réessayer la 3D';
-    retry.addEventListener('click',()=>location.reload()); status.append(retry);
+    const url=new URL(location.href);
+    const illustrated=url.searchParams.get('decor')==='illustre';
+    status.textContent = illustrated?'':'Mode compatibilité · 2D';
+    const retry = document.createElement('button'); retry.type='button'; retry.textContent=illustrated?'Ouvrir en 3D':'Réessayer la 3D';
+    retry.addEventListener('click',()=>{
+      if(!illustrated){location.reload();return;}
+      url.searchParams.delete('decor');
+      location.assign(url.href);
+    });
+    status.append(retry);
     this.fan.className = 'lite-fan'; this.fan.setAttribute('aria-label','Cartes disponibles');
     this.stack.className='lite-stack';this.stack.setAttribute('aria-hidden','true');
     this.table.className = 'lite-spread'; this.table.setAttribute('aria-label','Cartes du tirage');

@@ -1259,7 +1259,7 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
   macroBarEl.inert=true;
   settingsDialog.close();
   spreadPickerDialog.close();
-  console.warn('[SQUIKY] Passage en mode compatibilité 2D :',error);
+  if(error)console.warn('[SQUIKY] Passage en mode compatibilité 2D :',error);
   try{
     // The full engine may have failed before it could finish construction.
     try{fullScene?.dispose()}catch{/* A missing context may not be disposable. */}
@@ -1315,6 +1315,10 @@ pigeonHeadingEl.textContent='Ouverture du refuge…';
 pigeonTextEl.textContent='Chargement de la cabane et des cartes.';
 async function bootRenderer(): Promise<void> {
   try {
+    if(new URLSearchParams(location.search).get('decor')==='illustre'){
+      await activateCompatibilityMode(null);
+      return;
+    }
     if (!canAttempt3D()) throw new GraphicsUnavailableError();
     const { MysticSceneEngine } = await import('./renderer/MysticSceneEngine.ts');
     fullScene = new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
