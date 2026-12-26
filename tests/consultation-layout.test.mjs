@@ -56,3 +56,10 @@ test('Reading retains every symbol and proper reversed interpretation for all th
     }
   }
 });
+test('Portrait square stays above the bottom controls and inside the glass',()=>{
+  for(const a of [360/860,390/844,375/667,412/705,430/560])for(const dims of [[58,98],[66,120],[56,89]]){
+    const m=cardMetrics(dims);
+    const [left,right,top,bottom]=screenBounds(a,nineConsultationFrame(a,m),m);
+    assert.ok(left>.025&&right<.975&&top>.15&&bottom<.70,JSON.stringify({a,dims,left,right,top,bottom}));
+  }
+});

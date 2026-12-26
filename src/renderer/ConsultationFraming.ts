@@ -2,7 +2,12 @@ import type {CardMetrics} from './TableLayout.ts';
 
 /** Portrait-safe variants are still managed by the renderer. Landscape camera
  * stays seated: perspective changes apparent size, not actual card dimensions. */
-export function nineConsultationFrame(aspect:number,metrics:CardMetrics) {
+export function nineConsultationFrame(aspect:number,metrics:CardMetrics): {position:readonly [number,number,number];look:readonly [number,number,number];fov:number} {
+  if(aspect<1){
+    const lens=Math.max(.48, (metrics.width*1.5+.027)/(.46*aspect*.53));
+    return {position:[-.045,.40,.58] as const,look:[-.045,0,.068] as const,
+      fov:2*Math.atan(lens)*180/Math.PI};
+  }
   const narrow=Math.max(0,1.72-aspect);
   return {
     position:[-.005-narrow*.08,.235,.44+narrow*.075] as const,

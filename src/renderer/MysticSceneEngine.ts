@@ -208,7 +208,7 @@ export class MysticSceneEngine {
     const h = Math.max(240, this.container.clientHeight);
     const mobile = matchMedia('(pointer: coarse)').matches || Math.min(w,h) <= 540;
     this.compactProfile = mobile;
-    if (mobile) this.quality = 'performance';
+
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#1B1710');
@@ -224,7 +224,7 @@ export class MysticSceneEngine {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(mobile ? 1 : Math.min(window.devicePixelRatio, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = CABIN_LOOK.exposure;
@@ -400,7 +400,7 @@ export class MysticSceneEngine {
     const dpr = preset === 'ultra' ? Math.min(window.devicePixelRatio, 2) : preset === 'balanced' ? Math.min(window.devicePixelRatio, 1.5) : 1;
     this.renderer.setPixelRatio(dpr);
 
-    if (preset === 'performance') {
+    if (preset === 'performance' || (this.compactProfile && preset === 'balanced')) {
       // Direct WebGPU/WebGL2 AgX rendering for maximum FPS on integrated GPUs
       return;
     }
@@ -675,7 +675,7 @@ export class MysticSceneEngine {
   }
 
   private isPortraitViewport(): boolean {
-    return (this.camera?.aspect ?? 1.6) < 0.85;
+    return (this.camera?.aspect ?? 1.6) < 1;
   }
 
   /**
@@ -701,7 +701,7 @@ export class MysticSceneEngine {
     let x = slot.position3D[0];
     let z = slot.position3D[2] + this.spreadOffsetZ;
 
-    if (spread.id === 'box_of_nine' && !isPortrait) {
+    if (spread.id === 'box_of_nine') {
       const tf=nineSlot(slotIdx,this.metrics);
       return {pos:new THREE.Vector3(tf.x,tf.y,tf.z),rotY:tf.yaw};
     } else if (isPortrait) {
@@ -724,7 +724,7 @@ export class MysticSceneEngine {
   private recomputeSpreadScaleAndMarkers(spread: SpreadDefinition): void {
     if(this.pigeonDeal)this.finishPigeonDeal();
     const isPortrait = this.isPortraitViewport();
-    if (spread.id === 'box_of_nine' && !isPortrait) {
+    if (spread.id === 'box_of_nine') {
       this.spreadCardScale = 1.0;
       this.spreadOffsetZ = 0;
     } else if (spread.cardCount >= 36) {
@@ -1385,8 +1385,16 @@ export class MysticSceneEngine {
     if (this.cameraPreset === 'macro') return;
     const cfg = CAMERA_PRESETS[this.cameraPreset];
     const aspect = this.camera.aspect || 1.6;
-    const isPortrait = aspect < 0.85;
+    const isPortrait = aspect < 1;
 
+    if (isPortrait && this.cameraPreset === 'seer' && this.activeSpread?.id === 'box_of_nine') {
+      const frame=nineConsultationFrame(aspect,this.metrics);
+      this.camTargetPos.set(...frame.position);
+      this.camTargetLook.set(...frame.look);
+      this.camera.fov=frame.fov;
+      this.camera.updateProjectionMatrix();
+      return;
+    }
     if (!isPortrait) {
       if (this.cameraPreset === 'seer' && this.activeSpread?.id === 'box_of_nine') {
         // A closer seated view projects a larger square without altering physical size.
@@ -1491,7 +1499,7 @@ export class MysticSceneEngine {
     // Expand the touch target into the gaps without changing the camera.
     // Always give an actual mesh hit priority, then resolve ties by proximity.
     if (this.activeSpread?.id === 'box_of_nine' && this.readingStageMode === 'reveal' &&
-        this.cameraPreset === 'seer' && rect.height <= 540) {
+        this.cameraPreset === 'seer' && (rect.height <= 540 || this.isPortraitViewport())) {
       let nearest: CardEntity | null = null;
       let distance = 22;
       for (const card of this.cards) {
@@ -1659,6 +1667,7 @@ export class MysticSceneEngine {
       this.applyCameraPresetGeometry();
       if (this.activeSpread) {
         this.recomputeSpreadScaleAndMarkers(this.activeSpread);
+        if (!this.fanFrozenByRitual) this.arrangeFan();
       }
     });
     this.resizeObserver.observe(this.container);

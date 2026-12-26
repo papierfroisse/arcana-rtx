@@ -366,7 +366,7 @@
       { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Verdict très favorable et justice pleinement rendue." },
       { "partnerCardId": "marseille_13", "partnerName": "L'Arcane Sans Nom", "combinedMeaning": "Décision juridique définitive qui clôt proprement le passé." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_08_albedo.ktx2", "normal": "decks/marseille/marseille_08_normal.ktx2", "orm": "decks/marseille/marseille_08_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_08_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_09",

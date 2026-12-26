@@ -899,10 +899,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_08_albedo.ktx2",
-        "normal": "decks/marseille/marseille_08_normal.ktx2",
-        "orm": "decks/marseille/marseille_08_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/marseille_08_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {

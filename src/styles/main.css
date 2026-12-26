@@ -1487,18 +1487,6 @@ body[data-graphics-mode="lite"] .choice-pill:disabled{opacity:.5;cursor:default}
 .lite-inspection .lite-face{background:none}
 .lite-inspection .lite-face img{object-fit:contain}
 .lite-inspection .lite-face img~strong{width:auto;padding:3px 12px}
-#landscape-gate {
-  width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:24px;
-  position:fixed;inset:0;border:0;background:linear-gradient(180deg,#172b25,#101a1b);
-  color:#f6f0e4;text-align:center;overflow:hidden;
-}
-#landscape-gate[open]{display:grid;place-items:center}
-#landscape-gate::backdrop{background:#101a1b}
-.landscape-message{display:grid;gap:16px;justify-items:center;max-width:320px}
-.landscape-message h1{font-family:Georgia,serif;color:#e4bc62;font-size:clamp(22px,6vw,32px);margin:14px 0 0}
-.landscape-message p{color:#d8d0bf;font-size:16px;line-height:1.5;margin:0}
-.landscape-device{display:block;width:52px;height:86px;border:3px solid #e4bc62;border-radius:10px;position:relative;transform:rotate(90deg)}
-.landscape-device::after{content:'';position:absolute;inset:8px 4px;border:1px solid #e4bc6277;border-radius:5px}
 @media (orientation:landscape) and (max-height:540px){
   .lite-scene[data-spread="box_of_nine"] .lite-spread {
     left:22%;right:40%;top:55%;bottom:3%;grid-template-columns:repeat(3,minmax(44px,58px));column-gap:clamp(5px,1vw,12px);
@@ -1746,3 +1734,66 @@ body:has(#grimoire-panel[open]) :is(.pigeon-stage,.game-topbar,.card-float-tag){
   .lite-status {left:var(--ml);right:auto;top:52px}
 }
 #grimoire-body .card-summary-btn {font:inherit;line-height:1.5;overflow-wrap:anywhere}
+.portrait-pick {display:none}
+.lite-face img.illustrated-art {height:100%;width:100%;object-fit:contain}
+@media (orientation:portrait) {
+  :root {--foot:max(8px,env(safe-area-inset-bottom));--head:max(6px,env(safe-area-inset-top))}
+  .game-topbar {left:8px;right:8px;top:var(--head);gap:4px}
+  .game-topbar .brand-pill {padding:4px 9px;min-height:44px}
+  .topbar-right {gap:5px}
+  .topbar-right .round-btn,.close-btn {width:44px;height:44px}
+  #btn-screen {padding:4px 9px;max-width:108px;white-space:normal;line-height:1.15}
+  .session-chip,.step-dots,.card-float-tag,.sheet-handle,.pigeon-kicker,.pigeon-avatar {display:none!important}
+  #pigeon-stage {left:8px;right:8px;width:auto;bottom:var(--foot);transform:none}
+  #pigeon-stage .pigeon-card {padding:10px 12px;max-height:46dvh;gap:8px;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;background:#1a211cf7}
+  #pigeon-stage .pigeon-card>* {flex-shrink:0}
+  #pigeon-stage .pigeon-heading {font-size:19px;white-space:normal;line-height:1.2}
+  #pigeon-stage .pigeon-text {font-size:14px;line-height:1.4}
+  #pigeon-stage .mini-tool-btn,#pigeon-stage .btn-game {min-height:44px;font-size:14px;padding:6px 9px;white-space:normal}
+  #pigeon-stage .mini-tool-btn {width:44px}
+  #pigeon-stage .story-choice {min-height:48px;padding:8px;white-space:normal}
+  #pigeon-stage .story-choice span,#pigeon-stage:is([data-step="welcome"],[data-step="choose_spread"]) .pigeon-text,#pigeon-stage .pigeon-subtext {display:none}
+  #pigeon-stage .story-choice strong {font-size:15px}
+  #story-question-input {font-size:16px}
+  #pigeon-stage.compact .pigeon-card {display:flex;flex-direction:column;align-items:stretch;max-height:24dvh}
+  #pigeon-stage.compact .pigeon-actions {display:flex;flex-direction:row;gap:6px}
+  #pigeon-stage.compact .btn-game {flex:1}
+  .portrait-pick {display:block}
+  #pigeon-stage[data-step="reveal_guide"] .pigeon-card {max-height:calc(30dvh - var(--foot));gap:4px}
+  #pigeon-stage[data-step="reveal_guide"] .pigeon-actions,#pigeon-stage[data-step="reveal_guide"] .btn-row {display:flex;flex-direction:row;gap:5px}
+  #pigeon-stage[data-step="reveal_guide"] .reading-actions {flex:1;flex-wrap:nowrap}
+  #pigeon-stage[data-step="reveal_guide"] .read-current {width:auto;flex:0 1 36%}
+  #pigeon-stage[data-step="synthesis"] {top:calc(var(--head) + 52px)}
+  #pigeon-stage[data-step="synthesis"] .pigeon-card {height:100%;max-height:none;overflow:hidden}
+  #pigeon-stage[data-step="synthesis"] .reading-actions {flex-wrap:nowrap}
+  #macro-bar.reading-drawer {top:48dvh;bottom:var(--foot);left:6px;right:6px;max-width:none;width:auto}
+  .reading-header {padding:8px 10px;align-items:center}
+  .reading-header h2 {font-size:21px}
+  .reading-scroll {padding:12px 14px}
+  .reading-footer {padding:4px 10px}
+  .reading-footer .btn-game {width:100%}
+  #grimoire-panel[open],dialog.modal-dialog[open] {inset:var(--head) 6px var(--foot);width:auto;height:auto;max-height:none;max-width:none;margin:0;padding:0;border-radius:14px;overflow:hidden}
+  dialog .modal-header,.grimoire-header {padding:9px 12px;align-items:center;flex:none}
+  .settings-body,.spread-grid,.journal-list {min-height:0;overflow-y:auto}
+  .settings-body>*,.deck-pill-bar {flex-shrink:0}
+  .settings-body button {min-height:44px}
+  .lite-scene .lite-spread {top:32%;bottom:29%;left:5%;right:5%}
+  .lite-scene .lite-stack {display:none}
+  .lite-scene .lite-fan {bottom:23%;height:10%;left:3%;right:3%}
+  .lite-scene[data-mode="draw"] .lite-spread {top:28%;bottom:35%}
+  .lite-scene .lite-count {bottom:33%}
+  .lite-scene[data-macro="true"] .lite-inspection {top:24%;height:42dvh;width:min(78vw,25dvh)}
+}
+@media (orientation:portrait) and (max-width:360px) {
+  .game-topbar .brand-star {display:none}
+  #pigeon-stage .btn-game {font-size:13px;padding:5px}
+  #grimoire-tabs button {font-size:13px}
+}
+@media (orientation:portrait) {
+  #pigeon-stage[data-step="ask_question"] .pigeon-card {max-height:62dvh}
+  #pigeon-stage[data-step="ask_question"] .pigeon-text {display:none}
+  #pigeon-stage[data-step="ask_question"] .quick-chip {min-height:44px}
+  #pigeon-stage[data-step="ask_question"] .btn-row {display:grid;grid-template-columns:2fr 3fr;gap:6px}
+  #pigeon-stage[data-step="ask_question"] .btn-row button {width:100%;min-width:0}
+  #pigeon-stage[data-step="ask_question"]:focus-within .pigeon-card {max-height:calc(100dvh - var(--foot) - var(--head) - 52px)}
+}

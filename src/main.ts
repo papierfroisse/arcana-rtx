@@ -859,6 +859,7 @@ function renderStoryStage(): void {
         ${drawnCards.length > 0 ? '<button type="button" class="btn-game" id="btn-free-to-reveal">Révéler →</button>' : ''}
       `
       : `
+        ${spread.cardCount>=9 && guidedDrawRevision!==drawRevision ? '<button type="button" class="btn-game portrait-pick" id="btn-pigeon-pick-one">Tirer une carte</button>' : ''}
         <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-all">${guidedDrawRevision===drawRevision ? "Passer l’animation" : "🕊 Laisser Squiky tirer"}</button>
       `;
 
@@ -1242,18 +1243,6 @@ window.addEventListener('keydown', (e) => {
     btnMacroExit.click();
   }
 });
-
-// Landscape is the play space on phones. A browser cannot reliably lock
-// physical orientation (notably iOS Safari), so use a non-destructive gate.
-const landscapeGate=document.getElementById('landscape-gate') as HTMLDialogElement;
-const mobilePortrait=matchMedia('(orientation: portrait) and (max-width:820px)');
-function syncLandscapeGate():void{
-  if(mobilePortrait.matches&&!landscapeGate.open)landscapeGate.showModal();
-  else if(!mobilePortrait.matches&&landscapeGate.open)landscapeGate.close();
-}
-landscapeGate.addEventListener('cancel',e=>e.preventDefault());
-mobilePortrait.addEventListener('change',syncLandscapeGate);
-syncLandscapeGate();
 
 // Keep controls inert until the real renderer and deck are ready.
 const bootControls=[btnHomePill,btnAudio,btnSettings,btnSpeak];

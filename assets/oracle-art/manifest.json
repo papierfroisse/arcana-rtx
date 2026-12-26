@@ -25,11 +25,12 @@
     "belline_21",
     "belline_22",
     "belline_23",
-    "belline_24"
+    "belline_24",
+    "marseille_08"
   ],
   "faceWidth": 580,
   "faceHeight": 980,
-  "bytes": 3429606,
+  "bytes": 3620288,
   "sourceSheets": [
     {
       "file": "oracle-sources-01.png",
@@ -86,5 +87,11 @@
       ]
     }
   ],
-  "provenance": "Illustrations originales générées avec ImageGen, composition typographique Squiky ; motifs traditionnels réinterprétés."
+  "provenance": "Illustrations originales générées avec ImageGen, composition typographique Squiky ; motifs traditionnels réinterprétés.",
+  "faceOverrides": {
+    "marseille_08": [
+      528,
+      960
+    ]
+  }
 }
