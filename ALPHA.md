@@ -1,5 +1,7 @@
 # Squiky Voyance — priorité alpha
 
+> **Point de production du 26 décembre 2026 :** voir [la roadmap actuelle](ROADMAP.md) pour les priorités, les quantités et les validations restantes. Ce document conserve le contexte et les décisions des itérations précédentes.
+
 ## Objectif
 
 Livrer d'abord une alpha jouable sur navigateur récent et téléphone en paysage, hébergée sur le VPS en HTTPS. La scène de référence reste une **vraie cabane forestière en 3D**, avec Squiky visible, le carré de neuf cartes en perspective sur le tapis et le paquet à gauche. Le mode statique 2D de compatibilité est un secours clairement signalé, non la direction finale.

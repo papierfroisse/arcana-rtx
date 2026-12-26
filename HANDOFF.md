@@ -1,5 +1,7 @@
 # HANDOFF — SQUIKY VOYANCE / ARCANA RTX
 
+> **Point de production du 26 décembre 2026 :** voir [la roadmap actuelle](ROADMAP.md) pour les priorités, les quantités et les validations restantes. Ce document conserve le contexte et les décisions des itérations précédentes.
+
 > Document de passation pour la prochaine IA / le prochain développeur.
 > Écrit le 25/12/2026. Lis-le en entier avant de toucher au code.
 > Dépôt : https://github.com/papierfroisse/arcana-rtx

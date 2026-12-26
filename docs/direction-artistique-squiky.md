@@ -1,5 +1,7 @@
 # Squiky — référence artistique validée
 
+> **Point de production du 26 décembre 2026 :** voir [la roadmap actuelle](../ROADMAP.md) pour les priorités, les quantités et les validations restantes. Ce document conserve le contexte et les décisions des itérations précédentes.
+
 **Image maître approuvée par Novelastre :** [révélation en cours](concept-squiky-revelation.png).
 C'est un concept de direction artistique, pas une capture du moteur ni un
 modèle d'édition d'oracle. La cible est cette qualité d'image, en 3D temps

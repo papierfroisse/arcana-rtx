@@ -1,6 +1,7 @@
 # ARCANA RTX — La Colombe de Rhosgobel
 
-> **Reprise du projet → lire [HANDOFF.md](HANDOFF.md) en premier.**
+> **État actuel et prochaines priorités → [ROADMAP.md](ROADMAP.md).**
+> [Passation technique](HANDOFF.md) · [Journal des itérations](ALPHA.md) · [Déploiement VPS](DEPLOY.md).
 
 Simulateur 3D de tarots & oracles dans le navigateur (Three.js 0.180 WebGPU/TSL).
 
@@ -40,7 +41,9 @@ Le moteur 3D est chargé séparément ; le code du parcours et les illustrations
 - `src/data/decks/*.json` — Belline (53), Marseille (22), Lenormand (36)
 - `assets/pbr_pilots/` — cartes générées (Nano Banana) + maps PBR
 
-## Développement artistique en cours
+## Développement artistique en cours — historique des itérations
+
+Les chiffres et captures ci-dessous datent des itérations décrites. Le bilan à jour des tests, ressources, illustrations et validations manquantes est dans [ROADMAP.md](ROADMAP.md).
 La branche de développement est plus récente que la préversion VPS figée. Le modèle de Squiky utilise maintenant des ailes à plumes de couverture et rémiges sculptées, une queue effilée, un bec courbé et des matières spécifiques. Les cartes ont des ombres de contact instanciées, utilisables sans post-traitement sur mobile. La bougie a une géométrie de cire fondue et le verre du cristal a été recalibré. La cabane possède désormais une cheminée à claveaux sculptés et foyer maçonné, des bûches de charbon avec fissures incandescentes, des étagères en retrait bordées de bois courbe, des poteries et des bouquets d'herbes, ainsi qu'un tapis olive frangé. Les détails sont générés avec des géométries regroupées et de petites textures locales. La capture ci-dessus vient du jeu (WebGL2 simulé), pas d'une image de concept.
 
 Squiky possède désormais un contrôleur de mouvement indépendant (`SquikyMotion.ts`) : appuis fixes, regard vers les cartes, respiration, clignements complets, lissage des plumes et réponse des ailes aux révélations. Yeux moins proéminents, paupières articulées, plumage continu du crâne au poitrail, déformation du cou et duvet plus fin vers la tête, doigts et griffes courbes. Les sept nouveaux tests couvrent les réactions rapides, le clignement, les changements de cible, la stabilité temporelle et la géométrie réelle du personnage. **23 tests passent.** [Contrôle de géométrie dans Blender](docs/squiky-modele-geometrie.png) (maillage réel exporté, éclairage et matières de diagnostic simplifiés, pas le rendu du navigateur). La capture ci-dessus date de la passe architecture précédente ; le nouveau rendu interactif devra être revalidé avant la prochaine préversion VPS.

@@ -1,5 +1,7 @@
 # Squiky Voyance — audit UX/UI et direction artistique
 
+> **Point de production du 26 décembre 2026 :** voir [la roadmap actuelle](../ROADMAP.md) pour les priorités, les quantités et les validations restantes. Ce document conserve le contexte et les décisions des itérations précédentes.
+
 25 décembre 2026 — audit de référence avant recette sur téléphone physique.
 
 ## Sources et limites

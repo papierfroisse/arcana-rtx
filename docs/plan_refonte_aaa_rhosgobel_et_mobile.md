@@ -1,5 +1,7 @@
 # Plan de Refonte Complète AAA — « Sanctuaire de Rhosgobel » (Vraie 3D WebGPU/TSL + Refonte Mobile-First)
 
+> **Point de production du 26 décembre 2026 :** voir [la roadmap actuelle](../ROADMAP.md) pour les priorités, les quantités et les validations restantes. Ce document conserve le contexte et les décisions des itérations précédentes.
+
 > [!CAUTION]
 > **Autopsie honnête — Pourquoi la version précédente n'était pas au niveau attendu**
 > Avant de coder une seule ligne supplémentaire, voici le diagnostic lucide de tout ce qui clochait sur les captures réelles Desktop et Téléphone :
