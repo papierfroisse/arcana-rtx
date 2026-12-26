@@ -6,6 +6,7 @@
  * TSL vertex curvature, critically damped card movement, and 5 cinematic camera presets.
  */
 import * as THREE from 'three/webgpu';
+import {sampleTurn,TURN} from './SquikyTurn.ts';
 import {DeckBatch} from './DeckBatch.ts';
 import {
   pass,
@@ -202,6 +203,48 @@ export class MysticSceneEngine {
   private fpsAccum = 0;
   private animFrameRunning = false;
   private resizeObserver: ResizeObserver | null = null;
+  private turnTest?:{card:CardEntity;time:number;running:boolean;finish:()=>void};
+  public prepareTurnTest(finish:()=>void){
+    const card=this.cards.find(c=>c.prepared.card.id==='belline_05');
+    if(!card||!this.whitePigeon)throw new Error('Scène inaccessible');
+    this.ensureCardFrontLoaded(card);
+    this.turnTest={card,time:0,running:false,finish};
+    this.slotMarkersGroup.visible=false;
+    this.container.style.pointerEvents='none';
+    this.frameTurn();
+    this.camera.position.copy(this.camTargetPos);
+    this.camCurrentLook.copy(this.camTargetLook);
+    return ()=>{
+      if(!this.turnTest||this.turnTest.running)return;
+      this.audio.playHoverRustle();
+      this.turnTest.time=0;
+      this.turnTest.running=true;
+    };
+  }
+  private frameTurn(){
+    const portrait=this.camera.aspect<1;
+    this.camTargetPos.set(-.04,.28,portrait?.57:.44);
+    this.camTargetLook.set(-.05,.08,-.14);
+    this.camera.fov=portrait?54:36;
+    this.camera.updateProjectionMatrix();
+  }
+  private animateTurn(dt:number){
+    const test=this.turnTest!,bird=this.whitePigeon!,c=test.card;
+    const prev=test.time;
+    if(test.running)test.time=Math.min(TURN.end,prev+dt);
+    const frame=sampleTurn(test.time,this.metrics);
+    bird.applyDealPose(frame.pose,frame.sideAngle);
+    c.mesh.quaternion.copy(frame.rotation);
+    if(frame.pose.attached)c.mesh.position.copy(bird.getBillGrip()).sub(frame.corner.applyQuaternion(frame.rotation));
+    else c.mesh.position.copy(frame.center);
+    c.mesh.scale.setScalar(1);
+    c.bendUniform.value=0;
+    if(prev<TURN.lift&&test.time>=TURN.lift)this.audio.playCardFlip(c.mesh.position.toArray());
+    if(prev<TURN.land&&test.time>=TURN.land)this.audio.playCardSlide(c.mesh.position.toArray());
+    if(prev<TURN.coo&&test.time>=TURN.coo)this.audio.playPigeonCoo(bird.getBillGrip().toArray());
+    if(test.running&&frame.pose.done){test.running=false;test.finish()}
+  }
+
 
   constructor(container: HTMLElement, audio: MysticAudioEngine, callbacks: EngineCallbacks) {
     this.container = container;
@@ -1708,6 +1751,7 @@ export class MysticSceneEngine {
       const h = Math.max(240, this.container.clientHeight);
       this.camera.aspect = w / h;
       this.renderer.setSize(w, h);
+      if(this.turnTest){this.frameTurn();return}
       this.applyCameraPresetGeometry();
       if (this.activeSpread) {
         this.mysticRoom?.setNineLayout(this.activeSpread.id==='box_of_nine',this.isPortraitViewport());
@@ -1757,7 +1801,7 @@ export class MysticSceneEngine {
     if (this.whitePigeon) {
       const movingFocus=this.watchedFlip?.flipping?this.watchedFlip:this.inspectedCard;
       const focus=movingFocus??this.hoveredCard??this.selectedCard;
-      if(this.pigeonDeal) {
+      if(this.turnTest)this.animateTurn(dt);else if(this.pigeonDeal) {
         const deal=this.pigeonDeal;
         deal.elapsed+=dt;
         const pose=deal.plan.sample(deal.elapsed);
@@ -1822,7 +1866,7 @@ export class MysticSceneEngine {
 
     this.advanceRiffle(dt);
     // 7. Recompute live collision-free shingled fan parting targets every frame (clearance-gated!)
-    if (!this.fanFrozenByRitual) {
+    if (!this.turnTest && !this.fanFrozenByRitual) {
       this.arrangeFan();
     }
 
@@ -1850,7 +1894,7 @@ export class MysticSceneEngine {
       this.hoveredCard && this.hoveredCard.state === 'fan' ? this.hoveredCard.indexInDeck : -1;
 
     for (const c of this.cards) {
-      if(this.pigeonDeal?.card===c)continue;
+      if(this.turnTest||this.pigeonDeal?.card===c)continue;
       const desiredPos = this.nextPosition.copy(c.targetPos);
       let desiredQuat = this.nextRotation.copy(c.targetQuat);
       let desiredBend = c.targetBend;
@@ -2022,7 +2066,15 @@ export class MysticSceneEngine {
     this.cardContactShadows.count=shadowCount;
     if(shadowCount)this.cardContactShadows.instanceMatrix.needsUpdate=true;
 
-    this.deckBatch?.sync(this.cards);
+    if(this.turnTest){
+      if(this.deckBatch)this.deckBatch.mesh.visible=false;
+      for(const c of this.cards)c.mesh.visible=c===this.turnTest.card;
+      const testCard=this.turnTest.card;
+      shadowCount=0;
+      writeShadow(testCard,0,cardContactShrink(testCard.mesh.position.y-cardSurfaceY(this.metrics.thickness)));
+      this.cardContactShadows.count=shadowCount;
+      this.cardContactShadows.instanceMatrix.needsUpdate=true;
+    }else this.deckBatch?.sync(this.cards);
     // 9. Render frame via TSL PostProcessing (SSR/GTAO/Bloom) or direct WebGPU AgX
     try {
       if (this.postProcessing) this.postProcessing.render();

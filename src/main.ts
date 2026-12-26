@@ -1251,6 +1251,7 @@ function setBootControls(enabled:boolean):void{
 }
 let switchingGraphics=false;
 async function activateCompatibilityMode(error:unknown):Promise<void>{
+  document.getElementById("turn-controls")?.remove();
   if(switchingGraphics||document.body.dataset.graphicsMode==='lite')return;
   switchingGraphics=true;
   drawRevision++;
@@ -1280,6 +1281,10 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
       storyStep='welcome';
     }
     setStoryStep(storyStep);
+    if(new URLSearchParams(location.search).get('scene')==='squiky'){
+      pigeonHeadingEl.textContent='Scène 3D indisponible';
+      pigeonTextEl.textContent='Le navigateur a ouvert la table illustrée. Pour voir Squiky en mouvement, essaie ce lien dans Chrome avec la 3D activée.';
+    }
     document.body.dataset.renderState='ready';
     setBootControls(true);
   }catch(fallbackError){showGraphicsFailure(fallbackError)}
@@ -1325,6 +1330,18 @@ async function bootRenderer(): Promise<void> {
     sceneEngine = fullScene;
     await fullScene.init();
     prepareFresh3DDeal(DEFAULT_SPREAD);
+    if(new URLSearchParams(location.search).get('scene')==='squiky'){
+      const controls=document.createElement('nav');
+      controls.id='turn-controls';
+      controls.innerHTML='<a class="btn-game" href="/">Retour au jeu</a><button type="button" class="btn-game btn-gold">Lancer la scène</button>';
+      const button=controls.querySelector('button')!;
+      const play=fullScene.prepareTurnTest(()=>{button.textContent='Rejouer';button.disabled=false});
+      button.onclick=()=>{button.disabled=true;button.textContent='Squiky en action…';play()};
+      document.body.append(controls);
+      document.body.dataset.graphicsMode='3d';
+      document.body.dataset.renderState='ready';
+      return;
+    }
     setStoryStep('welcome');
     document.body.dataset.graphicsMode='3d';
     document.body.dataset.renderState='ready';

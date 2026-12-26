@@ -434,3 +434,21 @@ test('actual contact decals track each world-planted foot and remain beneath the
     bird.disposeContact();
   }finally{delete globalThis.document;}
 });
+
+import {sampleTurn,TURN} from '../src/renderer/SquikyTurn.ts';
+import {cardMetrics,cardSurfaceY} from '../src/renderer/TableLayout.ts';
+test('Squiky turns Réussite with the bill on the same corner and a stationary hinge',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(),m=cardMetrics([58,98]);
+    for(let i=0;i<=120;i++){
+      const frame=sampleTurn(TURN.touch+(TURN.land-TURN.touch)*i/120,m);
+      bird.applyDealPose(frame.pose,frame.sideAngle);
+      const grip=frame.corner.applyQuaternion(frame.rotation).add(frame.center);
+      assert.ok(grip.distanceTo(bird.getBillGrip())<.0001, String(grip.distanceTo(bird.getBillGrip())));
+      const pivot=new THREE.Vector3(-m.width/2,0,0).applyQuaternion(frame.rotation).add(frame.center);
+      assert.ok(pivot.distanceTo(new THREE.Vector3(-.035,cardSurfaceY(m.thickness),-.03))<1e-8);
+    }
+    assert.ok(sampleTurn(TURN.end,m).pose.done);
+  }finally{delete globalThis.document}
+});

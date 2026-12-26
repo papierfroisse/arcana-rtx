@@ -874,7 +874,7 @@ export class WhitePigeonOracle {
     this.skin.pose(this.headGroup,breath,ruffle);
   }
   /** Solve the neck against the actual bill-tip marker, not a floating card proxy. */
-  public applyDealPose(p:DealPose):void {
+  public applyDealPose(p:DealPose, billYaw=0):void {
     this.root.position.copy(p.root);
     this.root.rotation.y=p.yaw;
     this.guideHold=.16;this.guideToIdle=.30;
@@ -885,7 +885,7 @@ export class WhitePigeonOracle {
     this.bodyPivot.position.set(balance,.024+.006*crouch+.0014*p.walk*Math.sin(gait*2),.018*crouch);
     this.bodyPivot.rotation.set(.15+.36*crouch,0,-balance*12+.026*Math.sin(gait)*p.walk);
     this.bodyPivot.scale.set(1,1,1);
-    const lookYaw=p.attached?0:(p.lookYaw??0),lookRoll=p.attached?0:(p.lookRoll??0);
+    const lookYaw=billYaw+(p.attached?0:(p.lookYaw??0)),lookRoll=p.attached?0:(p.lookRoll??0);
     this.headGroup.rotation.set(.13+.85*crouch,lookYaw,lookRoll,'YXZ');
     // Compute bill vector in the head's coordinate frame, then solve for the
     // head joint in the body frame. The continuous plumage follows the joint.

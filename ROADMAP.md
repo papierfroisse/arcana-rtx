@@ -2,6 +2,17 @@
 
 **État au 26 décembre 2026 · pré-alpha de développement**
 
+## Ordre de production convenu après la coupure
+
+Cette séquence prime sur le calendrier ci-dessous.
+
+1. Sauvegarder la branche et rétablir son accès GitHub. Vérifier la visibilité et les droits des photos avant tout nouvel envoi. Ne jamais copier les originaux dans le site. Le chemin Windows signalé est absent des tests de cette branche.
+2. Essai isolé en 3D avec `?scene=squiky` sur Belline 05. Vérifier de profil et de face le pas, l’œil, la prise du coin, le recul, le regard et le roucoulement. Le contact est testé sur le modèle. Valider visuellement sur Android en portrait et paysage puis sur ordinateur. Mesurer aussi les ralentissements au mélange. Conserver la partie normale jusqu’à validation.
+3. Nettoyer les vrais sons de Squiky avec accord, varier les prises et synchroniser le bec, les pattes sur lin, le papier et les ailes. Garder feu et vent discrets. Le son actuel est synthétique.
+4. Refaire le modèle avec squelette d’après les photos, poitrail rond, tenue droite, bec rose, extrémité de queue sombre. Féminin partout, communication gestuelle et sonore. Sur grand tirage, réserver le coup d’ailes à quelques occasions après plusieurs prises, avec retournements successifs et vacillement de la bougie.
+5. Trois ou quatre variantes intermittentes par réaction. Plumes gonflées et roucoulement sur belle carte, immobilité, cou tendu et clignement sur carte difficile. Toilettage, picorage, contemplation du feu, sommeil sur une patte, humeurs, graines, caresses et familiarité au retour.
+6. Cabane à l’heure et à la météo du lieu. Nid évolutif en aiguilles de pin et vrais origamis de Novelastre. Plume au journal, carte du jour et souvenir partageable. Revoir le nom Rhosgobel avant commercialisation.
+7. Grand Tableau pondéré par distance, associations limitées et climat nuancé par les renversements. Sens inversés par domaine, réponses courtes liées à la question, choix tu/vous. Aligner trois cartes en 2D et égaliser la première rangée du tableau. Améliorer la lecture du Lenormand miniature puis étendre la qualité des Belline illustrées.
 Cette feuille de route remplace les anciennes intentions dispersées. Elle ne modifie pas les décisions artistiques déjà validées. Les journaux détaillés restent dans [ALPHA.md](ALPHA.md) et les documents historiques ; les prochaines priorités sont définies ici.
 
 ## 1. La vision

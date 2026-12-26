@@ -1808,3 +1808,8 @@ body.immersion .lite-status {display:none}
   .lite-scene .lite-status {top:auto;bottom:5px;left:6px;right:auto}
   .lite-scene .lite-status button {min-height:40px}
 }
+
+body:has(#turn-controls)>:not(#turn-controls,#viewport){display:none!important}
+#turn-controls{position:fixed;z-index:200;inset:auto 0 max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;align-items:center}
+#turn-controls .btn-game{min-height:44px;font-size:14px;text-decoration:none;padding:9px 14px}
+#turn-controls button:disabled{visibility:hidden}
