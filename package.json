@@ -6,7 +6,7 @@
   "description": "Simulateur 3D de tarots et oracles (Three.js WebGPU/TSL, 3 jeux)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node tools/validate_decks.mjs --check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "test:vitest": "vitest run",

@@ -1,6 +1,7 @@
-import { readFileSync,statSync,readdirSync } from 'node:fs';
+import { readFileSync,statSync,readdirSync,writeFileSync } from 'node:fs';
 import { join,resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 const root=resolve(process.argv[2]??'dist');
 const html=readFileSync(join(root,'index.html'),'utf8');
 const entry=html.match(/<script[^>]+type="module"[^>]+src="([^"]+\.js)"/)?.[1];
@@ -26,3 +27,18 @@ const editionBytes=sizes.reduce((a,b)=>a+b,shared);
 const drawBytes=sizes.sort((a,b)=>b-a).slice(0,9).reduce((a,b)=>a+b,shared);
 if(editionBytes!==edition.bytes||sizes.some(size=>size>220_000)||drawBytes>=2_000_000)throw Error('Illustrated oracle pack incomplete or draw exceeds mobile budget');
 console.log(`[mobile] Illustrated faces: ${edition.cards.length}, ${(editionBytes/1e6).toFixed(2)} MB total, up to ${(drawBytes/1e6).toFixed(2)} MB per nine-card draw, on demand`);
+
+// A small, public, non-secret release fingerprint allows the VPS operator to
+// identify the deployed build independently of browser or proxy caching.
+const hash=createHash('sha256');
+hash.update(html);
+for(const script of scripts.sort())hash.update(readFileSync(join(root,'assets',script)));
+hash.update(readFileSync(join(root,'oracle-art/manifest.json')));
+for(const id of edition.cards.sort())hash.update(readFileSync(join(root,'oracle-art',id+'_albedo.webp')));
+const buildId=hash.digest('hex').slice(0,16);
+writeFileSync(join(root,'build-info.json'),JSON.stringify({
+  version:1,buildId,oracleIllustratedCards:edition.cards.length,
+  oracleEdition:edition.edition,
+  illustratedFaceBytes:editionBytes
+},null,2)+'\n');
+console.log(`[release] /build-info.json — ${buildId}`);

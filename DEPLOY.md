@@ -85,6 +85,7 @@ Tester la configuration (`nginx -t`) et la recharger par le mécanisme habituel 
 
 - `curl -fsSI https://<domaine>/` → 200, certificat valide, en-têtes de sécurité présents.
 - Récupérer les URLs `/rhosgobel/compact/manifest.json`, `/rhosgobel/hdri/autumn_forest_02.hdr`, `/env/enchanted_forest_vista.jpg`, `/pbr_pilots/manifest_pbr.json`, `/mobile-art/manifest.json`, `/mobile-art/forest.webp` : 200 et contenu attendu. Une ressource inexistante doit produire 404.
+- Ouvrir `https://<domaine>/build-info.json` : le champ `buildId` doit correspondre au nouveau build et `oracleIllustratedCards` doit valoir 24 pour la version Herbier des astres. Un 404 indique une version antérieure ou un mauvais dossier statique. Vérifier également `/oracle-art/manifest.json`.
 - Ouvrir le lien en navigation privée sur ordinateur, puis sur un vrai téléphone en paysage. Faire Belline → carré de 9 → pioche → révélation → synthèse → nouveau tirage. Tester le toucher et vérifier les neuf cartes, la cabane, Squiky, le feu ; vérifier l'absence d'erreurs bloquantes dans la console navigateur.
 - Mesurer si possible le temps de démarrage et le framerate sur le téléphone. Consigner le domaine de test, le SHA déployé, les résultats et les éventuelles erreurs ; communiquer l'URL publique au propriétaire.
 

@@ -29,6 +29,10 @@
         {
           "symbol": "Orbites",
           "meaning": "Mouvement continu"
+        },
+        {
+          "symbol": "Ciel étoilé",
+          "meaning": "Pluralité des trajectoires possibles"
         }
       ]
     },
@@ -89,6 +93,10 @@
         {
           "symbol": "Fruits",
           "meaning": "Récolte et fécondité des efforts"
+        },
+        {
+          "symbol": "Rameaux entrelacés",
+          "meaning": "Continuité et entretien des ressources"
         }
       ]
     },
@@ -149,6 +157,10 @@
         {
           "symbol": "Plume",
           "meaning": "Expression et discernement"
+        },
+        {
+          "symbol": "Feuilles de laurier",
+          "meaning": "Application et maturation de la pensée"
         }
       ]
     },
@@ -209,6 +221,10 @@
         {
           "symbol": "Crépuscule",
           "meaning": "Incertitude et vigilance"
+        },
+        {
+          "symbol": "Pierres et ruines",
+          "meaning": "Vigilance face à ce qui se fragilise"
         }
       ]
     },
@@ -269,6 +285,10 @@
         {
           "symbol": "Plan",
           "meaning": "Organisation et projet"
+        },
+        {
+          "symbol": "Bois des outils",
+          "meaning": "Travail concret et savoir-faire"
         }
       ]
     },
@@ -329,6 +349,10 @@
         {
           "symbol": "Rouleau",
           "meaning": "Communication et négociation"
+        },
+        {
+          "symbol": "Chemin dans le paysage",
+          "meaning": "Liaisons entre lieux et personnes"
         }
       ]
     },
@@ -389,6 +413,10 @@
         {
           "symbol": "Étoile filante",
           "meaning": "Annonce soudaine"
+        },
+        {
+          "symbol": "Paysage ouvert",
+          "meaning": "Distance parcourue et circulation de l'information"
         }
       ]
     },

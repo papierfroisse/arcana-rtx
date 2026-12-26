@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 
 const DECKS_DIR = path.resolve(import.meta.dirname, '../src/data/decks');
 
@@ -41,7 +42,6 @@ function assembleBelline() {
     },
     cards,
   };
-  fs.writeFileSync(path.join(DECKS_DIR, 'belline.json'), JSON.stringify(deckFile, null, 2), 'utf8');
   return deckFile;
 }
 
@@ -75,7 +75,6 @@ function assembleLenormand() {
     },
     cards,
   };
-  fs.writeFileSync(path.join(DECKS_DIR, 'lenormand.json'), JSON.stringify(deckFile, null, 2), 'utf8');
   return deckFile;
 }
 
@@ -105,7 +104,6 @@ function assembleMarseille() {
     },
     cards,
   };
-  fs.writeFileSync(path.join(DECKS_DIR, 'marseille.json'), JSON.stringify(deckFile, null, 2), 'utf8');
   return deckFile;
 }
 
@@ -206,9 +204,23 @@ if (process.argv[1]?.endsWith('validate_decks.mjs')) {
     ...validateMarseilleDeck(marseille),
   ];
 
+  const decks = [belline, lenormand, marseille];
+  const checkOnly = process.argv.includes('--check');
+  if (checkOnly) {
+    for (const deck of decks) {
+      const file = deck.meta.deckId + '.json';
+      const canonical = JSON.parse(fs.readFileSync(path.join(DECKS_DIR, file), 'utf8'));
+      if (!isDeepStrictEqual(canonical, deck)) allErrors.push('Compiled deck differs from its sources: ' + file + ' (run npm run validate:decks)');
+    }
+  }
+
   if (allErrors.length > 0) {
     console.error('DECK VALIDATION FAILED:\n - ' + allErrors.join('\n - '));
     process.exit(1);
+  }
+  // Only write after all three decks pass validation; --check is read-only.
+  if (!checkOnly) for (const deck of decks) {
+    fs.writeFileSync(path.join(DECKS_DIR, deck.meta.deckId + '.json'), JSON.stringify(deck, null, 2), 'utf8');
   }
   console.log(`[ALL 3 DECKS VALIDATED] Belline (${belline.cards.length}) + Petit Lenormand (${lenormand.cards.length}) + Tarot de Marseille (${marseille.cards.length}) = ${belline.cards.length + lenormand.cards.length + marseille.cards.length} official cards OK!`);
 }

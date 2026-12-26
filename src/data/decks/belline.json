@@ -254,6 +254,10 @@
           {
             "symbol": "Lauriers",
             "meaning": "Affirmation et confiance"
+          },
+          {
+            "symbol": "Fond de parchemin",
+            "meaning": "Ancrage dans le temps et transmission"
           }
         ]
       },
@@ -342,6 +346,10 @@
           {
             "symbol": "Fleurs et halo",
             "meaning": "Intuition et sensibilité"
+          },
+          {
+            "symbol": "Fond de parchemin",
+            "meaning": "Mémoire et transmission"
           }
         ]
       },
@@ -1067,6 +1075,10 @@
           {
             "symbol": "Rideau",
             "meaning": "Ce qui reste caché"
+          },
+          {
+            "symbol": "Croissant de lune",
+            "meaning": "Ambiguïté et nécessité de discerner"
           }
         ]
       },
@@ -1154,6 +1166,10 @@
           {
             "symbol": "Ciel ouvert",
             "meaning": "Transition vers un autre chapitre"
+          },
+          {
+            "symbol": "Vallée dégagée",
+            "meaning": "Ouverture d'un chemin"
           }
         ]
       },
@@ -1241,6 +1257,10 @@
           {
             "symbol": "Pavillon",
             "meaning": "Stabilité fragile"
+          },
+          {
+            "symbol": "Nuages en mouvement",
+            "meaning": "Circonstances changeantes"
           }
         ]
       },
@@ -1328,6 +1348,10 @@
           {
             "symbol": "Atlas et livres",
             "meaning": "Connaissance acquise"
+          },
+          {
+            "symbol": "Étoile dans le ciel",
+            "meaning": "Objet de recherche et piste à suivre"
           }
         ]
       },
@@ -1415,6 +1439,10 @@
           {
             "symbol": "Lune",
             "meaning": "Cycles et vie intérieure"
+          },
+          {
+            "symbol": "Voiles déployées",
+            "meaning": "Élan et adaptation aux circonstances"
           }
         ]
       },
@@ -1502,6 +1530,10 @@
           {
             "symbol": "Fleurs",
             "meaning": "Vie domestique et soin"
+          },
+          {
+            "symbol": "Fenêtre éclairée",
+            "meaning": "Chaleur et présence au foyer"
           }
         ]
       },
@@ -1589,6 +1621,10 @@
           {
             "symbol": "Eau sombre",
             "meaning": "Invitation à ralentir et prendre soin de soi"
+          },
+          {
+            "symbol": "Roseaux au bord de l'eau",
+            "meaning": "Besoin d'un espace de repos et de récupération"
           }
         ]
       },
@@ -1676,6 +1712,10 @@
           {
             "symbol": "Orbites",
             "meaning": "Mouvement continu"
+          },
+          {
+            "symbol": "Ciel étoilé",
+            "meaning": "Pluralité des trajectoires possibles"
           }
         ]
       },
@@ -1763,6 +1803,10 @@
           {
             "symbol": "Fruits",
             "meaning": "Récolte et fécondité des efforts"
+          },
+          {
+            "symbol": "Rameaux entrelacés",
+            "meaning": "Continuité et entretien des ressources"
           }
         ]
       },
@@ -1850,6 +1894,10 @@
           {
             "symbol": "Plume",
             "meaning": "Expression et discernement"
+          },
+          {
+            "symbol": "Feuilles de laurier",
+            "meaning": "Application et maturation de la pensée"
           }
         ]
       },
@@ -1937,6 +1985,10 @@
           {
             "symbol": "Crépuscule",
             "meaning": "Incertitude et vigilance"
+          },
+          {
+            "symbol": "Pierres et ruines",
+            "meaning": "Vigilance face à ce qui se fragilise"
           }
         ]
       },
@@ -2024,6 +2076,10 @@
           {
             "symbol": "Plan",
             "meaning": "Organisation et projet"
+          },
+          {
+            "symbol": "Bois des outils",
+            "meaning": "Travail concret et savoir-faire"
           }
         ]
       },
@@ -2111,6 +2167,10 @@
           {
             "symbol": "Rouleau",
             "meaning": "Communication et négociation"
+          },
+          {
+            "symbol": "Chemin dans le paysage",
+            "meaning": "Liaisons entre lieux et personnes"
           }
         ]
       },
@@ -2198,6 +2258,10 @@
           {
             "symbol": "Étoile filante",
             "meaning": "Annonce soudaine"
+          },
+          {
+            "symbol": "Paysage ouvert",
+            "meaning": "Distance parcourue et circulation de l'information"
           }
         ]
       },

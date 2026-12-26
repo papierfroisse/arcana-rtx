@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run validate:decks && npm run build:deploy
+RUN npm run build:deploy
 
 FROM nginx:stable-alpine
 COPY nginx.squiky.conf /etc/nginx/conf.d/default.conf
