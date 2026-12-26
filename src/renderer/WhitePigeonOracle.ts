@@ -898,7 +898,7 @@ export class WhitePigeonOracle {
     this.leftWing.rotation.set(0,0,-.04*p.walk);
     this.rightWing.rotation.set(0,0,.04*p.walk);
     this.tailGroup.rotation.x=-.32*crouch-.045*p.walk*Math.sin(gait*2);
-    let blink=p.blink??0,blinkRight=blink,breath=p.breath??0,ruffle=0;
+    let blink=p.blink??0,blinkRight=blink,breath=p.breath??0,ruffle=p.ruffle??0;
     const blend=p.entryBlend??1,entry=this.dealEntry;
     if(entry&&blend<1){
       for(const {group,position,quaternion,scale} of entry.parts){

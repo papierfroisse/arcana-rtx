@@ -452,3 +452,38 @@ test('Squiky turns Réussite with the bill on the same corner and a stationary h
     assert.ok(sampleTurn(TURN.end,m).pose.done);
   }finally{delete globalThis.document}
 });
+
+import {turnFrame} from '../src/renderer/SquikyTurn.ts';
+test('phone framing includes the real bird and paper through all three takes',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(),m=cardMetrics([58,98]);
+    const cameras=[320/740,390/844,9/16,1,16/9,844/390].map(aspect=>{
+      const f=turnFrame(aspect),camera=new THREE.PerspectiveCamera(f.fov,aspect,.01,12);
+      camera.position.set(...f.position);
+      camera.lookAt(...f.look);
+      camera.updateMatrixWorld();
+      return camera;
+    });
+    for(const variant of [0,1,2]){
+      for(const t of [0,.5,1.1,TURN.touch,2.1,TURN.land,3,3.8,4.02,TURN.end]){
+        const f=sampleTurn(t,m,variant);
+        assert.ok(Math.abs(f.pose.breath)<.03);
+        bird.applyDealPose(f.pose,f.sideAngle);
+        if(f.pose.attached)assert.ok(f.corner.clone().applyQuaternion(f.rotation).add(f.center).distanceTo(bird.getBillGrip())<.0001);
+        const points=[bird.getBillGrip()];
+        for(const x of [-1,1])for(const z of [-1,1])
+          points.push(new THREE.Vector3(x*m.width/2,0,z*m.height/2).applyQuaternion(f.rotation).add(f.center));
+        bird.root.traverse(o=>{
+          if(!o.isMesh||o.geometry.type==="PlaneGeometry")return;
+          const box=new THREE.Box3().setFromObject(o,true);
+          points.push(box.min,box.max);
+        });
+        for(const camera of cameras)for(const p of points){
+          const q=p.clone().project(camera);
+          assert.ok(Math.abs(q.x)<1&&Math.abs(q.y)<1,JSON.stringify({t,aspect:camera.aspect,p,q}));
+        }
+      }
+    }
+  }finally{delete globalThis.document}
+});

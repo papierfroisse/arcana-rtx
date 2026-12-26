@@ -8,7 +8,7 @@ export interface DealPose {
   phase:DealPhase; root:THREE.Vector3; yaw:number; forward:number; gripY:number;
   jaw:number; walk:number; distance:number; attached:boolean; placed:boolean; done:boolean;
   feet?:[FootContact,FootContact]; gaitPhase?:number; blink?:number; cardPitch?:number;
-  entryBlend?:number; lookYaw?:number; lookRoll?:number; breath?:number;
+  entryBlend?:number; lookYaw?:number; lookRoll?:number; breath?:number; ruffle?:number;
 }
 interface Key {root:THREE.Vector3;yaw:number;forward:number;gripY:number;jaw:number;pitch:number;lookYaw:number;lookRoll:number}
 interface Segment {phase:DealPhase;from:Key;to:Key;duration:number;distance:number;attached:boolean;placed:boolean}

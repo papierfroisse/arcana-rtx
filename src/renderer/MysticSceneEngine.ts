@@ -6,7 +6,7 @@
  * TSL vertex curvature, critically damped card movement, and 5 cinematic camera presets.
  */
 import * as THREE from 'three/webgpu';
-import {sampleTurn,TURN} from './SquikyTurn.ts';
+import {sampleTurn,turnFrame,TURN} from './SquikyTurn.ts';
 import {DeckBatch} from './DeckBatch.ts';
 import {
   pass,
@@ -203,12 +203,12 @@ export class MysticSceneEngine {
   private fpsAccum = 0;
   private animFrameRunning = false;
   private resizeObserver: ResizeObserver | null = null;
-  private turnTest?:{card:CardEntity;time:number;running:boolean;finish:()=>void};
+  private turnTest?:{card:CardEntity;time:number;variant:number;idle:number;raised:number;running:boolean;finish:()=>void};
   public prepareTurnTest(finish:()=>void){
     const card=this.cards.find(c=>c.prepared.card.id==='belline_05');
     if(!card||!this.whitePigeon)throw new Error('Scène inaccessible');
     this.ensureCardFrontLoaded(card);
-    this.turnTest={card,time:0,running:false,finish};
+    this.turnTest={card,time:0,variant:0,idle:0,raised:0,running:false,finish};
     this.slotMarkersGroup.visible=false;
     this.container.style.pointerEvents='none';
     this.frameTurn();
@@ -217,23 +217,39 @@ export class MysticSceneEngine {
     return ()=>{
       if(!this.turnTest||this.turnTest.running)return;
       this.audio.playHoverRustle();
+      if(this.turnTest.time>=TURN.end)this.turnTest.variant=(this.turnTest.variant+1)%3;
       this.turnTest.time=0;
+      this.turnTest.idle=0;
+      this.turnTest.raised=0;
       this.turnTest.running=true;
     };
   }
   private frameTurn(){
-    const portrait=this.camera.aspect<1;
-    this.camTargetPos.set(-.04,.28,portrait?.57:.44);
-    this.camTargetLook.set(-.05,.08,-.14);
-    this.camera.fov=portrait?54:36;
+    const frame=turnFrame(this.camera.aspect);
+    this.camTargetPos.set(...frame.position);
+    this.camTargetLook.set(...frame.look);
+    this.camera.fov=frame.fov;
     this.camera.updateProjectionMatrix();
   }
   private animateTurn(dt:number){
     const test=this.turnTest!,bird=this.whitePigeon!,c=test.card;
     const prev=test.time;
     if(test.running)test.time=Math.min(TURN.end,prev+dt);
-    const frame=sampleTurn(test.time,this.metrics);
+    else test.idle+=dt;
+    const frame=sampleTurn(test.time,this.metrics,test.variant,test.idle);
     bird.applyDealPose(frame.pose,frame.sideAngle);
+    if(test.running && frame.pose.feet){
+      for(const [index,foot] of frame.pose.feet.entries()){
+        const bit=1<<index;
+        if(!foot.planted)test.raised|=bit;
+        else if(test.raised&bit){
+          test.raised&=~bit;
+          if((test.time>.22&&test.time<.9)||test.time>2.89)
+            this.audio.playContact('foot',foot.position.toArray());
+        }
+      }
+    }
+    if(prev<TURN.touch&&test.time>=TURN.touch)this.audio.playContact('bill',bird.getBillGrip().toArray());
     c.mesh.quaternion.copy(frame.rotation);
     if(frame.pose.attached)c.mesh.position.copy(bird.getBillGrip()).sub(frame.corner.applyQuaternion(frame.rotation));
     else c.mesh.position.copy(frame.center);
@@ -1855,7 +1871,7 @@ export class MysticSceneEngine {
     }
     const camLerp = 1 - Math.exp(-dt * 5.2);
     const desiredCamPos = this.camTargetPos.clone();
-    if (this.cameraPreset !== 'macro' && this.cameraPreset !== 'zenith') {
+    if (!this.turnTest && this.cameraPreset !== 'macro' && this.cameraPreset !== 'zenith') {
       const square=this.activeSpread?.id==='box_of_nine';
       desiredCamPos.x += this.pointerNdc.x * (square?.008:isPortrait?.018:.035);
       desiredCamPos.y += this.pointerNdc.y * (square?.006:isPortrait?.012:.02);

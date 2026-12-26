@@ -1,3 +1,4 @@
+import {cooNotes} from './SquikyCall.ts';
 /**
  * ARCANA RTX — Procedural 3D Spatial Audio Engine (Web Audio API HRTF)
  * Synthesizes realistic tactile card rustles on velvet, crisp card flips, riffle shuffle cascades,
@@ -97,7 +98,7 @@ export class MysticAudioEngine {
   }
 
   /**
-   * Gentle authentic woodland white-pigeon coo (warm 3-syllable frequency-modulated purr in 3D space!)
+   * Gentle synthetic woodland white-pigeon coo (warm 3-syllable frequency-modulated purr in 3D space!)
    */
   public playPigeonCoo(pos: [number, number, number] = [0, 0.14, -0.35]): void {
     const ctx = this.ensureContext();
@@ -105,13 +106,8 @@ export class MysticAudioEngine {
     const now = ctx.currentTime;
     const panner = this.createPanner(ctx, pos);
 
-    const syllables: Array<{ offset: number; dur: number; fStart: number; fPeak: number }> = [
-      { offset: 0.0, dur: 0.24, fStart: 420, fPeak: 515 },
-      { offset: 0.28, dur: 0.16, fStart: 465, fPeak: 430 },
-      { offset: 0.48, dur: 0.34, fStart: 445, fPeak: 485 },
-    ];
 
-    for (const s of syllables) {
+    for (const s of cooNotes) {
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(s.fStart, now + s.offset);
@@ -150,6 +146,23 @@ export class MysticAudioEngine {
     panner.positionZ.value = pos[2];
     panner.connect(ctx.destination);
     return panner;
+  }
+
+  /** Short filtered transients for the test scene, pending field recordings. */
+  public playContact(kind:'foot'|'bill',pos:[number,number,number]):void{
+    const ctx=this.ensureContext();
+    if(!ctx||!this.noiseBuffer)return;
+    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    const bill=kind==='bill',now=ctx.currentTime,duration=bill?.043:.073;
+    source.buffer=this.noiseBuffer;
+    filter.type='bandpass';
+    filter.frequency.value=(bill?2400:710)*(.94+Math.random()*.12);
+    filter.Q.value=bill?3.2:.85;
+    gain.gain.setValueAtTime(.0001,now);
+    gain.gain.exponentialRampToValueAtTime(bill?.14:.053,now+(bill?.002:.008));
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    source.connect(filter).connect(gain).connect(this.createPanner(ctx,pos));
+    source.start(now,Math.random()*.7,duration);
   }
 
   public playHoverRustle(pos: [number, number, number] = [0, 0, 0]): void {

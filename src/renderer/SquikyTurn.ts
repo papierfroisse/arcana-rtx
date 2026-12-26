@@ -1,17 +1,18 @@
+import {throatPulse} from '../audio/SquikyCall.ts';
 import {Vector3,Quaternion} from 'three';
 import {sampleGait} from './SquikyGait.ts';
 import {SQUIKY_PERCH as home} from './SquikyMotion.ts';
 import {cardSurfaceY,type CardMetrics} from './TableLayout.ts';
 import type {DealPose} from './SquikyDeal.ts';
 
-export const TURN={touch:1.55,lift:1.68,land:2.55,coo:3.64,end:4.65};
+export const TURN={touch:1.55,lift:1.68,land:2.55,coo:3.64,end:4.95};
 function ease(t:number,a:number,b:number){
   const u=Math.min(1,Math.max(0,(t-a)/(b-a)));
   return u*u*(3-2*u);
 }
 // The longitudinal edge stays on the cloth. The opposite corner travels
 // around it, driving the head and the card from the same world constraint.
-export function sampleTurn(t:number,m:CardMetrics){
+export function sampleTurn(t:number,m:CardMetrics,variant=0,idleSeconds=0){
   const beat=(a:number,b:number)=>ease(t,a,b);
   const x=-.035,z=-.03,y=cardSurfaceY(m.thickness);
   const angle=Math.PI*(1-beat(TURN.lift,TURN.land));
@@ -30,16 +31,35 @@ export function sampleTurn(t:number,m:CardMetrics){
   const gait=sampleGait(a,b,q),root=a.root.clone().lerp(b.root,q);
   const reach=beat(1.18,TURN.touch)-beat(TURN.land+.08,2.96);
   const inspect=beat(.87,1.1)-beat(1.18,1.49);
-  const call=beat(3.55,3.78)-beat(3.88,4.32);
+  const side=[1,-1,.64][variant%3]!;
+  const glance=beat(2.68,2.95)-beat(3.05,3.36);
+  const call=beat(3.48,3.78)-beat(4.39,4.77);
+  const pulse=throatPulse(t-TURN.coo);
+  const idle=idleSeconds%5.3;
+  const resting=ease(idleSeconds,0,.4);
+  const restingBlink=ease(idle,1.9,1.96)-ease(idle,1.96,2.06);
+  const nod=variant%3===2?beat(3.87,4.02)-beat(4.02,4.22):0;
   const attached=t>=TURN.touch&&t<=TURN.land;
   const pose:DealPose={
     phase:t<.84?'approach':t<1.18?'inspect':t<TURN.touch?'lower':attached?'lift':'recover',
     root,yaw:a.yaw+(b.yaw-a.yaw)*q,walk:gait.activity,feet:gait.feet,gaitPhase:gait.phase,distance:0,
-    forward:.124+reach*(Math.hypot(tip.x-x,.133)-.124)-.011*call,
-    gripY:.155+reach*(tip.y-.155)-.034*inspect+.012*call+.003*gait.activity*Math.sin(gait.phase),
-    jaw:.18*(beat(1.28,1.54)-beat(1.55,1.67)+beat(2.55,2.63)-beat(2.63,2.8))+.09*call,
-    lookYaw:.33*inspect+.10*beat(3.21,3.6),lookRoll:-.26*inspect+.12*beat(3.35,3.66),
-    blink:beat(3.28,3.34)-beat(3.34,3.44),breath:call,attached,placed:t>=TURN.land,done:t>=TURN.end
+    forward:.124+reach*(Math.hypot(tip.x-x,.133)-.124)-.009*call+.002*pulse,
+    gripY:.155+reach*(tip.y-.155)-.034*inspect+.009*call+.002*pulse-.011*nod-.021*glance+.0015*resting*Math.sin(idleSeconds*2.7)+.003*gait.activity*Math.sin(gait.phase),
+    jaw:.18*(beat(1.28,1.54)-beat(1.55,1.67)+beat(2.55,2.63)-beat(2.63,2.8))+.025*pulse,
+    lookYaw:side*.36*inspect+.29*glance-.055*beat(3.21,3.6)+resting*.13*Math.sin(idleSeconds*1.52),
+    lookRoll:-side*.26*inspect-.16*glance+side*.13*beat(3.35,3.66),
+    blink:beat(3.28,3.34)-beat(3.34,3.44)+restingBlink,
+    breath:.017*call+.009*pulse+.008*resting*Math.sin(idleSeconds*2.7),
+    ruffle:call*(.65+.35*pulse),attached,placed:t>=TURN.land,done:t>=TURN.end
   };
   return {pose,corner,rotation,center,sideAngle:reach*Math.atan2(tip.x-x,.133)};
+}
+
+export function turnFrame(aspect:number){
+  const portrait=aspect<1;
+  return {
+    position:[portrait?-.081:-.062,.28,portrait?.48:.44] as const,
+    look:[portrait?-.081:-.062,.076,-.14] as const,
+    fov:portrait?Math.max(42,2*Math.atan(.252/aspect)*180/Math.PI):36
+  };
 }
