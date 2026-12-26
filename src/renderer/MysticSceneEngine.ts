@@ -6,6 +6,7 @@
  * TSL vertex curvature, critically damped card movement, and 5 cinematic camera presets.
  */
 import * as THREE from 'three/webgpu';
+import {DeckBatch} from './DeckBatch.ts';
 import {
   pass,
   mrt,
@@ -127,6 +128,10 @@ export class MysticSceneEngine {
 
   // Shared card assets (multi-deck dynamic backs & gilded edges)
   private metrics = cardMetrics([58,98]);
+  private deckBatch?:DeckBatch;
+  private readonly nextPosition=new THREE.Vector3();
+  private readonly nextRotation=new THREE.Quaternion();
+  private readonly nextScale=new THREE.Vector3();
   private cardGeometry!: THREE.BufferGeometry;
   private backTexturesByDeck = new Map<DeckId, CardPBRTextureSet>();
   private backTextures!: CardPBRTextureSet;
@@ -597,6 +602,7 @@ export class MysticSceneEngine {
       const mats = c.mesh.material as THREE.Material[];
       for(const mat of new Set(mats))mat.dispose();
     }
+    this.deckBatch?.dispose();
     this.cards = [];
     this.cardGeometry.dispose();
     this.cardGeometry = buildCardGeometry(this.metrics);
@@ -615,6 +621,8 @@ export class MysticSceneEngine {
     this.recomputeSpreadScaleAndMarkers(spread);
     this.mobileCarouselIdx = Math.floor(preparedDeck.length / 2);
 
+    this.deckBatch=new DeckBatch(this.cardGeometry,this.edgeMaterial,this.createCardSideMaterial(this.backTextures,.02),preparedDeck.length);
+    this.scene.add(this.deckBatch.mesh);
     const faceDownQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI));
 
     preparedDeck.forEach((prepared, idx) => {
@@ -1675,7 +1683,8 @@ export class MysticSceneEngine {
 
   private tick(): void {
     if (!this.animFrameRunning) return;
-    const dt = Math.min(0.05, this.clock.getDelta());
+    const elapsed = this.clock.getDelta();
+    const dt = Math.min(0.05, elapsed);
     const t = this.clock.elapsedTime;
 
     // 2. Organic multi-octave flickering candlelight
@@ -1804,8 +1813,8 @@ export class MysticSceneEngine {
 
     for (const c of this.cards) {
       if(this.pigeonDeal?.card===c)continue;
-      let desiredPos = c.targetPos.clone();
-      let desiredQuat = c.targetQuat.clone();
+      const desiredPos = this.nextPosition.copy(c.targetPos);
+      let desiredQuat = this.nextRotation.copy(c.targetQuat);
       let desiredBend = c.targetBend;
 
       if (this.activeSpread?.id!=='box_of_nine' && !this.pigeonDeal && c.state === 'placed' && (c === this.hoveredCard || c === this.selectedCard) && !this.inspectedCard && !c.flying) {
@@ -1843,9 +1852,9 @@ export class MysticSceneEngine {
       if (c.state === 'macro') {
         const layout=macroComposition(this.camera.aspect,this.metrics);
         const visibleHeight=2*layout.distance*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));
-        c.mesh.scale.lerp(new THREE.Vector3().setScalar(visibleHeight*layout.heightFraction/this.metrics.height),moveLerp);
+        c.mesh.scale.lerp(this.nextScale.setScalar(visibleHeight*layout.heightFraction/this.metrics.height),moveLerp);
       } else {
-        c.mesh.scale.lerp(new THREE.Vector3(this.spreadCardScale, this.spreadCardScale, this.spreadCardScale), moveLerp);
+        c.mesh.scale.lerp(this.nextScale.setScalar(this.spreadCardScale), moveLerp);
       }
 
       if (c.flying) {
@@ -1883,7 +1892,8 @@ export class MysticSceneEngine {
       }
 
       c.mesh.quaternion.slerp(desiredQuat, rotLerp);
-      c.bendUniform.value = THREE.MathUtils.lerp(c.bendUniform.value, desiredBend, moveLerp);
+      const bend=THREE.MathUtils.lerp(c.bendUniform.value, desiredBend, moveLerp);
+      c.bendUniform.value=desiredBend===0 && Math.abs(bend)<1e-7 ? 0 : bend;
 
 
     }
@@ -1962,6 +1972,7 @@ export class MysticSceneEngine {
     this.cardContactShadows.count=shadowCount;
     if(shadowCount)this.cardContactShadows.instanceMatrix.needsUpdate=true;
 
+    this.deckBatch?.sync(this.cards);
     // 9. Render frame via TSL PostProcessing (SSR/GTAO/Bloom) or direct WebGPU AgX
     try {
       if (this.postProcessing) this.postProcessing.render();
@@ -1982,7 +1993,7 @@ export class MysticSceneEngine {
 
     // 9. FPS telemetry
     this.fpsFrames += 1;
-    this.fpsAccum += dt;
+    this.fpsAccum += elapsed;
     if (this.fpsAccum >= 0.5) {
       const fps = Math.round(this.fpsFrames / this.fpsAccum);
       this.callbacks.onFpsUpdate?.(fps, this.backendLabel);
@@ -2009,6 +2020,7 @@ export class MysticSceneEngine {
     this.resizeObserver?.disconnect();
     for(const c of this.cards)for(const mat of new Set(c.mesh.material as THREE.Material[]))mat.dispose();
     this.cards=[];
+    this.deckBatch?.dispose();
     this.cardGeometry?.dispose();
     this.edgeMaterial?.dispose();
     this.releaseFronts();

@@ -227,7 +227,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   const stoneMat = makePBRMaterial(stonePBR, { normalScale: 1.45, roughness: 0.94, metalness: 0.02 });
   const quarriedStone = createQuarriedStoneMaterial();
-  const oakMat = makePBRMaterial(oakPBR, { color: '#BAA28B', normalScale: 1.18, roughness: 0.86, metalness: 0.0, clearcoat: 0.035 });
+  const oakMat = makePBRMaterial(oakPBR, { color: '#B49070', normalScale: 1.24, roughness: 0.79, metalness: 0.0, clearcoat: 0.035 });
   const mantelOakMat = makePBRMaterial(mantelOakPBR, { color: '#9B8C78', normalScale: 1.03, roughness: 0.85, metalness: 0.02 });
   const barkMat = makePBRMaterial(barkPBR, { color: '#BFA892', normalScale: 1.55, roughness: 0.94, metalness: 0.01 });
   const groundMat = makePBRMaterial(groundPBR, { normalScale: 1.35, roughness: 0.96, metalness: 0.0 });
@@ -235,8 +235,8 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   // Grounded natural herbalist woven moss-linen runner material (ZERO plastic!)
   const linenMaterial = makePBRMaterial({...linenPBR,diffuse:neutralizeTextile(linenPBR.diffuse)}, {
-    color: '#82785E',
-    normalScale: 1.30,
+    color: '#797A5F',
+    normalScale: 1.48,
     roughness: 0.96,
     metalness: 0.0,
     sheen: .13,
@@ -249,6 +249,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   // =========================================================================
   const tableGroup = new THREE.Group();
   const plankCount = 7;
+  const planks:THREE.BufferGeometry[]=[];
   const tableW = CABIN_TABLE.halfWidth*2;
   const tableD = CABIN_TABLE.halfDepth*2;
   const plankD = tableD / plankCount;
@@ -258,12 +259,11 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     const plankGeo=new RoundedBoxGeometry(tableW,.056+hJitter,plankD-.0035,2,.0038);
     const uv=plankGeo.attributes.uv;
     for(let n=0;n<uv.count;n++)uv.setXY(n,uv.getX(n)+(i%3)*.06,(i+uv.getY(n))/plankCount);
-    const plank=new THREE.Mesh(plankGeo,oakMat);
-    plank.position.set(0, -0.029 + hJitter * 0.5, pz);
-    plank.receiveShadow = true;
-    plank.castShadow = true;
-    tableGroup.add(plank);
+    planks.push(plankGeo.translate(0,-.029+hJitter*.5,pz));
   }
+  const tableTop=mergeArtBatch(planks,oakMat);
+  tableTop.castShadow=true;
+  tableGroup.add(tableTop);
 
   // Organic gnarled live-edge bark rails framing the oak plank table
   for (const side of [-1, 1]) {
@@ -392,7 +392,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     forestExtTex.colorSpace = THREE.SRGBColorSpace;
     const forestBackdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(6.8, 3.8),
-      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.31, .75, 1.55) }),
+      new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.19, .48, 1.08) }),
     );
     forestBackdrop.position.set(-0.92, -.33, -4.45);
     exteriorGroup.add(forestBackdrop);
@@ -546,7 +546,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   const candle=new THREE.Group();
   candle.position.set(...TABLE_CANDLE.position);
   const brass=new THREE.MeshStandardNodeMaterial({color:0xc38d48,metalness:.86,roughness:.31});
-  const wax=new THREE.MeshPhysicalNodeMaterial({color:0xe9c389,roughness:.70,emissive:0x241306,clearcoat:.06,clearcoatRoughness:.62});
+  const wax=new THREE.MeshPhysicalNodeMaterial({color:0xeeb671,roughness:.63,emissive:0x321503,clearcoat:.06,clearcoatRoughness:.62});
   const dish=new THREE.Mesh(new THREE.LatheGeometry(
     [[0,0],[.04,0],[.067,.009],[.074,.023],[.072,.026],[.069,.023],[.06,.014],[.032,.009],[0,.009]]
     .map(([x,y])=>new THREE.Vector2(x,y)),48),brass);
@@ -563,9 +563,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     wp.setXYZ(i,x*wobble,y+rim*(.003*Math.sin(theta*3)+.0018*Math.cos(theta*7)),z*wobble);
   }
   waxShape.computeVertexNormals();
-  const pillar=new THREE.Mesh(waxShape,wax);
-  pillar.castShadow=pillar.receiveShadow=true;
-  const drips=new THREE.Group();
+  const waxParts:THREE.BufferGeometry[]=[waxShape];
   const poolGeo=new THREE.LatheGeometry(
     [[0,.009],[.034,.009],[.043,.010],[.044,.013],[.032,.016],[0,.016]]
     .map(([r,y])=>new THREE.Vector2(r,y)),44);
@@ -575,7 +573,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     const w=1+.09*Math.sin(theta*5+.6)+.045*Math.sin(theta*11);
     waxPool.setXYZ(i,x*w,waxPool.getY(i),z*w);
   }
-  poolGeo.computeVertexNormals();drips.add(new THREE.Mesh(poolGeo,wax));
+  poolGeo.computeVertexNormals();waxParts.push(poolGeo);
   for(const [angle,length,offset] of [[.45,.055,.12],[1.45,.034,-.14],[2.12,.071,.09],
       [3.3,.048,-.1],[4.4,.030,.15],[5.3,.062,-.08]]){
     const pts:Array<THREE.Vector3>=[];
@@ -584,11 +582,20 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
       pts.push(new THREE.Vector3(r*Math.cos(a),.098-length*t,r*Math.sin(a)));
     }
     const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.0020,7,false);
-    const drip=new THREE.Mesh(geo,wax);drip.castShadow=true;
-    const tip=new THREE.Mesh(new THREE.SphereGeometry(.0025,10,8),wax);
-    tip.position.copy(pts[4]!);tip.scale.y=1.65;
-    drips.add(drip,tip);
+    const tip=new THREE.SphereGeometry(.0025,10,8);
+    tip.scale(1,1.65,1).translate(pts[4]!.x,pts[4]!.y,pts[4]!.z);
+    waxParts.push(geo,tip);
   }
+  const pillar=mergeArtBatch(waxParts,wax);
+  pillar.castShadow=true;
+  const waxVertices=pillar.geometry.attributes.position;
+  const honey=new Float32Array(waxVertices.count*3);
+  for(let i=0;i<waxVertices.count;i++){
+    const crown=THREE.MathUtils.smoothstep(waxVertices.getY(i),.04,.101);
+    honey.set([.83+.17*crown,.69+.31*crown,.55+.40*crown],i*3);
+  }
+  wax.vertexColors=true;
+  pillar.geometry.setAttribute('color',new THREE.BufferAttribute(honey,3));
   const wick=new THREE.Mesh(new THREE.CylinderGeometry(.0011,.0015,.008,8),
     new THREE.MeshStandardNodeMaterial({color:'#302017',roughness:1}));
   wick.rotation.z=.16;wick.position.set(.0008,.094,0);
@@ -596,7 +603,23 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   flame.position.y=TABLE_CANDLE.flameY;
   const cl=new THREE.PointLight(TABLE_CANDLE.color,TABLE_CANDLE.intensity,TABLE_CANDLE.distance,TABLE_CANDLE.decay);
   cl.position.set(0,TABLE_CANDLE.lightY,.003);
-  candle.add(dish,pillar,drips,wick,flame,cl);
+  // Local halo follows the flame even with postprocessing off. Depth-tested
+  // so cards and Squiky can occlude it without a second full-screen pass.
+  const haloCanvas=document.createElement('canvas');
+  haloCanvas.width=haloCanvas.height=96;
+  const paint=haloCanvas.getContext('2d')!;
+  const falloff=paint.createRadialGradient(48,48,0,48,48,48);
+  for(const [at,alpha] of [[0,1],[.13,.64],[.32,.21],[.66,.047],[1,0]]){
+    falloff.addColorStop(at,'rgba(255,255,255,'+alpha+')');
+  }
+  paint.fillStyle=falloff;paint.fillRect(0,0,96,96);
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({
+    map:new THREE.CanvasTexture(haloCanvas),color:0xffa348,blending:THREE.AdditiveBlending,
+    depthWrite:false,transparent:true,opacity:.36,toneMapped:false,
+  }));
+  halo.position.y=TABLE_CANDLE.flameY+.021;
+  halo.scale.set(.144,.169,1);
+  candle.add(dish,pillar,wick,flame,halo,cl);
   root.add(candle);
   candleFlickerLights.push({light:cl,base:TABLE_CANDLE.intensity,phase:.9});
 
@@ -606,14 +629,12 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
     color:'#706458',map:neutralizeTextile(mantelOakPBR.diffuse),normalMap:mantelOakPBR.normal,
     normalScale:new THREE.Vector2(.65,.65),roughness:.95,
   });
-  for(let i=0;i<6;i++){
-    const board=new THREE.Mesh(new RoundedBoxGeometry(.137,.94,.055,2,.003),shelfBackMat);
-    board.position.set(-.265+i*.138,.20,-1.828);board.receiveShadow=true;root.add(board);
-  }
-  for(const height of [-.14,.122,.39,.66]){
-    const board=new THREE.Mesh(new RoundedBoxGeometry(.82,.048,.29,2,.005),mantelOakMat);
-    board.position.set(.085,height,-1.69);board.receiveShadow=true;board.castShadow=true;root.add(board);
-  }
+  const shelfBoards=Array.from({length:6},(_,i)=>
+    new RoundedBoxGeometry(.137,.94,.055,2,.003).translate(-.265+i*.138,.20,-1.828));
+  const shelves=mergeArtBatch([-.14,.122,.39,.66].map(height=>
+    new RoundedBoxGeometry(.82,.048,.29,2,.005).translate(.085,height,-1.69)),mantelOakMat);
+  shelves.castShadow=true;
+  root.add(mergeArtBatch(shelfBoards,shelfBackMat),shelves);
   const V=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
   root.add(makeBentTimber([V(-.39,-.64,-1.72),V(-.34,-.21,-1.64),V(-.42,.16,-1.61),V(-.29,.50,-1.67),V(-.13,.91,-1.82)],.095,.055,barkMat,3));
   root.add(makeBentTimber([V(.51,-.66,-1.73),V(.53,-.25,-1.65),V(.47,.13,-1.65),V(.54,.43,-1.70),V(.56,.91,-1.76)],.084,.055,barkMat,7));
@@ -816,6 +837,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
       c.light.intensity=c.base*candleFlicker(t,c.phase);
     }
 
+    halo.material.opacity=.36*cl.intensity/TABLE_CANDLE.intensity;
     // 3. Subtle wind sway on dappled oak-leaf canopy shadows streaming onto the table!
     forestSunSpot.target.position.set(...windowTarget(t));
 

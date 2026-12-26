@@ -265,7 +265,7 @@ class PigeonSkin {
 function buildFlightFeatherMaterial(): THREE.MeshPhysicalNodeMaterial {
   const maps=buildVaneMaps();
   return new THREE.MeshPhysicalNodeMaterial({
-    map:maps.albedo,normalMap:maps.normal,normalScale:new THREE.Vector2(.47,.47),
+    map:maps.albedo,normalMap:maps.normal,normalScale:new THREE.Vector2(.63,.63),
     roughnessMap:maps.roughness,color:0xffffff,roughness:.89,metalness:0,sheen:.32,sheenRoughness:.72,
     sheenColor:new THREE.Color('#faf3e6'),side:THREE.DoubleSide,vertexColors:true,
   });
@@ -292,10 +292,12 @@ function buildVane(
       const acrossU=j/across, v=acrossU*2-1;
       const p=surface(t*length,(v+asymmetric)*width*.5*taper,t);
       positions.push(p.x,p.y,p.z);uv.push(acrossU,t);
-      const edge=1-.08*Math.pow(Math.abs(v),5);
-      const root=.84+.16*THREE.MathUtils.smoothstep(t,0,.5);
-      const shade=edge*root*(.955+.045*Math.sin(seed*3.7));
-      colors.push(shade,shade,shade);
+      // Soft occlusion at overlapping vane margins, with a warmer shaft.
+      const edge=1-.15*Math.pow(Math.abs(v),4);
+      const root=.74+.26*THREE.MathUtils.smoothstep(t,0,.56);
+      const shade=edge*root*(.94+.06*Math.sin(seed*3.7));
+      const quill=.03*Math.exp(-v*v*45)*Math.sin(Math.PI*t);
+      colors.push(shade+quill,shade+.5*quill,shade*(1-.025*(1-t)));
       if(i<along&&j<across){
         const k=i*(across+1)+j;
         indices.push(k,k+1,k+across+1,k+1,k+across+2,k+across+1);
@@ -352,10 +354,10 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
         if(radius>1.012){su*=1.012/radius;sv*=1.012/radius;z=su*.083-.026;y=centerY(su)+sv*.031;}
       }
       const root=-(level+.0007)*(1-THREE.MathUtils.smoothstep(t,0,.32));
-      const camber=(.00048+.00040*(1-t))*Math.sin(Math.PI*t)*(1-Math.pow(Math.abs(v)/(width*.5),2));
+      const camber=(.00068+.00045*(1-t))*Math.sin(Math.PI*t)*(1-Math.pow(Math.abs(v)/(width*.5),2));
       // Small raised rachis and slightly separating tips reveal shingling.
       const rachis=.00022*Math.exp(-Math.pow(v/(width*.065),2))*Math.sin(Math.PI*t);
-      const lift=.00038*t*t+level+root+camber+rachis;
+      const lift=.00053*t*t+level+root+camber+rachis;
       return new THREE.Vector3(side*(surfaceX(y,z)+lift),y,z);
     },seed));
   };
@@ -663,7 +665,7 @@ export class WhitePigeonOracle {
     const featherOptions = {
       map: featherTex.albedo,
       normalMap: featherTex.normal,
-      normalScale: new THREE.Vector2(0.59, 0.59),
+      normalScale: new THREE.Vector2(0.72, 0.72),
       roughnessMap: featherTex.roughness,
       roughness: 0.91,
       metalness: 0.0,
@@ -701,11 +703,11 @@ export class WhitePigeonOracle {
 
     const eyeMat = new THREE.MeshPhysicalNodeMaterial({
       color:0xffffff,vertexColors:true,
-      roughness: 0.19,
+      roughness: 0.15,
       metalness: 0,
       clearcoat: 0.62,
       clearcoatRoughness: 0.12,
-      envMapIntensity: 0.85,
+      envMapIntensity: 1.16,
     });
 
     const eyeRingMat = new THREE.MeshPhysicalNodeMaterial({

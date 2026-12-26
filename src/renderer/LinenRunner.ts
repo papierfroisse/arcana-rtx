@@ -36,7 +36,9 @@ export function buildLinenRunnerGeometry(columns=76,rows=56):THREE.BufferGeometr
   for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
     const u=i/columns*2-1,v=j/rows*2-1,point=runnerSample(u,v);
     // Mottled dye and wear, independent of lighting.
-    const shade=.96+.025*Math.sin(u*7.9+Math.cos(v*8.7))+.015*Math.sin(v*13.8-u*3.1);
+    const wear=.048*Math.sin(u*7.9+Math.cos(v*8.7))+.035*Math.sin(v*13.8-u*3.1);
+    const hem=smooth((Math.max(Math.abs(u),Math.abs(v))-.94)/.06);
+    const shade=.96+wear+.04*(hash(i,j)-.5)-.12*hem;
     add(point,u,v,shade);
     if(i<columns&&j<rows){
       const k=j*(columns+1)+i;

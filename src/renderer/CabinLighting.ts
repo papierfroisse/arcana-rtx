@@ -5,8 +5,8 @@ export const CABIN_WALL={left:-2.42,right:2.42,bottom:-.78,top:2.42,stoneTop:.47
 export const WINDOW_KEY={
   position:[-1.29,.87,-2.60] as XYZ,
   target:[-.06,.055,-.05] as XYZ,
-  color:'#B4DFFF',
-  intensity:8.4,
+  color:'#A5D3FF',
+  intensity:9.6,
   distance:5.5,
   angle:Math.PI*.205,
   penumbra:.62,
@@ -49,7 +49,7 @@ export function hearthFlicker(t:number):number{
 }
 export const HEARTH_LIGHTING={
   inner:{color:'#FF9857',intensity:.68,distance:1.55,decay:1.75},
-  spill:{color:'#FFB779',intensity:5.25,distance:4.7,angle:Math.PI*.29,penumbra:.82,decay:1.8},
+  spill:{color:'#FFA968',intensity:5.85,distance:4.7,angle:Math.PI*.29,penumbra:.82,decay:1.8},
   position:[0,.245,.27] as XYZ,
   target:[-.75,.34,1.8] as XYZ,
 } as const;
@@ -57,9 +57,9 @@ export const HEARTH_LIGHTING={
 /** One shared metric rig for desktop and mobile. The only shadowed light
  * remains the window; the others approximate interreflections and local flames. */
 export const CABIN_LOOK={
-  exposure:1.04,environmentIntensity:.46,
+  exposure:1.04,environmentIntensity:.41,
   sky:'#BDD5E9',ground:'#62452F',hemisphere:.38,
-  bounce:{color:'#F4D6AC',intensity:.29,position:[.9,.85,.5] as XYZ},
+  bounce:{color:'#FFE4C5',intensity:.37,position:[.9,.85,.5] as XYZ},
 } as const;
 export const FIREPLACE={position:[.98,-.32,-1.62] as XYZ,yaw:-.20,openingRadius:.29,springY:.35} as const;
 export const TABLE_CANDLE={
