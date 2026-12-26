@@ -68,3 +68,12 @@ test('renderer selection checks actual adapters and recovers from GPU denial',as
   assert.equal(await chooseGraphics(async()=>{throw Error('denied')},()=>true),'webgl2');
   assert.equal(await chooseGraphics(async()=>null,()=>false),'cpu');
 });
+
+import {launchGraphics} from '../src/renderer/GraphicsSupport.ts';
+test('a WebGPU scene failure retries once on WebGL2 and never loops',async()=>{
+  const attempts=[];
+  await launchGraphics('webgpu',async gl=>{attempts.push(gl);if(!gl)throw Error('GPU')},()=>true);
+  assert.deepEqual(attempts,[false,true]);
+  await assert.rejects(launchGraphics('webgl2',async()=>{attempts.push(true);throw Error('GL')},()=>true),/GL/);
+  assert.deepEqual(attempts,[false,true,true]);
+});

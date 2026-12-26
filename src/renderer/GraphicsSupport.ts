@@ -37,3 +37,12 @@ export async function chooseGraphics(
   try{if(await requestAdapter())return 'webgpu'}catch{/* try WebGL2 */}
   return probeGL()?'webgl2':'cpu';
 }
+
+export async function launchGraphics(mode:'webgpu'|'webgl2',start:(forceGL:boolean)=>Promise<void>,
+  probeGL=()=>canAttempt3D(false)){
+  try{await start(mode==='webgl2')}
+  catch(error){
+    if(mode!=='webgpu'||!probeGL())throw error;
+    await start(true);
+  }
+}

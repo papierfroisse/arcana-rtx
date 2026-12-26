@@ -39,7 +39,7 @@ import {
   type StoryStep,
 } from './engine/PigeonStoryGuide.ts';
 import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
-import { GraphicsUnavailableError, chooseGraphics } from './renderer/GraphicsSupport.ts';
+import { GraphicsUnavailableError, chooseGraphics, launchGraphics, canAttempt3D } from './renderer/GraphicsSupport.ts';
 import { AccessibleTableEngine } from './renderer/AccessibleTableEngine.ts';
 import { cardReadingSections } from './ui/ReadingContent.ts';
 import type {
@@ -1251,6 +1251,7 @@ function setBootControls(enabled:boolean):void{
 }
 let switchingGraphics=false;
 async function activateCompatibilityMode(error:unknown):Promise<void>{
+  viewportEl.classList.remove("refuge-lit");
   document.getElementById("turn-controls")?.remove();
   if(switchingGraphics||document.body.dataset.graphicsMode==='lite')return;
   switchingGraphics=true;
@@ -1320,25 +1321,39 @@ pigeonHeadingEl.textContent='Ouverture du refuge…';
 pigeonTextEl.textContent='Chargement de la cabane et des cartes.';
 async function bootRenderer(): Promise<void> {
   try {
-    if(new URLSearchParams(location.search).get('decor')==='illustre'){
+    const options=new URLSearchParams(location.search);
+    if(options.has('diagnostic')){
+      const {showGraphicsCheck}=await import('./ui/GraphicsCheck.ts');
+      return await showGraphicsCheck(viewportEl);
+    }
+    if(options.get('decor')==='illustre'){
       await activateCompatibilityMode(null);
       return;
     }
     const testing=new URLSearchParams(location.search).get('scene')==='squiky';
-    const mode=await chooseGraphics();
+    const mode=options.get('gpu')==='webgl2'?(canAttempt3D(false)?'webgl2':'cpu'):await chooseGraphics();
     if(mode==='cpu'&&!testing)throw new GraphicsUnavailableError();
     const {MysticSceneEngine,softwareTurn}=await import('./renderer/MysticSceneEngine.ts');
     if(mode!=='cpu'){
-      fullScene=new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
-      sceneEngine=fullScene;
       try{
-        await fullScene.init(mode==='webgl2');
-        prepareFresh3DDeal(DEFAULT_SPREAD);
+        await launchGraphics(mode,async forceGL=>{
+          const engine=new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
+          try{
+            await engine.init(forceGL);
+            if(testing&&options.get('decor')!=='libre')await engine.useRefugePlate();
+            fullScene=engine;
+            sceneEngine=engine;
+            prepareFresh3DDeal(DEFAULT_SPREAD);
+          }catch(error){
+            try{engine.dispose()}catch{/* Interrupted renderer initialization */}
+            viewportEl.replaceChildren();
+            fullScene=null;
+            throw error;
+          }
+        });
       }catch(error){
         if(!testing)throw error;
         console.warn('Rendu logiciel de la scène',error);
-        try{fullScene.dispose()}catch{/* Renderer not initialized */}
-        fullScene=null;
       }
     }
     if(testing){
@@ -1349,7 +1364,7 @@ async function bootRenderer(): Promise<void> {
       const finish=()=>{button.textContent='Rejouer';button.disabled=false};
       const play=fullScene?fullScene.prepareTurnTest(finish):await softwareTurn(viewportEl,audio,finish);
       const label=document.createElement('small');
-      label.textContent=fullScene?'3D · '+viewportEl.dataset.renderBackend:'3D logicielle · décor simplifié';
+      label.textContent=fullScene?'3D · '+viewportEl.dataset.renderBackend:'3D · Processeur';
       controls.append(label);
       button.onclick=()=>{button.disabled=true;button.textContent='Squiky en action…';play()};
       document.body.append(controls);

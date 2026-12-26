@@ -1,3 +1,4 @@
+import {loadRefuge} from './RefugePlate.ts';
 /**
  * ARCANA RTX — Photorealistic 3D WebGPU / TSL Engine + kinematic card animation
  * Uses Three.js 0.180 WebGPURenderer (automatic WebGPU with WebGL2 fallback),
@@ -224,7 +225,27 @@ export class MysticSceneEngine {
       this.turnTest.running=true;
     };
   }
+  private plate?:{texture:THREE.CanvasTexture;paint:Awaited<ReturnType<typeof loadRefuge>>};
+  public async useRefugePlate(){
+    const paint=await loadRefuge();
+    const texture=new THREE.CanvasTexture(document.createElement('canvas'));
+    texture.colorSpace=THREE.SRGBColorSpace;
+    this.plate={texture,paint};
+    this.scene.background=texture;
+    // Keep the original spatial lights, but exclude the opaque scenery.
+    this.mysticRoom?.root.traverse(o=>{
+      if(o instanceof THREE.Mesh||o instanceof THREE.Sprite||o instanceof THREE.Points||o instanceof THREE.Line)o.layers.disableAll();
+    });
+    for(const smoke of this.smokeSprites)smoke.sprite.visible=false;
+  }
   private frameTurn(){
+    if(this.plate){
+      const canvas=this.plate.texture.image as HTMLCanvasElement;
+      canvas.height=Math.round(Math.min(1846,Math.sqrt(1800000/this.camera.aspect)));
+      canvas.width=Math.round(canvas.height*this.camera.aspect);
+      this.plate.paint(canvas.getContext('2d')!,canvas.width,canvas.height);
+      this.plate.texture.needsUpdate=true;
+    }
     const frame=turnFrame(this.camera.aspect);
     this.camTargetPos.set(...frame.position);
     this.camTargetLook.set(...frame.look);
@@ -2133,9 +2154,10 @@ export class MysticSceneEngine {
   }
 
   public dispose(): void {
+    this.plate?.texture.dispose();
     this.alive = false;
+    if(this.animFrameRunning)this.renderer?.setAnimationLoop(null);
     this.animFrameRunning = false;
-    this.renderer?.setAnimationLoop(null);
     this.resizeObserver?.disconnect();
     for(const c of this.cards)for(const mat of new Set(c.mesh.material as THREE.Material[]))mat.dispose();
     this.cards=[];

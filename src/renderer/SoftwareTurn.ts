@@ -1,3 +1,4 @@
+import {loadRefuge} from './RefugePlate.ts';
 import {Matrix3,Matrix4,PerspectiveCamera,Vector3,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {WhitePigeonOracle} from './WhitePigeonOracle.ts';
 import {sampleTurn,TURN,turnFrame} from './SquikyTurn.ts';
@@ -38,7 +39,7 @@ class BirdBuffer{
       N.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(normal).normalize();
       const cold=Math.max(0,-.73*N.x+.62*N.y-.28*N.z);
       const warm=Math.max(0,.82*N.x+.43*N.y+.36*N.z);
-      const fill=.32+.12*N.y+.1*N.z;
+      const fill=.245+.12*N.y+.085*N.z;
       const shine=mesh.name==='Squiky.eye'?230*Math.pow(Math.max(0,-.38*N.x+.54*N.y+.75*N.z),65):0;
       v[k+3]=shine+255*Math.sqrt(base.r*(tint?col!.getX(i):1)*(fill+.43*cold+.72*warm));
       v[k+4]=shine+245*Math.sqrt(base.g*(tint?col!.getY(i):1)*(fill+.59*cold+.51*warm));
@@ -77,19 +78,13 @@ class BirdBuffer{
 }
 
 export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,finish:()=>void){
-  const [room,linen,front,wood]=await Promise.all(['/env/witch_cabin_interior.jpg','/rhosgobel/compact/textures/rough_linen/diffuse.jpg','/oracle-art/belline_05_albedo.webp','/rhosgobel/compact/textures/oak_wood_planks/diffuse.jpg'].map(async url=>{
-    const img=new Image();img.src=url;await img.decode();return img;
-  }));
+  const load=async(url:string)=>{const img=new Image();img.src=url;await img.decode();return img};
+  const [plate,front,back]=await Promise.all([loadRefuge(),load('/oracle-art/belline_05_albedo.webp'),load('/oracle-art/quill_albedo.webp')]);
   const bird=new WhitePigeonOracle(),m=cardMetrics([58,98]);
   const meshes:Mesh[]=[];
   bird.root.traverse(o=>{if(o instanceof Mesh)meshes.push(o)});
   const canvas=document.createElement('canvas'),layer=document.createElement('canvas'),bg=document.createElement('canvas');
   const ctx=canvas.getContext('2d')!,fg=layer.getContext('2d')!,wall=bg.getContext('2d')!;
-  const back=document.createElement('canvas');back.width=290;back.height=490;
-  const ink=back.getContext('2d')!;ink.fillStyle='#192e42';ink.fillRect(0,0,290,490);
-  ink.strokeStyle=ink.fillStyle='#d5b680';ink.lineWidth=5;ink.strokeRect(10,10,270,470);
-  ink.lineWidth=2;ink.strokeRect(18,18,254,454);ink.beginPath();ink.arc(145,245,80,0,Math.PI*2);ink.stroke();
-  ink.font='94px serif';ink.textAlign='center';ink.fillText('✧',145,276);
   let w=0,h=0,buf:BirdBuffer,time=0,variant=0,playing=false,started=0,last=0;
   const camera=new PerspectiveCamera(),vp=new Matrix4();
   const project=(p:Vector3)=>{p.applyMatrix4(vp);return {x:(1+p.x)*w/2,y:(1-p.y)*h/2}};
@@ -99,26 +94,13 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
     camera.aspect=aspect;camera.fov=frame.fov;camera.position.set(...frame.position);camera.lookAt(...frame.look);
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-    h=Math.round(Math.min(1152,Math.sqrt(770000/aspect)));w=Math.max(1,Math.round(h*aspect));
+    const height=Math.round(Math.min(1728,Math.sqrt(1560000/aspect)));
+    const width=Math.max(1,Math.round(height*aspect));
+    if(height===h&&width===w)return;
+    h=height;w=width;
     for(const c of [canvas,bg,layer]){c.width=w;c.height=h}
     buf=new BirdBuffer(w,h);
-    const edge=Math.round(project(new Vector3(0,0,-.54)).y);
-    const scale=Math.max(w/(room.width*.65),edge/(room.height*.72));
-    const sw=room.width*scale,sh=room.height*scale;
-    wall.drawImage(room,w-sw,edge-sh*.76,sw,sh);
-    wall.fillStyle='#140c0866';wall.fillRect(0,0,w,h);
-    wall.drawImage(wood,0,edge,w,h-edge);wall.fillStyle='#27100280';wall.fillRect(0,edge,w,h-edge);
-    const top=edge+Math.max(5,h*.019);
-    wall.save();wall.beginPath();wall.moveTo(.102*w,top);wall.lineTo(.9*w,top-5);
-    wall.lineTo(1.11*w,h);wall.lineTo(-.11*w,h);wall.closePath();wall.clip();
-    wall.drawImage(linen,0,top-5,w,h-top+5);
-    wall.fillStyle='rgba(38,28,12,.64)';wall.fillRect(0,top-5,w,h-top+5);wall.restore();
-    const vignette=wall.createRadialGradient(w*.5,h*.5,h*.12,w*.5,h*.5,Math.max(w,h)*.61);
-    vignette.addColorStop(0,'transparent');vignette.addColorStop(1,'#0c090586');
-    wall.fillStyle=vignette;wall.fillRect(0,0,w,h);
-    const light=wall.createRadialGradient(w*.84,edge,0,w*.84,edge,w*.81);
-    light.addColorStop(0,'#ffb35544');light.addColorStop(1,'#0e11153a');
-    wall.fillStyle=light;wall.fillRect(0,0,w,h);
+    plate(wall,w,h);ctx.drawImage(bg,0,0);
   }
   function shadow(p:Vector3,radius:number,alpha:number){
     const a=project(p.clone()),r=Math.abs(project(p.clone().add(new Vector3(radius,0,0))).x-a.x);
@@ -141,10 +123,11 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
     for(let i=0;i<32;i++){
       const a=point(0,i/32),b=point(1,i/32),d=point(0,(i+1)/32);
       ctx.save();ctx.setTransform(b.x-a.x,b.y-a.y,d.x-a.x,d.y-a.y,a.x,a.y);
-      ctx.drawImage(art,0,art.height*i/32,art.width,art.height/32,0,0,1,1.15);ctx.restore();
+      if(!face){ctx.translate(1,0);ctx.scale(-1,1)}
+      ctx.drawImage(art,0,art.height*i/32,art.width,art.height/32,0,0,1,1.12);ctx.restore();
     }
     buf.depth.fill(0);buf.image.data.fill(0);
-    for(const mesh of meshes)buf.draw(mesh,vp);
+    for(const mesh of meshes)if(mesh.visible)buf.draw(mesh,vp);
     fg.putImageData(buf.image,0,0);ctx.drawImage(layer,0,0);
     if(prev<TURN.touch&&time>=TURN.touch)audio.playContact('bill',bird.getBillGrip().toArray());
     if(prev<TURN.lift&&time>=TURN.lift)audio.playCardFlip(f.center.toArray());
