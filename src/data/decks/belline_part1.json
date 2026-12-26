@@ -121,12 +121,20 @@
       "timingIndication": "Intervention proche d'une figure masculine ou passage à l'action"
     },
     "visualSymbolism": {
-      "summary": "Un profil masculin classique surmonté d'une étoile rayonnante, incarnant le consultant masculin, un partenaire, un proche ou l'énergie d'action.",
+      "summary": "Un profil masculin classique regarde une étoile à six branches, entouré de lauriers.",
       "keySymbols": [
-        { "symbol": "Profil masculin", "meaning": "Le consultant homme ou un interlocuteur masculin central" },
-        { "symbol": "Étoile à six branches", "meaning": "Protection, rayonnement et force constructive" },
-        { "symbol": "Cadre hors planète", "meaning": "Rôle de significateur humain majeur dans le tirage" },
-        { "symbol": "Regard affirmé", "meaning": "Volonté, structure et initiative" }
+        {
+          "symbol": "Profil masculin",
+          "meaning": "Figure active ou interlocuteur central"
+        },
+        {
+          "symbol": "Étoile à six branches",
+          "meaning": "Rayonnement et protection symbolique"
+        },
+        {
+          "symbol": "Lauriers",
+          "meaning": "Affirmation et confiance"
+        }
       ]
     },
     "meanings": {
@@ -154,7 +162,7 @@
       { "partnerCardId": "belline_39", "partnerName": "Appui", "combinedMeaning": "Soutien loyal et influent venant d'un homme bien placé." },
       { "partnerCardId": "belline_11", "partnerName": "Trahison", "combinedMeaning": "Vigilance recommandée vis-à-vis d'un interlocuteur masculin peu sincère." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_02_albedo.ktx2", "normal": "decks/belline/belline_02_normal.ktx2", "orm": "decks/belline/belline_02_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": {"albedo": "oracle-art/belline_02_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_03",
@@ -173,12 +181,20 @@
       "timingIndication": "Influence immédiate d'une figure féminine ou écoute intuitive"
     },
     "visualSymbolism": {
-      "summary": "Un visage féminin serein couronné d'une étoile lumineuse, incarnant la consultante, une partenaire, une alliée ou la sensibilité intuitive.",
+      "summary": "Un profil féminin se détache d'une couronne de fleurs, sous une étoile à six branches et un halo pointillé.",
       "keySymbols": [
-        { "symbol": "Portrait féminin", "meaning": "La consultante ou une femme influente dans le sujet" },
-        { "symbol": "Étoile radieuse", "meaning": "Intuition juste, bienveillance et finesse relationnelle" },
-        { "symbol": "Douceur des traits", "meaning": "Diplomatie, écoute et créativité" },
-        { "symbol": "Nombre 3", "meaning": "Expression fertile et communication" }
+        {
+          "symbol": "Profil féminin",
+          "meaning": "Figure réceptive ou interlocutrice centrale"
+        },
+        {
+          "symbol": "Étoile à six branches",
+          "meaning": "Rayonnement et guidance symbolique"
+        },
+        {
+          "symbol": "Fleurs et halo",
+          "meaning": "Intuition et sensibilité"
+        }
       ]
     },
     "meanings": {
@@ -206,7 +222,7 @@
       { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Sentiments profonds portés par ou envers une femme aimante." },
       { "partnerCardId": "belline_32", "partnerName": "Méchanceté", "combinedMeaning": "Jalousie ou médisance provenant d'une femme dans l'entourage." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_03_albedo.ktx2", "normal": "decks/belline/belline_03_normal.ktx2", "orm": "decks/belline/belline_03_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": {"albedo": "oracle-art/belline_03_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_04",
@@ -589,12 +605,20 @@
       "timingIndication": "Zone d'ombre présente à clarifier avant de s'engager"
     },
     "visualSymbolism": {
-      "summary": "Première lame lunaire : un chat noir guette dans la pénombre sous un croissant de lune, évoquant les non-dits, la dissimulation ou la rupture de confiance.",
+      "summary": "Un chat noir hérissé montre les griffes au bord d'un rideau, dans la pénombre.",
       "keySymbols": [
-        { "symbol": "Chat noir dans l'ombre", "meaning": "Dissimulation, indépendance rusée ou sournoiserie" },
-        { "symbol": "Croissant lunaire ☽", "meaning": "Choses cachées, illusions et apparences trompeuses" },
-        { "symbol": "Draperie sombre", "meaning": "Manœuvre en coulisses ou secret mal gardé" },
-        { "symbol": "Regard perçant", "meaning": "Nécessité d'une lucidité sans naïveté" }
+        {
+          "symbol": "Chat noir méfiant",
+          "meaning": "Dissimulation et vigilance"
+        },
+        {
+          "symbol": "Griffes apparentes",
+          "meaning": "Conflit latent"
+        },
+        {
+          "symbol": "Rideau",
+          "meaning": "Ce qui reste caché"
+        }
       ]
     },
     "meanings": {
@@ -622,7 +646,7 @@
       { "partnerCardId": "belline_14", "partnerName": "Découverte", "combinedMeaning": "Un secret ou un mensonge éclate au grand jour." },
       { "partnerCardId": "belline_35", "partnerName": "Ennemis", "combinedMeaning": "Hostilité cachée dans l'entourage exigeant une grande prudence." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_11_albedo.ktx2", "normal": "decks/belline/belline_11_normal.ktx2", "orm": "decks/belline/belline_11_orm.ktx2", "iridescence": 0.25 }
+    "pbrAssets": {"albedo": "oracle-art/belline_11_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_12",
@@ -641,12 +665,20 @@
       "timingIndication": "Mouvement rapide, voyage ou transition dans les prochaines semaines"
     },
     "visualSymbolism": {
-      "summary": "Des oiseaux migrateurs s'envolent au-dessus d'un paysage ouvert sous la Lune : mobilité, libération, voyage ou changement d'horizon.",
+      "summary": "Des oiseaux migrateurs traversent un paysage montagneux sous un croissant de lune.",
       "keySymbols": [
-        { "symbol": "Oiseaux en vol", "meaning": "Liberté, déplacement et nouvel élan" },
-        { "symbol": "Horizon dégagé", "meaning": "Perspectives neuves au-delà du cadre habituel" },
-        { "symbol": "Glyphe Lune ☽", "meaning": "Désir d'évasion et appel intuitif d'ailleurs" },
-        { "symbol": "Mouvement ascendant", "meaning": "Laisser derrière soi ce qui est dépassé" }
+        {
+          "symbol": "Vol d'oiseaux",
+          "meaning": "Déplacement et liberté"
+        },
+        {
+          "symbol": "Montagnes lointaines",
+          "meaning": "Horizon à explorer"
+        },
+        {
+          "symbol": "Ciel ouvert",
+          "meaning": "Transition vers un autre chapitre"
+        }
       ]
     },
     "meanings": {
@@ -674,7 +706,7 @@
       { "partnerCardId": "belline_16", "partnerName": "Les Pénates", "combinedMeaning": "Déménagement concret ou changement de lieu de résidence." },
       { "partnerCardId": "belline_18", "partnerName": "Changement", "combinedMeaning": "Réorientation globale de vie rapide et salvatrice." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_12_albedo.ktx2", "normal": "decks/belline/belline_12_normal.ktx2", "orm": "decks/belline/belline_12_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": {"albedo": "oracle-art/belline_12_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_13",
@@ -693,12 +725,20 @@
       "timingIndication": "Période mouvante et incertaine ; attendre la stabilisation"
     },
     "visualSymbolism": {
-      "summary": "Un ciel traversé de nuages changeants et de vents contraires sous la Lune : doutes, indécision, variations d'humeur et manque d'ancrage.",
+      "summary": "Un visage dans les nuages souffle sur le fanion d'un pavillon.",
       "keySymbols": [
-        { "symbol": "Nuages mouvants", "meaning": "Confusion passagère et manque de visibilité" },
-        { "symbol": "Girouette / vents", "meaning": "Indécision, promesses fluctuantes" },
-        { "symbol": "Phases lunaires ☽", "meaning": "Émotions en dents de scie" },
-        { "symbol": "Lumière voilée", "meaning": "La clarté reviendra une fois le brouillard dissipé" }
+        {
+          "symbol": "Souffle du vent",
+          "meaning": "Variation et imprévisibilité"
+        },
+        {
+          "symbol": "Fanion",
+          "meaning": "Orientation changeante"
+        },
+        {
+          "symbol": "Pavillon",
+          "meaning": "Stabilité fragile"
+        }
       ]
     },
     "meanings": {
@@ -726,7 +766,7 @@
       { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Sentiments encore hésitants nécessitant patience et dialogue." },
       { "partnerCardId": "belline_51", "partnerName": "Retard", "combinedMeaning": "Flou prolongé qui ralentit la concrétisation du dossier." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_13_albedo.ktx2", "normal": "decks/belline/belline_13_normal.ktx2", "orm": "decks/belline/belline_13_orm.ktx2", "iridescence": 0.25 }
+    "pbrAssets": {"albedo": "oracle-art/belline_13_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_14",
@@ -745,12 +785,20 @@
       "timingIndication": "Révélation ou information déterminante très proche"
     },
     "visualSymbolism": {
-      "summary": "Une longue-vue astronomique braquée sur les astres sous la Lune : observation fine, révélation d'une vérité, recherche fructueuse et prise de conscience.",
+      "summary": "Une lunette astronomique vise une étoile ; une chouette, un atlas et des livres accompagnent l'observation.",
       "keySymbols": [
-        { "symbol": "Longue-vue", "meaning": "Voir loin, discerner ce qui échappait au regard" },
-        { "symbol": "Voûte céleste", "meaning": "Nouvelles connaissances et compréhension profonde" },
-        { "symbol": "Glyphe Lune ☽", "meaning": "Mise en lumière de ce qui était caché" },
-        { "symbol": "Lentille claire", "meaning": "Lucidité analytique et intuition alliées" }
+        {
+          "symbol": "Lunette astronomique",
+          "meaning": "Recherche et découverte"
+        },
+        {
+          "symbol": "Chouette",
+          "meaning": "Observation attentive"
+        },
+        {
+          "symbol": "Atlas et livres",
+          "meaning": "Connaissance acquise"
+        }
       ]
     },
     "meanings": {
@@ -778,7 +826,7 @@
       { "partnerCardId": "belline_11", "partnerName": "Trahison", "combinedMeaning": "Découverte d'un non-dit ou d'une dissimulation permettant d'agir." },
       { "partnerCardId": "belline_44", "partnerName": "Hasard", "combinedMeaning": "Trouvaille fortuite et heureuse sérendipité." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_14_albedo.ktx2", "normal": "decks/belline/belline_14_normal.ktx2", "orm": "decks/belline/belline_14_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": {"albedo": "oracle-art/belline_14_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_15",
@@ -797,12 +845,20 @@
       "timingIndication": "Écoulement progressif et fluide ; voyage au bord de l'eau ou étranger"
     },
     "visualSymbolism": {
-      "summary": "Un voilier glissant sur les flots paisibles éclairés par la Lune : les émotions profondes, la fluidité, l'inconscient et les voyages lointains.",
+      "summary": "Un voilier traverse des vagues éclairées par la lune.",
       "keySymbols": [
-        { "symbol": "Voilier sur mer", "meaning": "Voyage lointain, étranger, commerce international" },
-        { "symbol": "Flots mouvants", "meaning": "Vie émotionnelle, intuition et capacité d'adaptation" },
-        { "symbol": "Reflet lunaire", "meaning": "Rêves prémonitoires et profondeur psychique" },
-        { "symbol": "Horizons ouverts", "meaning": "Ouverture vers l'ailleurs" }
+        {
+          "symbol": "Voilier",
+          "meaning": "Voyage et adaptation"
+        },
+        {
+          "symbol": "Eau mouvante",
+          "meaning": "Émotions et intuition"
+        },
+        {
+          "symbol": "Lune",
+          "meaning": "Cycles et vie intérieure"
+        }
       ]
     },
     "meanings": {
@@ -830,7 +886,7 @@
       { "partnerCardId": "belline_23", "partnerName": "Trafic", "combinedMeaning": "Commerce international, import-export ou échanges à distance fructueux." },
       { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "Sérénité émotionnelle absolue et guérison du cœur." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_15_albedo.ktx2", "normal": "decks/belline/belline_15_normal.ktx2", "orm": "decks/belline/belline_15_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": {"albedo": "oracle-art/belline_15_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_16",
@@ -849,12 +905,20 @@
       "timingIndication": "Ancre durable ; affaires immobilières ou domestiques en cours"
     },
     "visualSymbolism": {
-      "summary": "Un foyer chaleureux protégé par les dieux domestiques antiques (les Pénates) : la maison, l'immobilier, le cocon familial et la sécurité intérieure.",
+      "summary": "Une tour de pierre ouvre sa porte sur un intérieur chaleureux, entourée de fleurs.",
       "keySymbols": [
-        { "symbol": "Demeure accueillante", "meaning": "Logement, achat immobilier, cadre de vie" },
-        { "symbol": "Âtre protégé", "meaning": "Chaleur familiale et sécurité intime" },
-        { "symbol": "Colonnes domestiques", "meaning": "Stabilité des fondations et patrimoine" },
-        { "symbol": "Glyphe Lune ☽", "meaning": "Vie privée, mémoire familiale et racines" }
+        {
+          "symbol": "Tour",
+          "meaning": "Foyer et protection"
+        },
+        {
+          "symbol": "Porte ouverte",
+          "meaning": "Accueil et appartenance"
+        },
+        {
+          "symbol": "Fleurs",
+          "meaning": "Vie domestique et soin"
+        }
       ]
     },
     "meanings": {
@@ -882,7 +946,7 @@
       { "partnerCardId": "belline_28", "partnerName": "Famille", "combinedMeaning": "Foyer uni, chaleureux et solide." },
       { "partnerCardId": "belline_41", "partnerName": "Héritage", "combinedMeaning": "Bien immobilier familial reçu ou transmis." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_16_albedo.ktx2", "normal": "decks/belline/belline_16_normal.ktx2", "orm": "decks/belline/belline_16_orm.ktx2", "iridescence": 0.25 }
+    "pbrAssets": {"albedo": "oracle-art/belline_16_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_17",
@@ -901,12 +965,20 @@
       "timingIndication": "Phase de ralentissement passagère demandant repos et soin"
     },
     "visualSymbolism": {
-      "summary": "Un serpent enroulé autour d'une coupe ou d'un bâton médical sous la Lune : baisse de régime, dysfonctionnement à soigner ou besoin de guérison.",
+      "summary": "Un rapace fond sur un crapaud au bord de l'eau, sans violence explicite.",
       "keySymbols": [
-        { "symbol": "Serpent d'Esculape", "meaning": "Symptôme mais aussi capacité de soin et de guérison" },
-        { "symbol": "Atmosphère assombrie", "meaning": "Fatigue, usure ou climat malsain" },
-        { "symbol": "Glyphe Lune ☽", "meaning": "Somatisation liée au stress ou aux émotions" },
-        { "symbol": "Coupe médicinale", "meaning": "Nécessité d'un remède adapté et d'écoute" }
+        {
+          "symbol": "Rapace",
+          "meaning": "Pression et vulnérabilité"
+        },
+        {
+          "symbol": "Crapaud",
+          "meaning": "Fragilité ou épreuve"
+        },
+        {
+          "symbol": "Eau sombre",
+          "meaning": "Invitation à ralentir et prendre soin de soi"
+        }
       ]
     },
     "meanings": {
@@ -934,6 +1006,6 @@
       { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Épreuve fortement adoucie, rétablissement protégé." },
       { "partnerCardId": "belline_51", "partnerName": "Retard", "combinedMeaning": "Convalescence ou assainissement qui demande davantage de temps." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_17_albedo.ktx2", "normal": "decks/belline/belline_17_normal.ktx2", "orm": "decks/belline/belline_17_orm.ktx2", "iridescence": 0.2 }
+    "pbrAssets": {"albedo": "oracle-art/belline_17_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   }
 ]

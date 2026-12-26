@@ -95,7 +95,12 @@ Sur un PC équipé d'un GPU, conserver la commande sans `--software` ni `--reduc
 
 Le contraste entre la cabane et les cartes procédurales est actuellement le point faible : l’illustration doit devenir l’objet principal de la consultation, pas un pictogramme. À petite taille, une silhouette claire et un dos à plume bien identifié sont préférables à une accumulation d’ornements. En gros plan, chaque lame doit avoir une véritable illustration originale et cohérente avec sa symbolique ; les cartes provisoires générées par code ne constituent pas le rendu artistique final.
 
-Priorité suivante : valider une carte étalon (par exemple L’Amour, La Carte Bleue et une lame difficile comme Vol-Perte) avec une direction commune — gravure/peinture minutieuse, ivoire chaud, encre sombre, dorure discrète, relief de papier et tranche réaliste. Produire l’illustration sans texte, appliquer cadre, titre et numéro par composition typographique déterministe, puis dériver des cartes PBR cohérentes (albedo sRGB, normal douce, ORM avec métal réservé aux dorures, roughness papier mate). Évaluer le tirage sur le tapis, puis la macro en paysage avant de produire les 111 illustrations. Les dimensions, orientations et symboles des decks restent conformes à leurs données existantes ; ne pas recopier une édition commerciale protégée. Servir des variantes mobiles et charger les faces progressivement. Ne pas augmenter le nombre d’effets post-traitement avant contrôle sur iOS Safari et Android Chrome réels.
+**L’Herbier des astres — Squiky : 24/53 lames de Belline illustrées (01–24).** Les trois hors-série numérotées ainsi que les familles Soleil, Lune et Mercure sont intégrées. Les faces originales, d'inspiration gravure ancienne et aquarelle, sont composées à 580 × 980 px : titres, nombres et glyphes planétaires sont ajoutés par le script, sans texte généré dans les illustrations. Le papier reste mat. Les WebP sont servis à la demande sur téléphone comme sur ordinateur ; les autres cartes conservent leurs ressources de secours. La disposition des neuf cartes, les règles de tirage et les animations ne changent pas.
+
+- [Planche de la nouvelle collection](docs/oracle-herbier-des-astres.jpg)
+- [Direction artistique, provenance et fabrication](docs/oracle-herbier-des-astres.md)
+
+Priorité suivante : terminer Belline (29 lames restantes, Carte Bleue comprise), avant de décliner une direction spécifique pour chacun des autres jeux. Évaluer les illustrations sur le tapis et en macro sur un téléphone physique ; ne pas augmenter les effets de rendu avant cette validation.
 
 ### Fidélité des jeux et sources à vérifier
 
@@ -103,7 +108,7 @@ Priorité suivante : valider une carte étalon (par exemple L’Amour, La Carte 
 - Tarot de Marseille : jeu lyonnais de Jean Dodal (1701–1715), conservé à la Bibliothèque nationale de France : https://catalogue.bnf.fr/ark:/12148/cb40918567t . Contrôler les conditions de réutilisation des fichiers de numérisation et la correspondance avec les 22 arcanes du jeu.
 - Petit Lenormand : jeu historique de 36 cartes ; vérifier une édition ancienne documentée, ses correspondances exactes (symboles, numéros, miniatures de cartes à jouer) et les droits des reproductions avant import.
 
-Pour les trois decks, préserver le dessin et l'iconographie de la référence autorisée (pas de réinterprétation arbitraire par IA). Les futures textures de papier, usure et dorure se font autour de l'illustration, sans modifier son sens. Chaque image finale devra avoir sa provenance, son numéro d'inventaire/édition et ses droits renseignés dans le manifeste. Squiky suit désormais le vol, la révélation, les lames difficiles et la consultation d'une carte avec des gestuelles distinctes ; vérifier visuellement ces mouvements dans la scène 3D sur GPU.
+Pour les trois decks, conserver les motifs et la symbolique documentés ; distinguer explicitement une interprétation illustrée originale d'une reproduction historique autorisée. Les illustrations de Squiky ne prétendent pas reproduire un fac-similé du jeu historique. Les sources et la provenance des planches sont documentées. Squiky suit désormais le vol, la révélation, les lames difficiles et la consultation d'une carte avec des gestuelles distinctes ; vérifier visuellement ces mouvements dans la scène 3D sur GPU.
 
 Captures **réelles du mode compatibilité**, vues aux dimensions d'un téléphone (pas une preuve du rendu 3D) :
 - [Tirage 9 cartes · 844×390](docs/squiky-compatibilite-tirage-844x390.jpg)

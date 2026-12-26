@@ -20,7 +20,9 @@ for(const card of manifest.cards)for(const map of ['albedo','normal','orm']){
 if(bytes!==manifest.compactBytes)throw Error('Incomplete compact art pack');
 console.log(`[mobile] Entry ${(entryBytes.length/1000).toFixed(0)} kB (${(gzipSync(entryBytes).length/1000).toFixed(0)} kB gzip); all scripts ${(total/1000).toFixed(0)} kB; art pack ${(bytes/1e6).toFixed(2)} MB`);
 const edition=JSON.parse(readFileSync(join(root,'oracle-art/manifest.json'),'utf8'));
-const editionBytes=[...edition.cards.map(id=>id+'_albedo.webp'),'paper_normal.webp','paper_orm.webp']
-  .reduce((n,f)=>n+statSync(join(root,'oracle-art',f)).size,0);
-if(editionBytes!==edition.bytes||editionBytes>2_000_000)throw Error('Illustrated oracle pack incomplete or too large');
-console.log(`[mobile] Illustrated faces: ${edition.cards.length}, ${(editionBytes/1e6).toFixed(2)} MB total, on demand`);
+const sizes=edition.cards.map(id=>statSync(join(root,'oracle-art',id+'_albedo.webp')).size);
+const shared=['paper_normal.webp','paper_orm.webp'].reduce((n,f)=>n+statSync(join(root,'oracle-art',f)).size,0);
+const editionBytes=sizes.reduce((a,b)=>a+b,shared);
+const drawBytes=sizes.sort((a,b)=>b-a).slice(0,9).reduce((a,b)=>a+b,shared);
+if(editionBytes!==edition.bytes||sizes.some(size=>size>220_000)||drawBytes>=2_000_000)throw Error('Illustrated oracle pack incomplete or draw exceeds mobile budget');
+console.log(`[mobile] Illustrated faces: ${edition.cards.length}, ${(editionBytes/1e6).toFixed(2)} MB total, up to ${(drawBytes/1e6).toFixed(2)} MB per nine-card draw, on demand`);

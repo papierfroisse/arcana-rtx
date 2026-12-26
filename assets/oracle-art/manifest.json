@@ -1,17 +1,90 @@
 {
   "version": 1,
-  "edition": "L’Herbier solaire — Squiky",
+  "edition": "L’Herbier des astres — Squiky",
   "cards": [
     "belline_01",
+    "belline_02",
+    "belline_03",
     "belline_04",
     "belline_05",
     "belline_06",
     "belline_07",
     "belline_08",
     "belline_09",
-    "belline_10"
+    "belline_10",
+    "belline_11",
+    "belline_12",
+    "belline_13",
+    "belline_14",
+    "belline_15",
+    "belline_16",
+    "belline_17",
+    "belline_18",
+    "belline_19",
+    "belline_20",
+    "belline_21",
+    "belline_22",
+    "belline_23",
+    "belline_24"
   ],
   "faceWidth": 580,
   "faceHeight": 980,
-  "bytes": 1224298
+  "bytes": 3429606,
+  "sourceSheets": [
+    {
+      "file": "oracle-sources-01.png",
+      "quadrants": [
+        "belline_01",
+        "belline_04",
+        "belline_05",
+        "belline_06"
+      ]
+    },
+    {
+      "file": "oracle-sources-02.png",
+      "quadrants": [
+        "belline_07",
+        "belline_08",
+        "belline_09",
+        "belline_10"
+      ]
+    },
+    {
+      "file": "oracle-sources-03.png",
+      "quadrants": [
+        "belline_02",
+        "belline_03",
+        "belline_11",
+        "belline_12"
+      ]
+    },
+    {
+      "file": "oracle-sources-04.png",
+      "quadrants": [
+        "belline_13",
+        "belline_14",
+        "belline_15",
+        "belline_16"
+      ]
+    },
+    {
+      "file": "oracle-sources-05.png",
+      "quadrants": [
+        "belline_17",
+        "belline_18",
+        "belline_19",
+        "belline_20"
+      ]
+    },
+    {
+      "file": "oracle-sources-06.png",
+      "quadrants": [
+        "belline_21",
+        "belline_22",
+        "belline_23",
+        "belline_24"
+      ]
+    }
+  ],
+  "provenance": "Illustrations originales générées avec ImageGen, composition typographique Squiky ; motifs traditionnels réinterprétés."
 }

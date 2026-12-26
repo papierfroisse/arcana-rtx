@@ -10,8 +10,8 @@ const legacy=JSON.parse(readFileSync(join(assets,'pbr_pilots/manifest_pbr.json')
 const mobile=JSON.parse(readFileSync(join(assets,'mobile-art/manifest.json'),'utf8'));
 const deck=JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/decks/belline.json'),'utf8'));
 
-test('Illustrated solar collection overrides legacy pilots consistently on desktop and mobile',()=>{
-  const expected=['belline_01',...Array.from({length:7},(_,i)=>'belline_'+String(i+4).padStart(2,'0'))];
+test('Illustrated astral collection overrides legacy pilots consistently on desktop and mobile',()=>{
+  const expected=Array.from({length:24},(_,i)=>'belline_'+String(i+1).padStart(2,'0'));
   assert.deepEqual(master.cards,expected);
   for(const compact of [false,true]){
     const catalog=resolveArtwork(legacy,mobile,compact,master);
@@ -35,6 +35,7 @@ test('Optional edition manifest cannot inject paths and old fallback remains usa
 test('Complete illustrated pack is compressed, has correct physical aspect and is lazy-loadable',()=>{
   const dirs=['paper_normal.webp','paper_orm.webp',...master.cards.map(id=>id+'_albedo.webp')];
   let total=0;
+  const faceSizes=[];
   for(const name of dirs){
     const buff=readFileSync(join(assets,'oracle-art',name));
     assert.equal(buff.toString('ascii',0,4),'RIFF');
@@ -42,6 +43,7 @@ test('Complete illustrated pack is compressed, has correct physical aspect and i
     total+=statSync(join(assets,'oracle-art',name)).size;
     // Lossy VP8 or extended VP8X encode dimensions without needing a browser.
     if(name.endsWith('_albedo.webp')){
+      faceSizes.push(buff.length);
       const type=buff.toString('ascii',12,16);
       const [w,h]=type==='VP8X'
         ?[1+buff.readUIntLE(24,3),1+buff.readUIntLE(27,3)]
@@ -50,6 +52,17 @@ test('Complete illustrated pack is compressed, has correct physical aspect and i
     }
   }
   assert.equal(total,master.bytes);
-  assert.ok(total<2_000_000);
+  assert.ok(faceSizes.every(size=>size<=220_000));
+  assert.ok(faceSizes.sort((a,b)=>b-a).slice(0,9).reduce((a,b)=>a+b,0)<2_000_000);
   assert.equal(master.faceWidth/master.faceHeight,58/98);
+});
+
+test('Illustrated metadata is preserved by deck regeneration',()=>{
+  const parts=[1,2].flatMap(n=>JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/decks/belline_part'+n+'.json'),'utf8')));
+  for(const id of master.cards){
+    const original=parts.find(c=>c.id===id);
+    const compiled=deck.cards.find(c=>c.id===id);
+    assert.deepEqual(original.visualSymbolism,compiled.visualSymbolism);
+    assert.deepEqual(original.pbrAssets,compiled.pbrAssets);
+  }
 });

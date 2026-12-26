@@ -241,23 +241,19 @@
         "timingIndication": "Intervention proche d'une figure masculine ou passage à l'action"
       },
       "visualSymbolism": {
-        "summary": "Un profil masculin classique surmonté d'une étoile rayonnante, incarnant le consultant masculin, un partenaire, un proche ou l'énergie d'action.",
+        "summary": "Un profil masculin classique regarde une étoile à six branches, entouré de lauriers.",
         "keySymbols": [
           {
             "symbol": "Profil masculin",
-            "meaning": "Le consultant homme ou un interlocuteur masculin central"
+            "meaning": "Figure active ou interlocuteur central"
           },
           {
             "symbol": "Étoile à six branches",
-            "meaning": "Protection, rayonnement et force constructive"
+            "meaning": "Rayonnement et protection symbolique"
           },
           {
-            "symbol": "Cadre hors planète",
-            "meaning": "Rôle de significateur humain majeur dans le tirage"
-          },
-          {
-            "symbol": "Regard affirmé",
-            "meaning": "Volonté, structure et initiative"
+            "symbol": "Lauriers",
+            "meaning": "Affirmation et confiance"
           }
         ]
       },
@@ -310,10 +306,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_02_albedo.ktx2",
-        "normal": "decks/belline/belline_02_normal.ktx2",
-        "orm": "decks/belline/belline_02_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_02_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -333,23 +329,19 @@
         "timingIndication": "Influence immédiate d'une figure féminine ou écoute intuitive"
       },
       "visualSymbolism": {
-        "summary": "Un visage féminin serein couronné d'une étoile lumineuse, incarnant la consultante, une partenaire, une alliée ou la sensibilité intuitive.",
+        "summary": "Un profil féminin se détache d'une couronne de fleurs, sous une étoile à six branches et un halo pointillé.",
         "keySymbols": [
           {
-            "symbol": "Portrait féminin",
-            "meaning": "La consultante ou une femme influente dans le sujet"
+            "symbol": "Profil féminin",
+            "meaning": "Figure réceptive ou interlocutrice centrale"
           },
           {
-            "symbol": "Étoile radieuse",
-            "meaning": "Intuition juste, bienveillance et finesse relationnelle"
+            "symbol": "Étoile à six branches",
+            "meaning": "Rayonnement et guidance symbolique"
           },
           {
-            "symbol": "Douceur des traits",
-            "meaning": "Diplomatie, écoute et créativité"
-          },
-          {
-            "symbol": "Nombre 3",
-            "meaning": "Expression fertile et communication"
+            "symbol": "Fleurs et halo",
+            "meaning": "Intuition et sensibilité"
           }
         ]
       },
@@ -402,10 +394,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_03_albedo.ktx2",
-        "normal": "decks/belline/belline_03_normal.ktx2",
-        "orm": "decks/belline/belline_03_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_03_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1062,23 +1054,19 @@
         "timingIndication": "Zone d'ombre présente à clarifier avant de s'engager"
       },
       "visualSymbolism": {
-        "summary": "Première lame lunaire : un chat noir guette dans la pénombre sous un croissant de lune, évoquant les non-dits, la dissimulation ou la rupture de confiance.",
+        "summary": "Un chat noir hérissé montre les griffes au bord d'un rideau, dans la pénombre.",
         "keySymbols": [
           {
-            "symbol": "Chat noir dans l'ombre",
-            "meaning": "Dissimulation, indépendance rusée ou sournoiserie"
+            "symbol": "Chat noir méfiant",
+            "meaning": "Dissimulation et vigilance"
           },
           {
-            "symbol": "Croissant lunaire ☽",
-            "meaning": "Choses cachées, illusions et apparences trompeuses"
+            "symbol": "Griffes apparentes",
+            "meaning": "Conflit latent"
           },
           {
-            "symbol": "Draperie sombre",
-            "meaning": "Manœuvre en coulisses ou secret mal gardé"
-          },
-          {
-            "symbol": "Regard perçant",
-            "meaning": "Nécessité d'une lucidité sans naïveté"
+            "symbol": "Rideau",
+            "meaning": "Ce qui reste caché"
           }
         ]
       },
@@ -1130,10 +1118,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_11_albedo.ktx2",
-        "normal": "decks/belline/belline_11_normal.ktx2",
-        "orm": "decks/belline/belline_11_orm.ktx2",
-        "iridescence": 0.25
+        "albedo": "oracle-art/belline_11_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1153,23 +1141,19 @@
         "timingIndication": "Mouvement rapide, voyage ou transition dans les prochaines semaines"
       },
       "visualSymbolism": {
-        "summary": "Des oiseaux migrateurs s'envolent au-dessus d'un paysage ouvert sous la Lune : mobilité, libération, voyage ou changement d'horizon.",
+        "summary": "Des oiseaux migrateurs traversent un paysage montagneux sous un croissant de lune.",
         "keySymbols": [
           {
-            "symbol": "Oiseaux en vol",
-            "meaning": "Liberté, déplacement et nouvel élan"
+            "symbol": "Vol d'oiseaux",
+            "meaning": "Déplacement et liberté"
           },
           {
-            "symbol": "Horizon dégagé",
-            "meaning": "Perspectives neuves au-delà du cadre habituel"
+            "symbol": "Montagnes lointaines",
+            "meaning": "Horizon à explorer"
           },
           {
-            "symbol": "Glyphe Lune ☽",
-            "meaning": "Désir d'évasion et appel intuitif d'ailleurs"
-          },
-          {
-            "symbol": "Mouvement ascendant",
-            "meaning": "Laisser derrière soi ce qui est dépassé"
+            "symbol": "Ciel ouvert",
+            "meaning": "Transition vers un autre chapitre"
           }
         ]
       },
@@ -1221,10 +1205,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_12_albedo.ktx2",
-        "normal": "decks/belline/belline_12_normal.ktx2",
-        "orm": "decks/belline/belline_12_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_12_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1244,23 +1228,19 @@
         "timingIndication": "Période mouvante et incertaine ; attendre la stabilisation"
       },
       "visualSymbolism": {
-        "summary": "Un ciel traversé de nuages changeants et de vents contraires sous la Lune : doutes, indécision, variations d'humeur et manque d'ancrage.",
+        "summary": "Un visage dans les nuages souffle sur le fanion d'un pavillon.",
         "keySymbols": [
           {
-            "symbol": "Nuages mouvants",
-            "meaning": "Confusion passagère et manque de visibilité"
+            "symbol": "Souffle du vent",
+            "meaning": "Variation et imprévisibilité"
           },
           {
-            "symbol": "Girouette / vents",
-            "meaning": "Indécision, promesses fluctuantes"
+            "symbol": "Fanion",
+            "meaning": "Orientation changeante"
           },
           {
-            "symbol": "Phases lunaires ☽",
-            "meaning": "Émotions en dents de scie"
-          },
-          {
-            "symbol": "Lumière voilée",
-            "meaning": "La clarté reviendra une fois le brouillard dissipé"
+            "symbol": "Pavillon",
+            "meaning": "Stabilité fragile"
           }
         ]
       },
@@ -1312,10 +1292,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_13_albedo.ktx2",
-        "normal": "decks/belline/belline_13_normal.ktx2",
-        "orm": "decks/belline/belline_13_orm.ktx2",
-        "iridescence": 0.25
+        "albedo": "oracle-art/belline_13_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1335,23 +1315,19 @@
         "timingIndication": "Révélation ou information déterminante très proche"
       },
       "visualSymbolism": {
-        "summary": "Une longue-vue astronomique braquée sur les astres sous la Lune : observation fine, révélation d'une vérité, recherche fructueuse et prise de conscience.",
+        "summary": "Une lunette astronomique vise une étoile ; une chouette, un atlas et des livres accompagnent l'observation.",
         "keySymbols": [
           {
-            "symbol": "Longue-vue",
-            "meaning": "Voir loin, discerner ce qui échappait au regard"
+            "symbol": "Lunette astronomique",
+            "meaning": "Recherche et découverte"
           },
           {
-            "symbol": "Voûte céleste",
-            "meaning": "Nouvelles connaissances et compréhension profonde"
+            "symbol": "Chouette",
+            "meaning": "Observation attentive"
           },
           {
-            "symbol": "Glyphe Lune ☽",
-            "meaning": "Mise en lumière de ce qui était caché"
-          },
-          {
-            "symbol": "Lentille claire",
-            "meaning": "Lucidité analytique et intuition alliées"
+            "symbol": "Atlas et livres",
+            "meaning": "Connaissance acquise"
           }
         ]
       },
@@ -1403,10 +1379,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_14_albedo.ktx2",
-        "normal": "decks/belline/belline_14_normal.ktx2",
-        "orm": "decks/belline/belline_14_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_14_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1426,23 +1402,19 @@
         "timingIndication": "Écoulement progressif et fluide ; voyage au bord de l'eau ou étranger"
       },
       "visualSymbolism": {
-        "summary": "Un voilier glissant sur les flots paisibles éclairés par la Lune : les émotions profondes, la fluidité, l'inconscient et les voyages lointains.",
+        "summary": "Un voilier traverse des vagues éclairées par la lune.",
         "keySymbols": [
           {
-            "symbol": "Voilier sur mer",
-            "meaning": "Voyage lointain, étranger, commerce international"
+            "symbol": "Voilier",
+            "meaning": "Voyage et adaptation"
           },
           {
-            "symbol": "Flots mouvants",
-            "meaning": "Vie émotionnelle, intuition et capacité d'adaptation"
+            "symbol": "Eau mouvante",
+            "meaning": "Émotions et intuition"
           },
           {
-            "symbol": "Reflet lunaire",
-            "meaning": "Rêves prémonitoires et profondeur psychique"
-          },
-          {
-            "symbol": "Horizons ouverts",
-            "meaning": "Ouverture vers l'ailleurs"
+            "symbol": "Lune",
+            "meaning": "Cycles et vie intérieure"
           }
         ]
       },
@@ -1494,10 +1466,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_15_albedo.ktx2",
-        "normal": "decks/belline/belline_15_normal.ktx2",
-        "orm": "decks/belline/belline_15_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_15_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1517,23 +1489,19 @@
         "timingIndication": "Ancre durable ; affaires immobilières ou domestiques en cours"
       },
       "visualSymbolism": {
-        "summary": "Un foyer chaleureux protégé par les dieux domestiques antiques (les Pénates) : la maison, l'immobilier, le cocon familial et la sécurité intérieure.",
+        "summary": "Une tour de pierre ouvre sa porte sur un intérieur chaleureux, entourée de fleurs.",
         "keySymbols": [
           {
-            "symbol": "Demeure accueillante",
-            "meaning": "Logement, achat immobilier, cadre de vie"
+            "symbol": "Tour",
+            "meaning": "Foyer et protection"
           },
           {
-            "symbol": "Âtre protégé",
-            "meaning": "Chaleur familiale et sécurité intime"
+            "symbol": "Porte ouverte",
+            "meaning": "Accueil et appartenance"
           },
           {
-            "symbol": "Colonnes domestiques",
-            "meaning": "Stabilité des fondations et patrimoine"
-          },
-          {
-            "symbol": "Glyphe Lune ☽",
-            "meaning": "Vie privée, mémoire familiale et racines"
+            "symbol": "Fleurs",
+            "meaning": "Vie domestique et soin"
           }
         ]
       },
@@ -1585,10 +1553,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_16_albedo.ktx2",
-        "normal": "decks/belline/belline_16_normal.ktx2",
-        "orm": "decks/belline/belline_16_orm.ktx2",
-        "iridescence": 0.25
+        "albedo": "oracle-art/belline_16_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1608,23 +1576,19 @@
         "timingIndication": "Phase de ralentissement passagère demandant repos et soin"
       },
       "visualSymbolism": {
-        "summary": "Un serpent enroulé autour d'une coupe ou d'un bâton médical sous la Lune : baisse de régime, dysfonctionnement à soigner ou besoin de guérison.",
+        "summary": "Un rapace fond sur un crapaud au bord de l'eau, sans violence explicite.",
         "keySymbols": [
           {
-            "symbol": "Serpent d'Esculape",
-            "meaning": "Symptôme mais aussi capacité de soin et de guérison"
+            "symbol": "Rapace",
+            "meaning": "Pression et vulnérabilité"
           },
           {
-            "symbol": "Atmosphère assombrie",
-            "meaning": "Fatigue, usure ou climat malsain"
+            "symbol": "Crapaud",
+            "meaning": "Fragilité ou épreuve"
           },
           {
-            "symbol": "Glyphe Lune ☽",
-            "meaning": "Somatisation liée au stress ou aux émotions"
-          },
-          {
-            "symbol": "Coupe médicinale",
-            "meaning": "Nécessité d'un remède adapté et d'écoute"
+            "symbol": "Eau sombre",
+            "meaning": "Invitation à ralentir et prendre soin de soi"
           }
         ]
       },
@@ -1676,10 +1640,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_17_albedo.ktx2",
-        "normal": "decks/belline/belline_17_normal.ktx2",
-        "orm": "decks/belline/belline_17_orm.ktx2",
-        "iridescence": 0.2
+        "albedo": "oracle-art/belline_17_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1699,23 +1663,19 @@
         "timingIndication": "Transformation rapide dans les jours ou semaines à venir"
       },
       "visualSymbolism": {
-        "summary": "Première lame de Mercure : une roue en mouvement entourée de flèches ascendantes et descendantes illustre l'évolution incontournable et la souplesse d'adaptation.",
+        "summary": "Le Soleil, la Lune et les astres parcourent des orbites dans un ciel étoilé.",
         "keySymbols": [
           {
-            "symbol": "Roue dynamique",
-            "meaning": "Renouvellement rapide des circonstances"
+            "symbol": "Astres en mouvement",
+            "meaning": "Évolution et transitions"
           },
           {
-            "symbol": "Glyphe Mercure ☿",
-            "meaning": "Vivacité, mouvement et adaptabilité"
+            "symbol": "Soleil et Lune",
+            "meaning": "Alternance des cycles"
           },
           {
-            "symbol": "Double courbe",
-            "meaning": "Transition d'un ancien état vers un nouveau"
-          },
-          {
-            "symbol": "Élan fluide",
-            "meaning": "Opportunité de réinventer sa trajectoire"
+            "symbol": "Orbites",
+            "meaning": "Mouvement continu"
           }
         ]
       },
@@ -1767,10 +1727,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_18_albedo.ktx2",
-        "normal": "decks/belline/belline_18_normal.ktx2",
-        "orm": "decks/belline/belline_18_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_18_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1790,23 +1750,19 @@
         "timingIndication": "Rentrée ou mouvement financier à court terme"
       },
       "visualSymbolism": {
-        "summary": "Une corne d'abondance déversant des pièces d'or sous le signe de Mercure : prospérité, récompense financière et valeur tangible.",
+        "summary": "Une corne d'abondance déverse des pièces anciennes parmi des feuilles et des fruits.",
         "keySymbols": [
           {
             "symbol": "Corne d'abondance",
-            "meaning": "Flux financier généreux et aisance matérielle"
+            "meaning": "Ressources et prospérité"
           },
           {
-            "symbol": "Pièces d'or",
-            "meaning": "Gains concrets, capital et rémunération"
+            "symbol": "Pièces",
+            "meaning": "Échanges matériels"
           },
           {
-            "symbol": "Glyphe Mercure ☿",
-            "meaning": "Commerce, négoce et circulation d'argent"
-          },
-          {
-            "symbol": "Éclat métallique",
-            "meaning": "Valorisation de votre travail"
+            "symbol": "Fruits",
+            "meaning": "Récolte et fécondité des efforts"
           }
         ]
       },
@@ -1858,10 +1814,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_19_albedo.ktx2",
-        "normal": "decks/belline/belline_19_normal.ktx2",
-        "orm": "decks/belline/belline_19_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/belline_19_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1881,23 +1837,19 @@
         "timingIndication": "Résolution rapide par la réflexion, l'étude ou la négociation"
       },
       "visualSymbolism": {
-        "summary": "Un livre ouvert, une plume, un flambeau et des lauriers sous Mercure : savoir, esprit analytique, apprentissage et habileté stratégique.",
+        "summary": "Un livre ouvert et une plume reposent sous les flammes d'un candélabre.",
         "keySymbols": [
           {
             "symbol": "Livre ouvert",
-            "meaning": "Études, connaissances, expertise et contrats"
+            "meaning": "Connaissances et réflexion"
           },
           {
-            "symbol": "Flambeau de raison",
-            "meaning": "Clarté d'esprit et discernement lucide"
+            "symbol": "Candélabre",
+            "meaning": "Lumière de l'esprit"
           },
           {
             "symbol": "Plume",
-            "meaning": "Écrits, communication précise et éloquence"
-          },
-          {
-            "symbol": "Glyphe Mercure ☿",
-            "meaning": "Vivacité mentale et ingéniosité"
+            "meaning": "Expression et discernement"
           }
         ]
       },
@@ -1949,10 +1901,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_20_albedo.ktx2",
-        "normal": "decks/belline/belline_20_normal.ktx2",
-        "orm": "decks/belline/belline_20_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_20_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1972,23 +1924,19 @@
         "timingIndication": "Alerte immédiate nécessitant vigilance et sécurisation"
       },
       "visualSymbolism": {
-        "summary": "Un oiseau de proie ou une silhouette fuyante emportant un bien sous Mercure : perte matérielle, abus de confiance, fuite d'énergie ou manque à gagner.",
+        "summary": "Une chauve-souris survole une souris inquiète parmi les pierres au crépuscule.",
         "keySymbols": [
           {
-            "symbol": "Oiseau voleur / main furtive",
-            "meaning": "Spéculation malhonnête, abus ou soustraction"
+            "symbol": "Chauve-souris",
+            "meaning": "Action dissimulée"
           },
           {
-            "symbol": "Bien emporté",
-            "meaning": "Perte financière, d'objet ou de temps précieux"
+            "symbol": "Souris",
+            "meaning": "Fragilité et perte possible"
           },
           {
-            "symbol": "Glyphe Mercure ☿",
-            "meaning": "Escroquerie, erreur contractuelle ou négligence"
-          },
-          {
-            "symbol": "Ombres rapides",
-            "meaning": "Nécessité de sécuriser sans délai"
+            "symbol": "Crépuscule",
+            "meaning": "Incertitude et vigilance"
           }
         ]
       },
@@ -2040,10 +1988,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_21_albedo.ktx2",
-        "normal": "decks/belline/belline_21_normal.ktx2",
-        "orm": "decks/belline/belline_21_orm.ktx2",
-        "iridescence": 0.2
+        "albedo": "oracle-art/belline_21_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2063,23 +2011,19 @@
         "timingIndication": "Mise en chantier concrète à court et moyen terme"
       },
       "visualSymbolism": {
-        "summary": "Un compas, une équerre et des plans d'architecte sous Mercure : bâtir avec méthode, structurer un projet et entreprendre durablement.",
+        "summary": "Un compas, une équerre et un marteau reposent sur un plan dessiné.",
         "keySymbols": [
           {
-            "symbol": "Équerre & Compas",
-            "meaning": "Rigueur, planification et construction solide"
+            "symbol": "Compas et équerre",
+            "meaning": "Conception et précision"
           },
           {
-            "symbol": "Plans déployés",
-            "meaning": "Stratégie structurée et vision concrète"
+            "symbol": "Marteau",
+            "meaning": "Mise en œuvre"
           },
           {
-            "symbol": "Glyphe Mercure ☿",
-            "meaning": "Esprit d'initiative et sens des affaires"
-          },
-          {
-            "symbol": "Nombre 22",
-            "meaning": "Capacité à matérialiser une grande ambition"
+            "symbol": "Plan",
+            "meaning": "Organisation et projet"
           }
         ]
       },
@@ -2131,10 +2075,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_22_albedo.ktx2",
-        "normal": "decks/belline/belline_22_normal.ktx2",
-        "orm": "decks/belline/belline_22_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_22_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2154,23 +2098,19 @@
         "timingIndication": "Activité intense, rendez-vous et échanges rapides"
       },
       "visualSymbolism": {
-        "summary": "Le caducée ailé de Mercure entouré de marchandises, de routes et de lettres : commerce, transactions, déplacements et réseau actif.",
+        "summary": "Un caducée ailé à deux serpents se dresse près de colis et d'un rouleau scellé.",
         "keySymbols": [
           {
-            "symbol": "Caducée de Mercure",
-            "meaning": "Négoce, médiation, transactions fluides"
+            "symbol": "Caducée",
+            "meaning": "Échanges et circulation"
           },
           {
-            "symbol": "Échanges & colis",
-            "meaning": "Activité commerciale, ventes et partenariats"
+            "symbol": "Colis",
+            "meaning": "Commerce et transport"
           },
           {
-            "symbol": "Ailes rapides",
-            "meaning": "Circulation vive d'informations et de clients"
-          },
-          {
-            "symbol": "Carrefour",
-            "meaning": "Réseau relationnel fructueux"
+            "symbol": "Rouleau",
+            "meaning": "Communication et négociation"
           }
         ]
       },
@@ -2222,10 +2162,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_23_albedo.ktx2",
-        "normal": "decks/belline/belline_23_normal.ktx2",
-        "orm": "decks/belline/belline_23_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_23_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2245,23 +2185,19 @@
         "timingIndication": "Très rapide : quelques heures à quelques jours"
       },
       "visualSymbolism": {
-        "summary": "Un pigeon voyageur ou messager ailé portant une lettre cachetée sous Mercure : courrier, appel, courriel, annonce imminente.",
+        "summary": "Un pigeon blanc porte une lettre scellée sous une étoile filante.",
         "keySymbols": [
           {
-            "symbol": "Oiseau messager",
-            "meaning": "Nouvelle rapide arrivant de manière imminente"
+            "symbol": "Pigeon messager",
+            "meaning": "Nouvelle en chemin"
           },
           {
             "symbol": "Lettre scellée",
-            "meaning": "Document officiel, appel, message ou invitation"
+            "meaning": "Message ou information"
           },
           {
-            "symbol": "Glyphe Mercure ☿",
-            "meaning": "Rapidité de transmission"
-          },
-          {
-            "symbol": "Ciel clair",
-            "meaning": "Clarification attendue"
+            "symbol": "Étoile filante",
+            "meaning": "Annonce soudaine"
           }
         ]
       },
@@ -2313,10 +2249,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_24_albedo.ktx2",
-        "normal": "decks/belline/belline_24_normal.ktx2",
-        "orm": "decks/belline/belline_24_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_24_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {

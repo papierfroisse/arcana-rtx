@@ -16,12 +16,20 @@
       "timingIndication": "Transformation rapide dans les jours ou semaines à venir"
     },
     "visualSymbolism": {
-      "summary": "Première lame de Mercure : une roue en mouvement entourée de flèches ascendantes et descendantes illustre l'évolution incontournable et la souplesse d'adaptation.",
+      "summary": "Le Soleil, la Lune et les astres parcourent des orbites dans un ciel étoilé.",
       "keySymbols": [
-        { "symbol": "Roue dynamique", "meaning": "Renouvellement rapide des circonstances" },
-        { "symbol": "Glyphe Mercure ☿", "meaning": "Vivacité, mouvement et adaptabilité" },
-        { "symbol": "Double courbe", "meaning": "Transition d'un ancien état vers un nouveau" },
-        { "symbol": "Élan fluide", "meaning": "Opportunité de réinventer sa trajectoire" }
+        {
+          "symbol": "Astres en mouvement",
+          "meaning": "Évolution et transitions"
+        },
+        {
+          "symbol": "Soleil et Lune",
+          "meaning": "Alternance des cycles"
+        },
+        {
+          "symbol": "Orbites",
+          "meaning": "Mouvement continu"
+        }
       ]
     },
     "meanings": {
@@ -49,7 +57,7 @@
       { "partnerCardId": "belline_16", "partnerName": "Les Pénates", "combinedMeaning": "Déménagement ou transformation complète du cadre de vie." },
       { "partnerCardId": "belline_22", "partnerName": "Entreprise", "combinedMeaning": "Reconversion professionnelle ou pivot stratégique réussi." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_18_albedo.ktx2", "normal": "decks/belline/belline_18_normal.ktx2", "orm": "decks/belline/belline_18_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": {"albedo": "oracle-art/belline_18_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_19",
@@ -68,12 +76,20 @@
       "timingIndication": "Rentrée ou mouvement financier à court terme"
     },
     "visualSymbolism": {
-      "summary": "Une corne d'abondance déversant des pièces d'or sous le signe de Mercure : prospérité, récompense financière et valeur tangible.",
+      "summary": "Une corne d'abondance déverse des pièces anciennes parmi des feuilles et des fruits.",
       "keySymbols": [
-        { "symbol": "Corne d'abondance", "meaning": "Flux financier généreux et aisance matérielle" },
-        { "symbol": "Pièces d'or", "meaning": "Gains concrets, capital et rémunération" },
-        { "symbol": "Glyphe Mercure ☿", "meaning": "Commerce, négoce et circulation d'argent" },
-        { "symbol": "Éclat métallique", "meaning": "Valorisation de votre travail" }
+        {
+          "symbol": "Corne d'abondance",
+          "meaning": "Ressources et prospérité"
+        },
+        {
+          "symbol": "Pièces",
+          "meaning": "Échanges matériels"
+        },
+        {
+          "symbol": "Fruits",
+          "meaning": "Récolte et fécondité des efforts"
+        }
       ]
     },
     "meanings": {
@@ -101,7 +117,7 @@
       { "partnerCardId": "belline_21", "partnerName": "Vol-Perte", "combinedMeaning": "Vigilance urgente : risque de perte financière ou mauvaise affaire." },
       { "partnerCardId": "belline_44", "partnerName": "Hasard", "combinedMeaning": "Gain inattendu, coup de chance matériel." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_19_albedo.ktx2", "normal": "decks/belline/belline_19_normal.ktx2", "orm": "decks/belline/belline_19_orm.ktx2", "iridescence": 0.45 }
+    "pbrAssets": {"albedo": "oracle-art/belline_19_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_20",
@@ -120,12 +136,20 @@
       "timingIndication": "Résolution rapide par la réflexion, l'étude ou la négociation"
     },
     "visualSymbolism": {
-      "summary": "Un livre ouvert, une plume, un flambeau et des lauriers sous Mercure : savoir, esprit analytique, apprentissage et habileté stratégique.",
+      "summary": "Un livre ouvert et une plume reposent sous les flammes d'un candélabre.",
       "keySymbols": [
-        { "symbol": "Livre ouvert", "meaning": "Études, connaissances, expertise et contrats" },
-        { "symbol": "Flambeau de raison", "meaning": "Clarté d'esprit et discernement lucide" },
-        { "symbol": "Plume", "meaning": "Écrits, communication précise et éloquence" },
-        { "symbol": "Glyphe Mercure ☿", "meaning": "Vivacité mentale et ingéniosité" }
+        {
+          "symbol": "Livre ouvert",
+          "meaning": "Connaissances et réflexion"
+        },
+        {
+          "symbol": "Candélabre",
+          "meaning": "Lumière de l'esprit"
+        },
+        {
+          "symbol": "Plume",
+          "meaning": "Expression et discernement"
+        }
       ]
     },
     "meanings": {
@@ -153,7 +177,7 @@
       { "partnerCardId": "belline_07", "partnerName": "Honneurs", "combinedMeaning": "Réussite brillante à un examen, diplôme ou distinction académique." },
       { "partnerCardId": "belline_22", "partnerName": "Entreprise", "combinedMeaning": "Projet magistralement structuré et viable." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_20_albedo.ktx2", "normal": "decks/belline/belline_20_normal.ktx2", "orm": "decks/belline/belline_20_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": {"albedo": "oracle-art/belline_20_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_21",
@@ -172,12 +196,20 @@
       "timingIndication": "Alerte immédiate nécessitant vigilance et sécurisation"
     },
     "visualSymbolism": {
-      "summary": "Un oiseau de proie ou une silhouette fuyante emportant un bien sous Mercure : perte matérielle, abus de confiance, fuite d'énergie ou manque à gagner.",
+      "summary": "Une chauve-souris survole une souris inquiète parmi les pierres au crépuscule.",
       "keySymbols": [
-        { "symbol": "Oiseau voleur / main furtive", "meaning": "Spéculation malhonnête, abus ou soustraction" },
-        { "symbol": "Bien emporté", "meaning": "Perte financière, d'objet ou de temps précieux" },
-        { "symbol": "Glyphe Mercure ☿", "meaning": "Escroquerie, erreur contractuelle ou négligence" },
-        { "symbol": "Ombres rapides", "meaning": "Nécessité de sécuriser sans délai" }
+        {
+          "symbol": "Chauve-souris",
+          "meaning": "Action dissimulée"
+        },
+        {
+          "symbol": "Souris",
+          "meaning": "Fragilité et perte possible"
+        },
+        {
+          "symbol": "Crépuscule",
+          "meaning": "Incertitude et vigilance"
+        }
       ]
     },
     "meanings": {
@@ -205,7 +237,7 @@
       { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Perte évitée de justesse ou compensation rapide." },
       { "partnerCardId": "belline_11", "partnerName": "Trahison", "combinedMeaning": "Abus de confiance caractérisé ; coupez court aux personnes douteuses." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_21_albedo.ktx2", "normal": "decks/belline/belline_21_normal.ktx2", "orm": "decks/belline/belline_21_orm.ktx2", "iridescence": 0.2 }
+    "pbrAssets": {"albedo": "oracle-art/belline_21_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_22",
@@ -224,12 +256,20 @@
       "timingIndication": "Mise en chantier concrète à court et moyen terme"
     },
     "visualSymbolism": {
-      "summary": "Un compas, une équerre et des plans d'architecte sous Mercure : bâtir avec méthode, structurer un projet et entreprendre durablement.",
+      "summary": "Un compas, une équerre et un marteau reposent sur un plan dessiné.",
       "keySymbols": [
-        { "symbol": "Équerre & Compas", "meaning": "Rigueur, planification et construction solide" },
-        { "symbol": "Plans déployés", "meaning": "Stratégie structurée et vision concrète" },
-        { "symbol": "Glyphe Mercure ☿", "meaning": "Esprit d'initiative et sens des affaires" },
-        { "symbol": "Nombre 22", "meaning": "Capacité à matérialiser une grande ambition" }
+        {
+          "symbol": "Compas et équerre",
+          "meaning": "Conception et précision"
+        },
+        {
+          "symbol": "Marteau",
+          "meaning": "Mise en œuvre"
+        },
+        {
+          "symbol": "Plan",
+          "meaning": "Organisation et projet"
+        }
       ]
     },
     "meanings": {
@@ -257,7 +297,7 @@
       { "partnerCardId": "belline_39", "partnerName": "Appui", "combinedMeaning": "Financement, partenaire ou mentor solide soutenant votre projet." },
       { "partnerCardId": "belline_23", "partnerName": "Trafic", "combinedMeaning": "Développement commercial dynamique et flux clients en hausse." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_22_albedo.ktx2", "normal": "decks/belline/belline_22_normal.ktx2", "orm": "decks/belline/belline_22_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": {"albedo": "oracle-art/belline_22_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_23",
@@ -276,12 +316,20 @@
       "timingIndication": "Activité intense, rendez-vous et échanges rapides"
     },
     "visualSymbolism": {
-      "summary": "Le caducée ailé de Mercure entouré de marchandises, de routes et de lettres : commerce, transactions, déplacements et réseau actif.",
+      "summary": "Un caducée ailé à deux serpents se dresse près de colis et d'un rouleau scellé.",
       "keySymbols": [
-        { "symbol": "Caducée de Mercure", "meaning": "Négoce, médiation, transactions fluides" },
-        { "symbol": "Échanges & colis", "meaning": "Activité commerciale, ventes et partenariats" },
-        { "symbol": "Ailes rapides", "meaning": "Circulation vive d'informations et de clients" },
-        { "symbol": "Carrefour", "meaning": "Réseau relationnel fructueux" }
+        {
+          "symbol": "Caducée",
+          "meaning": "Échanges et circulation"
+        },
+        {
+          "symbol": "Colis",
+          "meaning": "Commerce et transport"
+        },
+        {
+          "symbol": "Rouleau",
+          "meaning": "Communication et négociation"
+        }
       ]
     },
     "meanings": {
@@ -309,7 +357,7 @@
       { "partnerCardId": "belline_15", "partnerName": "Eau", "combinedMeaning": "Commerce international ou activité tournée vers l'étranger." },
       { "partnerCardId": "belline_24", "partnerName": "Nouvelle", "combinedMeaning": "Proposition commerciale ou réponse attendue arrivant très vite." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_23_albedo.ktx2", "normal": "decks/belline/belline_23_normal.ktx2", "orm": "decks/belline/belline_23_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": {"albedo": "oracle-art/belline_23_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_24",
@@ -328,12 +376,20 @@
       "timingIndication": "Très rapide : quelques heures à quelques jours"
     },
     "visualSymbolism": {
-      "summary": "Un pigeon voyageur ou messager ailé portant une lettre cachetée sous Mercure : courrier, appel, courriel, annonce imminente.",
+      "summary": "Un pigeon blanc porte une lettre scellée sous une étoile filante.",
       "keySymbols": [
-        { "symbol": "Oiseau messager", "meaning": "Nouvelle rapide arrivant de manière imminente" },
-        { "symbol": "Lettre scellée", "meaning": "Document officiel, appel, message ou invitation" },
-        { "symbol": "Glyphe Mercure ☿", "meaning": "Rapidité de transmission" },
-        { "symbol": "Ciel clair", "meaning": "Clarification attendue" }
+        {
+          "symbol": "Pigeon messager",
+          "meaning": "Nouvelle en chemin"
+        },
+        {
+          "symbol": "Lettre scellée",
+          "meaning": "Message ou information"
+        },
+        {
+          "symbol": "Étoile filante",
+          "meaning": "Annonce soudaine"
+        }
       ]
     },
     "meanings": {
@@ -361,7 +417,7 @@
       { "partnerCardId": "belline_45", "partnerName": "Bonheur", "combinedMeaning": "Excellente nouvelle apportant une grande joie." },
       { "partnerCardId": "belline_33", "partnerName": "Procès", "combinedMeaning": "Courrier juridique, administratif ou officiel à traiter avec soin." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_24_albedo.ktx2", "normal": "decks/belline/belline_24_normal.ktx2", "orm": "decks/belline/belline_24_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": {"albedo": "oracle-art/belline_24_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0}
   },
   {
     "id": "belline_25",
