@@ -743,3 +743,20 @@ test('the feather wave changes tip direction without disturbing the roots or the
     assert.deepEqual(downs,rest);
   }finally{delete globalThis.document}
 });
+
+test('mobile inspection settles at rest and short touches never shorten camera transitions',()=>{
+  const engine=new MysticSceneEngine({}, {}, {});
+  engine.compactProfile=true;
+  engine.inspectedCard={state:'macro'};
+  const now=performance.now();
+  assert.equal(engine.isMoving(now),false);
+  engine.wakeMotion(800);
+  engine.wakeMotion(400);
+  assert.equal(engine.isMoving(now+700),true);
+  assert.equal(engine.isMoving(now+900),false);
+  engine.cards.push({flipping:true});
+  assert.equal(engine.isMoving(now+950),true);
+  engine.cards[0].flipping=false;
+  assert.equal(engine.isMoving(now+1150),true);
+  assert.equal(engine.isMoving(now+1400),false);
+});

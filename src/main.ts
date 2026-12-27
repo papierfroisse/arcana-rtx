@@ -839,15 +839,15 @@ function renderStoryStage(): void {
     pigeonActionsEl.innerHTML = `
       <input id="story-question-input" class="story-input" type="text" maxlength="180"
         value="${escapeHtml(userQuestion)}"
-        placeholder="Écris ta question" />
+        aria-label="Ta question" placeholder="Écris ta question" />
       <div class="chip-row">
         <button type="button" class="quick-chip" data-q="Quelle énergie éclaire ma vie sentimentale ?">Amour</button>
-        <button type="button" class="quick-chip" data-q="Comment vont évoluer mon travail et mes projets ?">Travail et projets</button>
-        <button type="button" class="quick-chip" data-q="Quel conseil précieux dois-je entendre aujourd’hui ?">Conseil du moment</button>
+        <button type="button" class="quick-chip" data-q="Comment vont évoluer mon travail et mes projets ?">Travail<span> et projets</span></button>
+        <button type="button" class="quick-chip" data-q="Quel conseil précieux dois-je entendre aujourd’hui ?">Conseil<span> du moment</span></button>
       </div>
       <div class="btn-row spread-out">
         <button type="button" class="btn-game btn-ghost" id="btn-skip-q">Sans question</button>
-        <button type="button" class="btn-game btn-gold" id="btn-submit-q">Mélanger les cartes</button>
+        <button type="button" class="btn-game btn-gold" id="btn-submit-q">Mélanger<span> les cartes</span></button>
       </div>
     `;
 
@@ -863,10 +863,10 @@ function renderStoryStage(): void {
     });
 
     for (const chip of pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-q]')) {
-      chip.addEventListener('click', () => {
+      chip.addEventListener('click', (event) => {
         userQuestion = chip.dataset.q ?? '';
         qInput.value = userQuestion;
-        qInput.focus();
+        if (!event.detail || !matchMedia('(pointer: coarse)').matches) qInput.focus();
       });
     }
 
@@ -1024,20 +1024,25 @@ function renderStoryStage(): void {
     currentSpeechText=[n.act1Opening,...n.act3Synergies,n.act4Synthesis].join(' ');
     const saveWarning=journalStatus==='failed'?'Tirage terminé, mais le navigateur n’a pas autorisé sa sauvegarde.':'';
     pigeonActionsEl.innerHTML=`
-      <div class="synthesis-reading" tabindex="0" aria-label="Synthèse complète">
+      <div id="reading-summary" class="synthesis-reading" tabindex="0" aria-label="Synthèse complète">
         <section><h3>Climat du tirage</h3><p>${escapeHtml(n.act1Opening).replaceAll('**','')}</p></section>
         ${n.act3Synergies.length?`<section><h3>Liens entre les cartes</h3>${n.act3Synergies.map(text=>`<p>${escapeHtml(text)}</p>`).join('')}</section>`:''}
         <section><h3>Conseil de Squiky</h3><p>${escapeHtml(n.act4Synthesis)}</p></section>
         ${saveWarning?`<p class="save-warning">${escapeHtml(saveWarning)}</p>`:''}
       </div>
       <div class="reading-actions">
-        <button type="button" class="btn-game phone-reading ${readingRaised?'':'btn-gold'}" id="btn-raise-reading">${readingRaised?'Voir les cartes':'Lire la synthèse'}</button>
+        <button type="button" class="btn-game phone-reading ${readingRaised?'':'btn-gold'}" id="btn-raise-reading" aria-controls="reading-summary" aria-expanded="${readingRaised}">${readingRaised?'Voir les cartes':'Lire la synthèse'}</button>
         <button type="button" class="btn-game" id="btn-open-full-grimoire">Grimoire</button>
         <button type="button" class="btn-game btn-gold" id="btn-new-consultation">Nouveau tirage</button>
       </div>`;
-    document.getElementById('btn-raise-reading')?.addEventListener('click', () => {
+    const toggle=document.getElementById('btn-raise-reading')!;
+    toggle.addEventListener('click', () => {
+      // Keep the text node, reading position and keyboard focus across toggles.
       readingRaised = !readingRaised;
-      renderStoryStage();
+      pigeonStageEl.classList.toggle('cards-first', !readingRaised);
+      toggle.classList.toggle('btn-gold', !readingRaised);
+      toggle.textContent=readingRaised?'Voir les cartes':'Lire la synthèse';
+      toggle.setAttribute('aria-expanded', String(readingRaised));
       sceneEngine.refreshFraming?.();
     });
     document.getElementById('btn-open-full-grimoire')?.addEventListener('click', () => {

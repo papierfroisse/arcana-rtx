@@ -63,6 +63,9 @@ async function captureSequence(context,profile){
   const page=await context.newPage();
   const result={profile:profile.name,viewport:profile.viewport,backend:null,shots:[],errors:[],status:'pending'};
   report.results.push(result);
+  page.on('response',response=>{
+    if(response.status()>=400)result.errors.push(response.status()+' '+new URL(response.url()).pathname);
+  });
   page.on('pageerror',e=>result.errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')result.errors.push(m.text());});
   page.setDefaultTimeout(timeout);
@@ -141,6 +144,23 @@ async function captureSequence(context,profile){
     await page.locator('#btn-go-synthesis').click();
     await page.locator('#btn-new-consultation').waitFor();
     await shot('05-synthese');
+    if(profile.isMobile){
+      await page.setViewportSize({width:320,height:568});
+      const toggle=page.locator('#btn-raise-reading');
+      await toggle.tap();
+      const summary=page.locator('#reading-summary');
+      await summary.waitFor();
+      const offset=await summary.evaluate(el=>{el.scrollTop=121;return el.scrollTop;});
+      if(!offset)throw new Error('Synthèse sans zone de lecture défilable');
+      await toggle.tap();
+      await summary.waitFor({state:'hidden'});
+      await toggle.tap();
+      await summary.waitFor();
+      if(await summary.evaluate(el=>el.scrollTop)!==offset)throw new Error('Position de lecture perdue');
+      await counter('revealed',9);
+      await shot('05a-lecture-portrait');
+      await page.setViewportSize(profile.viewport);
+    }
     await page.locator('#btn-settings').click();
     await page.locator('#btn-open-journal-menu').click();
     await page.locator('#journal-list .journal-item').first().waitFor();

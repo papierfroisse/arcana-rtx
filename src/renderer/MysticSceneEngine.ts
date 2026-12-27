@@ -1642,6 +1642,7 @@ export class MysticSceneEngine {
 
     if(!target.flipping)this.whitePigeon?.triggerCardStudy(target.targetPos);
     if(this.cameraPreset!=='macro')this.preMacroPreset=this.cameraPreset;
+    this.wakeMotion(800);
     this.inspectedCard = target;
     target.state = 'macro';
     this.cameraPreset = 'macro';
@@ -1713,6 +1714,7 @@ export class MysticSceneEngine {
   }
   /** The reading panel changed size: give its room back to the cards. */
   public refreshFraming():void {
+    this.wakeMotion(800);
     this.applyCameraPresetGeometry();
   }
   private seenFromAbove=false;
@@ -1840,6 +1842,7 @@ export class MysticSceneEngine {
   }
 
   public setCameraPreset(preset: CameraPreset): void {
+    this.wakeMotion(800);
     if (preset !== 'macro' && this.inspectedCard) {
       const c = this.inspectedCard;
       this.inspectedCard = null;
@@ -1931,6 +1934,7 @@ export class MysticSceneEngine {
     this.bindZoom(dom);
 
     dom.addEventListener('pointerdown', (ev) => {
+      this.wakeMotion(400);
       globalRitualEntropyPool.feedHumanEvent(ev.clientX, ev.clientY, ev.buttons || 1);
       this.pointerDownPos.set(ev.clientX, ev.clientY);
       this.pointerLastX = ev.clientX;
@@ -1954,6 +1958,7 @@ export class MysticSceneEngine {
     });
 
     dom.addEventListener('pointermove', (ev) => {
+      if(ev.buttons || ev.pointerType==='touch')this.wakeMotion(400);
       // Continuously feed subtle physical pointer jitter & sub-ms timing into the SHA-256 Ritual Entropy Pool!
       globalRitualEntropyPool.feedHumanEvent(ev.clientX, ev.clientY, ev.buttons);
       const dx = ev.clientX - this.pointerLastX;
@@ -2069,9 +2074,12 @@ export class MysticSceneEngine {
 
   private lastFrame=0;
   private busyUntil=0;
+  private wakeMotion(ms:number):void {
+    if(this.compactProfile)this.busyUntil=Math.max(this.busyUntil,performance.now()+ms);
+  }
   private isMoving(now:number):boolean {
-    if(this.turnTest||this.pigeonDeal||this.tableTurn||this.homeWalk||this.inspectedCard||this.fanFrozenByRitual||
-      this.cards.some(c=>c.flying||c.flipping))this.busyUntil=now+400;
+    if(this.turnTest||this.pigeonDeal||this.tableTurn||this.homeWalk||this.fanFrozenByRitual||
+      this.cards.some(c=>c.flying||c.flipping))this.busyUntil=Math.max(this.busyUntil,now+400);
     return now<this.busyUntil;
   }
   private tick(): void {
@@ -2381,7 +2389,7 @@ export class MysticSceneEngine {
       // Near-contact occlusion diminishes continuously as a card rises.
       // Its directional shadow is still rendered by the window light.
       const shrink=cardContactShrink(lift);
-      if(shrink>.02)writeShadow(c,this.getSlotWorldTransform(c.slotIndex).rotY,shrink);
+      if(shrink>.02)writeShadow(c,this.table?.slots[c.slotIndex]?.yaw ?? this.getSlotWorldTransform(c.slotIndex).rotY,shrink);
     }
     if(leftBase)writeShadow(leftBase,-.11);
     if(rightBase){
