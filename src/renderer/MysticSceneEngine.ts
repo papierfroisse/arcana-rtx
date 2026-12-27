@@ -40,7 +40,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, tablePlan, type TablePlan } from './TableLayout.ts';
-import {nineConsultationFrame,portraitDealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,macroComposition} from './ConsultationFraming.ts';
+import {nineConsultationFrame,portraitDealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,phoneRevealFrame,macroComposition} from './ConsultationFraming.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
@@ -1666,7 +1666,8 @@ export class MysticSceneEngine {
     const placed=this.readingStageMode==='synthesis'?this.cards.filter(c=>c.slotIndex!==null&&c.state!=='fan'&&c.state!=='stack'):[];
     const plan=this.table;
     const dealing=this.painted&&isPortrait&&this.guidedShot&&this.readingStageMode==='draw'&&this.cameraPreset==='seer';
-    const frame=dealing&&plan?portraitDealFrame(aspect,this.metrics,plan):placed.length
+    const reading=this.painted&&this.compactProfile&&this.readingStageMode==='reveal'&&this.cameraPreset==='seer';
+    const frame=dealing&&plan?portraitDealFrame(aspect,this.metrics,plan):reading&&plan?phoneRevealFrame(aspect,this.metrics,plan):placed.length
       ? synthesisFrame(aspect,this.scaledMetrics(),placed.map(c=>{
           const {pos,rotY}=this.getSlotWorldTransform(c.slotIndex!);
           return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
@@ -1968,8 +1969,20 @@ export class MysticSceneEngine {
     this.resizeObserver.observe(this.container);
   }
 
+  private lastFrame=0;
+  private busyUntil=0;
+  private isMoving(now:number):boolean {
+    if(this.turnTest||this.pigeonDeal||this.tableTurn||this.homeWalk||this.inspectedCard||this.fanFrozenByRitual||
+      this.cards.some(c=>c.flying||c.flipping))this.busyUntil=now+400;
+    return now<this.busyUntil;
+  }
   private tick(): void {
     if (!this.animFrameRunning) return;
+    // Phones: 30 images a second are plenty for breathing and firelight. The
+    // full rate comes back for every gesture, so nothing that moves stutters.
+    const now=performance.now();
+    if(this.compactProfile&&!this.isMoving(now)&&now-this.lastFrame<30)return;
+    this.lastFrame=now;
     const elapsed = this.clock.getDelta();
     const dt = Math.min(0.05, elapsed);
     const t = this.clock.elapsedTime;
@@ -2004,7 +2017,7 @@ export class MysticSceneEngine {
     }
     this.mysticRoom?.update(t);
     if(this.painted){
-      this.readingLight=THREE.MathUtils.lerp(this.readingLight,this.inspectedCard?1:0,1-Math.exp(-dt*5));
+      this.readingLight=THREE.MathUtils.lerp(this.readingLight,this.inspectedCard?1:this.compactProfile&&this.readingStageMode==='reveal'?.5:0,1-Math.exp(-dt*5));
       this.painted.setReading(this.readingLight,this.camera);
     }
 

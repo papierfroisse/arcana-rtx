@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Squiky Voyance — Alpha</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317130d'/%3E%3Cpath d='M7 26C9 14 15 7 26 5c0 11-6 17-15 18l-3 4z' fill='%23f4efe6'/%3E%3Cpath d='M8 26C12 18 17 13 23 8' stroke='%23b8893d' stroke-width='1.4' fill='none'/%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#17130d" />
     <link rel="stylesheet" href="/src/styles/main.css" />
+    <link rel="stylesheet" href="/src/styles/phone.css" />
   </head>
   <body>
     <!-- Full-viewport 100% Real 3D Rhosgobel Sanctuary WebGPU Canvas -->
@@ -30,10 +33,10 @@
       <div class="topbar-right">
         <button type="button" class="btn-game" id="btn-screen" aria-pressed="false">Plein écran</button>
         <button type="button" class="round-btn" id="btn-audio" aria-pressed="true" aria-label="Son du refuge" title="Son & Foyer">
-          🔊
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.5z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>
         </button>
         <button type="button" class="round-btn" id="btn-settings" aria-controls="settings-dialog" aria-label="Menu & Réglages" title="Options, Caméra & Journal">
-          ⚙
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg>
         </button>
       </div>
     </header>
@@ -50,8 +53,8 @@
             </div>
           </div>
           <div class="pigeon-head-tools">
-            <button type="button" class="mini-tool-btn" id="btn-step-back" aria-label="Étape précédente" hidden>←</button>
-            <button type="button" class="mini-tool-btn" id="btn-speak" aria-label="Écouter à voix haute" title="Écouter la Colombe">🔈</button>
+            <button type="button" class="mini-tool-btn" id="btn-step-back" aria-label="Étape précédente" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
+            <button type="button" class="mini-tool-btn" id="btn-speak" aria-label="Écouter à voix haute" title="Écouter la Colombe"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6"/></svg></button>
             <button type="button" class="mini-tool-btn" id="btn-toggle-fold" aria-label="Réduire ou agrandir le dialogue" title="Réduire / Agrandir" hidden>⌄</button>
           </div>
         </div>
@@ -91,14 +94,14 @@
       <div class="modal-header">
         <div>
           <p class="dialog-kicker">REFUGE DE RHOSGOBEL</p>
-          <h1 id="settings-title">Options &amp; Caméra</h1>
+          <h1 id="settings-title">Réglages</h1>
         </div>
         <form method="dialog">
           <button class="close-btn" value="close" aria-label="Fermer les options" autofocus>✕</button>
         </form>
       </div>
       <div class="settings-body">
-        <div class="settings-section">
+        <div class="settings-section settings-camera">
           <span class="field-label">Angle de Caméra 3D</span>
           <div class="pill-grid-4" role="group" aria-label="Angles de caméra">
             <button type="button" class="choice-pill active" data-cam="seer">Cabane</button>
@@ -124,14 +127,15 @@
         </div>
 
         <div class="settings-shortcuts">
-          <button type="button" class="btn-game" id="btn-open-grimoire-menu">📖 Grimoire complet</button>
-          <button type="button" class="btn-game" id="btn-open-journal-menu">📜 Journal des séances</button>
-          <button type="button" class="btn-game" id="btn-open-spreads-menu">❖ Changer de Jeu / Tirage</button>
-          <button type="button" class="btn-game" id="btn-immersion-menu">👁 Mode Immersion (H)</button>
+          <button type="button" class="btn-game" id="btn-open-grimoire-menu">Grimoire complet</button>
+          <button type="button" class="btn-game" id="btn-open-journal-menu">Journal des séances</button>
+          <button type="button" class="btn-game" id="btn-open-spreads-menu">Changer de jeu ou de tirage</button>
+          <button type="button" class="btn-game" id="btn-immersion-menu">Masquer l’interface</button>
+          <button type="button" class="btn-game phone-only" id="btn-screen-menu">Plein écran</button>
         </div>
 
         <button type="button" class="btn-game btn-gold full-width" id="btn-restart-menu">
-          ✦ Recommencer une Consultation
+          Recommencer une consultation
         </button>
       </div>
     </dialog>
@@ -142,16 +146,16 @@
       <div class="modal-header">
         <div>
           <p class="dialog-kicker">CATALOGUE COMPLET · 3 JEUX &amp; 10 TIRAGES</p>
-          <h1 id="spread-picker-title">Choisissez votre Jeu &amp; Tirage</h1>
+          <h1 id="spread-picker-title">Choisis ton tirage</h1>
         </div>
         <form method="dialog">
           <button class="close-btn" value="close" aria-label="Fermer le catalogue" autofocus>✕</button>
         </form>
       </div>
       <div class="deck-pill-bar" id="modal-deck-pills" role="group" aria-label="Choisir le jeu">
-        <button type="button" class="choice-pill active" data-pick-deck="belline">Oracle de Belline · 53</button>
-        <button type="button" class="choice-pill" data-pick-deck="marseille">Tarot de Marseille · 22</button>
-        <button type="button" class="choice-pill" data-pick-deck="lenormand">Petit Lenormand · 36</button>
+        <button type="button" class="choice-pill active" data-pick-deck="belline">Oracle de Belline<span class="count"> · 53</span></button>
+        <button type="button" class="choice-pill" data-pick-deck="marseille">Tarot de Marseille<span class="count"> · 22</span></button>
+        <button type="button" class="choice-pill" data-pick-deck="lenormand">Petit Lenormand<span class="count"> · 36</span></button>
       </div>
       <div id="spread-grid" class="spread-grid"></div>
     </dialog>

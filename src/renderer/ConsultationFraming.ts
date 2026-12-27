@@ -101,3 +101,12 @@ export function portraitDealFrame(aspect:number,m:CardMetrics,plan:TablePlan):Fr
   const offset=Math.min(.073,Math.max(0,(.72-aspect)*.29));
   return fitFrame(points,aspect,.56,lens,{left:.032,right:.968,top:.115+offset,bottom:.71+offset},.62);
 }
+
+/** Phones, once every card is laid: the spread grows into the part of the
+ * screen left by the dock, and Squiky always keeps her whole head in view. */
+export function phoneRevealFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
+  const portrait=aspect<1;
+  const head:Point[]=[[-.134,.235,-.326],[-.134,.16,-.29]];
+  return fitFrame([...cardCorners(plan.slots,m),...head],aspect,portrait?.72:.52,portrait?34:38,
+    portrait?{left:.03,right:.97,top:.075,bottom:aspect>.52?.75:.80}:{left:.05,right:.66,top:.05,bottom:.975},.30);
+}

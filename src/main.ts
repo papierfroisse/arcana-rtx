@@ -733,22 +733,22 @@ function renderStoryStage(): void {
   if (storyStep === 'welcome') {
     applySpeechCard(getWelcomeSpeech());
     pigeonActionsEl.innerHTML = `
-      <button type="button" class="btn-game btn-gold" id="quick-nine">Carré de neuf · Belline</button>
+      <button type="button" class="btn-game btn-gold" id="quick-nine">Tirer neuf cartes</button>
       <div class="story-grid-3">
         <a class="story-choice featured" href="/?scene=jour" data-day>
-          <strong>Carte du jour</strong>
+          <strong data-short="Carte du jour">Carte du jour</strong>
           <span>Un instant avec Squiky dans la cabane.</span>
         </a>
         <button type="button" class="story-choice featured" data-story-deck="belline">
-          <strong>L’Oracle de Belline</strong>
+          <strong data-short="Belline">L’Oracle de Belline</strong>
           <span>53 lames planétaires &amp; La Carte Bleue — réponses précises.</span>
         </button>
         <button type="button" class="story-choice" data-story-deck="marseille">
-          <strong>Tarot de Marseille</strong>
+          <strong data-short="Marseille">Tarot de Marseille</strong>
           <span>22 Arcanes Majeurs — grande profondeur &amp; synthèse.</span>
         </button>
         <button type="button" class="story-choice" data-story-deck="lenormand">
-          <strong>Petit Lenormand</strong>
+          <strong data-short="Lenormand">Petit Lenormand</strong>
           <span>36 lames concrètes — combinaisons directes du quotidien.</span>
         </button>
       </div>
@@ -773,11 +773,11 @@ function renderStoryStage(): void {
   // STEP 1: CHOOSE SPREAD (4 friendly direct cards + access to all 10 spreads!)
   if (storyStep === 'choose_spread') {
     applySpeechCard(getChooseSpreadSpeech(deck.meta.nameFr));
-    const quickSpreads: Array<{ id: SpreadId; label: string; desc: string; featured?: boolean }> =
+    const quickSpreads: Array<{ id: SpreadId; label: string; short: string; desc: string; featured?: boolean }> =
       [
-        { id: DEFAULT_SPREAD, label: 'Carré de 9 · 3 × 3', desc: 'Une carte centrale et huit influences.', featured: true },
-        { id: 'three_cards', label: '3 cartes', desc: 'Passé, présent et futur.' },
-        { id: 'daily_single', label: 'Tirage à une carte', desc: 'Une carte pour ta question.' },
+        { id: DEFAULT_SPREAD, label: 'Carré de 9', short: '9 cartes', desc: 'Une carte centrale et huit influences.', featured: true },
+        { id: 'three_cards', label: '3 cartes', short: '3 cartes', desc: 'Passé, présent et futur.' },
+        { id: 'daily_single', label: 'Tirage à une carte', short: '1 carte', desc: 'Une carte pour ta question.' },
       ];
 
     pigeonActionsEl.innerHTML = `
@@ -787,7 +787,7 @@ function renderStoryStage(): void {
             (qs) => `
           <button type="button" class="story-choice ${qs.featured ? 'featured' : ''}" data-story-spread="${qs.id}">
             <div class="story-choice-row">
-              <strong>${escapeHtml(qs.label)}</strong>
+              <strong data-short="${escapeHtml(qs.short)}">${escapeHtml(qs.label)}</strong>
               ${buildSpreadMiniSvg(qs.id, true)}
             </div>
             <span>${escapeHtml(qs.desc)}</span>
@@ -797,7 +797,7 @@ function renderStoryStage(): void {
           .join('')}
         <button type="button" class="story-choice" id="btn-story-all-spreads">
           <div class="story-choice-row">
-            <strong>❖ Tous les tirages (10)</strong>
+            <strong>Voir tous les tirages</strong>
           </div>
           <span>Croix Celtique, Roue Astrologique, Grand Tableau 36, Table Libre…</span>
         </button>
@@ -822,15 +822,15 @@ function renderStoryStage(): void {
     pigeonActionsEl.innerHTML = `
       <input id="story-question-input" class="story-input" type="text" maxlength="180"
         value="${escapeHtml(userQuestion)}"
-        placeholder="Écris ta question (ex. Comment va évoluer mon projet ?)" />
+        placeholder="Écris ta question" />
       <div class="chip-row">
-        <button type="button" class="quick-chip" data-q="Quelle énergie éclaire ma vie sentimentale ?">♡ Amour</button>
-        <button type="button" class="quick-chip" data-q="Comment vont évoluer mon travail et mes projets ?">✦ Travail &amp; Projets</button>
-        <button type="button" class="quick-chip" data-q="Quel conseil précieux dois-je entendre aujourd’hui ?">🌿 Conseil du moment</button>
+        <button type="button" class="quick-chip" data-q="Quelle énergie éclaire ma vie sentimentale ?">Amour</button>
+        <button type="button" class="quick-chip" data-q="Comment vont évoluer mon travail et mes projets ?">Travail et projets</button>
+        <button type="button" class="quick-chip" data-q="Quel conseil précieux dois-je entendre aujourd’hui ?">Conseil du moment</button>
       </div>
       <div class="btn-row spread-out">
-        <button type="button" class="btn-game btn-ghost" id="btn-skip-q">Passer (silence)</button>
-        <button type="button" class="btn-game btn-gold" id="btn-submit-q">✦ Battre les cartes →</button>
+        <button type="button" class="btn-game btn-ghost" id="btn-skip-q">Sans question</button>
+        <button type="button" class="btn-game btn-gold" id="btn-submit-q">Mélanger les cartes</button>
       </div>
     `;
 
@@ -873,10 +873,10 @@ function renderStoryStage(): void {
     pigeonActionsEl.innerHTML = `
       <div class="btn-row spread-out">
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
-          <button type="button" class="btn-game" id="btn-ritual-shuffle">⟳ Mélanger</button>
-          <button type="button" class="btn-game" id="btn-ritual-cut">✂ Couper</button>
+          <button type="button" class="btn-game" id="btn-ritual-shuffle">Mélanger encore</button>
+          <button type="button" class="btn-game" id="btn-ritual-cut">Couper</button>
         </div>
-        <button type="button" class="btn-game btn-gold" id="btn-start-picking">✦ Choisir mes cartes →</button>
+        <button type="button" class="btn-game btn-gold" id="btn-start-picking">Tirer les cartes</button>
       </div>
     `;
 
@@ -907,12 +907,12 @@ function renderStoryStage(): void {
     const isFree = spread.cardCount === 0;
     pigeonActionsEl.innerHTML = isFree
       ? `
-        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-one" ${remainingDeck === 0 ? 'disabled' : ''}>🕊 +1 Lame</button>
-        ${drawnCards.length > 0 ? '<button type="button" class="btn-game" id="btn-free-to-reveal">Révéler →</button>' : ''}
+        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-one" ${remainingDeck === 0 ? 'disabled' : ''}>Tirer une carte</button>
+        ${drawnCards.length > 0 ? '<button type="button" class="btn-game" id="btn-free-to-reveal">Révéler</button>' : ''}
       `
       : `
         ${spread.cardCount!==1 && guidedDrawRevision!==drawRevision ? '<button type="button" class="btn-game portrait-pick" id="btn-pigeon-pick-one">Tirer une carte</button>' : ''}
-        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-all">${guidedDrawRevision===drawRevision ? "Passer l’animation" : "🕊 Laisser Squiky tirer"}</button>
+        <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-all">${guidedDrawRevision===drawRevision ? "Passer l’animation" : "Laisser Squiky tirer"}</button>
       `;
 
     document.getElementById('btn-pigeon-pick-one')?.addEventListener('click', () => {
@@ -960,7 +960,7 @@ function renderStoryStage(): void {
       pigeonActionsEl.innerHTML = `
         <div class="btn-row spread-out">
           <button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout révéler</button>
-          <button type="button" class="btn-game btn-gold" id="btn-reveal-next">Avec Squiky</button>
+          <button type="button" class="btn-game btn-gold" id="btn-reveal-next">Retourner la première</button>
         </div>
       `;
     } else {
@@ -977,7 +977,7 @@ function renderStoryStage(): void {
       pigeonActionsEl.innerHTML=`
         <button type="button" class="btn-game read-current" id="btn-macro-current" aria-label="Lire et agrandir la carte">Lire la carte</button>
         <div class="reading-actions">
-          ${unrevealedCount>1?'<button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout</button>':''}
+          ${unrevealedCount>1?'<button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout révéler</button>':''}
           ${nextBtnHtml}
         </div>`;
 
@@ -1141,8 +1141,13 @@ function syncScreenButton(): void {
   const full = !!document.fullscreenElement;
   screenButton.textContent = full ? 'Quitter le plein écran' : 'Plein écran';
   screenButton.setAttribute('aria-pressed', String(full));
+  document.getElementById('btn-screen-menu')!.textContent = screenButton.textContent;
 }
 document.addEventListener('fullscreenchange', syncScreenButton);
+document.getElementById('btn-screen-menu')!.addEventListener('click', () => {
+  settingsDialog.close();
+  screenButton.click();
+});
 screenButton.addEventListener('click', async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -1166,7 +1171,7 @@ btnAudio.addEventListener('click', () => {
   const next = !audio.isEnabled();
   audio.setEnabled(next);
   btnAudio.setAttribute('aria-pressed', String(next));
-  btnAudio.textContent = next ? '🔊' : '🔇';
+  btnAudio.classList.toggle('muted', !next);
   if (!next) stopOracleSpeech();
 });
 
