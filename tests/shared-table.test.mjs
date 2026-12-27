@@ -5,7 +5,7 @@ import {SPREAD_CATALOG} from '../src/engine/divination/SpreadDefinitions.ts';
 import {cardMetrics,stackLayerY,tablePlan,CLOTH_BACK} from '../src/renderer/TableLayout.ts';
 import {SquikyDeal,SquikyHome,cardRotationForYaw,gripForCard} from '../src/renderer/SquikyDeal.ts';
 import {SQUIKY_PERCH} from '../src/renderer/SquikyMotion.ts';
-import {nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
+import {portraitDealFrame,nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
 import {placePlate} from '../src/renderer/RefugePlate.ts';
 
 const decks=[[58,98],[66,120],[56,89]];
@@ -103,5 +103,40 @@ test('closing view fills the area beside the reading with all the cards',()=>{
     assert.ok(Math.min(...xs)>area.left-.01&&Math.max(...xs)<area.right+.01&&Math.min(...ys)>area.top-.01&&Math.max(...ys)<area.bottom+.01,label);
     const fill=Math.max((Math.max(...xs)-Math.min(...xs))/(area.right-area.left),(Math.max(...ys)-Math.min(...ys))/(area.bottom-area.top));
     if(s.cardCount>2)assert.ok(fill>.93,label);
+  }
+});
+
+test('portrait deal keeps the pile, moving paper and tail inside the shot',()=>{
+  for(const s of small)for(const mm of decks){
+    const m=cardMetrics(mm),plan=tablePlan(s.id,m,true);
+    const cameras=[.37,390/844,.61,.8,.99].map(a=>cameraFor(portraitDealFrame(a,m,plan),a));
+    const q=new THREE.Vector3();
+    function inside(p,what){
+      for(const camera of cameras){
+        q.copy(p).project(camera);
+        if(!(Math.abs(q.x)<.99&&q.y<.85&&q.y>-.46))
+          assert.fail(JSON.stringify([s.id,mm,camera.aspect,what,q.toArray()]));
+      }
+    }
+    for(const pt of cardCorners([...plan.slots,{...plan.stack,y:.022}],m))
+      inside(new THREE.Vector3(...pt),'paper');
+    let root=new THREE.Vector3(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z),yaw=SQUIKY_PERCH.yaw;
+    const grip=s=>gripForCard(new THREE.Vector3(s.x,s.y,s.z),cardRotationForYaw(s.yaw),m.height);
+    for(const [i,slot] of plan.slots.entries()){
+      const source=grip({...plan.stack,y:stackLayerY(40-i,m.thickness)});
+      const deal=new SquikyDeal(root,yaw,source,plan.stack.yaw,grip(slot),slot.yaw,
+        i===plan.slots.length-1,m.height,plan.footLift(i),plan.lane);
+      for(let t=0;t<deal.duration;t+=1/30){
+        const p=deal.sample(t),axis=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
+        // Folded tail in the walking pose, including the rig's world scale.
+        inside(p.root.clone().addScaledVector(axis,-.23).setY(.12),'tail '+p.phase);
+        if(!p.attached)continue;
+        const tip=p.root.clone().addScaledVector(axis,p.forward).setY(p.gripY);
+        const rotation=cardRotationForYaw(p.yaw,p.cardPitch);
+        for(const x of [-m.width/2,m.width/2])for(const z of [0,m.height])
+          inside(new THREE.Vector3(x,0,z).applyQuaternion(rotation).add(tip),'in flight');
+      }
+      const end=deal.sample(deal.duration);root=end.root;yaw=end.yaw;
+    }
   }
 });

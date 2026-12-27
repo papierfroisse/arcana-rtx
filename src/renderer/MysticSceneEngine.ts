@@ -40,7 +40,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, tablePlan, type TablePlan } from './TableLayout.ts';
-import {nineConsultationFrame,tableFrame,synthesisFrame,paintedPortraitFrame,macroComposition} from './ConsultationFraming.ts';
+import {nineConsultationFrame,portraitDealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,macroComposition} from './ConsultationFraming.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
@@ -198,6 +198,7 @@ export class MysticSceneEngine {
   private activeSpread: SpreadDefinition | null = null;
   private dealLedger: DeckDealLedger | null = null;
   private nextSlotToFill = 0;
+  private guidedShot=false;
   private watchedFlip:CardEntity|null=null;
   private pigeonDeal: {card:CardEntity;plan:SquikyDeal;elapsed:number;source:THREE.Vector3;sourceQuat:THREE.Quaternion;landed:boolean}|null=null;
   private spreadCardScale = 1.0;
@@ -764,6 +765,7 @@ export class MysticSceneEngine {
   public loadPreparedDeck(ledger: DeckDealLedger, spread: SpreadDefinition): void {
     this.showGrandTableauRelations3D(undefined);
     this.ritualAnimationRevision++;
+    this.guidedShot=false;
     this.pigeonDeal=null;
     this.tableTurn=undefined;
     this.watchedFlip=null;
@@ -1387,6 +1389,11 @@ export class MysticSceneEngine {
     }
 
     if(guided&&this.whitePigeon&&this.table){
+      // Hold the wider shot between successive cards, including short pauses.
+      if(!this.guidedShot){
+        this.guidedShot=true;
+        if(this.painted&&this.isPortraitViewport())this.applyCameraPresetGeometry();
+      }
       // Attach to the real edge at pickup, using the very same local edge at delivery.
       const sourceGrip=gripForCard(source,sourceQuat,this.metrics.height);
       const targetGrip=gripForCard(destPos,candidate.targetQuat,this.metrics.height);
@@ -1611,6 +1618,7 @@ export class MysticSceneEngine {
     if (this.readingStageMode === mode) return;
     const above=this.readingStageMode==='synthesis'||mode==='synthesis';
     this.readingStageMode = mode;
+    this.guidedShot=false;
     if(above){
       // The closing view belongs to the cards: Squiky and the pile step aside.
       this.homeWalk=undefined;this.tableTurn=undefined;
@@ -1657,7 +1665,8 @@ export class MysticSceneEngine {
 
     const placed=this.readingStageMode==='synthesis'?this.cards.filter(c=>c.slotIndex!==null&&c.state!=='fan'&&c.state!=='stack'):[];
     const plan=this.table;
-    const frame=placed.length
+    const dealing=this.painted&&isPortrait&&this.guidedShot&&this.readingStageMode==='draw'&&this.cameraPreset==='seer';
+    const frame=dealing&&plan?portraitDealFrame(aspect,this.metrics,plan):placed.length
       ? synthesisFrame(aspect,this.scaledMetrics(),placed.map(c=>{
           const {pos,rotY}=this.getSlotWorldTransform(c.slotIndex!);
           return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
@@ -1948,12 +1957,13 @@ export class MysticSceneEngine {
       this.resizeQuality();
       this.renderer.setSize(w, h);
       if(this.turnTest){this.frameTurn();return}
-      this.applyCameraPresetGeometry();
       if (this.activeSpread) {
         this.mysticRoom?.setNineLayout(this.activeSpread.id==='box_of_nine',this.isPortraitViewport());
         this.recomputeSpreadScaleAndMarkers(this.activeSpread);
         if (!this.fanFrozenByRitual) this.arrangeFan();
       }
+      // Fit the new orientation's pile and lane, never the previous plan.
+      this.applyCameraPresetGeometry();
     });
     this.resizeObserver.observe(this.container);
   }

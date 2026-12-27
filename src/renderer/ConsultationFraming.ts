@@ -84,3 +84,20 @@ export function tableFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
 export function synthesisFrame(aspect:number,m:CardMetrics,slots:readonly TableSlot[],area:FreeArea):Frame {
   return fitFrame(cardCorners(slots,m),aspect,1.36,34,area,.18);
 }
+
+/** One fixed portrait shot for the whole deal. On the way out the tail
+ * swings past the pile, then past the outer slots on the way home. */
+export function portraitDealFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
+  const points=cardCorners([...plan.slots,{...plan.stack,y:.022}],m);
+  const reach=.165+m.height/2;
+  const left=Math.min(plan.stack.x-reach*Math.sin(plan.stack.yaw),plan.lane,-.134,...plan.slots.map(s=>s.x));
+  const right=Math.max(plan.lane,-.134,...plan.slots.map(s=>s.x));
+  const near=Math.max(plan.stack.z,...plan.slots.map(s=>s.z))-reach;
+  points.push([left-.19,.092,plan.stack.z-reach],[plan.lane-.19,.092,near],
+    [right+.202,.092,near],[-.134,.25,-.326],[-.134,.22,near]);
+  if(plan.slots.some(s=>Math.abs(s.yaw)>1))points.push([right+.305,.11,near]);
+  const lens=2*Math.atan(.425/aspect)*180/Math.PI;
+  // Below the painted candle on tall phones, clear of the action dock.
+  const offset=Math.min(.073,Math.max(0,(.72-aspect)*.29));
+  return fitFrame(points,aspect,.56,lens,{left:.032,right:.968,top:.115+offset,bottom:.71+offset},.62);
+}
