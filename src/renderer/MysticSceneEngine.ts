@@ -182,6 +182,7 @@ export class MysticSceneEngine {
   private hoveredCard: CardEntity | null = null;
   private selectedCard: CardEntity | null = null;
   private inspectedCard: CardEntity | null = null;
+  private alignInspection=false;
   private readonly tmpProjVec = new THREE.Vector3();
   private lastTagKey = '';
   private pointerDownPos = new THREE.Vector2(0, 0);
@@ -1634,7 +1635,7 @@ export class MysticSceneEngine {
    */
   public inspectCardBySlot(slotIndex: number): void {
     const target = this.cards.find((c) => c.slotIndex === slotIndex);
-    if (!this.alive || this.readingStageMode !== 'reveal' || !target?.revealed || target.flipping) return;
+    if (!this.alive || (this.readingStageMode !== 'reveal' && this.readingStageMode !== 'synthesis') || !target?.revealed || target.flipping) return;
 
     if (this.inspectedCard && this.inspectedCard !== target) {
       this.exitMacroInspection();
@@ -1643,6 +1644,8 @@ export class MysticSceneEngine {
     if(!target.flipping)this.whitePigeon?.triggerCardStudy(target.targetPos);
     if(this.cameraPreset!=='macro')this.preMacroPreset=this.cameraPreset;
     this.wakeMotion(800);
+    if(this.lens.k!==1)this.setLens(1,0,0);
+    this.alignInspection=typeof matchMedia!=='undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.inspectedCard = target;
     target.state = 'macro';
     this.cameraPreset = 'macro';
@@ -2038,7 +2041,7 @@ export class MysticSceneEngine {
           // its readable close-up; desktop clicks keep selecting the card.
           this.selectCardBySlot(c.slotIndex);
           this.audio.playHoverRustle([c.mesh.position.x, 0.02, c.mesh.position.z]);
-          this.callbacks.onCardSelected?.(c.slotIndex, c.prepared);
+          if(this.readingStageMode!=='synthesis')this.callbacks.onCardSelected?.(c.slotIndex, c.prepared);
           if(ev.pointerType==='touch'||matchMedia('(pointer:coarse), (orientation:landscape) and (max-height:540px)').matches){
             this.inspectCardBySlot(c.slotIndex);
           }
@@ -2058,6 +2061,10 @@ export class MysticSceneEngine {
       const w = Math.max(320, this.container.clientWidth);
       const h = Math.max(240, this.container.clientHeight);
       this.camera.aspect = w / h;
+      this.alignInspection=!!this.inspectedCard;
+      // Macro bypasses computeCamera. Update projection even with the drawer open.
+      this.camera.updateProjectionMatrix();
+      this.wakeMotion(800);
       this.resizeQuality();
       this.renderer.setSize(w, h);
       if(this.turnTest){this.frameTurn();return}
@@ -2273,7 +2280,16 @@ export class MysticSceneEngine {
       if (c.state === 'macro') {
         const layout=macroComposition(this.camera.aspect,this.metrics);
         const visibleHeight=2*layout.distance*Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2));
-        c.mesh.scale.lerp(this.nextScale.setScalar(visibleHeight*layout.heightFraction/this.metrics.height),moveLerp);
+        this.nextScale.setScalar(visibleHeight*layout.heightFraction/this.metrics.height);
+        if(this.alignInspection && !c.flying){
+          this.alignInspection=false;
+          c.mesh.position.copy(desiredPos);
+          c.mesh.quaternion.copy(desiredQuat);
+          c.mesh.scale.copy(this.nextScale);
+          c.bendUniform.value=0;
+          continue;
+        }
+        c.mesh.scale.lerp(this.nextScale,moveLerp);
       } else {
         c.mesh.scale.lerp(this.nextScale.setScalar(this.spreadCardScale), moveLerp);
       }

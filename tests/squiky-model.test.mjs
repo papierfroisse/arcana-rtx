@@ -760,3 +760,19 @@ test('mobile inspection settles at rest and short touches never shorten camera t
   assert.equal(engine.isMoving(now+1150),true);
   assert.equal(engine.isMoving(now+1400),false);
 });
+
+test('inspection from the summary keeps the reading stage and never opens hidden cards',()=>{
+  const opened=[];
+  const engine=new MysticSceneEngine({}, {}, {onCardInspected:i=>opened.push(i)});
+  engine.alive=true;
+  engine.cameraPreset='seer';
+  engine.readingStageMode='synthesis';
+  engine.cards=[{slotIndex:0,revealed:false,state:'placed'}, {slotIndex:1,revealed:true,state:'placed'}];
+  engine.inspectCardBySlot(0);
+  assert.equal(engine.inspectedCard,null);
+  engine.inspectCardBySlot(1);
+  assert.deepEqual(opened,[1]);
+  assert.equal(engine.cameraPreset,'macro');
+  assert.equal(engine.readingStageMode,'synthesis');
+  assert.equal(engine.inspectedCard,engine.cards[1]);
+});

@@ -126,6 +126,9 @@ async function captureSequence(context,profile){
     await counter('placed',9);await counter('revealed',1);
     await page.locator('#btn-macro-current').click();
     await page.locator('#btn-macro-exit').waitFor();
+    if(profile.isMobile){
+      if(await page.locator('#btn-macro-next').isVisible())throw new Error('Navigation sur une seule carte');
+    }
     await shot('03b-carte-agrandie');
     await page.locator('#btn-macro-exit').click();
     if(profile.isMobile){
@@ -141,6 +144,21 @@ async function captureSequence(context,profile){
     await page.locator('#btn-go-synthesis').waitFor();
     await counter('revealed',9);
     await shot('04-neuf-cartes-revelees');
+    if(profile.isMobile){
+      await page.locator('#btn-macro-current').tap();
+      const position=page.locator('#reading-position');
+      await position.waitFor();
+      const index=await position.innerText();
+      const content=page.locator('#reading-content');
+      const saved=await content.evaluate(el=>{el.scrollTop=80;return el.scrollTop;});
+      const forward=await page.locator('#btn-macro-next').isEnabled();
+      await page.locator(forward?'#btn-macro-next':'#btn-macro-prev').tap();
+      if(await position.innerText()===index)throw new Error('Changement de carte impossible');
+      await page.locator(forward?'#btn-macro-prev':'#btn-macro-next').tap();
+      if(await position.innerText()!==index||await content.evaluate(el=>el.scrollTop)!==saved)
+        throw new Error('Position de la carte précédente perdue');
+      await page.locator('#btn-macro-exit').tap();
+    }
     await page.locator('#btn-go-synthesis').click();
     await page.locator('#btn-new-consultation').waitFor();
     await shot('05-synthese');

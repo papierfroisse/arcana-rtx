@@ -447,6 +447,7 @@ function prepareFresh3DDeal(spreadId: SpreadId): void {
   journalStatus = 'idle';
   drawnCards = [];
   revealedSlots.clear();
+  readingOffsets.clear();
   latestReport = null;
   lastExplainedSlot = null;
   selectedSlotForSheet = null;
@@ -509,6 +510,7 @@ function recomputeReadingReport(saveIfComplete: boolean): void {
   }
 }
 
+const readingOffsets=new Map<number,number>();
 function renderCardReading(slotIndex:number):void {
   const entry=drawnCards.find(d=>d.slotIndex===slotIndex);
   if(!entry||!revealedSlots.has(slotIndex))return;
@@ -522,7 +524,10 @@ function renderCardReading(slotIndex:number):void {
     for(const text of section.paragraphs){const para=document.createElement('p');para.textContent=text;block.append(para);}
     return block;
   }));
-  readingContentEl.scrollTop=0;
+  const open=[...revealedSlots].sort((a,b)=>a-b);
+  macroBarEl.classList.toggle('single-reading',open.length===1);
+  document.getElementById('reading-position')!.textContent=(open.indexOf(slotIndex)+1)+' / '+open.length;
+  readingContentEl.scrollTop=readingOffsets.get(slotIndex)??0;
   btnMacroPrev.disabled=neighbourReading(-1)===null;
   btnMacroNext.disabled=neighbourReading(1)===null;
 }
@@ -533,7 +538,9 @@ function neighbourReading(step:1|-1):number|null {
 }
 function openNeighbour(step:1|-1):void {
   const slot=inMacroMode?neighbourReading(step):null;
-  if(slot!==null)sceneEngine.inspectCardBySlot(slot);
+  if(slot===null)return;
+  if(selectedSlotForSheet!==null)readingOffsets.set(selectedSlotForSheet,readingContentEl.scrollTop);
+  sceneEngine.inspectCardBySlot(slot);
 }
 
 function resetReadingView():void {
@@ -618,12 +625,13 @@ const sceneCallbacks: EngineCallbacks = {
     gameTopbar.inert=true;
     stopOracleSpeech();
     btnMacroSpeak.textContent='Écouter';
+    const entering=macroBarEl.hidden;
+    macroBarEl.hidden=false;
     renderCardReading(slotIndex);
     cardFloatTagEl.hidden = true;
     pigeonStageEl.hidden = true;
-    macroBarEl.hidden = false;
     closeGrimoire();
-    btnMacroExit.focus({preventScroll:true});
+    if(entering)btnMacroExit.focus({preventScroll:true});
   },
   onFloatingTagUpdate: (tag) => {
     if (!tag || inMacroMode || document.body.classList.contains('immersion')) {
@@ -1271,9 +1279,15 @@ macroBarEl.addEventListener('touchend',e=>{
   if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*2)openNeighbour(dx<0?1:-1);
 },{passive:true});
 btnMacroExit.addEventListener('click', () => {
+  if(selectedSlotForSheet!==null)readingOffsets.set(selectedSlotForSheet,readingContentEl.scrollTop);
   sceneEngine.exitMacroInspection();
   resetReadingView();
   closeGrimoire();
+  if(storyStep==='synthesis'){
+    sceneEngine.refreshFraming?.();
+    document.getElementById('btn-raise-reading')?.focus({preventScroll:true});
+    return;
+  }
   renderStoryStage();
   document.getElementById('btn-macro-current')?.focus({preventScroll:true});
 });

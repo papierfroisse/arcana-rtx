@@ -32,6 +32,20 @@ Sur 320 × 568, la synthèse compacte occupe 196 px en bas de l’écran, contre
 
 Le test de navigateur contrôle la position de lecture après un aller-retour vers les cartes, les deux hauteurs et le nombre de cartes révélées.
 
+## Lire une carte sans quitter la synthèse
+
+Toucher une carte révélée ouvre son interprétation. Les flèches et le balayage horizontal naviguent entre les cartes déjà retournées. Le compteur indique la position dans cet ensemble. Quand une seule carte est disponible, les flèches et le compteur disparaissent.
+
+« Reposer » revient au tirage ou à la synthèse selon le point de départ. Le navigateur conserve séparément la position dans chaque texte pendant le tirage.
+
+![Fiche en portrait](carte-portrait.png)
+
+| Rotation avant | Rotation après |
+|---|---|
+| ![Carte coupée à gauche](carte-rotation-avant.png) | ![Carte et lecture sur 568 × 280](carte-paysage.png) |
+
+Contrôle tactile simulé sur 320 × 568. Après avoir défilé de 80 px dans la synthèse, ouvrir la carte du milieu, faire défiler sa fiche de 80 px puis passer à la suivante. Vérifier que la suivante commence en haut, que la précédente retrouve ses 80 px et que « Reposer » rétablit les 80 px de la synthèse.
+
 ## Contrôles sur téléphone physique
 
 - Essayer le clavier ouvert, la rotation et les barres du navigateur sur Android et iOS.

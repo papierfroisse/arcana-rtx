@@ -205,6 +205,10 @@ export class AccessibleTableEngine {
         btn.classList.add('revealed');plate.append(this.cardFace(p.prepared));
         btn.setAttribute('aria-label',`${i+1} : ${p.prepared.card.nameFr}, ${label}`);
         btn.addEventListener('click',()=>{
+          if(this.root.dataset.closing==='true'){
+            this.inspectCardBySlot(i);
+            return;
+          }
           this.selectCardBySlot(i);this.callbacks.onCardSelected?.(i,p.prepared);
           if(matchMedia('(pointer:coarse), (orientation:landscape) and (max-height:540px)').matches)this.inspectCardBySlot(i);
         });

@@ -237,3 +237,26 @@
   body #pigeon-stage[data-step="welcome"] .story-grid-3{grid-template-columns:0.85fr 1fr 1.2fr}
   body #pigeon-stage[data-step="welcome"] .story-choice strong[data-short]::after{font-size:16px}
 }
+
+/* Fiche d’une lame. Les flèches ne parcourent que les cartes révélées. */
+#reading-position{display:none}
+@media (orientation:portrait) and (max-width:600px),(orientation:landscape) and (max-height:540px){
+  body #macro-bar .reading-header{padding:8px var(--edge-r) 6px var(--edge);align-items:center}
+  body #macro-bar #reading-title{font-size:21px;line-height:1.1}
+  body #macro-bar .reading-meta{font-size:14px;line-height:1.2;margin-bottom:3px}
+  body #macro-bar .reading-return{padding:4px 0;font:700 16px var(--font-sans)}
+  body #macro-bar .reading-scroll{scrollbar-width:thin;padding-block:4px 18px}
+  body #macro-bar .reading-scroll p{font-size:16px;line-height:1.38}
+  body #macro-bar .reading-scroll h3{font-size:17px}
+  body #macro-bar .reading-footer{
+    display:flex;gap:6px;padding:5px var(--edge-r) max(6px,env(safe-area-inset-bottom)) var(--edge)}
+  body #macro-bar .reading-footer .btn-game{width:44px;min-height:44px;padding:4px;flex:none;font-size:16px}
+  body #macro-bar #btn-macro-speak{width:auto;flex:1;min-width:0}
+  body #macro-bar #reading-position{display:block;min-width:50px;text-align:center;color:var(--lin);font:700 16px var(--font-sans);font-variant-numeric:tabular-nums}
+  body #macro-bar .reading-footer button span{display:none}
+  #btn-macro-prev::before,#btn-macro-next::before{
+    content:'';display:block;width:9px;height:9px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 auto}
+  #btn-macro-prev::before{transform:rotate(-135deg)}
+  body #macro-bar.single-reading :is(#btn-macro-prev,#btn-macro-next,#reading-position){display:none}
+  body #macro-bar.single-reading .reading-footer{padding-top:4px}
+}
