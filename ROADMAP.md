@@ -4,7 +4,7 @@
 
 La carte du jour est accessible depuis l’accueil et via `?scene=jour`. Cycle local de 24 illustrations Belline, trois réactions, lecture agrandie. La scène de référence `?scene=squiky` reste sur Réussite. Le jeu principal conserve son carré de neuf. La cabane de la scène courte utilise un fond fixe et un premier plan 3D.
 
-Prochaine validation sur matériel réel avec `?diagnostic=1` puis contrôle du cou pendant la prise de trois quarts, des ombres de contact et du temps par image au mélange. Conserver la voie logicielle pour la scène courte. Les vrais sons et le passage de la prise au bec au carré de neuf restent à faire.
+Prochaine validation sur matériel réel avec `?diagnostic=1` puis contrôle du cou pendant la prise de trois quarts, des ombres de contact et du temps par image au mélange. Conserver la voie logicielle pour la scène courte. Depuis l’accueil, choisir **Carré de neuf · Belline** puis **Laisser Squiky tirer**. Dans la table 3D, toucher individuellement les trois cartes du fond pour observer la prise au bec. Les deux autres rangées gardent le retournement simple, comme la révélation groupée. Les mouvements réduits et la table 2D conservent leur parcours rapide. La rotation et la prise sont testées sur le modèle. Vérifier visuellement sur appareil le retournement par le bord court des cartes renversées avant d’étendre le geste. Les vrais sons restent à intégrer.
 
 ## Plan de production actuel
 

@@ -1,7 +1,8 @@
 import type {Reaction} from '../engine/DailyCard.ts';
 import {throatPulse} from '../audio/SquikyCall.ts';
 import {Vector3,Quaternion} from 'three';
-import {sampleGait} from './SquikyGait.ts';
+import {cardSupportHeight} from './CardReveal.ts';
+import {sampleGait,type GaitKey} from './SquikyGait.ts';
 import {SQUIKY_PERCH as home} from './SquikyMotion.ts';
 import {cardSurfaceY,type CardMetrics} from './TableLayout.ts';
 import type {DealPose} from './SquikyDeal.ts';
@@ -11,24 +12,44 @@ function ease(t:number,a:number,b:number){
   const u=Math.min(1,Math.max(0,(t-a)/(b-a)));
   return u*u*(3-2*u);
 }
+export interface TableTurn{
+  position:Vector3;
+  yaw:number;
+  reversed:boolean;
+  start:GaitKey;
+}
 // The longitudinal edge stays on the cloth. The opposite corner travels
 // around it, driving the head and the card from the same world constraint.
-export function sampleTurn(t:number,m:CardMetrics,variant=0,idleSeconds=0,reaction:Reaction='delight'){
+export function sampleTurn(t:number,m:CardMetrics,variant=0,idleSeconds=0,reaction:Reaction='delight',table?:TableTurn){
   const beat=(a:number,b:number)=>ease(t,a,b);
   const x=-.035,z=-.03,y=cardSurfaceY(m.thickness);
   const angle=Math.PI*(1-beat(TURN.lift,TURN.land));
   const rotation=new Quaternion().setFromAxisAngle(new Vector3(0,0,1),angle);
   const corner=new Vector3(m.width/2,0,-m.height/2+.003);
   const center=new Vector3(m.width/2,0,0).applyQuaternion(rotation).add(new Vector3(x,y,z));
+  if(table){
+    // Within a spread the supporting edge slides beneath the sheet. Rolling
+    // around the short axis for reversed cards preserves the original back.
+    if(table.reversed){
+      rotation.setFromAxisAngle(new Vector3(1,0,0),Math.PI-angle)
+        .multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),Math.PI));
+    }
+    rotation.premultiply(new Quaternion().setFromAxisAngle(new Vector3(0,1,0),table.yaw));
+    center.copy(table.position);
+    center.y+=cardSupportHeight(rotation,m)-m.thickness/2;
+  }
   const tip=corner.clone().applyQuaternion(rotation).add(center);
-  const start={root:new Vector3(home.x,home.y,home.z),yaw:home.yaw};
-  // Approach obliquely to keep the eye visible over the breast.
-  const offset=.084,depth=.145;
-  const at={root:new Vector3(x-offset,home.y,tip.z-depth),yaw:Math.atan2(offset,depth)};
-  const dx=tip.x-at.root.x;
-  const heading=Math.atan2(at.root.x-start.root.x,at.root.z-start.root.z);
+  const start=table?.start??{root:new Vector3(home.x,home.y,home.z),yaw:home.yaw};
+  // Keep the feet stationary through the turn, including a reverse roll.
+  const offset=table ? .080 : .084;
+  const depth=table?.reversed ? .111 : .145;
+  const at={root:new Vector3((table?.position.x??x)-offset,home.y,
+    (table?table.position.z-m.height/2+.003:tip.z)-depth),yaw:Math.atan2(offset,.145)};
+  const dx=tip.x-at.root.x,dz=tip.z-at.root.z;
+  const travel=Math.atan2(at.root.x-start.root.x,at.root.z-start.root.z);
+  const heading=table?Math.max(-1.3,Math.min(1.3,travel)):travel;
   const face={...start,yaw:heading},arrive={...at,yaw:heading};
-  const back={root:at.root.clone().add(new Vector3(-.018,0,-.068)),yaw:.46};
+  const back={root:at.root.clone().add(new Vector3(-.018,0,table?-.041:-.068)),yaw:.46};
   const [a,b,q]=t<.22?[start,face,beat(0,.22)] as const:
     t<.84?[face,arrive,beat(.22,.84)] as const:
     t<2.89?[arrive,at,beat(.84,1.08)] as const:[at,back,beat(2.89,3.54)] as const;
@@ -48,8 +69,9 @@ export function sampleTurn(t:number,m:CardMetrics,variant=0,idleSeconds=0,reacti
   const attached=t>=TURN.touch&&t<=TURN.land;
   const pose:DealPose={
     phase:t<.84?'approach':t<1.18?'inspect':t<TURN.touch?'lower':attached?'lift':'recover',
+    entryBlend:table?beat(0,.18):1,
     root,yaw:a.yaw+(b.yaw-a.yaw)*q,walk:gait.activity,feet:gait.feet,gaitPhase:gait.phase,distance:0,
-    forward:.124+reach*(Math.hypot(dx,depth)-.124)-.009*call+.002*pulse,
+    forward:.124+reach*(Math.hypot(dx,dz)-.124)-.009*call+.002*pulse,
     gripY:.155+.019*alert-.022*study+reach*(tip.y-.155)-.034*inspect+.009*call+.002*pulse-.011*nod-.021*glance+.0015*resting*Math.sin(idleSeconds*2.7)+.003*gait.activity*Math.sin(gait.phase),
     jaw:.18*(beat(1.28,1.54)-beat(1.55,1.67)+beat(2.55,2.63)-beat(2.63,2.8))+.025*pulse,
     lookYaw:side*.41*study+side*.36*inspect+.29*glance-.24*beat(3.21,3.6)+resting*.13*Math.sin(idleSeconds*1.52),
@@ -58,7 +80,7 @@ export function sampleTurn(t:number,m:CardMetrics,variant=0,idleSeconds=0,reacti
     breath:.017*call+.009*pulse+.008*resting*Math.sin(idleSeconds*2.7),
     ruffle:call*(.65+.35*pulse),attached,placed:t>=TURN.land,done:t>=TURN.end
   };
-  return {pose,corner,rotation,center,sideAngle:reach*(Math.atan2(dx,depth)-at.yaw)};
+  return {pose,corner,rotation,center,sideAngle:reach*(Math.atan2(dx,dz)-at.yaw)};
 }
 
 export function turnFrame(aspect:number){

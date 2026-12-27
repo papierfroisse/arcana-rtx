@@ -7,8 +7,8 @@ import {loadRefuge} from './RefugePlate.ts';
  * TSL vertex curvature, critically damped card movement, and 5 cinematic camera presets.
  */
 import * as THREE from 'three/webgpu';
-import type {Reaction} from '../engine/DailyCard.ts';
-import {sampleTurn,turnFrame,TURN} from './SquikyTurn.ts';
+import {reactionFor,type Reaction} from '../engine/DailyCard.ts';
+import {sampleTurn,turnFrame,TURN,type TableTurn} from './SquikyTurn.ts';
 import {DeckBatch} from './DeckBatch.ts';
 import {
   pass,
@@ -215,6 +215,35 @@ export class MysticSceneEngine {
   private fpsAccum = 0;
   private animFrameRunning = false;
   private resizeObserver: ResizeObserver | null = null;
+  private tableTurn?:{card:CardEntity;plan:TableTurn;time:number;reaction:Reaction;raised:number};
+  private advanceTableTurn(dt:number){
+    const turn=this.tableTurn!,bird=this.whitePigeon!,card=turn.card;
+    const prev=turn.time;
+    const time=turn.time=Math.min(TURN.end,prev+dt);
+    const f=sampleTurn(time,this.metrics,card.slotIndex!,0,turn.reaction,turn.plan);
+    bird.applyDealPose(f.pose,f.sideAngle);
+    for(const [index,foot] of (f.pose.feet??[]).entries()){
+      const bit=1<<index;
+      if(!foot.planted)turn.raised|=bit;
+      else if(turn.raised&bit){
+        turn.raised&=~bit;
+        if((time>.22&&time<.84)||time>2.89)this.audio.playContact('foot',foot.position.toArray());
+      }
+    }
+    if(card.flipping){
+      card.mesh.position.copy(f.center);
+      card.mesh.quaternion.copy(f.rotation);
+      card.bendUniform.value=0;
+      if(prev<TURN.touch&&time>=TURN.touch)this.audio.playContact('bill',bird.getBillGrip().toArray());
+      if(prev<TURN.lift&&time>=TURN.lift)this.audio.playCardFlip(f.center.toArray());
+      if(time>=TURN.land){
+        this.audio.playCardSlide(f.center.toArray());
+        this.completeCardReveal(card);
+      }
+    }
+    if(turn.reaction==='delight'&&prev<TURN.coo&&time>=TURN.coo)this.audio.playPigeonCoo(bird.getBillGrip().toArray());
+    if(f.pose.done)this.tableTurn=undefined;
+  }
   private turnTest?:{reaction:Reaction;card:CardEntity;time:number;variant:number;idle:number;raised:number;running:boolean;finish:()=>void};
   public prepareTurnTest(finish:()=>void,id='belline_05',reaction:Reaction='delight'){
     const card=this.cards.find(c=>c.prepared.card.id===id);
@@ -731,6 +760,7 @@ export class MysticSceneEngine {
     this.showGrandTableauRelations3D(undefined);
     this.ritualAnimationRevision++;
     this.pigeonDeal=null;
+    this.tableTurn=undefined;
     this.watchedFlip=null;
     this.dealLedger = ledger;
     const preparedDeck = ledger.getRemainingSnapshot();
@@ -1425,8 +1455,11 @@ export class MysticSceneEngine {
    * Reserve the card immediately (no duplicate reveal), but publish the
    * interpretation and Squiky's reaction only when the paper has landed.
    */
-  public revealCard(c: CardEntity): void {
+  public revealCard(c: CardEntity,individual=true): void {
     if (!this.alive || this.readingStageMode !== 'reveal' || c.state !== 'placed' || c.revealed || c.slotIndex === null || !this.cards.includes(c)) return;
+    if(this.tableTurn?.card.flipping)return;
+    const solo=individual&&!this.watchedFlip&&!this.inspectedCard&&!this.pigeonDeal;
+    this.tableTurn=undefined;
     this.ensureCardFrontLoaded(c);
     c.revealed=true;
     c.flipping=true;
@@ -1437,8 +1470,18 @@ export class MysticSceneEngine {
     const baseRotY=this.getSlotWorldTransform(c.slotIndex).rotY;
     const revRot=c.prepared.orientation==='reversed'?Math.PI:0;
     c.targetQuat.setFromEuler(new THREE.Euler(0,baseRotY+revRot,0));
+    const reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(solo&&!reduced&&this.activeSpread?.id==='box_of_nine'&&c.slotIndex<3&&
+        c.prepared.card.id.startsWith('belline_')&&this.whitePigeon){
+      const bird=this.whitePigeon;
+      bird.beginDeal();
+      this.tableTurn={card:c,time:0,raised:0,reaction:reactionFor(c.prepared.card.correspondences.polarity),
+        plan:{position:c.targetPos.clone(),yaw:baseRotY,reversed:revRot!==0,
+          start:{root:bird.root.position.clone(),yaw:bird.root.rotation.y}}};
+      return;
+    }
     this.audio.playCardFlip([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
-    if(typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(reduced){
       this.completeCardReveal(c);
     }else{
       this.whitePigeon?.triggerCardTurning(c.targetPos,CARD_REVEAL_DURATION);
@@ -1460,6 +1503,7 @@ export class MysticSceneEngine {
     this.callbacks.onCardRevealed(c.slotIndex,c.prepared);
     const special=c.prepared.card.id==='belline_00'||c.prepared.card.correspondences.polarity==='très_favorable';
     if(special)this.audio.playMysticChime([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
+    if(this.tableTurn?.card===c){this.crystalRevealTime=this.clock.elapsedTime;return}
     if(this.watchedFlip?.flipping)return;
     this.whitePigeon?.triggerCardReveal(c.targetPos,special?true:c.prepared.card.correspondences.polarity==='difficile'?'study':false);
     if(special)this.audio.playPigeonCoo(this.whitePigeon?.getBillGrip().toArray());
@@ -1467,13 +1511,15 @@ export class MysticSceneEngine {
   }
 
   public revealAllPlaced(): void {
+    if(this.tableTurn?.card.flipping)this.completeCardReveal(this.tableTurn.card);
+    this.tableTurn=undefined;
     const placed = this.cards
       .filter((c) => c.state === 'placed' && !c.revealed)
       .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
 
     const stepMs = placed.length > 13 ? 55 : placed.length > 7 ? 130 : 220;
     placed.forEach((c, idx) => {
-      setTimeout(() => this.revealCard(c), idx * stepMs);
+      setTimeout(() => this.revealCard(c,false), idx * stepMs);
     });
   }
 
@@ -1482,6 +1528,7 @@ export class MysticSceneEngine {
    * leaning over to flip and explain one card at a time!
    */
   public revealNextPlacedCard(): boolean {
+    if(this.tableTurn?.card.flipping)return false;
     if (!this.alive || this.readingStageMode !== 'reveal') return false;
     const next = this.cards
       .filter((c) => c.state === 'placed' && !c.revealed)
@@ -1894,7 +1941,7 @@ export class MysticSceneEngine {
     if (this.whitePigeon) {
       const movingFocus=this.watchedFlip?.flipping?this.watchedFlip:this.inspectedCard;
       const focus=movingFocus??this.hoveredCard??this.selectedCard;
-      if(this.turnTest)this.animateTurn(dt);else if(this.pigeonDeal) {
+      if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
         const deal=this.pigeonDeal;
         deal.elapsed+=dt;
         const pose=deal.plan.sample(deal.elapsed);
@@ -1987,7 +2034,7 @@ export class MysticSceneEngine {
       this.hoveredCard && this.hoveredCard.state === 'fan' ? this.hoveredCard.indexInDeck : -1;
 
     for (const c of this.cards) {
-      if(this.turnTest||this.pigeonDeal?.card===c)continue;
+      if(this.turnTest||this.pigeonDeal?.card===c||(this.tableTurn?.card===c&&c.flipping))continue;
       const desiredPos = this.nextPosition.copy(c.targetPos);
       let desiredQuat = this.nextRotation.copy(c.targetQuat);
       let desiredBend = c.targetBend;

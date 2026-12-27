@@ -728,6 +728,7 @@ function renderStoryStage(): void {
   if (storyStep === 'welcome') {
     applySpeechCard(getWelcomeSpeech());
     pigeonActionsEl.innerHTML = `
+      <button type="button" class="btn-game btn-gold" id="quick-nine">Carré de neuf · Belline</button>
       <div class="story-grid-3">
         <a class="story-choice featured" href="/?scene=jour" data-day>
           <strong>Carte du jour</strong>
@@ -747,6 +748,12 @@ function renderStoryStage(): void {
         </button>
       </div>
     `;
+    document.getElementById('quick-nine')!.onclick=()=>{
+      activeDeckId='belline';
+      userQuestion='';
+      prepareFresh3DDeal('box_of_nine');
+      setStoryStep('draw_cards');
+    };
     for (const btn of pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-story-deck]')) {
       btn.addEventListener('click', () => {
         activeDeckId = btn.dataset.storyDeck as DeckId;

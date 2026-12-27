@@ -65,7 +65,7 @@ export function getDrawPromptSpeech(drawnCount: number, totalSlots: number, rema
       title: `Table Libre · ${drawnCount} lame${drawnCount > 1 ? 's' : ''}`,
       text:
         drawnCount === 0
-          ? 'Glisse sur les cartes et touche celle qui t’appelle — ou laisse-moi la piocher au bec !'
+          ? 'Choisis une carte ou laisse Squiky la tirer.'
           : `${drawnCount} carte${drawnCount > 1 ? 's' : ''} posée${drawnCount > 1 ? 's' : ''} (${remainingInDeck} restantes). Pioches-en d’autres ou retourne-les quand tu veux.`,
     };
   }
@@ -75,7 +75,7 @@ export function getDrawPromptSpeech(drawnCount: number, totalSlots: number, rema
     title: `Choisis la lame ${nextNum} sur ${totalSlots}`,
     text:
       drawnCount === 0
-        ? 'Passe sur l’éventail et touche une carte : je sautillerai la chercher au bec pour toi !'
+        ? 'Touche une carte ou laisse Squiky distribuer le jeu.'
         : `Encore ${totalSlots - drawnCount} lame${totalSlots - drawnCount > 1 ? 's' : ''} à choisir pour achever ton tirage.`,
   };
 }

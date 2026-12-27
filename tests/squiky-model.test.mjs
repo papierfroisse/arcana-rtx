@@ -436,7 +436,7 @@ test('actual contact decals track each world-planted foot and remain beneath the
 });
 
 import {sampleTurn,TURN} from '../src/renderer/SquikyTurn.ts';
-import {cardMetrics,cardSurfaceY} from '../src/renderer/TableLayout.ts';
+import {cardMetrics,cardSurfaceY,nineSlot} from '../src/renderer/TableLayout.ts';
 test('Squiky turns Réussite with the bill on the same corner and a stationary hinge',()=>{
   installCanvasStub();
   try{
@@ -529,5 +529,69 @@ test('folded vanes face outwards on both sides and breast contours stop beneath 
     let bib=0;
     for(let i=0;i<p.count;i++)if(p.getZ(i)>.055&&p.getY(i)<.085)bib++;
     assert.ok(bib>600,'sculpted breast vanes');
+  }finally{delete globalThis.document}
+});
+
+import {MysticSceneEngine} from '../src/renderer/MysticSceneEngine.ts';
+
+test('top row turns remain inside their footprint, with continuous grip and proper reversed orientation',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(),m=cardMetrics([58,98]);
+    for(const slot of [0,1,2])for(const reversed of [false,true]){
+      const {x,y,z,yaw}=nineSlot(slot,m);
+      const plan={position:new THREE.Vector3(x,y,z),yaw,reversed,
+        start:{root:bird.root.position.clone(),yaw:bird.root.rotation.y}};
+      const expected=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,Math.PI));
+      const axis=new THREE.Vector3(0,1,0);
+      assert.ok(sampleTurn(0,m,slot,0,'study',plan).rotation.angleTo(expected)<1e-6);
+      bird.beginDeal();
+      for(let k=0;k<=40;k++){
+        const f=sampleTurn(TURN.touch+(TURN.land-TURN.touch)*k/40,m,slot,0,'study',plan);
+        bird.applyDealPose(f.pose,f.sideAngle);
+        const tip=f.corner.clone().applyQuaternion(f.rotation).add(f.center);
+        assert.ok(tip.distanceTo(bird.getBillGrip())<.0001);
+        for(const u of [-1,1])for(const v of [-1,1])for(const w of [-1,1]){
+          const p=new THREE.Vector3(u*m.width/2,v*m.thickness/2,w*m.height/2)
+            .applyQuaternion(f.rotation).add(f.center);
+          assert.ok(p.y>=y-m.thickness/2-1e-8);
+          p.sub(plan.position).applyAxisAngle(axis,-yaw);
+          assert.ok(Math.abs(p.x)<m.width/2+.00001&&Math.abs(p.z)<m.height/2+.00001);
+        }
+      }
+      const landed=sampleTurn(TURN.land,m,slot,0,'study',plan);
+      assert.ok(landed.center.distanceTo(plan.position)<1e-8);
+      expected.setFromEuler(new THREE.Euler(0,yaw+(reversed?Math.PI:0),0));
+      assert.ok(landed.rotation.angleTo(expected)<1e-6);
+    }
+  }finally{delete globalThis.document}
+});
+
+test('one reading at landing, duplicate input ignored, no second reveal after recovery',()=>{
+  installCanvasStub();
+  try{
+    const events=[];
+    const engine=new MysticSceneEngine({},{
+      playContact:k=>events.push(k),playCardFlip:()=>events.push('flip'),playCardSlide:()=>events.push('land'),
+      playPigeonCoo:()=>events.push('coo'),playMysticChime:()=>{}
+    },{onCardRevealed:i=>events.push('read'+i)});
+    engine.whitePigeon=new WhitePigeonOracle();
+    engine.readingStageMode='reveal';engine.activeSpread={id:'box_of_nine',slots:[{},{position3D:[0,0,0]}]};
+    engine.metrics=cardMetrics([58,98]);
+    engine.ensureCardFrontLoaded=()=>{};
+    engine.isPortraitViewport=()=>true;
+    const slot=nineSlot(1,engine.metrics);
+    const card={slotIndex:1,state:'placed',revealed:false,mesh:new THREE.Group(),bendUniform:{value:0},
+      targetPos:new THREE.Vector3(slot.x,slot.y,slot.z),targetQuat:new THREE.Quaternion(),
+      prepared:{orientation:'reversed',card:{id:'belline_05',correspondences:{polarity:'très_favorable'}}}};
+    engine.cards=[card];
+    assert.ok(engine.revealNextPlacedCard());
+    assert.equal(engine.revealNextPlacedCard(),false);
+    assert.ok(engine.tableTurn);
+    while(engine.tableTurn)engine.advanceTableTurn(.04);
+    assert.deepEqual(events.filter(x=>x!=='foot'),['bill','flip','land','read1','coo']);
+    assert.equal(card.flipping,false);assert.equal(card.revealed,true);
+    assert.ok(card.mesh.position.equals(card.targetPos));
+    assert.equal(engine.revealNextPlacedCard(),false);
   }finally{delete globalThis.document}
 });
