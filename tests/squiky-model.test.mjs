@@ -646,3 +646,38 @@ test('the tail fans in one mesh, then folds from the captured pose without drift
     assert.equal(p.version,version);
   }finally{delete globalThis.document}
 });
+
+import {PAINTED_HEARTH} from '../src/renderer/TableContact.ts';
+test('the hearth shadow follows the head through the turn and always falls away from the hearth',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),m=cardMetrics([58,98]);
+    const head=bird.root.getObjectByName('Squiky.head');
+    const spill=bird.root.getObjectByName('Squiky.hearthContact');
+    assert.ok(spill.isInstancedMesh && spill.count===4);
+    assert.ok(!spill.castShadow&&!spill.material.depthWrite);
+    const fire=new THREE.Vector3(...PAINTED_HEARTH);
+    const matrix=new THREE.Matrix4(),center=new THREE.Vector3(),size=new THREE.Vector3();
+    let standing=0,lowered=0;
+    for(const t of [0,.5,1.3,TURN.touch,2.1,TURN.land,3.2,TURN.end]){
+      const {pose,sideAngle}=sampleTurn(t,m);
+      bird.applyDealPose(pose,sideAngle);
+      for(let i=0;i<spill.count;i++){
+        spill.getMatrixAt(i,matrix);
+        matrix.premultiply(spill.matrixWorld);
+        center.setFromMatrixPosition(matrix);
+        assert.ok(Math.abs(center.y-CONTACT_Y)<1e-7);
+        if(i!==2)continue;
+        const skull=head.localToWorld(new THREE.Vector3(0,.008,.002));
+        const away=skull.clone().sub(fire).setY(0).normalize();
+        const offset=center.clone().sub(skull).setY(0);
+        assert.ok(offset.clone().normalize().dot(away)>.999);
+        size.setFromMatrixScale(matrix);
+        if(t===0)standing=size.x;
+        if(t===TURN.touch)lowered=size.x;
+      }
+    }
+    assert.ok(lowered<standing*.8,'the penumbra contracts when the beak touches the card');
+    bird.disposeContact();
+  }finally{delete globalThis.document}
+});

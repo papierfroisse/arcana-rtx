@@ -1,6 +1,9 @@
 import * as THREE from 'three/webgpu';
 import {CARD_CLEARANCE,CLOTH_SURFACE} from './TableLayout.ts';
 
+/** Shared world position for the warm key and its soft shadow. */
+export const PAINTED_HEARTH=[1.15,.42,-.75] as const;
+
 // Keep this entire layer UNDER the lowest possible paper surface. A decal
 // above the card used to darken its illustration instead of the linen.
 export const CONTACT_Y=CLOTH_SURFACE+CARD_CLEARANCE*.4;
@@ -69,6 +72,10 @@ export class PigeonContactRig{
   private readonly bodyTexture=makeContactTexture('body');
   private readonly footTexture=makeContactTexture('foot');
   private readonly geometry=new THREE.PlaneGeometry(1,1);
+  private readonly spill:THREE.InstancedMesh<THREE.PlaneGeometry,THREE.MeshBasicNodeMaterial>;
+  private readonly stamp=new THREE.Object3D();
+  private readonly source=new THREE.Vector3();
+  private readonly anchor=new THREE.Vector3();
   private readonly center=new THREE.Vector3();
   private readonly forward=new THREE.Vector3();
   constructor(){
@@ -81,11 +88,34 @@ export class PigeonContactRig{
       m.name=name;m.castShadow=false;m.receiveShadow=false;m.renderOrder=-2;
       this.group.add(m);return m;
     };
+    // Four overlapping soft lobes in one draw. Reuse the body texture.
+    this.spill=new THREE.InstancedMesh(this.geometry,new THREE.MeshBasicNodeMaterial({
+      color:'#0a0808',map:this.bodyTexture,transparent:true,opacity:.43,
+      depthWrite:false,depthTest:true,toneMapped:false,
+    }),4);
+    this.spill.name='Squiky.hearthContact';
+    this.spill.renderOrder=-3;
+    this.spill.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.spill.frustumCulled=false;
+    this.group.add(this.spill);
     this.body=create('Squiky.bodyContact',this.bodyTexture);
     this.bill=create('Squiky.billContact',this.bodyTexture);
     this.feet=[create('Squiky.leftContact',this.footTexture),create('Squiky.rightContact',this.footTexture)];
   }
-  update(root:THREE.Group,torso:THREE.Group,feet:readonly [THREE.Group,THREE.Group],neutralY:number,grip:THREE.Object3D):void{
+  /** A broad hearth lights a range of angles. Limit the length of the
+   * dense core and widen the penumbra as each part rises above the table.
+   * Positions, direction and penumbra are all in the bird's local frame. */
+  private cast(index:number,ground:number,width:number,length:number,yaw:number):void{
+    const p=this.anchor,light=this.source;
+    const dx=p.x-light.x,dz=p.z-light.z,height=Math.max(0,p.y-ground);
+    const reach=height/Math.max(.001,Math.hypot(dx,dz)+light.y-ground);
+    this.stamp.position.set(p.x+dx*reach,ground,p.z+dz*reach);
+    this.stamp.rotation.y=yaw;
+    this.stamp.scale.set(width+height*.87,1,length+height*.87);
+    this.stamp.updateMatrix();
+    this.spill.setMatrixAt(index,this.stamp.matrix);
+  }
+  update(root:THREE.Group,torso:THREE.Group,head:THREE.Group,tail:THREE.Group,feet:readonly [THREE.Group,THREE.Group],neutralY:number,grip:THREE.Object3D):void{
     const scale=root.scale.x;
     const ground=(CONTACT_Y-root.position.y)/scale,toeGround=(TOE_CONTACT_Y-root.position.y)/scale;
     torso.updateMatrix();
@@ -97,6 +127,22 @@ export class PigeonContactRig{
     const proximity=1-THREE.MathUtils.smoothstep(this.center.y,.053,.105);
     this.body.scale.set(.220-.023*proximity,1,.265-.025*proximity);
     this.body.material.opacity=.78+.20*proximity;
+    // Undo the perch transform, so turning the bird never turns the fire.
+    this.source.fromArray(PAINTED_HEARTH).sub(root.position).divideScalar(scale);
+    const c=Math.cos(root.rotation.y),s=Math.sin(root.rotation.y);
+    const {x,z}=this.source;
+    this.source.x=x*c-z*s;this.source.z=x*s+z*c;
+    const yaw=this.body.rotation.y;
+    this.anchor.set(0,.044,-.040).applyMatrix4(torso.matrix);
+    this.cast(0,ground,.153,.212,yaw);
+    this.anchor.set(0,.063,.028).applyMatrix4(torso.matrix);
+    this.cast(1,ground,.136,.155,yaw);
+    head.updateMatrix();tail.updateMatrix();
+    this.anchor.set(0,.008,.002).applyMatrix4(head.matrix).applyMatrix4(torso.matrix);
+    this.cast(2,ground,.086,.102,yaw);
+    this.anchor.set(0,-.006,-.043).applyMatrix4(tail.matrix).applyMatrix4(torso.matrix);
+    this.cast(3,ground,.088,.178,yaw+tail.rotation.y);
+    this.spill.instanceMatrix.needsUpdate=true;
     // Resolve the actual bill in root space, including head roll and neck flexion.
     this.center.set(0,0,0);
     for(let part:THREE.Object3D|null=grip;part&&part!==root;part=part.parent){
@@ -120,6 +166,7 @@ export class PigeonContactRig{
     }
   }
   dispose():void{
+    this.spill.material.dispose();this.spill.dispose();
     this.geometry.dispose();this.bodyTexture.dispose();this.footTexture.dispose();
     this.bill.material.dispose();this.body.material.dispose();for(const f of this.feet)f.material.dispose();
   }

@@ -6,6 +6,7 @@ import {Fn,exp,float,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/ts
 import type {loadRefuge,PlateView} from './RefugePlate.ts';
 import type {RhosgobelCabinHandles} from './RhosgobelCabin3D.ts';
 import {candleFlicker,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
+import {PAINTED_HEARTH} from './TableContact.ts';
 import {CANDLE_BASE} from './LinenLight.ts';
 import {CLOTH_BACK,CLOTH_SURFACE} from './TableLayout.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
@@ -82,7 +83,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   window.shadow.bias=-.0002;window.shadow.normalBias=.0011;
   window.shadow.radius=5;
   const hearth=new THREE.SpotLight('#FF9A4E',7.8,4.2,.8,.9,1.7);
-  hearth.position.set(1.15,.42,-.75);
+  hearth.position.set(...PAINTED_HEARTH);
   hearth.target.position.set(-.08,.06,-.08);
   const candle=new THREE.PointLight(TABLE_CANDLE.color,.42,1.3,TABLE_CANDLE.decay);
   candle.position.set(-.42,TABLE_CANDLE.lightY,-.25);

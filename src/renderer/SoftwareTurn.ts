@@ -1,5 +1,5 @@
 import {loadRefuge} from './RefugePlate.ts';
-import {Matrix3,Matrix4,PerspectiveCamera,Vector3,Mesh,MeshStandardMaterial} from 'three/webgpu';
+import {InstancedMesh,Matrix3,Matrix4,PerspectiveCamera,Vector3,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {WhitePigeonOracle} from './WhitePigeonOracle.ts';
 import type {Reaction} from '../engine/DailyCard.ts';
 import {sampleTurn,TURN,turnFrame} from './SquikyTurn.ts';
@@ -141,16 +141,26 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
   }
   const body=mask('body'),foot=mask('foot');
   const contacts=bird.root.getObjectByName('Squiky.contactShadows')!.children as Mesh[];
+  const instance=new Matrix4(),world=new Matrix4();
+  const origin=new Vector3(),right=new Vector3(),fore=new Vector3();
   function drawContacts(){
     for(const plane of contacts){
       if(!plane.visible)continue;
-      const at=(x:number,z:number)=>project(new Vector3(x,0,z).applyMatrix4(plane.matrixWorld));
-      const center=at(0,0),right=at(.5,0),front=at(0,.5);
+      const batch=plane instanceof InstancedMesh?plane:null;
       const sprite=plane.name.endsWith('leftContact')||plane.name.endsWith('rightContact')?foot:body;
       ctx.save();
       ctx.globalAlpha=(plane.material as MeshStandardMaterial).opacity;
-      ctx.setTransform(right.x-center.x,right.y-center.y,front.x-center.x,front.y-center.y,center.x,center.y);
-      ctx.drawImage(sprite,-1,-1,2,2);
+      for(let i=0;i<(batch?.count??1);i++){
+        if(batch){
+          batch.getMatrixAt(i,instance);
+          world.multiplyMatrices(plane.matrixWorld,instance);
+        }else world.copy(plane.matrixWorld);
+        const a=project(origin.set(0,0,0).applyMatrix4(world));
+        const b=project(right.set(.5,0,0).applyMatrix4(world));
+        const d=project(fore.set(0,0,.5).applyMatrix4(world));
+        ctx.setTransform(b.x-a.x,b.y-a.y,d.x-a.x,d.y-a.y,a.x,a.y);
+        ctx.drawImage(sprite,-1,-1,2,2);
+      }
       ctx.restore();
     }
   }
@@ -168,8 +178,6 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
     bird.applyDealPose(f.pose,f.sideAngle);
     ctx.drawImage(bg,0,0);
     drawContacts();
-    // Firelight from the right throws a soft, offset silhouette across the linen.
-    shadow(f.pose.root.clone().add(new Vector3(-.052,0,.032)),.163,.42);
     const lift=f.center.y-cardSurfaceY(m.thickness);
     shadow(f.center.clone().setY(.002),.065+lift,.19+.48*cardContactShrink(lift));
     const point=(u:number,v:number)=>project(new Vector3((u-.5)*m.width,0,(v-.5)*m.height).applyQuaternion(f.rotation).add(f.center));

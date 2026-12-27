@@ -943,7 +943,7 @@ export class WhitePigeonOracle {
     this.updateContact();
   }
   private updateContact():void{
-    this.contact.update(this.root,this.bodyPivot,[this.feet[0].group,this.feet[1].group],localRestFoot(0).y,this.grip);
+    this.contact.update(this.root,this.bodyPivot,this.headGroup,this.tailGroup,[this.feet[0].group,this.feet[1].group],localRestFoot(0).y,this.grip);
   }
   public disposeContact():void{this.contact.dispose();}
   private resetFeet():void {
