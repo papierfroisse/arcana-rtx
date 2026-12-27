@@ -18,10 +18,29 @@ function layLinen(ctx:CanvasRenderingContext2D,source:HTMLImageElement,w:number,
   light.addColorStop(0,'rgba(255,196,120,.13)');light.addColorStop(.5,'rgba(40,24,10,.05)');light.addColorStop(1,'rgba(8,5,2,.62)');
   ctx.fillStyle=light;ctx.fillRect(0,0,w,h);
 }
+/** Where the back edge of the painted cloth crosses the middle of each picture. */
+const CLOTH_EDGE={wide:.357,tall:.363} as const;
+/** Farthest and nearest screen heights (from the top) allowed for that edge. */
+export interface EdgeRange {far:number;near:number}
+/** Cover the screen, then slide and if needed enlarge the picture until its
+ * cloth really passes behind the pigeon's feet, whatever the window shape. */
+export function placePlate(w:number,h:number,iw:number,ih:number,portrait:boolean,edge?:EdgeRange){
+  // The landscape room is drawn slightly larger: nine cards need the front hem.
+  let s=Math.max(w/iw,h/ih)*(portrait?1:1.09);
+  let y=(h-s*ih)*(portrait?.36:.12);
+  if(edge){
+    const f=portrait?CLOTH_EDGE.tall:CLOTH_EDGE.wide;
+    const line=Math.min(edge.near*h,Math.max(edge.far*h,y+f*s*ih));
+    s=Math.max(s,line/f/ih,(h-line)/(1-f)/ih);
+    y=Math.min(0,Math.max(h-s*ih,line-f*s*ih));
+  }
+  const width=s*iw,height=s*ih;
+  return {x:(w-width)*.46,y,width,height};
+}
 export async function loadRefuge(){
   const load=async(url:string)=>{const image=new Image();image.src=url;await image.decode();return image};
   const [wide,tall]=await Promise.all([load('/refuge-wide.webp'),load('/refuge-tall.webp')]);
-  return (ctx:CanvasRenderingContext2D,w:number,h:number,view:PlateView='room')=>{
+  return (ctx:CanvasRenderingContext2D,w:number,h:number,view:PlateView='room',edge?:EdgeRange)=>{
     const portrait=w/h<.82;
     const image=portrait?tall:wide;
     if(view==='cloth'){
@@ -29,11 +48,7 @@ export async function loadRefuge(){
       // No hearth in this view: every painted flame maps far outside.
       return {x:-10*w,y:-10*h,width:w,height:h,portrait};
     }
-    // The landscape room is drawn slightly larger: nine cards need the front hem.
-    const roomy=!portrait;
-    const s=Math.max(w/image.width,h/image.height)*(roomy?1.09:1);
-    const dw=s*image.width,dh=s*image.height;
-    const x=(w-dw)*.46,y=(h-dh)*(roomy?.12:.36);
+    const {x,y,width:dw,height:dh}=placePlate(w,h,image.width,image.height,portrait,edge);
     ctx.drawImage(image,x,y,dw,dh);
     const host=document.getElementById('viewport');
     if(host){

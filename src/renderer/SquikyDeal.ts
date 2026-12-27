@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import {sampleGait,type FootContact,type GaitKey} from './SquikyGait.ts';
 
-const PI=Math.PI, reach=.165, carryReach=.128, carryY=.155, lane=-.262;
+const PI=Math.PI, reach=.165, carryReach=.128, carryY=.155, LANE=-.262;
 export type DealPhase='prepare'|'approach'|'inspect'|'lower'|'grasp'|'peel'|'lift'|'carry'|'place'|'settle'|'release'|'check'|'recover';
 export interface DealPose {
   phase:DealPhase; root:THREE.Vector3; yaw:number; forward:number; gripY:number;
@@ -96,64 +96,19 @@ function headBob(phase:number):number {
   const u=(phase/PI)%1;
   return u<.68?1-2*u/.68:-1+2*smooth((u-.68)/.32);
 }
-/**
- * One continuous performed deal. The edge grip is the same local point from
- * pickup to release. Cards come in reading order, so the
- * last row is laid from above the first one, walking on its cards.
- * Movement is kinematic, not a rigid-body or obstacle simulation.
- */
-export class SquikyDeal {
-  private segments:Segment[]=[];
-  readonly duration:number;
-  private at:Key;
-  private distance=0;
-  private readonly cardHeight:number;
-  constructor(start:THREE.Vector3,startYaw:number,sourceGrip:THREE.Vector3,sourceYaw:number,
-    targetGrip:THREE.Vector3,targetYaw:number,last:boolean,cardHeight=.098,footLift=0) {
-    this.cardHeight=cardHeight;
-    this.at={root:start.clone(),yaw:startYaw,forward:carryReach,gripY:carryY,jaw:0,pitch:0,lookYaw:0,lookRoll:0};
-    const pick=contactRoot(sourceGrip,sourceYaw),drop=contactRoot(targetGrip,targetYaw);
-    drop.y+=footLift;
-    const edgeLift=.010;
-    const edgePitch=Math.asin(edgeLift/cardHeight);
-    const edgeReach=reach+cardHeight*(1-Math.cos(edgePitch));
-    const side=targetGrip.x<-.045?-1:1;
-    // A lateral aisle between pile and spread. Feet keep their height over
-    // laid paper until the aisle is reached.
-    const waypoint=(x:number,z:number,lift=0)=>new THREE.Vector3(x,SQUIKY_PERCH.y+lift,z);
-    const startLift=start.y-SQUIKY_PERCH.y;
-    this.walk([waypoint(lane,start.z,startLift),waypoint(lane,pick.z)],pick,sourceYaw,'approach',false,false,
-      {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{forward:.158,gripY:sourceGrip.y+.118});
-    // A lateral-eyed bird first studies the edge, then aligns the bill.
-    this.add('inspect',{gripY:sourceGrip.y+.100,lookYaw:side*.16,lookRoll:side*.18},.15,false,false);
-    this.add('lower',{forward:reach,gripY:sourceGrip.y,jaw:.20,lookYaw:0,lookRoll:0},.25,false,false);
-    // The card remains on the pile while the mandibles close.
-    this.add('grasp',{jaw:0},.08,false,false);
-    // Lift just the gripped edge; the far edge stays on the pile.
-    this.add('peel',{forward:edgeReach,gripY:sourceGrip.y+edgeLift,pitch:edgePitch},.11,true,false);
-    this.add('lift',{forward:reach-.004,gripY:sourceGrip.y+.055,pitch:.19},.14,true,false);
-    // The first steps finish the lift and the last ones begin the deposit.
-    this.walk([waypoint(lane,pick.z),waypoint(lane,drop.z,footLift)],drop,targetYaw,'carry',true,false,
-      {forward:carryReach,gripY:carryY,pitch:.19},{forward:reach-.006,gripY:targetGrip.y+.062,pitch:.19});
-    // Lower onto the far edge, flatten the last centimetre, then release.
-    this.add('place',{forward:edgeReach,gripY:targetGrip.y+edgeLift,pitch:edgePitch},.20,true,false);
-    this.add('settle',{forward:reach,gripY:targetGrip.y,pitch:0},.12,true,false);
-    this.add('release',{jaw:.24},.08,false,true);
-    this.add('check',{forward:.158,gripY:targetGrip.y+.122,jaw:0,lookYaw:-side*.12,lookRoll:-side*.16},.20,false,true);
-    if(last){
-      // Return to the original perch behind the completed spread.
-      const home=waypoint(SQUIKY_PERCH.x,SQUIKY_PERCH.z);
-      this.walk([],home,SQUIKY_PERCH.yaw,'recover',false,true,
-        {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{});
-    }
-    this.duration=this.segments.reduce((sum,s)=>sum+s.duration,0);
-  }
-  private add(phase:DealPhase,patch:Partial<Key>,duration:number,attached:boolean,placed:boolean) {
+/** A sequence of keyed gestures and curved walks, sampled at any time. */
+class Performance {
+  protected segments:Segment[]=[];
+  protected at!:Key;
+  protected distance=0;
+  protected cardHeight=.098;
+  get duration():number {return this.segments.reduce((sum,s)=>sum+s.duration,0)}
+  protected add(phase:DealPhase,patch:Partial<Key>,duration:number,attached:boolean,placed:boolean) {
     const next={...this.at,...patch};
     this.segments.push({phase,from:this.at,to:next,duration,distance:this.distance,attached,placed});
     this.at=next;
   }
-  private walk(via:THREE.Vector3[],root:THREE.Vector3,yaw:number,phase:DealPhase,attached:boolean,placed:boolean,
+  protected walk(via:THREE.Vector3[],root:THREE.Vector3,yaw:number,phase:DealPhase,attached:boolean,placed:boolean,
     mid:Partial<Key>,end:Partial<Key>) {
     // Waypoints on top of each other add no corner.
     const points=[this.at.root,...via,root].filter((p,i,all)=>i===0||p.distanceTo(all[i-1]!)>.012);
@@ -218,5 +173,61 @@ export class SquikyDeal {
       elapsed-=s.duration;
     }
     throw new Error('Empty Squiky deal');
+  }
+}
+/** Back to the perch by itself, once the cards no longer need the pigeon. */
+export class SquikyHome extends Performance {
+  constructor(start:THREE.Vector3,startYaw:number){
+    super();
+    this.at={root:start.clone(),yaw:startYaw,forward:carryReach,gripY:carryY,jaw:0,pitch:0,lookYaw:0,lookRoll:0};
+    this.walk([],new THREE.Vector3(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z),SQUIKY_PERCH.yaw,'recover',false,true,{},{});
+  }
+}
+/**
+ * One continuous performed deal. The edge grip is the same local point from
+ * pickup to release. Cards come in reading order, so the
+ * last row is laid from above the first one, walking on its cards.
+ * Movement is kinematic, not a rigid-body or obstacle simulation.
+ */
+export class SquikyDeal extends Performance {
+  constructor(start:THREE.Vector3,startYaw:number,sourceGrip:THREE.Vector3,sourceYaw:number,
+    targetGrip:THREE.Vector3,targetYaw:number,last:boolean,cardHeight=.098,footLift=0,lane=LANE) {
+    super();
+    this.cardHeight=cardHeight;
+    this.at={root:start.clone(),yaw:startYaw,forward:carryReach,gripY:carryY,jaw:0,pitch:0,lookYaw:0,lookRoll:0};
+    const pick=contactRoot(sourceGrip,sourceYaw),drop=contactRoot(targetGrip,targetYaw);
+    drop.y+=footLift;
+    const edgeLift=.010;
+    const edgePitch=Math.asin(edgeLift/cardHeight);
+    const edgeReach=reach+cardHeight*(1-Math.cos(edgePitch));
+    const side=targetGrip.x<-.045?-1:1;
+    // A lateral aisle between pile and spread. Feet keep their height over
+    // laid paper until the aisle is reached.
+    const waypoint=(x:number,z:number,lift=0)=>new THREE.Vector3(x,SQUIKY_PERCH.y+lift,z);
+    const startLift=start.y-SQUIKY_PERCH.y;
+    this.walk([waypoint(lane,start.z,startLift),waypoint(lane,pick.z,startLift)],pick,sourceYaw,'approach',false,false,
+      {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{forward:.158,gripY:sourceGrip.y+.118});
+    // A lateral-eyed bird first studies the edge, then aligns the bill.
+    this.add('inspect',{gripY:sourceGrip.y+.100,lookYaw:side*.16,lookRoll:side*.18},.15,false,false);
+    this.add('lower',{forward:reach,gripY:sourceGrip.y,jaw:.20,lookYaw:0,lookRoll:0},.25,false,false);
+    // The card remains on the pile while the mandibles close.
+    this.add('grasp',{jaw:0},.08,false,false);
+    // Lift just the gripped edge; the far edge stays on the pile.
+    this.add('peel',{forward:edgeReach,gripY:sourceGrip.y+edgeLift,pitch:edgePitch},.11,true,false);
+    this.add('lift',{forward:reach-.004,gripY:sourceGrip.y+.055,pitch:.19},.14,true,false);
+    // The first steps finish the lift and the last ones begin the deposit.
+    this.walk([waypoint(lane,pick.z),waypoint(lane,drop.z,footLift)],drop,targetYaw,'carry',true,false,
+      {forward:carryReach,gripY:carryY,pitch:.19},{forward:reach-.006,gripY:targetGrip.y+.062,pitch:.19});
+    // Lower onto the far edge, flatten the last centimetre, then release.
+    this.add('place',{forward:edgeReach,gripY:targetGrip.y+edgeLift,pitch:edgePitch},.20,true,false);
+    this.add('settle',{forward:reach,gripY:targetGrip.y,pitch:0},.12,true,false);
+    this.add('release',{jaw:.24},.08,false,true);
+    this.add('check',{forward:.158,gripY:targetGrip.y+.122,jaw:0,lookYaw:-side*.12,lookRoll:-side*.16},.20,false,true);
+    if(last){
+      // Return to the original perch behind the completed spread.
+      const home=waypoint(SQUIKY_PERCH.x,SQUIKY_PERCH.z);
+      this.walk([],home,SQUIKY_PERCH.yaw,'recover',false,true,
+        {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{});
+    }
   }
 }

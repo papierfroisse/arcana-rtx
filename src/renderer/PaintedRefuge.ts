@@ -6,7 +6,8 @@ import {Fn,exp,float,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/ts
 import type {loadRefuge,PlateView} from './RefugePlate.ts';
 import type {RhosgobelCabinHandles} from './RhosgobelCabin3D.ts';
 import {candleFlicker,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
-import {CLOTH_SURFACE} from './TableLayout.ts';
+import {CLOTH_BACK,CLOTH_SURFACE} from './TableLayout.ts';
+import {SQUIKY_PERCH} from './SquikyMotion.ts';
 
 /** Centres and half-sizes measured on the two pictures, in picture fractions. */
 const SPOTS={
@@ -109,11 +110,16 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
     layout(camera,view){
       const canvas=plate.image as HTMLCanvasElement;
       const h=Math.round(Math.min(1846,Math.sqrt(1800000/camera.aspect))),w=Math.round(h*camera.aspect);
-      if(key!==w+':'+h+':'+view){
-        key=w+':'+h+':'+view;
+      // The painted cloth must end behind the pigeon, never under her feet.
+      camera.updateMatrixWorld();
+      const line=(z:number)=>(1-new THREE.Vector3(SQUIKY_PERCH.x,0,z).project(camera).y)/2;
+      const edge={far:line(CLOTH_BACK-.20),near:line(CLOTH_BACK)};
+      const next=[w,h,view,edge.far.toFixed(4),edge.near.toFixed(4)].join(':');
+      if(key!==next){
+        key=next;
         // A resized canvas needs a new GPU texture, not an update in place.
         if(canvas.width!==w||canvas.height!==h){plate.dispose();canvas.width=w;canvas.height=h}
-        const r=paint(canvas.getContext('2d')!,w,h,view);
+        const r=paint(canvas.getContext('2d')!,w,h,view,edge);
         plate.needsUpdate=true;
         map.value.set(w/r.width,h/r.height,-r.x/r.width,-r.y/r.height);
         const spots:{fire:readonly number[];wax:readonly number[];ball:readonly number[]}=r.portrait?SPOTS.tall:SPOTS.wide;
@@ -121,7 +127,6 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
       }
       // Put the real candle light over the painted wick, wherever it lands.
       if(view!=='room')return;
-      camera.updateMatrixWorld();
       const foot=new THREE.Vector3((wax.value.x-map.value.z)/map.value.x*2-1,
         1-(wax.value.y+wax.value.w*2.6-map.value.w)/map.value.y*2,.5).unproject(camera).sub(camera.position);
       if(foot.y<-.01){

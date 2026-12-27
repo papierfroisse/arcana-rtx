@@ -1845,3 +1845,36 @@ body[data-render-state="diagnostic"] #viewport{overflow:auto;display:grid;place-
 
 #frame-result{font:14px/1.45 system-ui;color:#e3d6b8;margin:6px 0}
 #frame-result:empty{display:none}
+
+/* Closing reading: the text takes one side, the whole spread keeps the other. */
+.pigeon-stage[data-step="synthesis"] {width:clamp(300px,37vw,540px)}
+.portrait-pick {display:block}
+@media (orientation:landscape) and (max-height:540px) {
+  #pigeon-stage[data-step="synthesis"],body[data-graphics-mode="lite"] #pigeon-stage[data-step="synthesis"] {
+    left:auto;width:min(46vw,440px);
+  }
+  body:has(#pigeon-stage[data-step="synthesis"]:not([hidden])) .game-topbar {visibility:visible}
+  body:has(#pigeon-stage[data-step="synthesis"]:not([hidden])) .topbar-right {visibility:hidden}
+  #pigeon-stage[data-step="synthesis"] .pigeon-card {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  #pigeon-stage[data-step="synthesis"] .reading-actions {flex-direction:row}
+  #pigeon-stage[data-step="synthesis"] .reading-actions button {flex:1}
+}
+@media (orientation:portrait) {
+  .pigeon-stage[data-step="synthesis"] {width:auto}
+  #pigeon-stage[data-step="synthesis"] {top:54dvh}
+}
+#pigeon-stage[data-step="synthesis"]:not(.folded) .pigeon-card {height:100%;max-height:none}
+/* Same closing view without 3D: flat cards, as large as the free side allows. */
+.lite-scene[data-closing="true"] .lite-stack {display:none}
+.lite-scene[data-closing="true"][data-spread] .lite-spread {
+  left:2%;right:calc(clamp(300px,37vw,540px) + 28px);top:76px;bottom:2%;gap:1.5%;opacity:1;transform:none;
+  grid-template-columns:repeat(var(--lite-cols),minmax(0,1fr));grid-template-rows:repeat(var(--lite-rows),minmax(0,1fr));
+}
+.lite-scene[data-closing="true"][data-spread] .lite-spread .lite-card .lite-card-visual {height:min(100cqh,166cqw);width:auto;max-width:none;aspect-ratio:.6;transform:none}
+.lite-scene[data-closing="true"] .lite-spread .lite-card {container-type:size}
+@media (orientation:landscape) and (max-height:540px) {
+  .lite-scene[data-closing="true"][data-spread] .lite-spread {right:calc(min(46vw,440px) + 18px);top:54px}
+}
+@media (orientation:portrait) {
+  .lite-scene[data-closing="true"][data-spread] .lite-spread {left:3%;right:3%;top:64px;bottom:48%}
+}

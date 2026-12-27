@@ -39,10 +39,12 @@ import {CABIN_LOOK,crystalShimmer} from './CabinLighting.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
-import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, dealFootLift, NINE_STACK } from './TableLayout.ts';
-import {nineConsultationFrame,paintedPortraitFrame,macroComposition} from './ConsultationFraming.ts';
+import { cardMetrics, cardSurfaceY, stackLayerY, tablePlan, type TablePlan } from './TableLayout.ts';
+import {nineConsultationFrame,tableFrame,synthesisFrame,paintedPortraitFrame,macroComposition} from './ConsultationFraming.ts';
+import {SQUIKY_PERCH} from './SquikyMotion.ts';
+import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
-import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
+import { SquikyDeal,SquikyHome, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
 import {CARD_REVEAL_DURATION,sampleCardReveal,type RevealOrigin} from './CardReveal.ts';
 import { GraphicsUnavailableError, isUnavailableWebGLBackend } from './GraphicsSupport.ts';
 import { loadArtworkCatalog, resolveCabinAssetRoot, type CardArtSource } from './ArtworkAssets.ts';
@@ -102,7 +104,7 @@ export interface FloatingCardTag {
 }
 
 export interface EngineCallbacks {
-  onNineSettled?: () => void;
+  onSpreadSettled?: () => void;
   onCardDrawn: (slotIndex: number, prepared: PreparedCard) => void;
   onCardRevealed: (slotIndex: number, prepared: PreparedCard) => void;
   onCardSelected?: (slotIndex: number, prepared: PreparedCard) => void;
@@ -200,11 +202,15 @@ export class MysticSceneEngine {
   private pigeonDeal: {card:CardEntity;plan:SquikyDeal;elapsed:number;source:THREE.Vector3;sourceQuat:THREE.Quaternion;landed:boolean}|null=null;
   private spreadCardScale = 1.0;
   private spreadOffsetZ = -0.06;
+  /** Shared table of every spread dealt by Squiky; null for the larger ones. */
+  private table:TablePlan|null=null;
+  private homeWalk?:{plan:SquikyHome;time:number};
+  private awayFor=0;
 
   // Camera smooth spring state
   private cameraPreset: CameraPreset = 'table';
   private preMacroPreset: Exclude<CameraPreset,'macro'> = 'seer';
-  private readingStageMode: 'intro' | 'draw' | 'reveal' = 'intro';
+  private readingStageMode: 'intro' | 'draw' | 'reveal' | 'synthesis' = 'intro';
   private camTargetPos = CAMERA_PRESETS.table.pos.clone();
   private camTargetLook = CAMERA_PRESETS.table.look.clone();
   private camCurrentLook = CAMERA_PRESETS.table.look.clone();
@@ -221,7 +227,11 @@ export class MysticSceneEngine {
   private advanceTableTurn(dt:number){
     const turn=this.tableTurn!,bird=this.whitePigeon!,card=turn.card;
     const prev=turn.time;
-    const time=turn.time=Math.min(TURN.end,prev+dt);
+    // Longer walks towards the front rows keep the same natural pace.
+    const far=Math.hypot(turn.plan.position.x-.08-turn.plan.start.root.x,
+      turn.plan.position.z-this.metrics.height/2-.142-turn.plan.start.root.z);
+    const pace=prev<.84?Math.min(1,.26/Math.max(.01,far)):1;
+    const time=turn.time=Math.min(TURN.end,prev+dt*pace);
     const f=sampleTurn(time,this.metrics,card.slotIndex!,0,turn.reaction,turn.plan);
     bird.applyDealPose(f.pose,f.sideAngle);
     for(const [index,foot] of (f.pose.feet??[]).entries()){
@@ -889,8 +899,8 @@ export class MysticSceneEngine {
     let x = slot.position3D[0];
     let z = slot.position3D[2] + this.spreadOffsetZ;
 
-    if (spread.id === 'box_of_nine') {
-      const tf=nineSlot(slotIdx,this.metrics);
+    const tf=this.table?.slots[slotIdx];
+    if (tf) {
       return {pos:new THREE.Vector3(tf.x,tf.y,tf.z),rotY:tf.yaw};
     } else if (isPortrait) {
       if (spread.cardCount <= 5) {
@@ -912,7 +922,9 @@ export class MysticSceneEngine {
   private recomputeSpreadScaleAndMarkers(spread: SpreadDefinition): void {
     if(this.pigeonDeal)this.finishPigeonDeal();
     const isPortrait = this.isPortraitViewport();
-    if (spread.id === 'box_of_nine') {
+    this.homeWalk=undefined;
+    this.table=tablePlan(spread.id,this.metrics,isPortrait);
+    if (this.table) {
       this.spreadCardScale = 1.0;
       this.spreadOffsetZ = 0;
     } else if (spread.cardCount >= 36) {
@@ -931,7 +943,7 @@ export class MysticSceneEngine {
     }
 
     // Keep white pigeon neatly visible on small/medium spreads, step aside for 36-card Grand Tableau
-    this.whitePigeon?.setVisible(spread.cardCount < 13);
+    this.whitePigeon?.setVisible(spread.cardCount < 13 && this.readingStageMode !== 'synthesis');
 
     this.rebuildSlotMarkers(spread);
 
@@ -969,7 +981,7 @@ export class MysticSceneEngine {
         new THREE.RingGeometry(ringInner, ringOuter, 32),
         markerMat,
       );
-      outline.visible = spread.id !== 'box_of_nine' && slot.index >= this.nextSlotToFill;
+      outline.visible = !this.table && slot.index >= this.nextSlotToFill;
       outline.rotation.x = -Math.PI / 2;
       outline.position.set(tf.pos.x, 0.0022, tf.pos.z);
       this.slotMarkersGroup.add(outline);
@@ -1006,9 +1018,10 @@ export class MysticSceneEngine {
     const count = fanCards.length;
     if (count === 0) return;
 
-    const isLargeSpread = (this.activeSpread?.cardCount ?? 0) >= 9;
-    if (isLargeSpread) {
-      const nine = this.activeSpread?.id === 'box_of_nine';
+    const table=this.table;
+    const aside=this.readingStageMode==='synthesis';
+    if (table || aside || (this.activeSpread?.cardCount ?? 0) >= 9) {
+      const stack=aside?{x:-1.5,z:0,yaw:0}:table?.stack??{x:-.44,z:.30,yaw:.22};
       // Ledger index 0 is physically on top; only that card glides on hover
       fanCards.forEach((c, i) => {
         c.state = 'fan';
@@ -1016,11 +1029,11 @@ export class MysticSceneEngine {
         const slideOut = isTopHovered ? 0.028 : 0;
         const lift = isTopHovered ? 0.008 : 0;
         c.targetPos.set(
-          (nine ? NINE_STACK.x : -.44) + slideOut * 0.25 + (i % 3) * 0.00015,
+          stack.x + slideOut * 0.25 + (i % 3) * 0.00015,
           stackLayerY(count-1-i,this.metrics.thickness*this.spreadCardScale) + lift,
-          (nine ? NINE_STACK.z : .30) + slideOut,
+          stack.z + slideOut,
         );
-        c.targetQuat.setFromEuler(new THREE.Euler(isTopHovered ? -0.08 : 0, nine ? NINE_STACK.yaw : 0.22, Math.PI));
+        c.targetQuat.setFromEuler(new THREE.Euler(isTopHovered ? -0.08 : 0, stack.yaw, Math.PI));
         c.targetBend = 0;
         c.shingleRoll = 0;
       });
@@ -1290,7 +1303,7 @@ export class MysticSceneEngine {
    */
   public isPigeonDelivering():boolean {return this.pigeonDeal!==null;}
   public drawCardWithSquiky():boolean {
-    if(this.activeSpread?.id!=='box_of_nine'||this.isPortraitViewport()||!this.whitePigeon ||
+    if(!this.table||!this.whitePigeon ||
       (typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches))
       return this.drawCardIntoNextSlot();
     if(this.pigeonDeal||this.fanFrozenByRitual||this.cards.some(c=>c.flying))return false;
@@ -1314,8 +1327,11 @@ export class MysticSceneEngine {
     c.bendUniform.value=0;c.flying=false;
     this.pigeonDeal=null;
     this.whitePigeon?.resetAttention();
-    if(this.activeSpread?.id==='box_of_nine'&&this.nextSlotToFill===9&&!this.cards.some(card=>card.flying))
-      this.callbacks.onNineSettled?.();
+    this.announceSettled();
+  }
+  private announceSettled():void {
+    if(this.table&&this.nextSlotToFill===this.table.slots.length&&!this.cards.some(card=>card.flying))
+      this.callbacks.onSpreadSettled?.();
   }
   public drawCardIntoNextSlot(cardEntity?: CardEntity,guided=false): boolean {
     if(this.pigeonDeal)return false;
@@ -1370,14 +1386,14 @@ export class MysticSceneEngine {
       this.hoveredCard = null;
     }
 
-    if(guided&&this.whitePigeon){
+    if(guided&&this.whitePigeon&&this.table){
       // Attach to the real edge at pickup, using the very same local edge at delivery.
       const sourceGrip=gripForCard(source,sourceQuat,this.metrics.height);
       const targetGrip=gripForCard(destPos,candidate.targetQuat,this.metrics.height);
       this.whitePigeon.beginDeal();
       this.pigeonDeal={card:candidate,elapsed:0,source,sourceQuat,landed:false,
         plan:new SquikyDeal(this.whitePigeon.root.position,this.whitePigeon.root.rotation.y,
-          sourceGrip,NINE_STACK.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots,this.metrics.height,dealFootLift(slotIdx))};
+          sourceGrip,this.table.stack.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots,this.metrics.height,this.table.footLift(slotIdx),this.table.lane)};
     }else{
       this.whitePigeon?.triggerCardPick(candidate.flightStartPos, destPos);
     }
@@ -1468,8 +1484,8 @@ export class MysticSceneEngine {
     const baseRotY=this.getSlotWorldTransform(c.slotIndex).rotY;
     c.targetQuat.setFromEuler(new THREE.Euler(0,baseRotY,0));
     const reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(solo&&!reduced&&this.activeSpread?.id==='box_of_nine'&&c.slotIndex<3&&
-        c.prepared.card.id.startsWith('belline_')&&this.whitePigeon){
+    if(solo&&!reduced&&this.table&&Math.abs(baseRotY)<.5&&this.whitePigeon){
+      this.homeWalk=undefined;
       const bird=this.whitePigeon;
       bird.beginDeal();
       this.tableTurn={card:c,time:0,raised:0,reaction:reactionFor(c.prepared.card.correspondences.polarity),
@@ -1591,9 +1607,17 @@ export class MysticSceneEngine {
    * Adapts framing seamlessly between Intro/Draw and Guided Card Reveal so all revealed cards,
    * the White Pigeon Oracle, and the live animated fireplace stay cleanly unobstructed above/beside the dialogue!
    */
-  public setStoryCameraMode(mode: 'intro' | 'draw' | 'reveal'): void {
+  public setStoryCameraMode(mode: 'intro' | 'draw' | 'reveal' | 'synthesis'): void {
     if (this.readingStageMode === mode) return;
+    const above=this.readingStageMode==='synthesis'||mode==='synthesis';
     this.readingStageMode = mode;
+    if(above){
+      // The closing view belongs to the cards: Squiky and the pile step aside.
+      this.homeWalk=undefined;this.tableTurn=undefined;
+      if(mode==='synthesis')this.selectedCard=null;
+      this.whitePigeon?.setVisible(mode!=='synthesis'&&(this.activeSpread?.cardCount??0)<13);
+      this.arrangeFan();
+    }
     this.applyCameraPresetGeometry();
   }
 
@@ -1607,7 +1631,23 @@ export class MysticSceneEngine {
     if (this.cameraPreset === 'macro') return;
     this.computeCamera();
     // Views from above, and the 36-card table without Squiky, use the linen only.
-    this.alignPainting(this.cameraPreset==='seer'&&(this.activeSpread?.cardCount??9)<13?'room':'cloth');
+    this.alignPainting(this.cameraPreset==='seer'&&this.readingStageMode!=='synthesis'&&(this.activeSpread?.cardCount??9)<13?'room':'cloth');
+  }
+  private scaledMetrics(){
+    const k=this.spreadCardScale;
+    return {...this.metrics,width:this.metrics.width*k,height:this.metrics.height*k};
+  }
+  /** What the reading panel leaves of the window, whatever its side. */
+  private freeArea():FreeArea {
+    const view=this.container.getBoundingClientRect();
+    const bar=document.querySelector('.game-topbar')?.getBoundingClientRect();
+    const panel=document.getElementById('pigeon-stage')?.getBoundingClientRect();
+    const area={left:.025,right:.975,top:Math.min(.2,((bar?.bottom??0)-view.top)/view.height+.02),bottom:.97};
+    if(!panel?.width||!panel.height)return area;
+    const besides=(panel.left-view.left)/view.width-.02,above=(panel.top-view.top)/view.height-.02;
+    if(besides>.3)area.right=besides;
+    else if(above>area.top+.15)area.bottom=above;
+    return area;
   }
   private computeCamera(): void {
     if (this.cameraPreset === 'macro') return;
@@ -1615,6 +1655,21 @@ export class MysticSceneEngine {
     const aspect = this.camera.aspect || 1.6;
     const isPortrait = aspect < 1;
 
+    const placed=this.readingStageMode==='synthesis'?this.cards.filter(c=>c.slotIndex!==null&&c.state!=='fan'&&c.state!=='stack'):[];
+    const plan=this.table;
+    const frame=placed.length
+      ? synthesisFrame(aspect,this.scaledMetrics(),placed.map(c=>{
+          const {pos,rotY}=this.getSlotWorldTransform(c.slotIndex!);
+          return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
+        }),this.freeArea())
+      : plan&&this.cameraPreset==='seer'&&this.activeSpread?.id!=='box_of_nine'?tableFrame(aspect,this.metrics,plan):null;
+    if(frame){
+      this.camTargetPos.set(...frame.position);
+      this.camTargetLook.set(...frame.look);
+      this.camera.fov=frame.fov;
+      this.camera.updateProjectionMatrix();
+      return;
+    }
     if (isPortrait && this.cameraPreset === 'seer' && this.activeSpread?.id === 'box_of_nine') {
       const frame=(this.painted?paintedPortraitFrame:nineConsultationFrame)(aspect,this.metrics);
       this.camTargetPos.set(...frame.position);
@@ -1725,7 +1780,7 @@ export class MysticSceneEngine {
 
     // Expand the touch target into the gaps without changing the camera.
     // Always give an actual mesh hit priority, then resolve ties by proximity.
-    if (this.activeSpread?.id === 'box_of_nine' && this.readingStageMode === 'reveal' &&
+    if (this.table && this.readingStageMode === 'reveal' &&
         this.cameraPreset === 'seer' && (rect.height <= 540 || this.isPortraitViewport())) {
       let nearest: CardEntity | null = null;
       let distance = 22;
@@ -1778,7 +1833,7 @@ export class MysticSceneEngine {
       this.pointerNdc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
 
       if (ev.pointerType === 'touch' && !this.inspectedCard) {
-        if (this.isPortraitViewport() && ev.clientY > rect.height * 0.56) {
+        if (!this.table && this.isPortraitViewport() && ev.clientY > rect.height * 0.56) {
           this.isTouchScrubbingFan = true;
           this.mobileCarouselAccum = 0;
         } else {
@@ -1970,9 +2025,22 @@ export class MysticSceneEngine {
         if(pose.done){
           c.flying=false;
           this.pigeonDeal=null;
-          if(this.nextSlotToFill===9&&!this.cards.some(card=>card.flying))this.callbacks.onNineSettled?.();
+          this.announceSettled();
         }
+      } else if(this.homeWalk){
+        const walk=this.homeWalk;
+        const pose=walk.plan.sample(walk.time+=dt);
+        this.whitePigeon.applyDealPose(pose);
+        if(pose.done){this.homeWalk=undefined;this.whitePigeon.resetAttention();}
       } else {
+        // Never stay on the cards: once the look is over, walk back behind them.
+        const root=this.whitePigeon.root,away=Math.hypot(root.position.x-SQUIKY_PERCH.x,root.position.z-SQUIKY_PERCH.z)>.03;
+        this.awayFor=away&&!movingFocus&&this.table?this.awayFor+dt:0;
+        if(this.awayFor>.7){
+          this.awayFor=0;
+          this.whitePigeon.beginDeal();
+          this.homeWalk={plan:new SquikyHome(root.position,root.rotation.y),time:0};
+        }
         this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null,movingFocus?'live':'passive');
       }
     }
@@ -2044,7 +2112,7 @@ export class MysticSceneEngine {
       let desiredQuat = this.nextRotation.copy(c.targetQuat);
       let desiredBend = c.targetBend;
 
-      if (this.activeSpread?.id!=='box_of_nine' && !this.pigeonDeal && c.state === 'placed' && (c === this.hoveredCard || c === this.selectedCard) && !this.inspectedCard && !c.flying) {
+      if (!this.table && !this.pigeonDeal && c.state === 'placed' && (c === this.hoveredCard || c === this.selectedCard) && !this.inspectedCard && !c.flying) {
         // Gentle elevation on hovered/selected placed card (strictly vertical so neighboring spread cards never clip!)
         desiredPos.y += c === this.hoveredCard ? 0.008 : 0.0045;
       } else if (c.state === 'macro') {
@@ -2094,8 +2162,7 @@ export class MysticSceneEngine {
         if (c.flightProgress >= 1) {
           c.flying = false;
           c.mesh.position.copy(desiredPos);
-          if (this.activeSpread?.id === 'box_of_nine' && this.nextSlotToFill === 9 &&
-              !this.cards.some(card => card.flying)) this.callbacks.onNineSettled?.();
+          this.announceSettled();
         }
       } else if (c.state === 'fan' || c.state === 'stack') {
         // Critically-damped Hooke's law spring-damper with organic domino cascade wave from cursor!
@@ -2177,7 +2244,7 @@ export class MysticSceneEngine {
       this.shadowTransform.updateMatrix();
       this.cardContactShadows.setMatrixAt(shadowCount++,this.shadowTransform.matrix);
     };
-    const compactPile=(this.activeSpread?.cardCount??0)>=9&&!this.fanFrozenByRitual;
+    const compactPile=(!!this.table||(this.activeSpread?.cardCount??0)>=9)&&!this.fanFrozenByRitual;
     for(const c of this.cards){
       if(this.fanFrozenByRitual && (c.state==='fan'||c.state==='stack')){
         if(c.mesh.position.x<0){
@@ -2203,7 +2270,7 @@ export class MysticSceneEngine {
     }
     if(pileBottom){
       const near=1-THREE.MathUtils.smoothstep(pileBottom.mesh.position.y,.004,.018);
-      if(near>.02)writeShadow(pileBottom,this.activeSpread?.id==='box_of_nine'?NINE_STACK.yaw:.22,near);
+      if(near>.02)writeShadow(pileBottom,this.table?.stack.yaw??.22,near);
     }
     this.cardContactShadows.count=shadowCount;
     if(shadowCount)this.cardContactShadows.instanceMatrix.needsUpdate=true;

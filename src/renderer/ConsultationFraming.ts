@@ -1,4 +1,5 @@
-import type {CardMetrics} from './TableLayout.ts';
+import {Vector3} from 'three';
+import type {CardMetrics,TablePlan,TableSlot} from './TableLayout.ts';
 
 /** Portrait-safe variants are still managed by the renderer. Landscape camera
  * stays seated: perspective changes apparent size, not actual card dimensions. */
@@ -32,4 +33,54 @@ export function paintedPortraitFrame(aspect:number,metrics:CardMetrics): ReturnT
   const reach=Math.hypot(y,z-.09);
   const lens=Math.max(.55,(metrics.width*1.5+.069)/(aspect*reach));
   return {position:[x,y,z],look:[x,0,-.02],fov:2*Math.atan(lens)*180/Math.PI};
+}
+
+/** Free part of the screen, in fractions from the top left. */
+export interface FreeArea {left:number;right:number;top:number;bottom:number}
+export type Frame=ReturnType<typeof nineConsultationFrame>;
+type Point=readonly [number,number,number];
+/** Closest camera, for one tilt and one lens, keeping every point in the area. */
+export function fitFrame(points:readonly Point[],aspect:number,pitch:number,fov:number,area:FreeArea,nearest=0):Frame {
+  const forward=new Vector3(0,-Math.sin(pitch),-Math.cos(pitch)),up=new Vector3(0,Math.cos(pitch),-Math.sin(pitch));
+  const tan=Math.tan(fov*Math.PI/360),P=points.map(p=>new Vector3(...p));
+  const look=P.reduce((sum,p)=>sum.add(p),new Vector3()).divideScalar(P.length);
+  const wide=2*(area.right-area.left),high=2*(area.bottom-area.top);
+  let distance=1;
+  for(let i=0;i<60;i++){
+    const x:number[]=[],y:number[]=[];
+    for(const p of P){
+      const v=p.clone().sub(look),depth=Math.max(.02,v.dot(forward)+distance);
+      x.push(v.x/(depth*tan*aspect));y.push(v.dot(up)/(depth*tan));
+    }
+    const l=Math.min(...x),r=Math.max(...x),b=Math.min(...y),t=Math.max(...y);
+    distance=Math.max(nearest,distance*Math.max((r-l)/wide,(t-b)/high)**.8);
+    // Slide so the subject is centred in the free area, not in the window.
+    look.x+=((l+r)/2-(area.left+area.right-1))*distance*tan*aspect*.9;
+    look.addScaledVector(up,((b+t)/2-(1-area.top-area.bottom))*distance*tan*.9);
+  }
+  const position=look.clone().addScaledVector(forward,-distance);
+  return {position:position.toArray(),look:look.toArray(),fov};
+}
+export function cardCorners(slots:readonly TableSlot[],m:CardMetrics):Point[] {
+  return slots.flatMap(s=>[-1,1].flatMap(a=>[-1,1].map(b=>{
+    const x=a*m.width/2,z=b*m.height/2,c=Math.cos(s.yaw),n=Math.sin(s.yaw);
+    return [s.x+x*c+z*n,s.y,s.z-x*n+z*c] as const;
+  })));
+}
+/** Seated view shared by every spread: cards, pile and the whole pigeon. */
+export function tableFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
+  const portrait=aspect<1,cards=cardCorners(plan.slots,m);
+  const depth=Math.max(...cards.map(p=>p[2]))-Math.min(...cards.map(p=>p[2]));
+  const steep=Math.min(1,Math.max(0,(depth-.25)/.25));
+  const pigeon:Point[]=[[-.134,.215,-.326],[-.215,.09,-.326],[-.055,.09,-.326]];
+  // Fetching a card brings her nearer: she must stay whole there too.
+  if(!portrait)pigeon.push([plan.stack.x-.06,.19,plan.stack.z-.21]);
+  const pile:Point[]=portrait?[[plan.stack.x,.01,plan.stack.z]]
+    :cardCorners([{...plan.stack,y:.02}],m);
+  return fitFrame([...cards,...pigeon,...pile],aspect,(portrait?.56:.36)+steep*(portrait?.10:.16),portrait?50:46,
+    portrait?{left:.03,right:.97,top:.11,bottom:.70}:{left:.04,right:.76,top:.09,bottom:.95},portrait?.62:.60);
+}
+/** From above, every card of the spread as large as the free area allows. */
+export function synthesisFrame(aspect:number,m:CardMetrics,slots:readonly TableSlot[],area:FreeArea):Frame {
+  return fitFrame(cardCorners(slots,m),aspect,1.36,34,area,.18);
 }

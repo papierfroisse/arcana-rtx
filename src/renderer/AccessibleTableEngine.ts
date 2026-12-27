@@ -92,7 +92,10 @@ export class AccessibleTableEngine {
     this.render();
   }
 
-  setStoryCameraMode(mode:Mode):void { this.mode=mode; this.render(); }
+  setStoryCameraMode(mode:Mode|'synthesis'):void {
+    this.root.dataset.closing=String(mode==='synthesis');
+    this.mode=mode==='synthesis'?'reveal':mode; this.render();
+  }
   playShuffleAnimation():void { this.animateFan(); }
   playCutAnimation():void { this.animateFan(); }
   syncRemainingOrderFromLedger():void { this.render(); }
@@ -115,7 +118,7 @@ export class AccessibleTableEngine {
     const prepared=this.ledger.dealCard(slot,cardId);
     this.placement[slot]={prepared,revealed:false};this.audio.playCardSlide();
     this.render();this.callbacks.onCardDrawn(slot,prepared);
-    if(this.spread.id==='box_of_nine'&&this.placedCount===9)this.callbacks.onNineSettled?.();
+    if(this.spread.cardCount>0&&this.spread.cardCount<13&&this.placedCount===this.spread.cardCount)this.callbacks.onSpreadSettled?.();
     return true;
   }
 
@@ -184,7 +187,7 @@ export class AccessibleTableEngine {
     this.root.dataset.spread=this.spread?.id??'box_of_nine';
     const slots=Math.max(this.spread?.cardCount??0,this.placement.length);
     const total=slots||Math.min(3,this.ledger?.getRemainingCount()??0);
-    const columns=this.spread?.id==='box_of_nine'?3:this.spread?.id==='grand_tableau'?9:Math.min(6,Math.max(1,Math.ceil(Math.sqrt(total))));
+    const columns=this.spread?.id==='box_of_nine'||total===3?3:this.spread?.id==='grand_tableau'?9:Math.min(6,Math.max(1,Math.ceil(Math.sqrt(total))));
     this.table.style.setProperty('--lite-cols',String(columns));
     this.table.style.setProperty('--lite-rows',String(Math.max(1,Math.ceil(total/columns))));
     this.table.replaceChildren();

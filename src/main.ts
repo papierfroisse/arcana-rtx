@@ -460,8 +460,10 @@ function prepareFresh3DDeal(spreadId: SpreadId): void {
 
   sceneEngine.configureDeckVisuals(deck.meta);
   sceneEngine.loadPreparedDeck(dealLedger, spread);
-  sceneEngine.setCameraPreset(spread.recommendedCamera);
-  syncCameraPills(spread.recommendedCamera);
+  // Squiky deals up to twelve cards from her seat; larger spreads need the view from above.
+  const camera = spread.cardCount > 0 && spread.cardCount < 13 ? 'seer' : spread.recommendedCamera;
+  sceneEngine.setCameraPreset(camera);
+  syncCameraPills(camera);
   renderGrimoire();
 }
 
@@ -531,9 +533,14 @@ function resetReadingView():void {
   btnMacroSpeak.textContent='Écouter';
 }
 
+/** Spreads dealt by Squiky wait for the last card to touch the cloth. */
+function squikySpreadComplete(): boolean {
+  const { cardCount } = getSpreadById(activeSpreadId);
+  return cardCount > 0 && cardCount < 13 && drawnCards.length >= cardCount;
+}
 const sceneCallbacks: EngineCallbacks = {
-  onNineSettled: () => {
-    if (activeSpreadId === 'box_of_nine' && drawnCards.length === 9 && storyStep === 'draw_cards') {
+  onSpreadSettled: () => {
+    if (squikySpreadComplete() && storyStep === 'draw_cards') {
       setStoryStep('reveal_guide');
     }
   },
@@ -547,9 +554,9 @@ const sceneCallbacks: EngineCallbacks = {
       orientation: prepared.orientation,
     });
 
-    if (activeSpreadId === 'box_of_nine' && drawnCards.length === 9) {
+    if (squikySpreadComplete()) {
       if (storyStep !== 'draw_cards') setStoryStep('draw_cards');
-      pigeonHeadingEl.textContent = 'Squiky pose les dernières cartes…';
+      pigeonHeadingEl.textContent = spread.cardCount === 1 ? 'Squiky pose ta carte…' : 'Squiky pose les dernières cartes…';
       pigeonActionsEl.replaceChildren();
       if(sceneEngine.isPigeonDelivering()){
         const skip=document.createElement('button');
@@ -663,14 +670,12 @@ function setStoryStep(next: StoryStep): void {
   dialogueFolded = false;
   if(inMacroMode)sceneEngine.exitMacroInspection();
   resetReadingView();
-  sceneEngine.setStoryCameraMode(
-    next === 'reveal_guide' || next === 'synthesis'
-      ? 'reveal'
-      : next === 'draw_cards'
-        ? 'draw'
-        : 'intro',
-  );
+  if (next !== 'synthesis') {
+    sceneEngine.setStoryCameraMode(next === 'reveal_guide' ? 'reveal' : next === 'draw_cards' ? 'draw' : 'intro');
+  }
   renderStoryStage();
+  // The close-up of the whole spread fits beside the panel: lay it out first.
+  if (next === 'synthesis') sceneEngine.setStoryCameraMode('synthesis');
 }
 
 function applySpeechCard(speech: PigeonSpeech): void {
@@ -906,12 +911,18 @@ function renderStoryStage(): void {
         ${drawnCards.length > 0 ? '<button type="button" class="btn-game" id="btn-free-to-reveal">Révéler →</button>' : ''}
       `
       : `
-        ${spread.cardCount>=9 && guidedDrawRevision!==drawRevision ? '<button type="button" class="btn-game portrait-pick" id="btn-pigeon-pick-one">Tirer une carte</button>' : ''}
+        ${spread.cardCount!==1 && guidedDrawRevision!==drawRevision ? '<button type="button" class="btn-game portrait-pick" id="btn-pigeon-pick-one">Tirer une carte</button>' : ''}
         <button type="button" class="btn-game btn-gold" id="btn-pigeon-pick-all">${guidedDrawRevision===drawRevision ? "Passer l’animation" : "🕊 Laisser Squiky tirer"}</button>
       `;
 
     document.getElementById('btn-pigeon-pick-one')?.addEventListener('click', () => {
-      sceneEngine.drawCardIntoNextSlot();
+      // The pile may still be settling: offer the card as soon as it rests.
+      const revision=drawRevision,limit=performance.now()+1500;
+      const take=()=>{
+        if(revision!==drawRevision||storyStep!=='draw_cards'||sceneEngine.isPigeonDelivering())return;
+        if(!sceneEngine.drawCardWithSquiky()&&performance.now()<limit)setTimeout(take,40);
+      };
+      take();
     });
     document.getElementById('btn-free-to-reveal')?.addEventListener('click', () => {
       setStoryStep('reveal_guide');
@@ -1325,7 +1336,7 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
     if(dealLedger){
       lite.configureDeckVisuals(getActiveDeck().meta);
       lite.restore(dealLedger,getSpreadById(activeSpreadId),drawnCards,revealedSlots);
-      if(storyStep==='draw_cards'&&activeSpreadId==='box_of_nine'&&drawnCards.length===9)storyStep='reveal_guide';
+      if(storyStep==='draw_cards'&&squikySpreadComplete())storyStep='reveal_guide';
     }else{
       prepareFresh3DDeal(DEFAULT_SPREAD);
       storyStep='welcome';

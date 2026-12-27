@@ -436,7 +436,7 @@ test('actual contact decals track each world-planted foot and remain beneath the
 });
 
 import {sampleTurn,TURN} from '../src/renderer/SquikyTurn.ts';
-import {cardMetrics,cardSurfaceY,nineSlot} from '../src/renderer/TableLayout.ts';
+import {cardMetrics,cardSurfaceY,nineSlot,tablePlan} from '../src/renderer/TableLayout.ts';
 test('Squiky turns Réussite with the bill on the same corner and a stationary hinge',()=>{
   installCanvasStub();
   try{
@@ -581,7 +581,7 @@ test('one reading at landing, duplicate input ignored, no second reveal after re
     },{onCardRevealed:i=>events.push('read'+i)});
     engine.whitePigeon=new WhitePigeonOracle();
     engine.readingStageMode='reveal';engine.activeSpread={id:'box_of_nine',slots:[{},{position3D:[0,0,0]}]};
-    engine.metrics=cardMetrics([58,98]);
+    engine.metrics=cardMetrics([58,98]);engine.table=tablePlan('box_of_nine',engine.metrics,true);
     engine.ensureCardFrontLoaded=()=>{};
     engine.isPortraitViewport=()=>true;
     const slot=nineSlot(1,engine.metrics);
