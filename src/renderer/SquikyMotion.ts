@@ -46,6 +46,10 @@ export class SquikyMotion {
   private readonly focus: GazePoint = {x:0,y:0,z:0};
   private gesture: Gesture = 'none';
   private gestureStart = 0;
+  private nextPeek = 2.85;
+  private peekStart = -10;
+  private peekSide = -1;
+  private peekDuration = 1.3;
   private nextGlance = .2;
   private glanceYaw = .16;
   private glanceRoll = -.10;
@@ -109,6 +113,8 @@ export class SquikyMotion {
     this.passiveValid=false;
     this.passiveLooking=false;
     this.nextGlance=this.time;
+    this.peekStart=-10;
+    this.nextPeek=this.time+2.85;
   }
 
   private track(from: GazePoint, to: GazePoint, duration: number, hold: number,height=.095): void {
@@ -182,6 +188,23 @@ export class SquikyMotion {
     }else if(t>=this.nextRuffle&&t-this.preenStart>2.05){
       this.ruffleStart=t;this.nextRuffle=t+9+this.random()*7;
     }
+    // Look at the viewer with one eye. Leave a quiet beat around grooming
+    // and feather shakes, and relinquish the neck as soon as paper moves.
+    if(attentive || reducedMotion || this.gesture!=='none' ||
+       t-this.preenStart<2.25 || t-this.ruffleStart<1.25){
+      this.peekStart=-10;
+      this.nextPeek=Math.max(this.nextPeek,t+2.1);
+    }else if(t>=this.nextPeek && Math.min(this.nextPreen,this.nextRuffle)>t+1.75){
+      this.peekStart=t;
+      this.peekSide*=-1;
+      this.peekDuration=1.15+.38*this.random();
+      this.nextPeek=t+7+4*this.random();
+      this.nextGlance=t+this.peekDuration+.16;
+    }
+    const peekK=clamp((t-this.peekStart)/this.peekDuration,0,1);
+    const peek=held(peekK,.17,.61);
+    const lean=held(peekK,.34,.65);
+    const easeBack=pulse((peekK-.62)/.38);
     if (t >= this.nextGlance || attentive !== this.attentionWasActive) {
       this.nextGlance=t+1.1+this.random()*1.9;
       // A lateral-eyed pigeon alternates a small oblique glance, rather
@@ -224,20 +247,20 @@ export class SquikyMotion {
     const bodyPitch=nod*.055+delight*.035+preen*.06;
     const bodyRoll=Math.sin(t*.87)*.018-preen*this.preenSide*.055+ruffle*.018*Math.sin(ruffleK*Math.PI*8);
     const studySide=dx<0?-1:1;
-    const headYaw=mix(clamp(yaw-bodyYaw+this.glanceYaw+study*studySide*.12,-1.03,1.03),this.preenSide*1.42,preen);
+    const headYaw=mix(clamp(yaw-bodyYaw+mix(this.glanceYaw,this.peekSide*.48,peek)+study*studySide*.12,-1.03,1.03),this.preenSide*1.42,preen);
     const headPitch=mix(pitch-bodyPitch+nod*.12+study*.05,.53+.07*nibble,preen);
-    const headRoll=mix(this.glanceRoll+.018*Math.sin(t*2.1)+study*studySide*.19,this.preenSide*.25,preen);
+    const headRoll=mix(mix(this.glanceRoll,-this.peekSide*.34,lean)+.018*Math.sin(t*2.1)+study*studySide*.19,this.preenSide*.25,preen);
     // Keep feet planted; neck extension / balance are independent of torso.
     p.bodyYaw=damp(p.bodyYaw,bodyYaw,6,dt);
     p.bodyPitch=damp(p.bodyPitch,bodyPitch,10,dt);
     p.bodyRoll=damp(p.bodyRoll,bodyRoll,6,dt);
     p.bodyLift=damp(p.bodyLift,breath*.0008+delight*.0025,8,dt);
-    p.breastBreath=damp(p.breastBreath,breath*.020+delight*.012,7,dt);
+    p.breastBreath=damp(p.breastBreath,breath*.020+delight*.012+.007*easeBack,7,dt);
     p.headYaw=damp(p.headYaw,headYaw,16,dt);
     p.headPitch=damp(p.headPitch,headPitch,15,dt);
     p.headRoll=damp(p.headRoll,headRoll,12,dt);
-    p.headLift=damp(p.headLift,-.0035*nod+.0032*delight-.002*study-.005*preen,12,dt);
-    p.headReach=damp(p.headReach,.005*nod+.002*delight+.003*study-.006*preen,14,dt);
+    p.headLift=damp(p.headLift,-.0035*nod+.0032*delight-.002*study-.005*preen-.004*lean,12,dt);
+    p.headReach=damp(p.headReach,.005*nod+.002*delight+.003*study-.006*preen+.010*lean,14,dt);
     const shake=ruffle*(.04+.026*Math.sin(ruffleK*Math.PI*8));
     p.leftWing=damp(p.leftWing,flutter+preen*(this.preenSide>0?.075:.03)+shake,14,dt);
     p.rightWing=damp(p.rightWing,flutter*.84+preen*(this.preenSide<0?.075:.03)+shake*.83,14,dt);
@@ -249,7 +272,7 @@ export class SquikyMotion {
     p.tailYaw=reducedMotion?0:damp(p.tailYaw,this.preenSide*(.095*preen+.043*settle),9,dt);
     p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+.073*settle+Math.sin(t*1.8)*.020+ruffle*.036*Math.sin(ruffleK*Math.PI*4),9,dt);
     p.jaw=damp(p.jaw,jaw+preen*.05*nibble,15,dt);
-    p.ruffle=damp(p.ruffle,ruffle+.45*delight,13,dt);
+    p.ruffle=damp(p.ruffle,ruffle+.45*delight+.24*easeBack,13,dt);
     p.preen=damp(p.preen,preen*this.preenSide,15,dt);
 
     if(t>=this.nextBlink) {

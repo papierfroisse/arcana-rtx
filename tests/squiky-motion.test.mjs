@@ -226,3 +226,33 @@ test('tail follows the mantle, settles and balances preening at different rates'
     assert.equal(pose.tailYaw,0);
   }
 });
+
+test('idle inspection turns before reaching, holds one eye towards the viewer and settles',()=>{
+  for(const hz of [30,60,120]){
+    const rig=new SquikyMotion(random);
+    const rest=advance(rig,2.8,null,hz);
+    const turn=advance(rig,.25,null,hz);
+    const hold=advance(rig,.5,null,hz);
+    assert.ok(turn.headYaw-rest.headYaw>.28 && turn.headReach<.005);
+    assert.ok(hold.headRoll<-.28 && hold.headReach>.009);
+    assert.ok(advance(rig,.4,null,hz).ruffle>.1);
+    const settled=advance(rig,.65,null,hz);
+    assert.ok(Math.abs(settled.headYaw-rest.headYaw)<.01 && settled.headReach<.0001);
+    const opposite=advance(rig,11.4,null,hz);
+    assert.ok(opposite.headRoll>.28 && opposite.headReach>.009);
+  }
+});
+
+test('idle inspection yields to moving cards, reset and reduced motion',()=>{
+  for(const action of ['flip','reset','reduced']){
+    const rig=new SquikyMotion(random);
+    assert.ok(advance(rig,3.5).headReach>.009);
+    if(action==='flip')rig.watchFlip(left,.8);
+    if(action==='reset')rig.resetAttention();
+    for(let i=0;i<30;i++)rig.update(1/60,viewer,action==='flip'?left:null,SQUIKY_PERCH,'live',action==='reduced');
+    assert.ok(rig.pose.headReach<.0001 && rig.pose.ruffle<.001);
+    if(action==='flip')assert.ok(rig.pose.headYaw<-.9 && rig.pose.headPitch>.25);
+  }
+  const quiet=new SquikyMotion(random);
+  for(let i=0;i<900;i++)assert.equal(quiet.update(1/60,viewer,null,SQUIKY_PERCH,'live',true).headReach,0);
+});
