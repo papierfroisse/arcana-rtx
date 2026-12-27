@@ -81,7 +81,6 @@ test('Lenormand cards act on their neighbour, whatever the pair',()=>{
 test('Marseille reads its reversed side and its dark pairs',()=>{
   assert.match(table('marseille','three_cards',[[13],[16],[9,true]]).act4Synthesis,/finit mal/);
   assert.ok(table('marseille','three_cards',[[13],[16],[9]]).act3Synergies.some(s=>/très dur/.test(s)));
-  assert.match(table('marseille','three_cards',[[1],[13],[19]]).act4Synthesis,/médecin/);
 });
 test('hard cards stay hard: illness, loss and endings are named',()=>{
   assert.match(faceOf({card:card(17),orientation:'upright'}).health,/problème de santé/);
@@ -107,8 +106,9 @@ test('the question brings its own subject to the front',()=>{
 test('a disaster on the way is not hidden by a kind last card',()=>{
   assert.match(draw('box_of_nine',[[29],[27,true],[14],[11],[17],[48],[16],[39,true],[12]]).act4Synthesis,/Fatalité est sur le chemin/);
 });
-test('health readings always send back to a doctor',()=>{
-  assert.match(draw('three_cards',[[17],[5],[26]]).act4Synthesis,/médecin/);
+test('it is a game: no text sends the player to a doctor or a helpline',()=>{
+  const all=JSON.stringify([WRITTEN,DEPTH,PAIRS,draw('three_cards',[[17],[5],[26]],'Ma santé ?')]).replace('On ne te consulte plus.','');
+  assert.deepEqual(all.match(/.{30}(3114|\ble 15\b|(à|vois|voir|au) (un |ton )?médecin|\bconsulte( vite|r)?[,.]|fais-toi (aider|suivre|examiner)|parles-en|sans avis médical|appelle à l’aide).{0,20}/gi)??[],[]);
 });
 test('a pair is read only when both cards are upright',()=>{
   assert.ok(draw('three_cards',[[11],[27],[5]]).act3Synergies.some(s=>/infidélité/.test(s)));

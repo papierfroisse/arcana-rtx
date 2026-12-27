@@ -176,9 +176,6 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
           : `Le tirage finit sur ${named(end)}, et c’est une sortie favorable. `;
     act4Synthesis = verdict + (endFace.trap ? `${isReversed(end) ? 'Le pire' : 'Le piège'} : ${endFace.trap.charAt(0).toLowerCase()}${endFace.trap.slice(1)} ` : '') + endFace.advice;
   }
-  if (theme === 'health' || cards.some((d) => ['belline_17', 'lenormand_05', 'marseille_13'].includes(d.card.id))) {
-    act4Synthesis += ' Pour la santé, les cartes donnent l’alerte. C’est un médecin qui donne la réponse.';
-  }
 
   return { act1Opening, act2CardInsights, act3Synergies, act4Synthesis, story: told };
 }
