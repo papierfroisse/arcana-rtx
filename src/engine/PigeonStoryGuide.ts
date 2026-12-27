@@ -6,6 +6,7 @@
  */
 import type { DrawnCard, ReadingAnalysisReport } from '../data/schema.ts';
 import { composeSeerReading } from './SeerNarratorLocal.ts';
+import { faceOf, isReversed } from './CardVoice.ts';
 
 export type StoryStep =
   | 'welcome'
@@ -91,21 +92,22 @@ export function getReadyToRevealSpeech(totalSlots: number): PigeonSpeech {
 export function getCardRevealSpeech(drawn: DrawnCard, revealedCount: number, totalSlots: number): PigeonSpeech {
   const c = drawn.card;
   const isBlue = c.id === 'belline_00';
-  const isRev = drawn.orientation === 'reversed' && c.meanings.reversedOrIllDignified.applicableAsReversed;
-  const essence = isRev ? c.meanings.reversedOrIllDignified.generalEssence : c.meanings.upright.generalEssence;
-  const advice = isRev ? c.meanings.reversedOrIllDignified.correctiveAdvice : c.meanings.upright.advice;
+  const isRev = isReversed(drawn);
+  const { sense: essence, advice, tone } = faceOf(drawn);
   const numLabel = c.displayNumeral ? `n°${c.displayNumeral} · ` : 'Talisman · ';
   const orientLabel = isRev ? ' (renversée)' : '';
   const stepTag = totalSlots > 0 ? `(${revealedCount}/${totalSlots}) ` : '';
 
   const intro = isBlue
     ? 'Rou-cou !! Quelle grâce — La Carte Bleue vient d’apparaître sous mes ailes ! '
-    : c.correspondences.polarity === 'très_favorable'
-      ? 'Belle lumière sur le tapis ! '
-      : '';
+    : tone >= 2
+      ? 'Belle carte. '
+      : tone <= -2
+        ? 'Je n’aime pas cette carte. '
+        : '';
 
   return {
-    mood: isBlue || c.correspondences.polarity === 'très_favorable' ? 'joyful' : 'warm',
+    mood: isBlue || tone >= 2 ? 'joyful' : 'warm',
     title: `${stepTag}${drawn.slotLabel} — ${numLabel}${c.nameFr}${orientLabel}`,
     text: `${intro}${essence}`,
     subtext: `Conseil de la Colombe : ${advice}`,

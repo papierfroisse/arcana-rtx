@@ -8,7 +8,8 @@ import {buildPaintedRoom,type PaintedRoom} from './PaintedRefuge.ts';
  * TSL vertex curvature, critically damped card movement, and 5 cinematic camera presets.
  */
 import * as THREE from 'three/webgpu';
-import {reactionFor,type Reaction} from '../engine/DailyCard.ts';
+import {reactionToTone,type Reaction} from '../engine/DailyCard.ts';
+import {faceOf} from '../engine/CardVoice.ts';
 import {sampleTurn,turnFrame,TURN,type TableTurn} from './SquikyTurn.ts';
 import {DeckBatch} from './DeckBatch.ts';
 import {
@@ -1591,7 +1592,7 @@ export class MysticSceneEngine {
       this.homeWalk=undefined;
       const bird=this.whitePigeon;
       bird.beginDeal();
-      this.tableTurn={card:c,time:0,raised:0,reaction:reactionFor(c.prepared.card.correspondences.polarity),
+      this.tableTurn={card:c,time:0,raised:0,reaction:reactionToTone(faceOf(c.prepared).tone),
         plan:{position:c.targetPos.clone(),yaw:baseRotY,
           start:{root:bird.root.position.clone(),yaw:bird.root.rotation.y}}};
       if(this.painted&&this.cameraPreset==='seer')this.applyCameraPresetGeometry();

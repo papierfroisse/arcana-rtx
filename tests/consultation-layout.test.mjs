@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {nineSlot,cardMetrics} from '../src/renderer/TableLayout.ts';
 import {nineConsultationFrame,paintedPortraitFrame,macroComposition} from '../src/renderer/ConsultationFraming.ts';
 import {cardReadingSections} from '../src/ui/ReadingContent.ts';
+import {faceOf} from '../src/engine/CardVoice.ts';
 
 function screenBounds(aspect,frame,metrics) {
   const camera=new THREE.PerspectiveCamera(frame.fov,aspect,.02,24);
@@ -43,16 +44,21 @@ test('Macro reading card belongs to the left side in landscape and above text in
     else assert.ok(cy+v.heightFraction/2<.50&&cy-v.heightFraction/2>0);
   }
 });
-test('Reading retains every symbol and proper reversed interpretation for all three decks',()=>{
+test('Reading retains every symbol and speaks for the side that is up, for all three decks',()=>{
   for(const id of ['belline','marseille','lenormand']){
     const deck=JSON.parse(fs.readFileSync(new URL('../src/data/decks/'+id+'.json',import.meta.url)));
     for(const card of deck.cards){
       const orientation=card.meanings.reversedOrIllDignified.applicableAsReversed?'reversed':'upright';
       const sections=cardReadingSections({card,orientation,slotIndex:0,slotLabel:'Première carte'});
-      assert.equal(sections.length,7);
+      assert.ok(sections.length>=4);
       const symbols=sections.find(s=>s.title==='Symboles');
       assert.equal(symbols.paragraphs.length,card.visualSymbolism.keySymbols.length+1);
-      assert.equal(sections[0].paragraphs[0],orientation==='reversed'?card.meanings.reversedOrIllDignified.generalEssence:card.meanings.upright.generalEssence);
+      const face=faceOf({card,orientation});
+      assert.equal(sections[0].paragraphs[0],face.sense);
+      if(orientation==='reversed'){
+        const shown=JSON.stringify(sections),u=card.meanings.upright;
+        for(const text of [u.love,u.work,u.finances,u.energyWellbeing,u.advice])assert.ok(!shown.includes(text),card.id);
+      }
     }
   }
 });

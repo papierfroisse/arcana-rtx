@@ -1,19 +1,22 @@
 import type { DrawnCard } from '../data/schema.ts';
+import { THEME_TITLE,faceOf,houseTheme,lineAt,themeOf,type Theme } from '../engine/CardVoice.ts';
 
 export interface ReadingSection { title:string; paragraphs:string[] }
+const SINGLE='Conseil';
 
 /** Full, non-truncated content; used by both graphic backends. */
-export function cardReadingSections(drawn:DrawnCard):ReadingSection[] {
-  const c=drawn.card,u=c.meanings.upright,r=c.meanings.reversedOrIllDignified;
-  const reversed=drawn.orientation==='reversed'&&r.applicableAsReversed;
+export function cardReadingSections(drawn:DrawnCard,question=''):ReadingSection[] {
+  const c=drawn.card,f=faceOf(drawn);
+  // The theme asked about comes first, then the others in a stable order.
+  const first=houseTheme(drawn.slotLabel)??themeOf(question);
+  const themes=(['love','work','money','health'] as Theme[]).sort((a,b)=>Number(b===first)-Number(a===first));
+  const place=drawn.slotLabel===SINGLE?'':lineAt(drawn);
   return [
-    {title:reversed?'Sens renversé':'Essentiel',paragraphs:[reversed?r.generalEssence:u.generalEssence,
-      ...(reversed?[r.blockedOrShadowExpression]:[])]},
-    {title:'Conseil',paragraphs:[reversed?r.correctiveAdvice:u.advice,u.warning]},
-    {title:'Amour',paragraphs:[u.love]},
-    {title:'Travail et finances',paragraphs:[u.work,u.finances]},
-    {title:'Bien-être et spiritualité',paragraphs:[u.energyWellbeing,u.spirituality]},
+    {title:'Essentiel',paragraphs:[f.sense]},
+    {title:'À cette place : '+drawn.slotLabel,paragraphs:[f.sense.startsWith(place)?'':place]},
+    ...themes.map(t=>({title:THEME_TITLE[t],paragraphs:[f[t]]})),
+    {title:'Conseil',paragraphs:[f.advice]},
     {title:'Symboles',paragraphs:[c.visualSymbolism.summary,...c.visualSymbolism.keySymbols.map(s=>s.symbol+' — '+s.meaning)]},
-    {title:'Correspondances',paragraphs:[c.correspondences.planetOrSign??'Hors planète',c.correspondences.numerology,c.correspondences.timingIndication]},
-  ].map(section=>({...section,paragraphs:section.paragraphs.filter(Boolean)}));
+    {title:'Correspondances',paragraphs:[c.correspondences.planetOrSign??'Hors planète',c.correspondences.numerology]},
+  ].map(section=>({...section,paragraphs:section.paragraphs.filter(Boolean)})).filter(s=>s.paragraphs.length>0);
 }

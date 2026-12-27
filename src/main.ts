@@ -44,6 +44,7 @@ import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
 import { GraphicsUnavailableError, chooseGraphics, launchGraphics, canAttempt3D } from './renderer/GraphicsSupport.ts';
 import { AccessibleTableEngine } from './renderer/AccessibleTableEngine.ts';
 import { cardReadingSections } from './ui/ReadingContent.ts';
+import { faceOf } from './engine/CardVoice.ts';
 import type {
   MysticSceneEngine,
   EngineCallbacks,
@@ -279,12 +280,11 @@ function renderGrimoire(): void {
     grimoireTitleEl.textContent = entry ? entry.card.nameFr : 'Fiche Carte';
     if (!entry) {
       grimoireBodyEl.innerHTML =
-        '<p class="empty-hint">Touchez une lame révélée sur la table pour afficher ses détails.</p>';
+        '<p class="empty-hint">Touche une carte révélée sur la table pour afficher ses détails.</p>';
       return;
     }
     const c = entry.card;
-    const u = c.meanings.upright;
-    const rev = c.meanings.reversedOrIllDignified;
+    const face = faceOf(entry);
     const isBlue = c.id === 'belline_00';
 
     if (activeGrimoireSubTab === 'climat') {
@@ -294,20 +294,16 @@ function renderGrimoire(): void {
           <span class="pill">${escapeHtml(c.groupOrSuit ?? 'Protection Suprême')}</span>
           <span class="pill">${escapeHtml(entry.orientation === 'reversed' ? 'Renversée' : 'Droite')}</span>
         </div>
-        <p>${escapeHtml(u.generalEssence)}</p>
-        ${
-          entry.orientation === 'reversed' && rev.applicableAsReversed
-            ? `<div class="domain-box"><b>Sens Renversé</b>${escapeHtml(rev.generalEssence)}</div>`
-            : `<div class="domain-box"><b>Conseil de l’Oracle</b>${escapeHtml(u.advice)}</div>`
-        }
+        <p>${escapeHtml(face.sense)}</p>
+        <div class="domain-box"><b>Conseil</b>${escapeHtml(face.advice)}</div>
       `;
     } else if (activeGrimoireSubTab === 'lames') {
       grimoireBodyEl.innerHTML = `
         <div class="domain-grid">
-          <div class="domain-box"><b>Amour</b>${escapeHtml(u.love)}</div>
-          <div class="domain-box"><b>Travail</b>${escapeHtml(u.work)}</div>
-          <div class="domain-box"><b>Finances</b>${escapeHtml(u.finances)}</div>
-          <div class="domain-box"><b>Vigilance</b>${escapeHtml(u.warning)}</div>
+          ${[['Amour', face.love], ['Travail', face.work], ['Argent', face.money], ['Santé', face.health]]
+            .filter(([, text]) => text)
+            .map(([title, text]) => `<div class="domain-box"><b>${title}</b>${escapeHtml(text!)}</div>`)
+            .join('')}
         </div>
       `;
     } else if (activeGrimoireSubTab === 'synergies') {
@@ -324,8 +320,6 @@ function renderGrimoire(): void {
         <div class="domain-grid">
           <div class="domain-box"><b>Planète / Repère</b>${escapeHtml(c.correspondences.planetOrSign ?? 'Hors planète')}</div>
           <div class="domain-box"><b>Numérologie</b>${escapeHtml(c.correspondences.numerology)}</div>
-          <div class="domain-box"><b>Temporalité</b>${escapeHtml(c.correspondences.timingIndication)}</div>
-          <div class="domain-box"><b>Spiritualité</b>${escapeHtml(u.spirituality)}</div>
         </div>
       `;
     }
@@ -335,7 +329,7 @@ function renderGrimoire(): void {
   grimoireTitleEl.textContent = 'Synthèse du Tirage';
   if (!latestReport || revealedSlots.size === 0) {
     grimoireBodyEl.innerHTML =
-      '<p class="empty-hint">Dévoilez au moins une carte sur le lin pour consulter la lecture de la Colombe.</p>';
+      '<p class="empty-hint">Retourne au moins une carte pour lire le tirage.</p>';
     return;
   }
 
@@ -517,7 +511,7 @@ function renderCardReading(slotIndex:number):void {
   readingTitleEl.textContent=entry.card.nameFr;
   readingMetaEl.textContent=[entry.slotLabel,entry.card.groupOrSuit,
     entry.orientation==='reversed'?'Renversée':'Droite'].filter(Boolean).join(' · ');
-  const sections=cardReadingSections(entry);
+  const sections=cardReadingSections(entry,userQuestion);
   readingContentEl.replaceChildren(...sections.map(section=>{
     const block=document.createElement('section');
     const heading=document.createElement('h3');heading.textContent=section.title;block.append(heading);
@@ -1030,11 +1024,12 @@ function renderStoryStage(): void {
   if (storyStep === 'synthesis' && latestReport) {
     const n = composeSeerReading(latestReport);
     applySpeechCard({mood:'joyful',title:'Synthèse du tirage',text:n.act1Opening.replaceAll('**','')});
-    currentSpeechText=[n.act1Opening,...n.act3Synergies,n.act4Synthesis].join(' ');
+    currentSpeechText=[n.act1Opening,...n.story.flatMap(s=>[s.title+'.',...s.paragraphs]),...n.act3Synergies,n.act4Synthesis].join(' ');
     const saveWarning=journalStatus==='failed'?'Tirage terminé, mais le navigateur n’a pas autorisé sa sauvegarde.':'';
     pigeonActionsEl.innerHTML=`
       <div id="reading-summary" class="synthesis-reading" tabindex="0" aria-label="Synthèse complète">
-        <section><h3>Climat du tirage</h3><p>${escapeHtml(n.act1Opening).replaceAll('**','')}</p></section>
+        <section><h3>En deux mots</h3><p>${escapeHtml(n.act1Opening).replaceAll('**','')}</p></section>
+        ${n.story.map(s=>`<section><h3>${escapeHtml(s.title)}</h3>${s.paragraphs.map(text=>`<p>${escapeHtml(text)}</p>`).join('')}</section>`).join('')}
         ${n.act3Synergies.length?`<section><h3>Liens entre les cartes</h3>${n.act3Synergies.map(text=>`<p>${escapeHtml(text)}</p>`).join('')}</section>`:''}
         <section><h3>Conseil de Squiky</h3><p>${escapeHtml(n.act4Synthesis)}</p></section>
         ${saveWarning?`<p class="save-warning">${escapeHtml(saveWarning)}</p>`:''}
@@ -1260,7 +1255,7 @@ btnMacroSpeak.addEventListener('click',()=>{
   const entry=drawnCards.find(d=>d.slotIndex===selectedSlotForSheet);
   if(!entry)return;
   btnMacroSpeak.textContent='Arrêter';
-  const sections=cardReadingSections(entry);
+  const sections=cardReadingSections(entry,userQuestion);
   speakOracleFrench([entry.card.nameFr,...sections.flatMap(s=>[s.title,...s.paragraphs])].join('. '),()=>{
     btnMacroSpeak.textContent='Écouter';
   });

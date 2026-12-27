@@ -1,0 +1,92 @@
+/** What a card says here: its side, its place in the spread and the question. */
+import type {DrawnCard,OfficialCardEntry} from '../data/schema.ts';
+import type {Entry,FaceTuple} from '../data/readings/types.ts';
+import {BELLINE_1} from '../data/readings/belline1.ts';
+import {BELLINE_2,BELLINE_PAIRS} from '../data/readings/belline2.ts';
+
+export type Theme='love'|'work'|'money'|'health';
+export const THEME_TITLE:Record<Theme,string>={love:'Amour',work:'Travail',money:'Argent',health:'Santé'};
+export interface Face {
+  /** From -2 (hard) to 2 (favourable), side of the card included. */
+  tone:number;
+  sense:string;love:string;work:string;money:string;health:string;advice:string;
+  past:string;now:string;next:string;
+}
+const NAMES=['tone','sense','love','work','money','health','advice','past','now','next'] as const;
+const open=(t:FaceTuple)=>Object.fromEntries(NAMES.map((name,i)=>[name,t[i]])) as unknown as Face;
+const WRITTEN:Record<string,Entry>={...BELLINE_1,...BELLINE_2};
+/** Enough to know which side speaks. */
+type Side=Pick<DrawnCard,'card'|'orientation'>;
+export const isReversed=(d:Side)=>d.orientation==='reversed'&&d.card.meanings.reversedOrIllDignified.applicableAsReversed;
+
+const TONE={'très_favorable':2,favorable:1,neutre:0,'défi':-1,difficile:-2} as const;
+const firstSentence=(text:string)=>text.match(/^.+?[.!?](?=\s|$)/)?.[0]??text;
+/** Decks not rewritten yet: never show upright advice on love or work under a
+ * reversed card, it would contradict it. Empty texts are left out on screen. */
+function fromEntry(card:OfficialCardEntry,reversed:boolean):Face {
+  const u=card.meanings.upright,r=card.meanings.reversedOrIllDignified,tone=TONE[card.correspondences.polarity];
+  if(reversed){
+    const line=firstSentence(r.generalEssence);
+    return {tone:tone>1?0:-1,sense:[r.generalEssence,r.blockedOrShadowExpression].join(' '),
+      love:'',work:'',money:'',health:'',advice:r.correctiveAdvice,past:line,now:line,next:line};
+  }
+  const line=firstSentence(u.generalEssence);
+  return {tone,sense:u.generalEssence,love:u.love,work:u.work,money:u.finances,health:u.energyWellbeing,
+    advice:[u.advice,u.warning].join(' '),past:line,now:line,next:line};
+}
+export function faceOf(d:Side):Face {
+  const reversed=isReversed(d),entry=WRITTEN[d.card.id];
+  return entry?open(reversed&&entry[1]?entry[1]:entry[0]):fromEntry(d.card,reversed);
+}
+/** Frank meaning of two upright cards of the spread, when one is written. */
+export function pairOf(a:DrawnCard,b:DrawnCard):string|null {
+  if(a.card.deckId!=='belline'||isReversed(a)||isReversed(b))return null;
+  return BELLINE_PAIRS[[a,b].map(d=>String(d.card.number??0).padStart(2,'0')).sort().join('-')]??null;
+}
+
+export type Place='past'|'now'|'next'|'block'|'help'|'advice'|'self'|'others'|'hope'|'house';
+/** From the label of the slot; first match wins. */
+const PLACES:readonly [RegExp,Place][]=[
+  [/^maison/i,'house'],[/contre|obstacle|croisement|vigilance/i,'block'],[/pour \(|soutien/i,'help'],
+  [/attitude/i,'self'],[/environnement|entourage/i,'others'],[/espoirs|couronne/i,'hope'],
+  [/issue|réponse|résultat|dénouement|futur|évolution/i,'next'],[/passé|racines|fondations/i,'past'],
+  [/conseil|action/i,'advice'],
+];
+export function placeOf(label:string):Place {
+  return PLACES.find(([test])=>test.test(label))?.[1]??'now';
+}
+/** One or two sentences: what this card says at this very place. */
+export function lineAt(d:DrawnCard):string {
+  const f=faceOf(d),bad=f.tone<0;
+  switch(placeOf(d.slotLabel)){
+    case 'past':return f.past;
+    case 'next':return f.next;
+    case 'block':return (bad?'Voilà ce qui te bloque. ':'Même une bonne carte peut gêner : ici, trop compter dessus te freine. ')+f.now;
+    case 'help':return (bad?'Même ton point d’appui est abîmé. ':'Voilà sur quoi t’appuyer. ')+f.now;
+    case 'advice':return f.advice;
+    case 'self':return 'Ici, il s’agit de toi. '+f.now;
+    case 'others':return 'Cela vient de ton entourage. '+f.now;
+    case 'hope':return (bad?'C’est ce que tu redoutes. ':'C’est ce que tu espères. ')+f.next;
+    default:return f.now;
+  }
+}
+
+const plain=(text:string)=>text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+const ASKED:readonly [Theme,RegExp][]=[
+  ['health',/\b(sante|malad\w*|medecin|docteur|hopital|operation|douleur\w*|mal au|grossesse|enceinte|guerir\w*|guerison|cancer|fatigue\w*|depression|deprime\w*|corps|traitement|examens? medica\w*)\b/],
+  ['love',/\b(amour\w*|aime\w*|sentiment\w*|couple|mari|femme|copain|copine|ex|rupture|relation\w*|celibataire|rencontre\w*|mariage|divorce\w*|tromp\w*|infide\w*|coeur)\b/],
+  ['money',/\b(argent|finance\w*|financier\w*|dette\w*|salaire|credit|loyer|banque|heritage|acheter|vendre|gagner|payer|euros?)\b/],
+  ['work',/\b(travail\w*|boulot|job|emploi|metier|carriere|patron|chef|collegue\w*|entretien|embauche\w*|entreprise|projets?|etudes?|examen|concours|diplome|client\w*)\b/],
+];
+export function themeOf(question:string):Theme|null {
+  const text=plain(question);
+  return ASKED.find(([,test])=>test.test(text))?.[0]??null;
+}
+/** Life domain of an astrological house, when the label names one. */
+export function houseTheme(label:string):Theme|null {
+  if(/— (amours|couple)/i.test(label))return 'love';
+  if(/— (finances|transformations)/i.test(label))return 'money';
+  if(/— carrière/i.test(label))return 'work';
+  if(/— quotidien/i.test(label))return 'health';
+  return null;
+}

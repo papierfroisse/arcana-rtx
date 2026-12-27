@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {BELLINE_1} from '../src/data/readings/belline1.ts';
+import {BELLINE_2,BELLINE_PAIRS} from '../src/data/readings/belline2.ts';
+import {faceOf,lineAt,placeOf,themeOf} from '../src/engine/CardVoice.ts';
+import {composeSeerReading} from '../src/engine/SeerNarratorLocal.ts';
+import {analyzeReading} from '../src/engine/divination/EsotericAnalyzer.ts';
+import {SPREAD_CATALOG} from '../src/engine/divination/SpreadDefinitions.ts';
+import {cardReadingSections} from '../src/ui/ReadingContent.ts';
+
+const deck=JSON.parse(fs.readFileSync(new URL('../src/data/decks/belline.json',import.meta.url)));
+const all={...BELLINE_1,...BELLINE_2};
+const card=n=>deck.cards.find(c=>c.id==='belline_'+String(n).padStart(2,'0'));
+const draw=(spread,list,question='')=>{
+  const drawnCards=list.map(([n,r],i)=>({slotIndex:i,slotLabel:SPREAD_CATALOG[spread].slots[i].labelFr,card:card(n),orientation:r?'reversed':'upright'}));
+  return composeSeerReading(analyzeReading({readingId:'t',deckId:'belline',spreadId:spread,question,drawnCards}));
+};
+test('every Belline card is written on both sides, without repeats',()=>{
+  const seen=new Map();
+  for(const c of deck.cards){
+    const entry=all[c.id];
+    assert.equal(entry.length,c.id==='belline_00'?1:2,c.id);
+    for(const face of entry){
+      assert.equal(face.length,10,c.id);
+      assert.ok(face[0]>=-2&&face[0]<=2);
+      for(const text of face.slice(1)){
+        assert.match(text,/^[A-ZÀÉÊÇ].{8,}[.?]$/,c.id+text);
+        assert.doesNotMatch(text,/'|\bvotre\b|\bvos\b/,c.id+text);
+        assert.ok(!seen.has(text),text);seen.set(text,c.id);
+      }
+    }
+  }
+  for(const key of Object.keys(BELLINE_PAIRS)){
+    const [a,b]=key.split('-').map(Number);
+    assert.ok(a<b&&card(a)&&card(b),key);
+  }
+});
+test('hard cards stay hard: illness, loss and endings are named',()=>{
+  assert.match(faceOf({card:card(17),orientation:'upright'}).health,/problème de santé/);
+  for(const n of [11,17,21,32,34,35,38,46,47,48,50])assert.equal(faceOf({card:card(n),orientation:'upright'}).tone,-2);
+  const n=draw('three_cards',[[48],[50],[46]]);
+  assert.match(n.act1Opening,/mauvais/);
+  assert.match(n.act4Synthesis,/finit mal/);
+});
+test('place and side both change what a card says',()=>{
+  const at=(slotLabel,orientation='upright')=>lineAt({card:card(27),slotIndex:0,slotLabel,orientation});
+  assert.equal(new Set([at('Passé récent'),at('Présent concret'),at('Issue concrète'),at('Issue concrète','reversed')]).size,4);
+  const nine=SPREAD_CATALOG.box_of_nine.slots.map(s=>placeOf(s.labelFr));
+  assert.deepEqual(nine,['past','now','next','past','now','next','past','now','next']);
+  assert.deepEqual(SPREAD_CATALOG.french_cross.slots.map(s=>placeOf(s.labelFr)),['help','block','advice','next','now']);
+  assert.deepEqual(SPREAD_CATALOG.celtic_cross.slots.map(s=>placeOf(s.labelFr)),['now','block','past','past','hope','next','self','others','hope','next']);
+});
+test('the question brings its own subject to the front',()=>{
+  for(const [q,t] of [['Est-ce qu’il m’aime encore ?','love'],['Vais-je trouver un emploi ?','work'],['Ma santé va-t-elle s’améliorer ?','health'],['Vais-je rembourser mes dettes ?','money'],['Que dois-je savoir ?',null]])assert.equal(themeOf(q),t,q);
+  const d={card:card(48),orientation:'reversed',slotIndex:8,slotLabel:'Issue concrète'};
+  assert.equal(cardReadingSections(d,'Ma santé ?')[2].title,'Santé');
+  assert.match(draw('three_cards',[[11],[29],[12]],'Est-ce qu’il m’aime ?').story[0].title,/amour/);
+});
+test('a disaster on the way is not hidden by a kind last card',()=>{
+  assert.match(draw('box_of_nine',[[29],[27,true],[14],[11],[17],[48],[16],[39,true],[12]]).act4Synthesis,/Fatalité est sur le chemin/);
+});
+test('health readings always send back to a doctor',()=>{
+  assert.match(draw('three_cards',[[17],[5],[26]]).act4Synthesis,/médecin/);
+});
+test('a pair is read only when both cards are upright',()=>{
+  assert.ok(draw('three_cards',[[11],[27],[5]]).act3Synergies.some(s=>/infidélité/.test(s)));
+  assert.ok(!draw('three_cards',[[11],[27,true],[5]]).act3Synergies.some(s=>/infidélité/.test(s)));
+});
+import {reactionToTone} from '../src/engine/DailyCard.ts';
+test('Squiky rejoices at an upright Success, not at a reversed one',()=>{
+  const react=orientation=>reactionToTone(faceOf({card:card(5),orientation}).tone);
+  assert.equal(react('upright'),'delight');assert.equal(react('reversed'),'alert');
+});

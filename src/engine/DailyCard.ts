@@ -31,6 +31,10 @@ export function dailyCard(date:Date){
   const index=((day*7)%prompts.length+prompts.length)%prompts.length;
   return {id:'belline_'+String(index+1).padStart(2,'0'),prompt:prompts[index]!};
 }
+/** Squiky reacts to the side she sees: a reversed Union does not please her. */
+export function reactionToTone(tone:number):Reaction{
+  return tone<0?'alert':tone>=2?'delight':'study';
+}
 export function reactionFor(polarity:string):Reaction{
   if(polarity==='difficile'||polarity==='défi')return 'alert';
   return polarity==='très_favorable'?'delight':'study';

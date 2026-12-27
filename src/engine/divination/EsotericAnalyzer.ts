@@ -7,6 +7,7 @@
  *   - Petit Lenormand: Combinatorial pairs, directional rules, Grand Tableau Houses/Mirrors/Knight's Move
  *   - Oracle Gé: 4 Seasons precise dating & 8 Person cards detection
  */
+import { faceOf } from '../CardVoice.ts';
 import type {
   DeckId,
   DetectedCombination,
@@ -206,7 +207,9 @@ function analyzeBelline(drawnCards: readonly DrawnCard[]) {
       dominantPlanet = planet;
     }
   }
-  if (maxCount === 0) dominantPlanet = null;
+  // A planet dominates only with a real, unshared majority.
+  const tied = Object.values(planetaryDistribution).filter((n) => n === maxCount).length > 1;
+  if (tied || maxCount < (drawnCards.length > 5 ? 3 : 2)) dominantPlanet = null;
 
   const carteBleueMitigations: string[] = [];
   if (carteBleueSlotIndex !== null) {
@@ -296,9 +299,10 @@ export function analyzeReading(params: AnalyzeReadingParams): ReadingAnalysisRep
     const el = d.card.correspondences.element;
     if (el) elementBalance[el] += 1;
 
-    const pol = d.card.correspondences.polarity;
-    if (pol === 'très_favorable' || pol === 'favorable') favorableCount++;
-    else if (pol === 'neutre') neutralCount++;
+    // The side of the card counts: a reversed Union is not good news.
+    const tone = faceOf(d).tone;
+    if (tone > 0) favorableCount++;
+    else if (tone === 0) neutralCount++;
     else challengingCount++;
   }
 

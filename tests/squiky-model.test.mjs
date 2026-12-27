@@ -587,7 +587,7 @@ test('one reading at landing, duplicate input ignored, no second reveal after re
     const slot=nineSlot(1,engine.metrics);
     const card={slotIndex:1,state:'placed',revealed:false,mesh:new THREE.Group(),bendUniform:{value:0},
       targetPos:new THREE.Vector3(slot.x,slot.y,slot.z),targetQuat:new THREE.Quaternion(),
-      prepared:{orientation:'reversed',card:{id:'belline_05',correspondences:{polarity:'très_favorable'}}}};
+      prepared:{orientation:'upright',card:{id:'belline_05',correspondences:{polarity:'très_favorable'},meanings:{reversedOrIllDignified:{applicableAsReversed:true}}}}};
     engine.cards=[card];
     assert.ok(engine.revealNextPlacedCard());
     assert.equal(engine.revealNextPlacedCard(),false);

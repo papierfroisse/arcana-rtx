@@ -1,128 +1,168 @@
 /**
- * ARCANA RTX — Madame Séléné Structured 4-Act Consultation Narrator
- * Built strictly on the deterministic ReadingAnalysisReport (zero hallucination).
- * Ready to seamlessly hand off the same structured context to a live LLM + TTS endpoint in Phase 4.
+ * Squiky's closing words, composed only from the cards on the table: their
+ * side, their place, the question. Hard cards are said plainly.
  */
-import type { ReadingAnalysisReport } from '../data/schema.ts';
+import type { DrawnCard, ReadingAnalysisReport } from '../data/schema.ts';
+import { faceOf, houseTheme, isReversed, lineAt, pairOf, placeOf, themeOf, THEME_TITLE, type Place } from './CardVoice.ts';
 
+export interface NarrativeSection { title: string; paragraphs: string[] }
 export interface SeerReadingNarrative {
   act1Opening: string;
-  act2CardInsights: Array<{
-    slotIndex: number;
-    heading: string;
-    body: string;
-    advice: string;
-  }>;
+  act2CardInsights: Array<{ slotIndex: number; heading: string; body: string; advice: string }>;
   act3Synergies: string[];
   act4Synthesis: string;
+  /** The spread told in order; empty for a single card. */
+  story: NarrativeSection[];
+}
+
+const named = (d: DrawnCard) => d.card.nameFr + (isReversed(d) ? ' (renversée)' : '');
+const list = (names: string[]) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
+
+const PLANET: Record<string, string> = {
+  Soleil: 'Le Soleil domine : tout se passe au grand jour, les succès comme l’orgueil.',
+  Lune: 'La Lune domine : beaucoup de choses restent cachées, et l’humeur décide à la place de la raison.',
+  Mercure: 'Mercure domine : tout passe par l’argent, les échanges et les paroles. Vérifie ce qu’on te dit.',
+  'Vénus': 'Vénus domine : ce sont les sentiments qui mènent cette histoire, même si ta question parle d’autre chose.',
+  Mars: 'Mars domine : c’est un tirage de conflit. Quelqu’un va se battre, et il y aura des coups.',
+  Jupiter: 'Jupiter domine : tu as de l’appui et de la chance, avec le risque d’en abuser.',
+  Saturne: 'Saturne domine : c’est lent, lourd, et rien ne te sera donné. Il faut durer.',
+};
+
+const STORY: readonly [string, Place[]][] = [
+  ['D’où tu viens', ['past']],
+  ['Où tu en es', ['now']],
+  ['Ce qui bloque', ['block']],
+  ['Ce qui t’aide', ['help']],
+  ['Toi et les autres', ['self', 'others']],
+  ['Ce que tu espères, ce que tu crains', ['hope']],
+  ['Ce qu’il faut faire', ['advice']],
+  ['Où ça va', ['next']],
+];
+
+function opening(cards: DrawnCard[], question: string): string {
+  const tones = cards.map((d) => faceOf(d).tone);
+  const hard = cards.filter((_, i) => tones[i]! < 0);
+  const heavy = cards.filter((_, i) => tones[i]! <= -2);
+  const good = tones.filter((t) => t > 0).length;
+  const start = question ? `Tu demandes : « ${question} » ` : '';
+  if (cards.length === 1) {
+    const t = tones[0]!;
+    return start + (t <= -2 ? 'C’est une carte dure, et je ne vais pas l’adoucir.' : t < 0 ? 'C’est une carte d’avertissement.'
+      : t === 0 ? 'La carte ne tranche pas. Elle te laisse la main.' : t === 1 ? 'La carte est plutôt bonne, sous conditions.' : 'C’est une bonne carte.');
+  }
+  const share = hard.length / cards.length;
+  const mood = share >= 0.67 ? 'Ce tirage est mauvais, et je préfère te le dire franchement.'
+    : share >= 0.45 ? 'Ce tirage est difficile.'
+      : share >= 0.25 ? 'Ce tirage est partagé : il y a du bon, et de vrais problèmes.'
+        : hard.length ? 'Ce tirage est bon, avec une ombre à surveiller.' : 'Ce tirage est bon. Aucune carte ne menace vraiment.';
+  const count = hard.length ? ` ${hard.length} ${hard.length > 1 ? 'cartes difficiles' : 'carte difficile'} sur ${cards.length}, pour ${good} ${good > 1 ? 'favorables' : 'favorable'}.` : '';
+  const worst = (heavy.length ? heavy : hard).slice(0, 3).map(named);
+  const weigh = worst.length ? ` Ce qui pèse le plus : ${list(worst)}.` : '';
+  return start + mood + count + weigh;
+}
+
+function story(cards: DrawnCard[]): NarrativeSection[] {
+  if (cards.length < 2) return [];
+  if (cards.length > 13) return [];
+  const houses = cards.filter((d) => placeOf(d.slotLabel) === 'house');
+  if (houses.length) {
+    // Twelve houses are too many to tell: only the strongest, both ways.
+    const strongest = [...houses].sort((a, b) => Math.abs(faceOf(b).tone) - Math.abs(faceOf(a).tone) || faceOf(a).tone - faceOf(b).tone).slice(0, 5)
+      .sort((a, b) => a.slotIndex - b.slotIndex);
+    return [{ title: 'Les maisons qui parlent le plus', paragraphs: strongest.map((d) => {
+      const theme = houseTheme(d.slotLabel), f = faceOf(d);
+      return `${d.slotLabel.replace(/^Maison \S+ — /, '')} — ${named(d)}. ${(theme && f[theme]) || f.now}`;
+    }) }];
+  }
+  return STORY.map(([title, places]) => ({
+    title,
+    paragraphs: cards.filter((d) => places.includes(placeOf(d.slotLabel))).map((d) => `${named(d)} — ${lineAt(d)}`),
+  })).filter((s) => s.paragraphs.length > 0);
 }
 
 export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNarrative {
-  const questionLabel = report.question.trim()
-    ? `Pour votre question « ${report.question.trim()} »`
-    : 'Dans le silence de cette consultation';
+  const cards = report.drawnCards;
+  const question = report.question.trim();
+  const theme = themeOf(question);
+  const faces = cards.map(faceOf);
 
-  // Act 1: Atmosphere & Planetary / Elemental Dominants
-  const climateText: Record<typeof report.polaritySummary.overallClimate, string> = {
-    lumineux: 'd’une grande clarté et particulièrement porteuse d’ouverture',
-    équilibré: 'nuancée et équilibrée, vous laissant toute votre marge de libre arbitre',
-    contrasté: 'contrastée : des appuis solides côtoient des points de vigilance précis',
-    exigeant: 'exigeante, invitant à la lucidité, à la patience et à des ajustements constructifs',
-  };
-
-  let schoolPhrase = '';
-  if (report.bellineMetrics) {
-    const dom = report.bellineMetrics.dominantPlanet;
-    if (report.bellineMetrics.hasCarteBleue) {
-      schoolPhrase +=
-        ' La présence talismanique de La Carte Bleue enveloppe l’ensemble de votre tirage d’un véritable bouclier protecteur.';
-    }
-    if (dom) {
-      schoolPhrase += ` L’astre dominant de ce tirage est ${dom}, qui imprime sa tonalité sur la dynamique actuelle.`;
-    }
-  } else if (report.marseilleMetrics) {
-    schoolPhrase += ` Selon la réduction théosophique du Tarot de Marseille (somme ${report.marseilleMetrics.theosophicalRawSum}), l’arcane de synthèse qui gouverne le sens profond du tirage porte le rang ${report.marseilleMetrics.synthesisArcanumNumber}.`;
-  } else if (report.lenormandMetrics) {
-    schoolPhrase += ' En tradition Petit Lenormand, les lames se lisent en combinaisons directes (nom + modificateur), sans carte renversée.';
-    if (report.lenormandMetrics.grandTableau) {
-      const gt = report.lenormandMetrics.grandTableau;
-      schoolPhrase += ` Dans ce Grand Tableau, le Consultant occupe la Maison ${gt.houseNumber} (${gt.houseCardName}).`;
-    }
+  let act1Opening = opening(cards, question);
+  const dominant = report.bellineMetrics?.dominantPlanet;
+  if (dominant && PLANET[dominant]) act1Opening += ' ' + PLANET[dominant];
+  if (report.marseilleMetrics && cards.length > 1) {
+    act1Opening += ` L’arcane de synthèse, celui qui résume le tirage, porte le numéro ${report.marseilleMetrics.synthesisArcanumNumber}.`;
   }
+  const gt = report.lenormandMetrics?.grandTableau;
+  if (gt) act1Opening += ` Dans ce Grand Tableau, tu te trouves dans la Maison ${gt.houseNumber} (${gt.houseCardName}).`;
 
-  const act1Opening = `${questionLabel}, l’atmosphère qui se dégage des lames est ${climateText[report.polaritySummary.overallClimate]}.${schoolPhrase}`;
+  const act2CardInsights = cards.map((d, i) => ({
+    slotIndex: d.slotIndex,
+    heading: `${d.slotLabel} : ${d.card.displayNumeral ? `${d.card.displayNumeral} · ` : ''}${d.card.nameFr}${isReversed(d) ? ' (renversée)' : ''}${d.card.groupOrSuit ? ` — ${d.card.groupOrSuit}` : ''}`,
+    body: cards.length > 1 ? lineAt(d) : faces[i]!.sense,
+    advice: faces[i]!.advice,
+  }));
 
-  // Act 2: Card-by-Card Reading
-  const act2CardInsights = report.drawnCards.map((d) => {
-    const orient = d.orientation === 'reversed' ? ' (renversée)' : '';
-    const inset = d.card.playingCardInset ? ` · ${d.card.playingCardInset.rank} de ${d.card.playingCardInset.suit}` : '';
-    const planetTag = d.card.groupOrSuit ? ` — ${d.card.groupOrSuit}` : '';
-    const m = d.card.meanings.upright;
-    const rev = d.card.meanings.reversedOrIllDignified;
-
-    const body =
-      d.orientation === 'reversed' && rev.applicableAsReversed
-        ? `${rev.generalEssence} Expression retenue ou bloquée : ${rev.blockedOrShadowExpression}`
-        : `${m.generalEssence} Sur le plan concret : ${m.work}`;
-
-    const advice =
-      d.orientation === 'reversed' && rev.applicableAsReversed
-        ? rev.correctiveAdvice
-        : m.advice;
-
-    return {
-      slotIndex: d.slotIndex,
-      heading: `${d.slotLabel} : ${d.card.displayNumeral ? `${d.card.displayNumeral} · ` : ''}${d.card.nameFr}${orient}${inset}${planetTag}`,
-      body,
-      advice,
-    };
-  });
-
-  // Act 3: Synergies, Mitigations, Marseille Gazes, Lenormand Grand Tableau & Canonical Pairs
   const act3Synergies: string[] = [];
-  if (report.bellineMetrics?.carteBleueMitigations.length) {
-    act3Synergies.push(...report.bellineMetrics.carteBleueMitigations);
-  }
-  if (report.marseilleMetrics?.gazeInteractions.length) {
-    act3Synergies.push(...report.marseilleMetrics.gazeInteractions);
-  }
-  if (report.lenormandMetrics?.directionalNotes.length) {
-    act3Synergies.push(...report.lenormandMetrics.directionalNotes.slice(0, 4));
-  }
-  if (report.lenormandMetrics?.grandTableau) {
-    const gt = report.lenormandMetrics.grandTableau;
-    const mirrors = [gt.mirrorHorizontalSlot, gt.mirrorVerticalSlot, gt.mirrorDiagonalSlot]
-      .filter((s): s is number => s !== null)
-      .map((s) => report.drawnCards[s]?.card.nameFr)
-      .filter(Boolean);
-    const knights = gt.knightsMoveSlots
-      .map((s) => report.drawnCards[s]?.card.nameFr)
-      .filter(Boolean);
-    const corners = gt.fourCornersSlots
-      .map((s) => report.drawnCards[s]?.card.nameFr)
-      .filter(Boolean);
-    if (mirrors.length) act3Synergies.push(`Miroirs du Consultant (fils d’or 3D) : ${mirrors.join(' · ')}.`);
-    if (knights.length) act3Synergies.push(`Sauts du Cavalier (influences cachées, arcs bleus 3D) : ${knights.join(' · ')}.`);
-    if (corners.length) act3Synergies.push(`Les 4 Coins du Grand Tableau (cadre global) : ${corners.join(' · ')}.`);
-  }
-  for (const combo of report.detectedCombinations) {
-    act3Synergies.push(`Association majeure « ${combo.names[0]} + ${combo.names[1]} » : ${combo.meaning}`);
-  }
-  if (act3Synergies.length === 0) {
-    act3Synergies.push(
-      `L’équilibre des polarités (${report.polaritySummary.favorableCount} favorable(s), ${report.polaritySummary.neutralCount} neutre(s), ${report.polaritySummary.challengingCount} défi(s)) montre une évolution graduelle où chaque carte éclaire la suivante.`,
-    );
+  const add = (a: DrawnCard, b: DrawnCard, meaning: string) =>
+    act3Synergies.push(`${a.card.nameFr} + ${b.card.nameFr} : ${meaning}`);
+  if (report.deckId === 'belline') {
+    // Darkest pairs first: they are what the player must not miss.
+    const pairs = cards.flatMap((a, i) => cards.slice(i + 1).flatMap((b) => {
+      const meaning = pairOf(a, b);
+      return meaning ? [{ a, b, meaning, tone: Math.min(faceOf(a).tone, faceOf(b).tone) }] : [];
+    })).sort((x, y) => x.tone - y.tone);
+    for (const { a, b, meaning } of pairs.slice(0, 5)) add(a, b, meaning);
+    const softened = cards.filter((d) => d.card.id !== 'belline_00' && faceOf(d).tone < 0).map(named);
+    if (report.bellineMetrics?.hasCarteBleue && softened.length) {
+      act3Synergies.push(`La Carte Bleue amortit ${list(softened)}. Elle réduit la casse, elle n’efface rien.`);
+    }
+  } else {
+    act3Synergies.push(...(report.marseilleMetrics?.gazeInteractions ?? []));
+    act3Synergies.push(...(report.lenormandMetrics?.directionalNotes.slice(0, 4) ?? []));
+    if (gt) {
+      const at = (slots: (number | null)[]) => slots.filter((s): s is number => s !== null)
+        .map((s) => cards[s]?.card.nameFr).filter(Boolean).join(' · ');
+      const mirrors = at([gt.mirrorHorizontalSlot, gt.mirrorVerticalSlot, gt.mirrorDiagonalSlot]);
+      const knights = at(gt.knightsMoveSlots);
+      if (mirrors) act3Synergies.push(`En miroir de ta carte : ${mirrors}.`);
+      if (knights) act3Synergies.push(`Au saut du cavalier, les influences cachées : ${knights}.`);
+      act3Synergies.push(`Aux quatre coins, le cadre du tirage : ${at(gt.fourCornersSlots)}.`);
+    }
+    // These pairs describe upright cards only.
+    for (const combo of report.detectedCombinations) {
+      const [a, b] = combo.cards.map((id) => cards.find((d) => d.card.id === id));
+      if (a && b && !isReversed(a) && !isReversed(b)) add(a, b, combo.meaning);
+    }
   }
 
-  // Act 4: Benevolent Synthesis & Free Will Reminder
-  const lastCard = report.drawnCards[report.drawnCards.length - 1];
-  const anchorAdvice = lastCard ? lastCard.card.meanings.upright.advice : 'Avancez avec confiance et discernement.';
-  const act4Synthesis = `En synthèse, la lame finale « ${lastCard?.card.nameFr ?? ''} » vous invite à retenir ce cap : ${anchorAdvice} Rappelez-vous toujours que les cartes éclairent les tendances présentes ; vos décisions conscientes restent souveraines.`;
+  const told = story(cards);
+  if (theme && cards.length <= 13) {
+    // The issue answers first, then the heaviest card that is not already past.
+    const last = cards.filter((d) => placeOf(d.slotLabel) === 'next').at(-1) ?? cards.at(-1)!;
+    const rest = cards.filter((d) => d !== last);
+    const today = rest.filter((d) => placeOf(d.slotLabel) !== 'past');
+    const other = (today.length ? today : rest)
+      .sort((a, b) => Math.abs(faceOf(b).tone) - Math.abs(faceOf(a).tone))[0];
+    const answer = [last, other].flatMap((d) => d && faceOf(d)[theme] ? [`${named(d)} — ${faceOf(d)[theme]}`] : []);
+    if (answer.length) told.unshift({ title: `Ta question : ${THEME_TITLE[theme].toLowerCase()}`, paragraphs: answer });
+  }
 
-  return {
-    act1Opening,
-    act2CardInsights,
-    act3Synergies,
-    act4Synthesis,
-  };
+  const end = cards.filter((d) => placeOf(d.slotLabel) === 'next').at(-1) ?? cards.at(-1);
+  const endFace = end && faceOf(end);
+  let act4Synthesis = '';
+  if (end && endFace) {
+    // A disaster on the way counts, even when the very last card smiles.
+    const storm = cards.find((d) => d !== end && placeOf(d.slotLabel) === 'next' && faceOf(d).tone <= -2);
+    const verdict = cards.length === 1 ? ''
+      : storm && endFace.tone > 0 ? `Le tirage finit sur ${named(end)}, mais ${named(storm)} est sur le chemin : il y aura des dégâts avant. ` : endFace.tone <= -2 ? `Le tirage finit sur ${named(end)} : si rien ne change, ça finit mal. `
+      : endFace.tone < 0 ? `Le tirage finit sur ${named(end)}, et ce n’est pas une bonne sortie. `
+        : endFace.tone === 0 ? `Le tirage finit sur ${named(end)} : rien n’est joué. `
+          : `Le tirage finit sur ${named(end)}, et c’est une sortie favorable. `;
+    act4Synthesis = verdict + endFace.advice;
+  }
+  if (theme === 'health' || cards.some((d) => d.card.id === 'belline_17')) {
+    act4Synthesis += ' Pour la santé, les cartes donnent l’alerte. C’est un médecin qui donne la réponse.';
+  }
+
+  return { act1Opening, act2CardInsights, act3Synergies, act4Synthesis, story: told };
 }
