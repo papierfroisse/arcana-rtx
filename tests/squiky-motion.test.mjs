@@ -207,3 +207,22 @@ test('both lids blink with a slight offset, fully reopen, and may perform a doub
   assert.equal(closures,2);
   assert.equal(rig.pose.blink,0);assert.equal(rig.pose.blinkRight,0);
 });
+
+test('tail follows the mantle, settles and balances preening at different rates',()=>{
+  for(const hz of [30,60,120]){
+    const rig=new SquikyMotion(random);
+    assert.equal(advance(rig,5.9,null,hz).tailFan,0);
+    const open=advance(rig,.45,null,hz);
+    assert.ok(open.tailFan>.88 && open.tailFan<=1);
+    assert.ok(advance(rig,1.4,null,hz).tailFan<.001);
+    const grooming=advance(rig,4.25,null,hz);
+    assert.ok(grooming.tailFan>.3 && grooming.tailYaw<-.08);
+    assert.ok(advance(rig,.7,left,hz).tailFan<.001);
+  }
+  const quiet=new SquikyMotion(random);
+  for(let i=0;i<850;i++){
+    const pose=quiet.update(1/60,viewer,null,SQUIKY_PERCH,'live',true);
+    assert.equal(pose.tailFan,0);
+    assert.equal(pose.tailYaw,0);
+  }
+});

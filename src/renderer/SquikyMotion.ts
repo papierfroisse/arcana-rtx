@@ -12,7 +12,7 @@ export interface SquikyPose {
   bodyYaw: number; bodyPitch: number; bodyRoll: number; bodyLift: number;
   breastBreath: number; headYaw: number; headPitch: number; headRoll: number;
   headLift: number; headReach: number; leftWing: number; rightWing: number;
-  tailPitch: number; jaw: number; blink: number; blinkRight: number; ruffle: number; preen: number;
+  tailPitch: number; tailFan: number; tailYaw: number; jaw: number; blink: number; blinkRight: number; ruffle: number; preen: number;
 }
 
 export const SQUIKY_PERCH = { x: -.134, y: .002, z: -.326, yaw: .78, scale: 1.3 } as const;
@@ -33,7 +33,7 @@ export class SquikyMotion {
   readonly pose: SquikyPose = {
     bodyYaw: 0, bodyPitch: 0, bodyRoll: 0, bodyLift: 0, breastBreath: 0,
     headYaw: -.35, headPitch: -.10, headRoll: -.08, headLift: 0, headReach: 0,
-    leftWing: 0, rightWing: 0, tailPitch: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,preen:0,
+    leftWing: 0, rightWing: 0, tailPitch: 0, tailFan: 0, tailYaw: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,preen:0,
   };
   private time = 0;
   private gazeUntil = 0;
@@ -103,6 +103,7 @@ export class SquikyMotion {
     this.gesture='none';
     this.preenStart=-10;
     this.ruffleStart=-10;
+    this.pose.tailFan=this.pose.tailYaw=0;
     this.nextRuffle=this.time+5.8;
     this.nextPreen=this.time+10;
     this.passiveValid=false;
@@ -240,7 +241,13 @@ export class SquikyMotion {
     const shake=ruffle*(.04+.026*Math.sin(ruffleK*Math.PI*8));
     p.leftWing=damp(p.leftWing,flutter+preen*(this.preenSide>0?.075:.03)+shake,14,dt);
     p.rightWing=damp(p.rightWing,flutter*.84+preen*(this.preenSide<0?.075:.03)+shake*.83,14,dt);
-    p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+Math.sin(t*1.8)*.020+ruffle*.036*Math.sin(ruffleK*Math.PI*4),9,dt);
+    // A small fan follows the shoulder shake, then closes more slowly.
+    // While preening, the tail balances the turn towards one wing.
+    const settle=held(clamp((t-this.ruffleStart-.12)/.98,0,1),.29,.40);
+    const fan=Math.max(settle,.36*preen);
+    p.tailFan=reducedMotion?0:damp(p.tailFan,fan,fan>p.tailFan?16:10,dt);
+    p.tailYaw=reducedMotion?0:damp(p.tailYaw,this.preenSide*(.095*preen+.043*settle),9,dt);
+    p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+.073*settle+Math.sin(t*1.8)*.020+ruffle*.036*Math.sin(ruffleK*Math.PI*4),9,dt);
     p.jaw=damp(p.jaw,jaw+preen*.05*nibble,15,dt);
     p.ruffle=damp(p.ruffle,ruffle+.45*delight,13,dt);
     p.preen=damp(p.preen,preen*this.preenSide,15,dt);

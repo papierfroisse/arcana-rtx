@@ -427,16 +427,21 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
 }
 
 /** Folded tail rectrices taper behind the rounded rump, sitting above the tabletop. */
-function buildTail(vaneMat:THREE.Material):THREE.Mesh {
+function buildTail(vaneMat:THREE.Material) {
   const feathers:THREE.BufferGeometry[]=[];
+  const hinges:{start:number;end:number;x:number;angle:number}[]=[];
+  let start=0;
   for(let i=0;i<12;i++){
     const f=i-5.5;
-    const L=.076-Math.abs(f)*.0017+.0011*Math.sin(i*2.7);
+    const L=.088-Math.abs(f)*.0017+.0011*Math.sin(i*2.7);
     feathers.push(buildVane(L,.019,(u,v,t)=>new THREE.Vector3(
-      f*.0028+f*.0023*t+v,
+      f*.0028+f*.0027*t+v,
       -.013*t+.0024*Math.sin(t*Math.PI)*(1-Math.abs(v)/.010)+.004*(5.5-Math.abs(f))/5.5-.0018*(f/5.5)**2*t,
       -u,
     ),80+i));
+    const end=start+feathers[i]!.attributes.position.count;
+    hinges.push({start,end,x:f*.0028,angle:f*.032});
+    start=end;
   }
   // Upper tail coverts blend the base into the rump.
   for(let i=0;i<7;i++){
@@ -449,13 +454,44 @@ function buildTail(vaneMat:THREE.Material):THREE.Mesh {
   for(const g of feathers)g.dispose();
   const {position,color}=geo.attributes;
   for(let i=0;i<position.count;i++){
-    const ink=THREE.MathUtils.smoothstep(-position.getZ(i),.063,.073)
+    const ink=THREE.MathUtils.smoothstep(-position.getZ(i),.074,.085)
       *(1-THREE.MathUtils.smoothstep(Math.abs(position.getX(i)),.008,.023));
     color.setXYZ(i,color.getX(i)*(1-.91*ink),color.getY(i)*(1-.9*ink),color.getZ(i)*(1-.87*ink));
   }
   const tail=new THREE.Mesh(geo,vaneMat);
   tail.name='Squiky.tailFeathers';tail.castShadow=true;
-  return tail;
+  // Rotate each rectrix about its quill, keeping a single draw call and
+  // identical geometry in the software renderer. Coverts stay on the rump.
+  const normal=geo.attributes.normal;
+  const rest=position.array.slice(),restN=normal.array.slice();
+  (position as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
+  (normal as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
+  geo.computeBoundingSphere();
+  geo.boundingSphere!.radius+=.018;
+  let amount=0;
+  function spread(value:number){
+    const next=value<.001?0:Math.min(1,value);
+    if(next===amount)return;
+    amount=next;
+    if(!amount){
+      position.array.set(rest);normal.array.set(restN);
+      position.needsUpdate=normal.needsUpdate=true;
+      geo.boundingBox=null;
+      return;
+    }
+    for(const h of hinges){
+      const angle=amount*h.angle,c=Math.cos(angle),s=Math.sin(angle);
+      for(let i=h.start;i<h.end;i++){
+        const j=i*3,x=rest[j]!-h.x,z=rest[j+2]!;
+        position.setXYZ(i,h.x+c*x-s*z,rest[j+1]!,s*x+c*z);
+        const nx=restN[j]!,nz=restN[j+2]!;
+        normal.setXYZ(i,c*nx-s*nz,restN[j+1]!,s*nx+c*nz);
+      }
+    }
+    position.needsUpdate=normal.needsUpdate=true;
+    geo.boundingBox=null;
+  }
+  return {mesh:tail,spread,get amount(){return amount}};
 }
 
 /** Curved profile of the pointed pale pink bill, with a round base and gently hooked tip. */
@@ -688,6 +724,7 @@ export class WhitePigeonOracle {
   private readonly lowerBeak: THREE.Group;
   private readonly leftWing: THREE.Group;
   private readonly rightWing: THREE.Group;
+  private readonly tail:ReturnType<typeof buildTail>;
   private readonly tailGroup = new THREE.Group();
   private readonly preenPoints:[THREE.Vector3,THREE.Vector3];
   private readonly eyes: EyeRig[];
@@ -695,7 +732,7 @@ export class WhitePigeonOracle {
   private readonly reducedMotion:MediaQueryList|null;
   private guideHold=0;
   private guideToIdle=0;
-  private dealEntry:{parts:{group:THREE.Object3D;position:THREE.Vector3;quaternion:THREE.Quaternion;scale:THREE.Vector3}[];blink:number;blinkRight:number;breath:number;ruffle:number}|null=null;
+  private dealEntry:{fan:number;parts:{group:THREE.Object3D;position:THREE.Vector3;quaternion:THREE.Quaternion;scale:THREE.Vector3}[];blink:number;blinkRight:number;breath:number;ruffle:number}|null=null;
   private lastBlink=0;
   private lastBlinkRight=0;
   private lastBreath=0;
@@ -794,7 +831,8 @@ export class WhitePigeonOracle {
     this.preenPoints=[preenPoint(this.leftWing,-1),preenPoint(this.rightWing,1)];
 
     this.tailGroup.position.set(0,0.041,-0.092);
-    this.tailGroup.add(buildTail(vaneMat));
+    this.tail=buildTail(vaneMat);
+    this.tailGroup.add(this.tail.mesh);
     this.bodyPivot.add(this.tailGroup);
 
     // Neck joint below the head preserves the soft silhouette during glances.
@@ -914,7 +952,7 @@ export class WhitePigeonOracle {
   public beginDeal():void{
     this.motion.resetAttention();
     const parts=[this.bodyPivot,this.headGroup,this.leftWing,this.rightWing,this.tailGroup,this.lowerBeak];
-    this.dealEntry={parts:parts.map(group=>({group,position:group.position.clone(),
+    this.dealEntry={fan:this.tail.amount,parts:parts.map(group=>({group,position:group.position.clone(),
       quaternion:group.quaternion.clone(),scale:group.scale.clone()})),blink:this.lastBlink,blinkRight:this.lastBlinkRight,
       breath:this.lastBreath,ruffle:this.lastRuffle};
   }
@@ -954,9 +992,10 @@ export class WhitePigeonOracle {
     this.lowerBeak.rotation.x=p.jaw;
     this.leftWing.rotation.set(0,0,-.04*p.walk);
     this.rightWing.rotation.set(0,0,.04*p.walk);
-    this.tailGroup.rotation.x=-.32*crouch-.045*p.walk*Math.sin(gait*2);
+    this.tailGroup.rotation.set(-.32*crouch-.045*p.walk*Math.sin(gait*2),0,0);
     let blink=p.blink??0,blinkRight=blink,breath=p.breath??0,ruffle=p.ruffle??0;
     const blend=p.entryBlend??1,entry=this.dealEntry;
+    this.tail.spread(entry?(1-blend)*entry.fan:0);
     if(entry&&blend<1){
       for(const {group,position,quaternion,scale} of entry.parts){
         group.position.lerp(position,1-blend);
@@ -1020,7 +1059,8 @@ export class WhitePigeonOracle {
     this.posePlumage(THREE.MathUtils.lerp(this.lastBreath,p.breastBreath,blend),
       THREE.MathUtils.lerp(this.lastRuffle,p.ruffle,blend));
     this.lowerBeak.rotation.x=THREE.MathUtils.lerp(this.lowerBeak.rotation.x,p.jaw,blend);
-    this.tailGroup.rotation.x=THREE.MathUtils.lerp(this.tailGroup.rotation.x,p.tailPitch,blend);
+    rot(this.tailGroup,p.tailPitch,p.tailYaw,0);
+    this.tail.spread(p.tailFan);
     this.poseEyes(THREE.MathUtils.lerp(this.lastBlink,p.blink,blend),THREE.MathUtils.lerp(this.lastBlinkRight,p.blinkRight,blend));
     this.updateContact();
   }

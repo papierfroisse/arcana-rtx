@@ -619,3 +619,30 @@ test('daily turn keeps the neck surface continuous through approach, lift and re
     }
   }finally{delete globalThis.document}
 });
+
+test('the tail fans in one mesh, then folds from the captured pose without drift',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),viewer=new THREE.Vector3(0,.5,.94);
+    const tail=bird.root.getObjectByName('Squiky.tailFeathers');
+    const p=tail.geometry.attributes.position,rest=p.array.slice();
+    const width=()=>new THREE.Box3().setFromBufferAttribute(p).getSize(new THREE.Vector3()).x;
+    const folded=width();
+    for(let i=0;i<381;i++)bird.update(1/60,viewer,null);
+    const open=width();
+    assert.ok(open>folded*1.22 && open<folded*1.55);
+    bird.root.updateMatrixWorld(true);
+    assert.ok(new THREE.Box3().setFromObject(tail,true).min.y>0);
+    bird.beginDeal();
+    const {pose}=sampleTurn(0,cardMetrics([58,98]));
+    bird.applyDealPose({...pose,entryBlend:0});
+    assert.equal(width(),open);
+    bird.applyDealPose({...pose,entryBlend:.5});
+    assert.ok(width()>folded && width()<open);
+    bird.applyDealPose({...pose,entryBlend:1});
+    assert.deepEqual(p.array,rest);
+    const version=p.version;
+    bird.applyDealPose(pose);
+    assert.equal(p.version,version);
+  }finally{delete globalThis.document}
+});
