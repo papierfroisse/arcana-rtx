@@ -1840,3 +1840,8 @@ body[data-render-state="diagnostic"] #viewport{overflow:auto;display:grid;place-
   #turn-controls article{flex-direction:column;text-align:center;padding:16px;gap:12px}
   #turn-controls img{width:80%;max-height:44dvh}
 }
+
+#quality-detail{font:14px/1.45 system-ui;color:#e3d6b8;margin:8px 0 0}
+
+#frame-result{font:14px/1.45 system-ui;color:#e3d6b8;margin:6px 0}
+#frame-result:empty{display:none}

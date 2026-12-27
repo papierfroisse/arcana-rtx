@@ -6,9 +6,24 @@ La carte du jour est accessible depuis l’accueil et via `?scene=jour`. Cycle l
 
 Prochaine validation sur matériel réel avec `?diagnostic=1` puis contrôle du cou pendant la prise de trois quarts, des ombres de contact et du temps par image au mélange. Conserver la voie logicielle pour la scène courte. Les vrais sons et le passage de la prise au bec au carré de neuf restent à faire.
 
+## Plan de production actuel
+
+Le jalon M1 est une consultation Belline de neuf cartes complète sur téléphone. Le même tirage doit survivre à la rotation et aux changements de qualité. Le périmètre est gelé jusqu’à validation de cette boucle. Les travaux suivants sont classés par priorité.
+
+| Priorité | Responsable | Livrable | Critère de sortie |
+|---|---|---|---|
+| P0 | Rendu et QA | Profils réels, reprise 3D, chronométrage | Trois mélanges sur deux téléphones, moyenne ≥ 30 FPS et P95 ≤ 50 ms sur le modèle intermédiaire |
+| P0 | Infrastructure | [VPS HTTPS](DEPLOY.md) et [alpha Android](mobile/README.md) | Même révision Git, contrôle de la distribution, APK installé, démarrage hors ligne vérifié |
+| P0 | Game design et UX | [Consultation au pouce](docs/UX_MOBILE.md) | Deux gestes pour lancer, neuf positions accessibles, une fiche à la fois, retour sans perte |
+| P1 | Direction artistique et animation | [Première révélation au bec](docs/ART_ANIMATION.md) | Une carte du carré revient dans sa case sans chevauchement, ombre et contact synchronisés |
+| P1 | Son et personnage | Bruitage du papier et vrais roucoulements autorisés | Comparaison vidéo de la scène en portrait et paysage, puis extension aux autres cases |
+| M2 | Production | Bêta Play | AAB signé, conformité, test interne, retours et corrections avant ouverture publique |
+
+À chaque livraison, consigner le SHA, l’identifiant du build par cible, l’appareil, le moteur, le profil, les mesures et la capture du problème. Ne marquer une tâche terminée qu’avec sa preuve. Les tests de logique ne remplacent pas une validation physique. Le reste de ce document conserve le backlog et l’historique.
+
 ## Ordre de production convenu après la coupure
 
-Cette séquence prime sur le calendrier ci-dessous.
+Cette séquence est conservée pour le suivi des intentions initiales.
 
 1. Sauvegarder la branche et rétablir son accès GitHub. Vérifier la visibilité et les droits des photos avant tout nouvel envoi. Ne jamais copier les originaux dans le site. Le chemin Windows signalé est absent des tests de cette branche.
 2. Essai isolé en 3D avec `?scene=squiky` sur Belline 05. Vérifier de profil et de face le pas, l’œil, la prise du coin, le recul, le regard et le roucoulement. Le contact est testé sur le modèle. Valider visuellement sur Android en portrait et paysage puis sur ordinateur. Mesurer aussi les ralentissements au mélange. Conserver la partie normale jusqu’à validation.

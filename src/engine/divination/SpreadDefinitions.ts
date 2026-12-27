@@ -101,7 +101,7 @@ function buildGrandTableauSlots(): SpreadSlot[] {
 export const SPREAD_CATALOG: Record<SpreadId, SpreadDefinition> = {
   daily_single: {
     id: 'daily_single',
-    nameFr: 'Carte du Jour / Conseil Instantané',
+    nameFr: 'Tirage à une carte',
     descriptionFr: "Un tirage direct à une seule lame pour saisir l'énergie clé du jour ou recevoir un éclairage immédiat.",
     compatibleDecks: ALL_DECKS,
     cardCount: 1,
@@ -109,7 +109,7 @@ export const SPREAD_CATALOG: Record<SpreadId, SpreadDefinition> = {
     slots: [
       {
         index: 0,
-        labelFr: 'Énergie & Conseil du Jour',
+        labelFr: 'Conseil',
         meaningRole: 'Message central, tonalité dominante et posture recommandée',
         position3D: [0, Y, 0],
         rotationYRad: 0,

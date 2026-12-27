@@ -1,0 +1,7 @@
+{
+  "appId": "fr.papierfroisse.squiky.alpha",
+  "appName": "Squiky Voyance Alpha",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

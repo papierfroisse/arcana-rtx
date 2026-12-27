@@ -8,3 +8,5 @@ assets/rhosgobel
 .env.*
 *.log
 docs
+
+mobile

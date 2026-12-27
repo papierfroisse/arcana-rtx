@@ -53,7 +53,8 @@ import {
 } from './CardTextureFactory.ts';
 import type { MysticAudioEngine } from '../audio/MysticAudioEngine.ts';
 
-export type QualityPreset = 'ultra' | 'balanced' | 'performance';
+import {effectsFor,pixelRatio,FrameBudget,type QualityPreset,type Effects} from './QualityPolicy.ts';
+export type {QualityPreset} from './QualityPolicy.ts';
 export type CameraPreset = 'seer' | 'table' | 'zenith' | 'macro' | 'studio';
 
 interface CardEntity {
@@ -106,6 +107,8 @@ export interface EngineCallbacks {
   onCardSelected?: (slotIndex: number, prepared: PreparedCard) => void;
   onCardInspected: (slotIndex: number, prepared: PreparedCard) => void;
   onFloatingTagUpdate?: (tag: FloatingCardTag | null) => void;
+  onFrame?:(elapsed:number)=>void;
+  onQuality?: (quality:QualityPreset|null,message:string)=>void;
   onFpsUpdate?: (fps: number, backendLabel: string) => void;
   onRenderFailure?: (error:unknown) => void;
 }
@@ -127,6 +130,13 @@ export class MysticSceneEngine {
   private camera!: THREE.PerspectiveCamera;
   private postProcessing: THREE.PostProcessing | null = null;
   private quality: QualityPreset = 'balanced';
+  private resources:{dispose():void}[]=[];
+  private budget=new FrameBudget();
+  private effects:Effects='direct';
+  private qualityPending=true;
+  private fallback=false;
+  private savedRenderer?:ReturnType<typeof THREE.RendererUtils.saveRendererState>;
+  private savedScene?:ReturnType<typeof THREE.RendererUtils.saveSceneState>;
   private backendLabel = 'WebGPU';
 
   // Shared card assets (multi-deck dynamic backs & gilded edges)
@@ -312,7 +322,7 @@ export class MysticSceneEngine {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    this.renderer.setPixelRatio(pixelRatio(this.quality,mobile,w,h,window.devicePixelRatio));
     this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = CABIN_LOOK.exposure;
@@ -349,6 +359,7 @@ export class MysticSceneEngine {
     // uses compact cabin assets and the same camera and geometry as desktop.
     const environmentTask = createMysticSalonEnvironment(this.renderer, mobile);
     const compactAssets = mobile || document.documentElement.dataset.assets === 'compact';
+    this.container.dataset.assetMode=compactAssets?'compact':'full';
     const artworkTask = loadArtworkCatalog(compactAssets);
     const cabinTask = resolveCabinAssetRoot(compactAssets)
       .then(assetRoot=>buildRhosgobelCabin3D(assetRoot,compactAssets));
@@ -437,10 +448,6 @@ export class MysticSceneEngine {
 
     // Configure TSL PostProcessing (SSR + GTAO + Selective HDR Bloom)
     this.setQuality(this.quality);
-    for(const button of document.querySelectorAll<HTMLButtonElement>('[data-pick-quality]')) {
-      button.classList.toggle('active',button.dataset.pickQuality === this.quality);
-    }
-
     if (this.contextLost) throw new GraphicsUnavailableError();
     this.bindInputEvents();
     this.animFrameRunning = true;
@@ -480,26 +487,44 @@ export class MysticSceneEngine {
     mat.positionNode=positionLocal.add(vec3(float(0),arch,float(0)));
   }
 
+  private releaseEffects(){
+    this.postProcessing=null;
+    for(const resource of this.resources.reverse()){
+      try{resource.dispose()}catch(e){console.warn('Nettoyage des effets',e)}
+    }
+    this.resources=[];
+  }
+  private resizeQuality(){
+    const ratio=pixelRatio(this.quality,this.compactProfile,Math.max(320,this.container.clientWidth),
+      Math.max(240,this.container.clientHeight),window.devicePixelRatio,this.budget.scale);
+    if(this.renderer.getPixelRatio()!==ratio)this.renderer.setPixelRatio(ratio);
+    this.qualityPending=true;
+  }
+  private publishQuality(){
+    if(!this.qualityPending)return;
+    const {width,height}=this.renderer.domElement;
+    const effect=this.effects==='cinema'?'Reflets écran, occlusion et halo':this.effects==='bloom'?'Halo lumineux':'3D directe';
+    const textures=this.container.dataset.assetMode==='compact'?'textures compactes':'textures HD';
+    this.container.dataset.quality=this.quality;
+    this.container.dataset.effects=this.effects;
+    this.callbacks.onQuality?.(this.quality,(this.fallback?'Effets indisponibles. Profil Éco activé. ':'')+
+      effect+' · '+width+' × '+height+' · '+textures);
+    this.qualityPending=false;
+  }
   public setQuality(preset: QualityPreset): void {
-    this.quality = preset;
-    if (this.postProcessing) {
-      this.postProcessing.dispose();
-      this.postProcessing = null;
-    }
-
-    const dpr = preset === 'ultra' ? Math.min(window.devicePixelRatio, 2) : preset === 'balanced' ? Math.min(window.devicePixelRatio, 1.5) : 1;
-    this.renderer.setPixelRatio(dpr);
-
-    if (preset === 'performance' || (this.compactProfile && preset === 'balanced')) {
-      // Direct WebGPU/WebGL2 AgX rendering for maximum FPS on integrated GPUs
-      return;
-    }
-
+    this.releaseEffects();
+    this.quality=preset;
+    this.fallback=false;
+    this.budget=new FrameBudget();
+    this.effects=effectsFor(preset,this.compactProfile,this.backendLabel==='WebGPU');
+    this.callbacks.onQuality?.(null,'Application de la qualité…');
+    this.resizeQuality();
+    if(this.effects==='direct')return;
     try {
       const pp = new THREE.PostProcessing(this.renderer);
-      const scenePass = pass(this.scene, this.camera);
-
-      if (preset === 'ultra') {
+      const scenePass = pass(this.scene, this.camera,{samples:0});
+      this.resources.push(pp,scenePass);
+      if (this.effects==='cinema') {
         // Full MRT single-pass pipeline: SSR + GTAO + HDR Bloom
         scenePass.setMRT(
           mrt({
@@ -522,11 +547,13 @@ export class MysticSceneEngine {
           metalRoughNode.y,
           this.camera,
         );
-        ssrPass.resolutionScale = 0.65;
+        this.resources.push(ssrPass);
+        ssrPass.resolutionScale = 0.5;
         ssrPass.maxDistance.value = 1.6;
         ssrPass.opacity.value = 0.52;
 
         const gtaoPass = ao(depthNode, normalNode, this.camera);
+        this.resources.push(gtaoPass);
         gtaoPass.resolutionScale = 0.5;
         gtaoPass.radius.value = 0.14;
         gtaoPass.scale.value = 1.1;
@@ -535,19 +562,45 @@ export class MysticSceneEngine {
         const withSSR = mix(aoApplied, ssrPass, ssrPass.a.mul(float(0.65)));
         const bloomPass = bloom(colorNode, 0.24, 0.36, 1.85);
 
+        this.resources.push(bloomPass);
         pp.outputNode = withSSR.add(bloomPass);
       } else {
         // Balanced 60 FPS Full HD: crisp single-pass beauty + Selective HDR Bloom (flames & gold glints only)
         const colorNode = scenePass.getTextureNode('output');
         const bloomPass = bloom(colorNode, 0.22, 0.35, 1.85);
+        this.resources.push(bloomPass);
         pp.outputNode = colorNode.add(bloomPass);
       }
 
       this.postProcessing = pp;
     } catch (err) {
-      console.warn('[ARCANA RTX] PostProcessing fallback to direct AgX render:', err);
-      this.postProcessing = null;
+      this.useDirectAfterError(err);
     }
+  }
+
+  private useDirectAfterError(err:unknown){
+    console.warn('Effets indisponibles, maintien de la scène en 3D',err);
+    this.setQuality('performance');
+    this.fallback=true;
+  }
+
+  private renderFrame(){
+    const r=this.renderer,fx=this.postProcessing;
+    if(fx){
+      const utils=THREE.RendererUtils;
+      this.savedRenderer=utils.saveRendererState(r,this.savedRenderer);
+      this.savedScene=utils.saveSceneState(this.scene,this.savedScene);
+      const xr=r.xr.enabled;
+      try{fx.render();return}
+      catch(e){
+        if(this.contextLost)throw e;
+        utils.restoreRendererState(r,this.savedRenderer);
+        utils.restoreSceneState(this.scene,this.savedScene);
+        r.xr.enabled=xr;
+        this.useDirectAfterError(e);
+      }
+    }
+    r.render(this.scene,this.camera);
   }
 
   /**
@@ -1789,6 +1842,7 @@ export class MysticSceneEngine {
       const w = Math.max(320, this.container.clientWidth);
       const h = Math.max(240, this.container.clientHeight);
       this.camera.aspect = w / h;
+      this.resizeQuality();
       this.renderer.setSize(w, h);
       if(this.turnTest){this.frameTurn();return}
       this.applyCameraPresetGeometry();
@@ -2116,8 +2170,8 @@ export class MysticSceneEngine {
     }else this.deckBatch?.sync(this.cards);
     // 9. Render frame via TSL PostProcessing (SSR/GTAO/Bloom) or direct WebGPU AgX
     try {
-      if (this.postProcessing) this.postProcessing.render();
-      else this.renderer.render(this.scene,this.camera);
+      this.renderFrame();
+      this.publishQuality();
     } catch (error) {
       this.animFrameRunning=false;
       this.contextLost=true;
@@ -2133,10 +2187,13 @@ export class MysticSceneEngine {
     if(ds.revealedCards!==revealed)ds.revealedCards=revealed;
 
     // 9. FPS telemetry
+    this.callbacks.onFrame?.(elapsed);
+    if(document.hidden||elapsed>1){this.fpsFrames=this.fpsAccum=0;return}
     this.fpsFrames += 1;
     this.fpsAccum += elapsed;
     if (this.fpsAccum >= 0.5) {
       const fps = Math.round(this.fpsFrames / this.fpsAccum);
+      if(this.compactProfile&&this.quality==='balanced'&&this.budget.sample(fps))this.resizeQuality();
       this.callbacks.onFpsUpdate?.(fps, this.backendLabel);
       this.fpsFrames = 0;
       this.fpsAccum = 0;
@@ -2176,7 +2233,7 @@ export class MysticSceneEngine {
       const mat=this.cardContactShadows.material as THREE.MeshBasicNodeMaterial;
       mat.map?.dispose();mat.dispose();this.cardContactShadows.dispose();
     }
-    this.postProcessing?.dispose();
+    this.releaseEffects();
     this.renderer?.dispose();
   }
 }

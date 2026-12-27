@@ -106,6 +106,15 @@ async function captureSequence(context,profile){
     await shot('03-premiere-revelation');
     // Browsing another deck and closing the catalogue must not reset a reading.
     await page.locator('#btn-settings').click();
+    if(result.backend!=='DOM'){
+      for(const q of ['ultra','performance','balanced']){
+        await page.locator('[data-pick-quality="'+q+'"]').click();
+        await page.locator('#viewport[data-quality="'+q+'"]').waitFor({state:'attached'});
+        await page.locator('[data-pick-quality="'+q+'"][aria-pressed="true"]').waitFor();
+        await counter('placed',9);await counter('revealed',1);
+        if(q==='ultra')await shot('03a-qualite-haute');
+      }
+    }
     await page.locator('#btn-open-spreads-menu').click();
     await page.locator('[data-pick-deck="lenormand"]').click();
     await page.locator('[data-pick-spread="grand_tableau"]').waitFor();
@@ -118,10 +127,11 @@ async function captureSequence(context,profile){
     await page.locator('#btn-macro-exit').click();
     if(profile.isMobile){
       await page.setViewportSize({width:profile.viewport.height,height:profile.viewport.width});
-      await page.locator('#landscape-gate[open]').waitFor();
-      await shot('03c-invitation-paysage');
+      await page.locator('#btn-macro-current').waitFor();
+      await counter('placed',9);await counter('revealed',1);
+      await shot('03c-portrait');
       await page.setViewportSize(profile.viewport);
-      await page.locator('#landscape-gate[open]').waitFor({state:'hidden'});
+
       await counter('placed',9);await counter('revealed',1);
     }
     await page.locator('#btn-reveal-all-fast').click();

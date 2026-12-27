@@ -22,3 +22,8 @@ Thumbs.db
 
 # Local browser QA screenshots
 /screenshots/
+
+/mobile/android/
+/mobile/www/
+*.jks
+*.keystore

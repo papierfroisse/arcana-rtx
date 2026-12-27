@@ -1,11 +1,17 @@
 # Déployer Squiky Voyance sur le VPS
 
-**Alpha de développement optimisée** — 25 décembre 2026
+**Alpha de développement optimisée** — 27 décembre 2026
 Dépôt public : https://github.com/papierfroisse/arcana-rtx  
 Branche : `feat/squiky-heure-bleue`  
 Release immuable de référence : `squiky-vps-v0.1.1`
 
 Ce jeu de tarot/oracle est une application statique Three.js. Le GPU du téléphone/PC du joueur réalise le rendu (WebGPU, repli WebGL2) ; le VPS héberge uniquement HTML, CSS, JS, textures et modèles. Les lectures, le journal et l'aléatoire fonctionnent dans le navigateur, sans clé API, base de données ni abonnement ChatGPT pour les joueurs.
+
+## Livraison actuelle
+
+Utiliser le build complet `npm run build:deploy` ou le Dockerfile, jamais `mobile/www`. Le PC peut charger les textures originales et le téléphone conserve les variantes compactes. Le site ChatGPT reste un aperçu. Une archive statique est aussi prévue dans le job GitHub Actions Squiky Android alpha. Vérifier son empreinte avec `sha256sum -c squiky-web.tar.gz.sha256`, extraire dans un nouveau dossier et ne publier que le contenu décompressé. Exclure les fichiers .map. Le changement de domaine ne transfère pas les journaux locaux.
+
+Après installation, contrôler le déploiement depuis le dépôt avec `node tools/check_deployment.mjs https://votre-sous-domaine` suivi, si disponible, de l’identifiant du build attendu. Vérifier ensuite le réglage Haute et revenir à Équilibré sans perdre une carte. Aucune clé de serveur n’est requise par le jeu.
 
 ## 1. Avant de modifier le serveur
 
@@ -85,8 +91,8 @@ Tester la configuration (`nginx -t`) et la recharger par le mécanisme habituel 
 
 - `curl -fsSI https://<domaine>/` → 200, certificat valide, en-têtes de sécurité présents.
 - Récupérer les URLs `/rhosgobel/compact/manifest.json`, `/rhosgobel/hdri/autumn_forest_02.hdr`, `/env/enchanted_forest_vista.jpg`, `/pbr_pilots/manifest_pbr.json`, `/mobile-art/manifest.json`, `/mobile-art/forest.webp` : 200 et contenu attendu. Une ressource inexistante doit produire 404.
-- Ouvrir `https://<domaine>/build-info.json` : le champ `buildId` doit correspondre au nouveau build et `oracleIllustratedCards` doit valoir 24 pour la version Herbier des astres. Un 404 indique une version antérieure ou un mauvais dossier statique. Vérifier également `/oracle-art/manifest.json`.
-- Ouvrir le lien en navigation privée sur ordinateur, puis sur un vrai téléphone en paysage. Faire Belline → carré de 9 → pioche → révélation → synthèse → nouveau tirage. Tester le toucher et vérifier les neuf cartes, la cabane, Squiky, le feu ; vérifier l'absence d'erreurs bloquantes dans la console navigateur.
+- Ouvrir `https://<domaine>/build-info.json` : le champ `buildId` doit correspondre au nouveau build et `oracleIllustratedCards` doit valoir 25 pour la version Herbier des astres. Un 404 indique une version antérieure ou un mauvais dossier statique. Vérifier également `/oracle-art/manifest.json`.
+- Ouvrir le lien en navigation privée sur ordinateur, puis sur un vrai téléphone en portrait et paysage. Faire Belline → carré de 9 → pioche → révélation → synthèse → nouveau tirage. Tester le toucher et vérifier les neuf cartes, la cabane, Squiky, le feu ; vérifier l'absence d'erreurs bloquantes dans la console navigateur.
 - Mesurer si possible le temps de démarrage et le framerate sur le téléphone. Consigner le domaine de test, le SHA déployé, les résultats et les éventuelles erreurs ; communiquer l'URL publique au propriétaire.
 
 **Limites connues de l'aperçu :** le modèle procédural de Squiky et les matériaux ne sont pas encore au niveau artistique final ; les illustrations PBR ne couvrent que certaines cartes. Les tests précédents étaient en émulation mobile WebGL2, pas sur un appareil physique. Le déploiement réel, le DNS, le TLS et les performances réelles restent à vérifier par l'agent ayant accès au serveur.

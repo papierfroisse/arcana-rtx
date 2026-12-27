@@ -6,6 +6,7 @@
  *   synthesis (complete reading, Grimoire & French read-aloud).
  * All technical settings (Camera, Quality RTX, Journal, Immersion) stay cleanly tucked in the ⚙ Menu!
  */
+import {summarizeFrames} from './renderer/QualityPolicy.ts';
 import {dailyCard,reactionFor} from './engine/DailyCard.ts';
 import bellineJson from './data/decks/belline.json';
 import lenormandJson from './data/decks/lenormand.json';
@@ -71,7 +72,7 @@ const DECK_SHORT: Record<DeckId, string> = {
 };
 
 const SPREAD_SHORT: Record<SpreadId, string> = {
-  daily_single: 'Jour · 1',
+  daily_single: '1 carte',
   three_cards: '3 Lames',
   french_cross: 'Croix · 5',
   oracle_ge_six: '6 Lames',
@@ -400,8 +401,33 @@ function syncCameraPills(active: CameraPreset): void {
 
 function setQualityMode(q: QualityPreset): void {
   sceneEngine.setQuality(q);
+}
+
+const measure=document.querySelector<HTMLButtonElement>('#measure-frames')!;
+const report=document.getElementById('frame-result')!;
+let sample:number[]|null=null;
+let start=0;
+function resetSample(){
+  sample=null;
+  measure.textContent='Mesurer la fluidité · 30 s';
+}
+measure.onclick=()=>{
+  if(sample){resetSample();report.textContent='Mesure annulée.';return}
+  sample=[];start=performance.now();
+  report.textContent='Mesure en cours. Reviens ici après le mélange.';
+  measure.textContent='Annuler la mesure';
+  document.querySelector<HTMLDialogElement>('#settings-dialog')!.close();
+};
+document.addEventListener('visibilitychange',()=>{
+  if(sample&&document.hidden){resetSample();report.textContent='Mesure interrompue en arrière-plan.'}
+});
+function showQuality(q:QualityPreset|null,message:string){
+  measure.disabled=!q;
+  if(!q){resetSample();report.textContent=''}
+  document.getElementById('quality-detail')!.textContent=message;
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-pick-quality]')) {
     btn.classList.toggle('active', btn.dataset.pickQuality === q);
+    btn.setAttribute('aria-pressed',String(btn.dataset.pickQuality===q));
   }
 }
 
@@ -595,6 +621,15 @@ const sceneCallbacks: EngineCallbacks = {
     cardFloatTagEl.hidden = false;
   },
   onRenderFailure: (error) => { if(document.body.dataset.renderState==='ready')void activateCompatibilityMode(error); },
+  onQuality:showQuality,
+  onFrame:elapsed=>{
+    if(!sample||elapsed<=0)return;
+    sample.push(elapsed*1000);
+    if(performance.now()-start<30000)return;
+    const result=summarizeFrames(sample)!;
+    report.textContent=result.fps+' FPS en moyenne · 95 % des images en '+result.p95+' ms ou moins · pauses > 100 ms : '+result.stalls;
+    resetSample();
+  },
   onFpsUpdate: (fps, backendLabel) => {
     techBadgeEl.textContent = backendLabel==='DOM'?'2D · Compatibilité':`${backendLabel} · ${fps} FPS`;
   },
@@ -730,7 +765,7 @@ function renderStoryStage(): void {
       [
         { id: DEFAULT_SPREAD, label: 'Carré de 9 · 3 × 3', desc: 'Une carte centrale et huit influences.', featured: true },
         { id: 'three_cards', label: '3 cartes', desc: 'Passé, présent et futur.' },
-        { id: 'daily_single', label: 'Carte du jour', desc: 'Un conseil pour aujourd’hui.' },
+        { id: 'daily_single', label: 'Tirage à une carte', desc: 'Une carte pour ta question.' },
       ];
 
     pigeonActionsEl.innerHTML = `
@@ -1275,6 +1310,8 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
     await lite.init();
     sceneEngine=lite;
     document.body.dataset.graphicsMode='lite';
+    showQuality(null,'Mode 2D. La qualité 3D nécessite WebGPU ou WebGL2.');
+    techBadgeEl.textContent='2D · Compatibilité';
     document.querySelectorAll<HTMLButtonElement>('[data-cam], [data-pick-quality]').forEach(b=>b.disabled=true);
     const macroHint=document.querySelector<HTMLElement>('.macro-hint');
     if(macroHint)macroHint.textContent='Détail de la lame';

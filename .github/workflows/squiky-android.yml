@@ -1,0 +1,62 @@
+name: Squiky Android alpha
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/squiky-heure-bleue]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/squiky-android.yml'
+      - 'src/**'
+      - 'assets/**'
+      - 'tools/**'
+      - 'package*.json'
+      - 'index.html'
+      - 'vite.config.ts'
+permissions:
+  contents: read
+concurrency:
+  group: android-alpha-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  alpha:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci && npm --prefix mobile ci
+      - run: npm test
+      - run: npm run build:deploy
+      - name: Assemble verified VPS distribution
+        run: |
+          tar --exclude='*.map' -czf squiky-web.tar.gz -C dist .
+          sha256sum squiky-web.tar.gz > squiky-web.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: squiky-web-${{ github.sha }}
+          path: squiky-web.tar.gz*
+          retention-days: 7
+          if-no-files-found: error
+      - run: npm --prefix mobile run prepareAndroid
+      - name: Android debug package
+        working-directory: mobile/android
+        run: |
+          sh gradlew --no-daemon assembleDebug
+          unzip -tq app/build/outputs/apk/debug/app-debug.apk
+          unzip -p app/build/outputs/apk/debug/app-debug.apk assets/public/build-info.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: squiky-android-debug-${{ github.sha }}
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
+          if-no-files-found: error

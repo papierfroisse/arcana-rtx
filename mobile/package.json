@@ -1,0 +1,14 @@
+{
+  "name": "squiky-android",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/cli": "8.7.2",
+    "@capacitor/core": "8.7.2"
+  },
+  "scripts": {
+    "pack": "node pack.mjs",
+    "prepareAndroid": "npm run pack && node prepare.mjs"
+  }
+}

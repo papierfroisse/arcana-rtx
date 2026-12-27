@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>ARCANA RTX — La Colombe de Rhosgobel · Tarots &amp; Oracles 3D</title>
+    <title>Squiky Voyance — Alpha</title>
     <link rel="stylesheet" href="/src/styles/main.css" />
   </head>
   <body>
@@ -111,13 +111,16 @@
         <div class="settings-section">
           <div class="settings-row-head">
             <span class="field-label">Qualité Graphique 3D</span>
-            <span class="badge-tech" id="tech-badge">WebGPU · -- FPS</span>
+            <span class="badge-tech" id="tech-badge">Détection…</span>
           </div>
           <div class="pill-grid-3" role="group" aria-label="Qualité 3D">
-            <button type="button" class="choice-pill" data-pick-quality="ultra">Ultra RTX</button>
-            <button type="button" class="choice-pill active" data-pick-quality="balanced">Équilibré</button>
+            <button type="button" class="choice-pill" data-pick-quality="ultra">Haute</button>
+            <button type="button" class="choice-pill" data-pick-quality="balanced">Équilibré</button>
             <button type="button" class="choice-pill" data-pick-quality="performance">Éco</button>
           </div>
+          <p id="quality-detail" role="status"></p>
+          <button type="button" class="btn-game" id="measure-frames" disabled>Mesurer la fluidité · 30 s</button>
+          <p id="frame-result" role="status"></p>
         </div>
 
         <div class="settings-shortcuts">
