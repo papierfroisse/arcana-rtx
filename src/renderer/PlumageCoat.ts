@@ -167,6 +167,7 @@ export class PlumageCoat {
   private readonly weights:Float32Array;
   private readonly rest:Float32Array;
   private readonly loose:Float32Array;
+  private readonly bellyWeight:Float32Array;
   private readonly skin:THREE.BufferGeometry;
   constructor(skin:THREE.BufferGeometry,columns:number,rows:number,bare:(p:THREE.Vector3)=>boolean,occlusion:(p:THREE.Vector3)=>number){
     this.skin=skin;
@@ -177,7 +178,7 @@ export class PlumageCoat {
       const v=[0,1,2].map(a=>mix(mix(get(i,a),get(i+1,a),fc),mix(get(i+stride,a),get(i+stride+1,a),fc),fr));
       return out.set(v[0]!,v[1]!,v[2]!);
     };
-    const feathers:Feather[]=[],cells:number[]=[],weights:number[]=[],rest:number[]=[],loose:number[]=[];
+    const feathers:Feather[]=[],cells:number[]=[],weights:number[]=[],rest:number[]=[],loose:number[]=[],bellyWeight:number[]=[];
     const p=new THREE.Vector3(),q=new THREE.Vector3(),q2=new THREE.Vector3(),n=new THREE.Vector3(),n2=new THREE.Vector3();
     let ring=0;
     for(let r=.6;r<rows-.6;ring++){
@@ -212,19 +213,23 @@ export class PlumageCoat {
           tone:occlusion(p)*(.965+.035*h3)});
         const c0=Math.floor(c),r0=Math.min(rows-1,Math.floor(rr)),r1=Math.min(rows-1,Math.floor(ahead));
         cells.push(r0*stride+c0,r1*stride+c0);weights.push(rr-r0,c-c0,ahead-r1);rest.push(travelled);
-        loose.push(1-step(.118,.137,p.y));
+        // Bind the wave to the resting skin, so bowing cannot move the
+        // collar onto the chest. Neighbouring tips differ a little in stiffness.
+        loose.push((1-step(.118,.137,p.y))*(.80+.20*h3));
+        bellyWeight.push(1-step(.038,.115,p.y+.006*(h-.5)));
       }
       r+=Math.max(.16,L*.40/arc);
     }
     this.count=feathers.length;
     this.cells=new Uint32Array(cells);this.weights=new Float32Array(weights);this.rest=new Float32Array(rest);this.loose=new Float32Array(loose);
+    this.bellyWeight=new Float32Array(bellyWeight);
     this.stride=stride;
     this.coat=buildFeatherMesh(feathers,true);
     this.mesh=this.coat.mesh;this.mesh.name='Squiky.softCoat';
   }
   private readonly stride:number;
   /** Read the frames back from the deformed skin. `ruffle` raises the vanes. */
-  follow(ruffle=0):void{
+  follow(ruffle=0,bellyRuffle=ruffle):void{
     const P=this.skin.attributes.position!.array,N=this.skin.attributes.normal!.array,{roots,normals,downs}=this.coat,s=this.stride;
     for(let i=0;i<this.count;i++){
       const a=this.cells[i*2]!*3,b=a+3,c=a+s*3,d=c+3,e=this.cells[i*2+1]!*3,g=e+s*3,k=i*3;
@@ -244,7 +249,7 @@ export class PlumageCoat {
       const agree=Math.abs(dx*tx+dy*ty+dz*tz)/(span*(Math.hypot(tx,ty,tz)||1e-6));
       const facing=Math.abs(dx*nx+dy*ny+dz*nz)/span;
       const scale=Math.min(1,Math.max(.25,Math.min(span/this.rest[i]!,1.25*agree,1.7-1.6*facing)));
-      const open=ruffle*.30*this.loose[i]!;
+      const open=mix(ruffle,bellyRuffle,this.bellyWeight[i]!)*.30*this.loose[i]!;
       m=1/span;dx=dx*m+nx*open;dy=dy*m+ny*open;dz=dz*m+nz*open;
       m=1/(Math.hypot(dx,dy,dz)||1);dx*=m;dy*=m;dz*=m;
       const along=dx*nx+dy*ny+dz*nz;nx-=along*dx;ny-=along*dy;nz-=along*dz;

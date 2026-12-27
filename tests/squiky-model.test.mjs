@@ -715,3 +715,31 @@ test('the hips follow the lifted corner without tipping the tail up or sliding t
     }
   }finally{delete globalThis.document}
 });
+
+test('the feather wave changes tip direction without disturbing the roots or the face',()=>{
+  installCanvasStub();
+  try{
+    const layer=new WhitePigeonOracle().skin.coat;
+    const {roots,downs}=layer.coat;
+    layer.follow(0,0);
+    const rest=downs.slice(),anchors=roots.slice();
+    for(const upper of [true,false]){
+      layer.follow(+upper,+!upper);
+      let moving=0,protectedCount=0;
+      for(let i=0;i<roots.length;i+=3){
+        const y=roots[i+1];
+        const diff=Math.hypot(downs[i]-rest[i],downs[i+1]-rest[i+1],downs[i+2]-rest[i+2]);
+        assert.ok(Number.isFinite(diff));
+        if(y>.137 || (upper ? y<.034 : y>.119)){
+          assert.ok(diff<1e-6);
+          protectedCount++;
+        }
+        if((upper ? y>.105&&y<.118 : y<.034)&&diff>.1)moving++;
+      }
+      assert.ok(moving>20 && protectedCount>20);
+      assert.deepEqual(roots,anchors);
+    }
+    layer.follow(0,0);
+    assert.deepEqual(downs,rest);
+  }finally{delete globalThis.document}
+});
