@@ -182,7 +182,7 @@ test('a spontaneous feather shake is brief, interrupts on attention, and is omit
   for(let i=0;i<60*6.28;i++){
     const p=a.update(1/60,viewer,null);
     const q=b.update(1/60,viewer,null,SQUIKY_PERCH,'live',true);
-    peak=Math.max(peak,p.ruffle);quiet=Math.max(quiet,q.ruffle);
+    peak=Math.max(peak,p.ruffle);quiet=Math.max(quiet,q.ruffle,q.bellyRuffle);
   }
   assert.ok(peak>.5&&peak<=1);
   assert.equal(quiet,0);
@@ -255,4 +255,23 @@ test('idle inspection yields to moving cards, reset and reduced motion',()=>{
   }
   const quiet=new SquikyMotion(random);
   for(let i=0;i<900;i++)assert.equal(quiet.update(1/60,viewer,null,SQUIKY_PERCH,'live',true).headReach,0);
+});
+
+test('mantle wave travels down the breast at the same speed across refresh rates',()=>{
+  for(const hz of [30,60,120]){
+    const rig=new SquikyMotion(random);
+    let collar=0,belly=0,first=0,last=0;
+    for(let i=1;i<=7*hz;i++){
+      const p=rig.update(1/hz,viewer,null);
+      if(p.ruffle>collar){collar=p.ruffle;first=i/hz;}
+      if(p.bellyRuffle>belly){belly=p.bellyRuffle;last=i/hz;}
+    }
+    assert.ok(collar>.85 && Math.abs(collar-belly)<.015);
+    assert.ok(Math.abs(last-first-.145)<=1/hz);
+    const interrupted=new SquikyMotion(random);
+    advance(interrupted,6.2,null,hz);
+    interrupted.watchFlip(right,1);
+    const end=advance(interrupted,.55,right,hz);
+    assert.ok(end.bellyRuffle<.001 && end.ruffle<.001);
+  }
 });

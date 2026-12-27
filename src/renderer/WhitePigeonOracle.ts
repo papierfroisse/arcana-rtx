@@ -147,7 +147,7 @@ class PigeonSkin {
       }
     }
   }
-  pose(joint:THREE.Group,breath=0,ruffle=0):void{
+  pose(joint:THREE.Group,breath=0,ruffle=0,bellyRuffle=ruffle):void{
     // Hermite displacement pins the chest and exactly matches the rigid skull
     // at its upper join. Its derivative guides neck cross-sections around a
     // deep bow rather than making horizontal rings cross through each other.
@@ -236,7 +236,7 @@ class PigeonSkin {
       }
       p.needsUpdate=n.needsUpdate=true;
     }
-    this.coat.follow(ruffle);
+    this.coat.follow(ruffle,bellyRuffle);
   }
 }
 
@@ -735,11 +735,12 @@ export class WhitePigeonOracle {
   private readonly reducedMotion:MediaQueryList|null;
   private guideHold=0;
   private guideToIdle=0;
-  private dealEntry:{fan:number;parts:{group:THREE.Object3D;position:THREE.Vector3;quaternion:THREE.Quaternion;scale:THREE.Vector3}[];blink:number;blinkRight:number;breath:number;ruffle:number}|null=null;
+  private dealEntry:{fan:number;parts:{group:THREE.Object3D;position:THREE.Vector3;quaternion:THREE.Quaternion;scale:THREE.Vector3}[];blink:number;blinkRight:number;breath:number;ruffle:number;bellyRuffle:number}|null=null;
   private lastBlink=0;
   private lastBlinkRight=0;
   private lastBreath=0;
   private lastRuffle=0;
+  private lastBellyRuffle=0;
 
   constructor(random:()=>number=Math.random) {
     this.motion=new SquikyMotion(random);
@@ -957,16 +958,17 @@ export class WhitePigeonOracle {
     const parts=[this.bodyPivot,this.headGroup,this.leftWing,this.rightWing,this.tailGroup,this.lowerBeak];
     this.dealEntry={fan:this.tail.amount,parts:parts.map(group=>({group,position:group.position.clone(),
       quaternion:group.quaternion.clone(),scale:group.scale.clone()})),blink:this.lastBlink,blinkRight:this.lastBlinkRight,
-      breath:this.lastBreath,ruffle:this.lastRuffle};
+      breath:this.lastBreath,ruffle:this.lastRuffle,bellyRuffle:this.lastBellyRuffle};
   }
   private poseEyes(blink:number,blinkRight=blink):void{
     this.lastBlink=blink;this.lastBlinkRight=blinkRight;
     updateEye(this.eyes[0]!,blink);
     updateEye(this.eyes[1]!,blinkRight);
   }
-  private posePlumage(breath:number,ruffle:number):void{
+  private posePlumage(breath:number,ruffle:number,bellyRuffle:number):void{
     this.lastBreath=breath;this.lastRuffle=ruffle;
-    this.skin.pose(this.headGroup,breath,ruffle);
+    this.lastBellyRuffle=bellyRuffle;
+    this.skin.pose(this.headGroup,breath,ruffle,bellyRuffle);
   }
   /** Solve the neck against the actual bill-tip marker, not a floating card proxy. */
   public applyDealPose(p:DealPose, billYaw=0):void {
@@ -1002,7 +1004,7 @@ export class WhitePigeonOracle {
     this.leftWing.rotation.set(0,0,-.04*p.walk);
     this.rightWing.rotation.set(0,0,.04*p.walk);
     this.tailGroup.rotation.set(-.38*crouch-.045*p.walk*Math.sin(gait*2),0,0);
-    let blink=p.blink??0,blinkRight=blink,breath=p.breath??0,ruffle=p.ruffle??0;
+    let blink=p.blink??0,blinkRight=blink,breath=p.breath??0,ruffle=p.ruffle??0,bellyRuffle=ruffle;
     const blend=p.entryBlend??1,entry=this.dealEntry;
     this.tail.spread(entry?(1-blend)*entry.fan:0);
     if(entry&&blend<1){
@@ -1014,9 +1016,10 @@ export class WhitePigeonOracle {
       blink=THREE.MathUtils.lerp(entry.blink,blink,blend);
       blinkRight=THREE.MathUtils.lerp(entry.blinkRight,blinkRight,blend);
       breath=THREE.MathUtils.lerp(entry.breath,breath,blend);
+      bellyRuffle=THREE.MathUtils.lerp(entry.bellyRuffle,bellyRuffle,blend);
       ruffle=THREE.MathUtils.lerp(entry.ruffle,ruffle,blend);
     }else this.dealEntry=null;
-    this.posePlumage(breath,ruffle);
+    this.posePlumage(breath,ruffle,bellyRuffle);
     this.root.updateMatrixWorld(true);
     if(p.feet){
       this.feet[0].pose(p.feet[0],this.root,0);
@@ -1066,7 +1069,8 @@ export class WhitePigeonOracle {
     rot(this.rightWing,0,p.rightWing*.32,p.rightWing);
     this.guidePreen(p.preen,blend);
     this.posePlumage(THREE.MathUtils.lerp(this.lastBreath,p.breastBreath,blend),
-      THREE.MathUtils.lerp(this.lastRuffle,p.ruffle,blend));
+      THREE.MathUtils.lerp(this.lastRuffle,p.ruffle,blend),
+      THREE.MathUtils.lerp(this.lastBellyRuffle,p.bellyRuffle,blend));
     this.lowerBeak.rotation.x=THREE.MathUtils.lerp(this.lowerBeak.rotation.x,p.jaw,blend);
     rot(this.tailGroup,p.tailPitch,p.tailYaw,0);
     this.tail.spread(p.tailFan);

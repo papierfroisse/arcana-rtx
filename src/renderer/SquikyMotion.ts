@@ -12,7 +12,7 @@ export interface SquikyPose {
   bodyYaw: number; bodyPitch: number; bodyRoll: number; bodyLift: number;
   breastBreath: number; headYaw: number; headPitch: number; headRoll: number;
   headLift: number; headReach: number; leftWing: number; rightWing: number;
-  tailPitch: number; tailFan: number; tailYaw: number; jaw: number; blink: number; blinkRight: number; ruffle: number; preen: number;
+  tailPitch: number; tailFan: number; tailYaw: number; jaw: number; blink: number; blinkRight: number; ruffle: number; bellyRuffle: number; preen: number;
 }
 
 export const SQUIKY_PERCH = { x: -.134, y: .002, z: -.326, yaw: .78, scale: 1.3 } as const;
@@ -33,7 +33,7 @@ export class SquikyMotion {
   readonly pose: SquikyPose = {
     bodyYaw: 0, bodyPitch: 0, bodyRoll: 0, bodyLift: 0, breastBreath: 0,
     headYaw: -.35, headPitch: -.10, headRoll: -.08, headLift: 0, headReach: 0,
-    leftWing: 0, rightWing: 0, tailPitch: 0, tailFan: 0, tailYaw: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,preen:0,
+    leftWing: 0, rightWing: 0, tailPitch: 0, tailFan: 0, tailYaw: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,bellyRuffle:0,preen:0,
   };
   private time = 0;
   private gazeUntil = 0;
@@ -272,7 +272,11 @@ export class SquikyMotion {
     p.tailYaw=reducedMotion?0:damp(p.tailYaw,this.preenSide*(.095*preen+.043*settle),9,dt);
     p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+.073*settle+Math.sin(t*1.8)*.020+ruffle*.036*Math.sin(ruffleK*Math.PI*4),9,dt);
     p.jaw=damp(p.jaw,jaw+preen*.05*nibble,15,dt);
-    p.ruffle=damp(p.ruffle,ruffle+.45*delight+.24*easeBack,13,dt);
+    // A shake starts at the collar and reaches the belly 145 ms later.
+    // Sample the same clock so skipped frames and interruptions need no queue.
+    const response=.45*delight+.24*easeBack;
+    p.ruffle=damp(p.ruffle,ruffle+response,13,dt);
+    p.bellyRuffle=damp(p.bellyRuffle,pulse((t-this.ruffleStart-.145)/.82)+response,13,dt);
     p.preen=damp(p.preen,preen*this.preenSide,15,dt);
 
     if(t>=this.nextBlink) {
