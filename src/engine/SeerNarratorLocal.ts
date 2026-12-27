@@ -105,7 +105,7 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
     act1Opening += ` L’arcane de synthèse, celui qui résume le tirage, porte le numéro ${report.marseilleMetrics.synthesisArcanumNumber}.`;
   }
   const gt = report.lenormandMetrics?.grandTableau;
-  if (gt) act1Opening += ` Dans ce Grand Tableau, tu te trouves dans la Maison ${gt.houseNumber} (${gt.houseCardName}).`;
+  if (gt) act1Opening += ` Dans ce Grand Tableau, ta carte, ${cards[gt.significatorSlot]!.card.nameFr}, tombe dans la Maison ${gt.houseNumber} (${gt.houseCardName}).`;
 
   const act2CardInsights = cards.map((d, i) => ({
     slotIndex: d.slotIndex,

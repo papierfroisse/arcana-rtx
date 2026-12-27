@@ -1882,3 +1882,8 @@ body[data-render-state="diagnostic"] #viewport{overflow:auto;display:grid;place-
 /* Lecture : passer d'une carte à l'autre sans la reposer. */
 .reading-footer .btn-game:disabled{opacity:.35;cursor:default}
 .reading-footer .macro-hint{flex:1;text-align:right}
+
+/* Grand Tableau: which card stands for the player */
+.player-card {align-items:center}
+.player-card strong {font-weight:500;align-self:center}
+body #pigeon-stage .player-card .quick-chip[aria-pressed="true"] {border-color:var(--gold,#d9b25c);background:#d9b25c33}

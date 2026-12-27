@@ -119,3 +119,10 @@ test('Squiky rejoices at an upright Success, not at a reversed one',()=>{
   const react=orientation=>reactionToTone(faceOf({card:card(5),orientation}).tone);
   assert.equal(react('upright'),'delight');assert.equal(react('reversed'),'alert');
 });
+test('in the Grand Tableau the player may be The Woman',()=>{
+  const cards=load('lenormand');
+  const drawnCards=cards.map((card,i)=>({slotIndex:i,slotLabel:'Maison '+(i+1),card,orientation:'upright'}));
+  const open=lenormandSignificator=>composeSeerReading(analyzeReading({readingId:'t',deckId:'lenormand',spreadId:'grand_tableau',question:'',drawnCards,lenormandSignificator})).act1Opening;
+  assert.match(open(29),/ta carte, La Femme, tombe dans la Maison 29/);
+  assert.match(open(28),/ta carte, L.Homme, tombe dans la Maison 28/);
+});

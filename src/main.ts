@@ -148,6 +148,9 @@ let journalStatus: 'idle' | 'saving' | 'saved' | 'failed' = 'idle';
 const DEFAULT_SPREAD: SpreadId = 'box_of_nine';
 let activeSpreadId: SpreadId = DEFAULT_SPREAD;
 let userQuestion = '';
+/** Grand Tableau: the card that stands for the player, 28 L’Homme or 29 La Femme. */
+let playerCard: 28 | 29 = 28;
+try { if (localStorage.getItem('squiky-player-card') === '29') playerCard = 29; } catch { /* Private browsing */ }
 let dealLedger: DeckDealLedger | null = null;
 let drawnCards: DrawnCard[] = [];
 let drawRevision = 0;
@@ -483,6 +486,7 @@ function recomputeReadingReport(saveIfComplete: boolean): void {
     spreadId: activeSpreadId,
     question: userQuestion.trim(),
     drawnCards: revealedDrawn,
+    lenormandSignificator: playerCard,
   });
 
   sceneEngine.showGrandTableauRelations3D(latestReport.lenormandMetrics?.grandTableau);
@@ -850,6 +854,11 @@ function renderStoryStage(): void {
         <button type="button" class="quick-chip" data-q="Comment vont évoluer mon travail et mes projets ?">Travail<span> et projets</span></button>
         <button type="button" class="quick-chip" data-q="Quel conseil précieux dois-je entendre aujourd’hui ?">Conseil<span> du moment</span></button>
       </div>
+      ${activeSpreadId === 'grand_tableau' ? `<div class="chip-row player-card" role="group" aria-label="La carte qui te représente">
+        <strong>Ta carte</strong>
+        <button type="button" class="quick-chip" data-player="28" aria-pressed="${playerCard === 28}">L’Homme</button>
+        <button type="button" class="quick-chip" data-player="29" aria-pressed="${playerCard === 29}">La Femme</button>
+      </div>` : ''}
       <div class="btn-row spread-out">
         <button type="button" class="btn-game btn-ghost" id="btn-skip-q">Sans question</button>
         <button type="button" class="btn-game btn-gold" id="btn-submit-q">Mélanger<span> les cartes</span></button>
@@ -872,6 +881,15 @@ function renderStoryStage(): void {
         userQuestion = chip.dataset.q ?? '';
         qInput.value = userQuestion;
         if (!event.detail || !matchMedia('(pointer: coarse)').matches) qInput.focus();
+      });
+    }
+
+    const players = pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-player]');
+    for (const pick of players) {
+      pick.addEventListener('click', () => {
+        playerCard = pick.dataset.player === '29' ? 29 : 28;
+        for (const p of players) p.setAttribute('aria-pressed', String(p === pick));
+        try { localStorage.setItem('squiky-player-card', String(playerCard)); } catch { /* Private browsing */ }
       });
     }
 
