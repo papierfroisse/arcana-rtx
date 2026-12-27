@@ -22,11 +22,11 @@ Après
 |---|---|---|
 | ![Squiky dans la cabane](squiky-approche.png) | ![Squiky penchée sur la première carte](squiky-geste.png) | ![Neuf cartes en gros plan](table.png) |
 
-Le plan large laisse de la place à Squiky pendant son déplacement. Quand elle termine son geste, la caméra coupe directement sur les cartes pour éviter un zoom répété. Avec les animations réduites, on arrive directement au gros plan. La troisième capture vient d’un autre tirage.
+Le plan large laisse de la place à Squiky pendant son déplacement. Après sa réaction, la caméra se rapproche des cartes en 420 ms. Le dernier plan de Squiky se fond dans la nouvelle vue pendant les 135 premières millisecondes. Toucher « Lire la carte » interrompt le mouvement immédiatement. Avec les animations réduites, on arrive directement au gros plan. La troisième capture vient d’un autre tirage.
 
 [Première carte en portrait](solo-portrait.png) · [Même carte après rotation](solo-paysage.png). Les Pénates sont renversées dans ce tirage.
 
-Le test de cadrage dans `tests/shared-table.test.mjs` projette les coins des neuf cartes et les repères de hauteur de Squiky pour les trois jeux, les neuf positions et cinq formats d’écran.
+Le test de cadrage dans `tests/shared-table.test.mjs` projette les coins des neuf cartes et les repères de hauteur de Squiky pour les trois jeux, les neuf positions et cinq formats d’écran. Un second contrôle suit les coins des cartes toutes les 35 ms pendant le mouvement.
 
 ## Lecture en portrait
 

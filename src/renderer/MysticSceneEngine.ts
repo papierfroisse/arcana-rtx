@@ -40,7 +40,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, largeGrid, tablePlan, type TablePlan } from './TableLayout.ts';
-import {cardCorners,nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,turnReadingFrame,macroComposition} from './ConsultationFraming.ts';
+import {readingTransition,cardCorners,nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,turnReadingFrame,macroComposition} from './ConsultationFraming.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
@@ -256,10 +256,49 @@ export class MysticSceneEngine {
       }
     }
     if(turn.reaction==='delight'&&prev<TURN.coo&&time>=TURN.coo)this.audio.playPigeonCoo(bird.getBillGrip().toArray());
-    if(f.pose.done){
-      this.tableTurn=undefined;
-      if(this.painted && this.cameraPreset==='seer')this.applyCameraPresetGeometry();
+    // Only the painted room needs the final pose through renderFrame.
+    if(f.pose.done&&(!this.painted||this.cameraPreset!=='seer'))this.tableTurn=undefined;
+  }
+
+  private pullIn?:{start:number;eye:THREE.Vector3;look:THREE.Vector3;fov:number;targetFov:number;layer?:HTMLCanvasElement};
+  private cancelPullIn(){
+    if(!this.pullIn)return;
+    this.pullIn.layer?.remove();
+    this.camera.fov=this.pullIn.targetFov;
+    this.camera.updateProjectionMatrix();
+    this.pullIn=undefined;
+    this.camera.position.copy(this.camTargetPos);
+    this.camCurrentLook.copy(this.camTargetLook);
+    this.camera.lookAt(this.camCurrentLook);
+  }
+
+  private finishTableTurn(){
+    this.tableTurn=undefined;
+    if(!this.painted||this.cameraPreset!=='seer')return;
+    if(this.readingStageMode!=='reveal'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+      this.applyCameraPresetGeometry();
+      return;
     }
+    const eye=this.camera.position.clone(),look=this.camCurrentLook.clone(),fov=this.camera.fov;
+    // Copy once in the render callback, before the drawing buffer is cleared.
+    // Cap the temporary layer at 0.6 MP even on high-DPI phones.
+    const source=this.renderer.domElement;
+    const scale=Math.min(1,Math.sqrt(600000/(source.width*source.height)));
+    const layer=document.createElement('canvas');
+    layer.width=Math.round(source.width*scale);
+    layer.height=Math.round(source.height*scale);
+    layer.style.cssText='position:absolute;inset:0;pointer-events:none';
+    layer.setAttribute('aria-hidden','true');
+    const ctx=layer.getContext('2d');
+    if(ctx){
+      try{
+        ctx.drawImage(source,0,0,layer.width,layer.height);
+        this.container.appendChild(layer);
+      }catch{ /* The camera can move even if the buffer is unavailable. */ }
+    }
+    this.applyCameraPresetGeometry();
+    this.pullIn={start:performance.now(),eye,look,fov,targetFov:this.camera.fov,layer};
+    this.wakeMotion(450);
   }
   private turnTest?:{reaction:Reaction;card:CardEntity;time:number;variant:number;idle:number;raised:number;running:boolean;finish:()=>void};
   public prepareTurnTest(finish:()=>void,id='belline_05',reaction:Reaction='delight'){
@@ -1656,6 +1695,7 @@ export class MysticSceneEngine {
     this.alignInspection=typeof matchMedia!=='undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.inspectedCard = target;
     target.state = 'macro';
+    this.cancelPullIn();
     this.cameraPreset = 'macro';
     this.syncShotVisibility();
     this.callbacks.onCardInspected(slotIndex, target.prepared);
@@ -1703,6 +1743,7 @@ export class MysticSceneEngine {
     this.whitePigeon.root.visible=!close&&this.readingStageMode!=='synthesis'&&(this.activeSpread?.cardCount??9)<13;
   }
   private applyCameraPresetGeometry(): void {
+    this.cancelPullIn();
     this.syncShotVisibility();
     if (this.cameraPreset === 'macro') return;
     this.computeCamera();
@@ -2223,8 +2264,22 @@ export class MysticSceneEngine {
       desiredCamPos.x += this.pointerNdc.x * (square?.008:isPortrait?.018:.035);
       desiredCamPos.y += this.pointerNdc.y * (square?.006:isPortrait?.012:.02);
     }
-    this.camera.position.lerp(desiredCamPos, camLerp);
-    this.camCurrentLook.lerp(this.camTargetLook, camLerp);
+    const shot=this.pullIn;
+    if(shot){
+      const {travel,opacity}=readingTransition(now-shot.start);
+      if(shot.layer){
+        if(opacity>0)shot.layer.style.opacity=String(opacity);
+        else {shot.layer.remove();shot.layer=undefined;}
+      }
+      this.camera.position.lerpVectors(shot.eye,desiredCamPos,travel);
+      this.camCurrentLook.lerpVectors(shot.look,this.camTargetLook,travel);
+      this.camera.fov=THREE.MathUtils.lerp(shot.fov,shot.targetFov,travel);
+      this.camera.updateProjectionMatrix();
+      if(travel>=1)this.cancelPullIn();
+    }else{
+      this.camera.position.lerp(desiredCamPos, camLerp);
+      this.camCurrentLook.lerp(this.camTargetLook, camLerp);
+    }
     this.camera.lookAt(this.camCurrentLook);
 
     this.advanceRiffle(dt);
@@ -2446,6 +2501,7 @@ export class MysticSceneEngine {
     // 9. Render frame via TSL PostProcessing (SSR/GTAO/Bloom) or direct WebGPU AgX
     try {
       this.renderFrame();
+      if(this.tableTurn && this.tableTurn.time>=TURN.end)this.finishTableTurn();
       this.publishQuality();
     } catch (error) {
       this.animFrameRunning=false;
@@ -2487,6 +2543,7 @@ export class MysticSceneEngine {
   }
 
   public dispose(): void {
+    this.cancelPullIn();
     
     this.alive = false;
     if(this.animFrameRunning)this.renderer?.setAnimationLoop(null);

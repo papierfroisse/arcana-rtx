@@ -140,3 +140,11 @@ export function turnReadingFrame(aspect:number,m:CardMetrics,plan:TablePlan,
     portrait?{left:.025,right:.975,top:.09,bottom:aspect>.52?.74:.80}
       :{left:.035,right,top:.105,bottom:.955},.38);
 }
+
+/** One shared clock for the perspective change and the outgoing shot.
+ * The old image clears early, while the two card grids still coincide. */
+export function readingTransition(ms:number){
+  const u=Math.max(0,Math.min(1,ms/420));
+  const f=Math.max(0,Math.min(1,ms/135));
+  return {travel:u*u*u*(10+u*(-15+6*u)),opacity:1-f*f*(3-2*f)};
+}

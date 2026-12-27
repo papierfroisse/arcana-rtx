@@ -5,7 +5,7 @@ import {SPREAD_CATALOG} from '../src/engine/divination/SpreadDefinitions.ts';
 import {cardMetrics,stackLayerY,tablePlan,largeGrid,CLOTH_BACK} from '../src/renderer/TableLayout.ts';
 import {SquikyDeal,SquikyHome,cardRotationForYaw,gripForCard} from '../src/renderer/SquikyDeal.ts';
 import {SQUIKY_PERCH} from '../src/renderer/SquikyMotion.ts';
-import {turnReadingFrame,readingFrame,dealFrame,nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
+import {readingTransition,turnReadingFrame,readingFrame,dealFrame,nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
 import {placePlate} from '../src/renderer/RefugePlate.ts';
 
 const decks=[[58,98],[66,120],[56,89]];
@@ -165,6 +165,41 @@ test('the turn frames the approach, crown and paper without changing the close r
           [slot.x-.08,.25,slot.z-m.height/2-.142],[slot.x-.098,.25,slot.z-m.height/2-.183]]){
           const [u,v]=screen(point,camera);
           assert.ok(u>.01&&u<(a<1?.99:right+.01)&&v>.07&&v<(a<1?.815:.97),JSON.stringify({w,h,mm,point,u,v}));
+        }
+      }
+    }
+  }
+});
+
+test('reading move settles in 420 ms and removes the outgoing layer early',()=>{
+  let last=0,alpha=1;
+  for(let ms=0;ms<=420;ms+=5){
+    const {travel,opacity}=readingTransition(ms);
+    assert.ok(travel>=last&&travel<=1&&opacity<=alpha&&opacity>=0);
+    if(ms>=135)assert.equal(opacity,0);
+    last=travel;alpha=opacity;
+  }
+  assert.deepEqual(readingTransition(0),{travel:0,opacity:1});
+  assert.deepEqual(readingTransition(900),{travel:1,opacity:0});
+});
+
+test('the nine stay in view between the last step and the reading',()=>{
+  for(const [w,h] of [[320,568],[390,844],[568,280],[844,390],[1366,768]]){
+    const aspect=w/h,right=w>900?.76:.65;
+    for(const mm of decks){
+      const m=cardMetrics(mm),plan=tablePlan('box_of_nine',m,aspect<1);
+      const points=cardCorners(plan.slots,m),end=readingFrame(aspect,m,plan,right);
+      for(const slot of plan.slots){
+        const start=turnReadingFrame(aspect,m,plan,SQUIKY_PERCH,slot,right);
+        for(let ms=0;ms<=420;ms+=35){
+          const {travel}=readingTransition(ms);
+          const mix=(x,y)=>THREE.MathUtils.lerp(x,y,travel);
+          const vec=(a,b)=>a.map((v,i)=>mix(v,b[i]));
+          const cam=cameraFor({position:vec(start.position,end.position),look:vec(start.look,end.look),fov:mix(start.fov,end.fov)},aspect);
+          for(const pt of points){
+            const [u,v]=screen(pt,cam);
+            assert.ok(u>0&&u<(aspect<1?1:right+.01)&&v>0&&v<(aspect<1?.84:1),JSON.stringify({w,h,mm,ms,u,v}));
+          }
         }
       }
     }
