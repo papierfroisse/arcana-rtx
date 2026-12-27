@@ -1,6 +1,6 @@
 # L’Herbier des astres — Squiky
 
-**État : 24/53 faces définitives candidates pour l'alpha.** L'ensemble est intégré dans le catalogue de textures utilisé par le moteur 3D et le mode de compatibilité. Les autres cartes restent jouables mais provisoires visuellement.
+**État : 44/53 faces définitives candidates pour l'alpha.** L'ensemble est intégré dans le catalogue de textures utilisé par le moteur 3D et le mode de compatibilité. Les autres cartes restent jouables mais provisoires visuellement.
 
 ## Direction
 
@@ -22,11 +22,11 @@ Les motifs de la Lune et de Mercure ont été choisis notamment pour éviter la 
 
 ## Fabrication
 
-- Sources : `oracle-sources-01.png` à `oracle-sources-06.png`, en quadrants.
-- Composition et export : `node tools/build_illustrated_oracle.mjs` (ImageMagick 7 et DejaVu Serif). Utiliser `--new-only` pour reconstruire uniquement les quatre dernières planches.
+- Sources : `oracle-sources-01.png` à `oracle-sources-11.png`, en quadrants. Planches 1 à 6 : ImageGen (ChatGPT). Planches 7 à 11 : générateur d’images de Canva, avec la planche 6 comme modèle de style (27/12/2026).
+- Composition et export : `node tools/build_illustrated_oracle.mjs` (ImageMagick 7 et DejaVu Serif). Utiliser `--from=7` pour ne reconstruire que les planches à partir de la 7. Sans ImageMagick sur le poste : conteneur Debian (imagemagick, fonts-dejavu, nodejs).
 - Faces : WebP 580 × 980, qualité 85, matériau de papier mat partagé.
 - Catalogue : `assets/oracle-art/manifest.json`. Les faces sont chargées à la demande, pas la collection entière au démarrage.
 - Les limites de poids s'appliquent à chaque face et aux neuf faces les plus lourdes, plutôt qu'à la taille de l'ensemble du futur deck.
 - La symbolique visuelle et les références d'assets sont synchronisées dans les fragments de données et le jeu compilé.
 
-Les familles Vénus, Mars, Jupiter, Saturne et la Carte Bleue seront les prochaines. Les validations de rendu sur GPU et téléphone physique restent à effectuer.
+Restent Bonheur (45), les sept lames de Saturne (46 à 52) et la Carte Bleue. Les validations de rendu sur GPU et téléphone physique restent à effectuer.

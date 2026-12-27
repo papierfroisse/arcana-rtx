@@ -26,11 +26,31 @@
     "belline_22",
     "belline_23",
     "belline_24",
+    "belline_25",
+    "belline_26",
+    "belline_27",
+    "belline_28",
+    "belline_29",
+    "belline_30",
+    "belline_31",
+    "belline_32",
+    "belline_33",
+    "belline_34",
+    "belline_35",
+    "belline_36",
+    "belline_37",
+    "belline_38",
+    "belline_39",
+    "belline_40",
+    "belline_41",
+    "belline_42",
+    "belline_43",
+    "belline_44",
     "marseille_08"
   ],
   "faceWidth": 580,
   "faceHeight": 980,
-  "bytes": 3620288,
+  "bytes": 5079724,
   "sourceSheets": [
     {
       "file": "oracle-sources-01.png",
@@ -85,9 +105,54 @@
         "belline_23",
         "belline_24"
       ]
+    },
+    {
+      "file": "oracle-sources-07.png",
+      "quadrants": [
+        "belline_25",
+        "belline_26",
+        "belline_27",
+        "belline_28"
+      ]
+    },
+    {
+      "file": "oracle-sources-08.png",
+      "quadrants": [
+        "belline_29",
+        "belline_30",
+        "belline_31",
+        "belline_32"
+      ]
+    },
+    {
+      "file": "oracle-sources-09.png",
+      "quadrants": [
+        "belline_33",
+        "belline_34",
+        "belline_35",
+        "belline_36"
+      ]
+    },
+    {
+      "file": "oracle-sources-10.png",
+      "quadrants": [
+        "belline_37",
+        "belline_38",
+        "belline_39",
+        "belline_40"
+      ]
+    },
+    {
+      "file": "oracle-sources-11.png",
+      "quadrants": [
+        "belline_41",
+        "belline_42",
+        "belline_43",
+        "belline_44"
+      ]
     }
   ],
-  "provenance": "Illustrations originales générées avec ImageGen, composition typographique Squiky ; motifs traditionnels réinterprétés.",
+  "provenance": "Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes), composition typographique Squiky ; motifs traditionnels réinterprétés.",
   "faceOverrides": {
     "marseille_08": [
       528,

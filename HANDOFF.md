@@ -85,7 +85,7 @@ Navigateur requis : Chrome/Edge récent (WebGPU ; repli automatique WebGL2).
 | `src/storage/ReadingJournal.ts` | Sauvegarde des tirages (IndexedDB) |
 | `src/renderer/WitchCabinBuilder.ts`, `MysticRoomBuilder.ts` | ⚠️ **Code mort** (anciennes versions rejetées). Non importés. Peuvent être supprimés |
 | `tools/` | Scripts : téléchargement Poly Haven, génération de gabarits/cartes PBR, validation des jeux |
-| `assets/pbr_pilots/` | 4 cartes Belline illustrées (Nano Banana) + dos de carte, avec maps PBR. **Seules vraies illustrations existantes** |
+| `assets/pbr_pilots/` | 4 cartes Belline illustrées (Nano Banana) + dos de carte, avec maps PBR. Anciens essais, remplacés par `assets/oracle-art/` (44 Belline + Marseille VIII) |
 | `docs/` | Étude complète tarot + tech, prompt maître, plan de refonte, audit UX, captures, photos de référence (cabane + pigeon) |
 
 ## 5. État : ce qui marche / ce qui ne marche pas
@@ -115,7 +115,7 @@ Demande utilisateur : *« trouver un meilleur moyen d'afficher les infos de la c
   - **Demander d'abord à l'utilisateur ce qu'il voit** (saut, traversée, retournement raté, cartes qui tremblent ?).
 
 ### 🟡 Limites / dette connue
-- Cartes : seules 4 Belline ont une vraie illustration. Les autres faces sont **générées en canvas** (sceau planétaire + titre) → lisibles mais pas « vraies cartes ». Marseille et Lenormand idem.
+- Cartes : 44 Belline (01 à 44) et La Justice du Marseille ont une vraie illustration (`docs/oracle-herbier-des-astres.md`). Les autres faces sont **générées en canvas** (sceau planétaire + titre) → lisibles mais pas « vraies cartes ». Marseille et Lenormand idem.
 - Jeux prévus mais absents : **Rider-Waite-Smith 78, Thoth 78, Oracle Gé 61** (l'analyseur les gère déjà en partie, pas les JSON).
 - Bundle JS de 3,4 Mo (pas de code-splitting).
 - Le pigeon est sculpté en code (pas un modèle riggé) : correct mais pas photoréaliste.

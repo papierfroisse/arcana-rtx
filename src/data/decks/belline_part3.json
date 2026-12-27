@@ -16,12 +16,12 @@
       "timingIndication": "Aide concrète et décisive disponible très prochainement"
     },
     "visualSymbolism": {
-      "summary": "Première lame de Jupiter : un aigle majestueux ou un pilier couronné soutenant un sceptre incarne la protection bienveillante, le mentor et l'allié influent.",
+      "summary": "Première lame de Jupiter : un aigle majestueux posé sur une colonne de marbre incarne la protection bienveillante, le mentor et l'allié influent.",
       "keySymbols": [
         { "symbol": "Aigle de Jupiter", "meaning": "Protection élevée, vision large et autorité bienveillante" },
         { "symbol": "Colonne solide", "meaning": "Soutien fiable sur lequel bâtir" },
         { "symbol": "Glyphe Jupiter ♃", "meaning": "Expansion, chance et bienveillance institutionnelle" },
-        { "symbol": "Main secourable", "meaning": "Recommandation et parrainage" }
+        { "symbol": "Guirlande de laurier", "meaning": "Recommandation et parrainage" }
       ]
     },
     "meanings": {
@@ -49,7 +49,7 @@
       { "partnerCardId": "belline_06", "partnerName": "L'Élévation", "combinedMeaning": "Promotion accélérée grâce à un soutien influent." },
       { "partnerCardId": "belline_33", "partnerName": "Procès", "combinedMeaning": "Excellent avocat ou défense solide faisant pencher la balance." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_39_albedo.ktx2", "normal": "decks/belline/belline_39_normal.ktx2", "orm": "decks/belline/belline_39_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/belline_39_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_40",
@@ -73,7 +73,7 @@
         { "symbol": "Bouquet épanoui", "meaning": "Éclosion, grâce et embellissement de la situation" },
         { "symbol": "Miroir d'or", "meaning": "Rayonnement personnel et image valorisée" },
         { "symbol": "Glyphe Jupiter ♃", "meaning": "Noblesse, ampleur et éclat" },
-        { "symbol": "Proportions harmonieuses", "meaning": "Création artistique réussie" }
+        { "symbol": "Plume de paon", "meaning": "Création artistique réussie" }
       ]
     },
     "meanings": {
@@ -101,7 +101,7 @@
       { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Histoire d'amour lumineuse, romanesque et très harmonieuse." },
       { "partnerCardId": "belline_43", "partnerName": "Renommée", "combinedMeaning": "Talent créatif ou image publique largement admirée." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_40_albedo.ktx2", "normal": "decks/belline/belline_40_normal.ktx2", "orm": "decks/belline/belline_40_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/belline_40_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_41",
@@ -153,7 +153,7 @@
       { "partnerCardId": "belline_19", "partnerName": "Argent", "combinedMeaning": "Rentrée patrimoniale ou donation financière conséquente." },
       { "partnerCardId": "belline_42", "partnerName": "Sagesse", "combinedMeaning": "Transmission précieuse d'un savoir ou d'une lignée spirituelle." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_41_albedo.ktx2", "normal": "decks/belline/belline_41_normal.ktx2", "orm": "decks/belline/belline_41_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/belline_41_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_42",
@@ -172,7 +172,7 @@
       "timingIndication": "Évolution mûrie, posée et pérenne"
     },
     "visualSymbolism": {
-      "summary": "Une chouette perchée sur un livre d'or sous Jupiter : clairvoyance posée, conseil avisé, pondération et intelligence du cœur.",
+      "summary": "Une chouette perchée sur un épais livre ancien, à la lueur d'une bougie : clairvoyance posée, conseil avisé, pondération et intelligence du cœur.",
       "keySymbols": [
         { "symbol": "Chouette d'Athéna", "meaning": "Clairvoyance dans l'obscurité et sagesse calme" },
         { "symbol": "Ouvrage relié", "meaning": "Connaissance mûrie par l'expérience" },
@@ -205,7 +205,7 @@
       { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "Sérénité philosophique totale et vie équilibrée." },
       { "partnerCardId": "belline_39", "partnerName": "Appui", "combinedMeaning": "Mentor sage et bienveillant offrant un conseil décisif." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_42_albedo.ktx2", "normal": "decks/belline/belline_42_normal.ktx2", "orm": "decks/belline/belline_42_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/belline_42_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_43",
@@ -226,7 +226,7 @@
     "visualSymbolism": {
       "summary": "Une trompette de la Renommée ornée de lauriers proclamant la gloire sous Jupiter : réputation excellente, diffusion publique et succès médiatique ou professionnel.",
       "keySymbols": [
-        { "symbol": "Trompette ailée", "meaning": "Annonce publique, notoriété et bouche-à-oreille positif" },
+        { "symbol": "Trompette d'or", "meaning": "Annonce publique, notoriété et bouche-à-oreille positif" },
         { "symbol": "Lauriers d'or", "meaning": "Reconnaissance publique méritée" },
         { "symbol": "Glyphe Jupiter ♃", "meaning": "Expansion large au-delà du cercle habituel" },
         { "symbol": "Ondes lumineuses", "meaning": "Visibilité et influence positive" }
@@ -257,7 +257,7 @@
       { "partnerCardId": "belline_23", "partnerName": "Trafic", "combinedMeaning": "Campagne commerciale ou lancement public très réussi." },
       { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Triomphe largement salué et reconnu." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_43_albedo.ktx2", "normal": "decks/belline/belline_43_normal.ktx2", "orm": "decks/belline/belline_43_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/belline_43_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_44",
@@ -309,7 +309,7 @@
       { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Rencontre amoureuse fortuite et lumineuse." },
       { "partnerCardId": "belline_01", "partnerName": "La Destinée", "combinedMeaning": "Synchronicité majeure qui change positivement le destin." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_44_albedo.ktx2", "normal": "decks/belline/belline_44_normal.ktx2", "orm": "decks/belline/belline_44_orm.ktx2", "iridescence": 0.45 }
+    "pbrAssets": { "albedo": "oracle-art/belline_44_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_45",

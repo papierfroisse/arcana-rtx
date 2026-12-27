@@ -12,7 +12,7 @@ const marseille=JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/de
 const deck=JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/decks/belline.json'),'utf8'));
 
 test('Illustrated astral collection overrides legacy pilots consistently on desktop and mobile',()=>{
-  const expected=Array.from({length:24},(_,i)=>'belline_'+String(i+1).padStart(2,'0'));
+  const expected=Array.from({length:44},(_,i)=>'belline_'+String(i+1).padStart(2,'0'));
   expected.push('marseille_08');
   assert.deepEqual(master.cards,expected);
   for(const compact of [false,true]){
@@ -60,7 +60,7 @@ test('Complete illustrated pack is compressed, has correct physical aspect and i
 });
 
 test('Illustrated metadata is preserved by deck regeneration',()=>{
-  const parts=[1,2].flatMap(n=>JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/decks/belline_part'+n+'.json'),'utf8')));
+  const parts=[1,2,3].flatMap(n=>JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/decks/belline_part'+n+'.json'),'utf8')));
   parts.push(...JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/decks/marseille_majors.json'),'utf8')));
   for(const id of master.cards){
     const original=parts.find(c=>c.id===id);

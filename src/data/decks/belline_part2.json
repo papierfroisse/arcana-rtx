@@ -497,7 +497,7 @@
       { "partnerCardId": "belline_40", "partnerName": "Beauté", "combinedMeaning": "Épanouissement artistique remarquable et grand raffinement." },
       { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Amour joyeux, séduction réciproque et moments délicieux." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_25_albedo.ktx2", "normal": "decks/belline/belline_25_normal.ktx2", "orm": "decks/belline/belline_25_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/belline_25_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_26",
@@ -521,7 +521,7 @@
         { "symbol": "Colombe blanche", "meaning": "Paix du cœur, réconciliation et innocence retrouvée" },
         { "symbol": "Rameau d'olivier", "meaning": "Fin d'un conflit et accord amiable" },
         { "symbol": "Glyphe Vénus ♀", "meaning": "Concorde affective et douceur" },
-        { "symbol": "Ciel limpide", "meaning": "Quiétude et absence de menaces" }
+        { "symbol": "Lac paisible", "meaning": "Quiétude et absence de menaces" }
       ]
     },
     "meanings": {
@@ -549,7 +549,7 @@
       { "partnerCardId": "belline_27", "partnerName": "Union", "combinedMeaning": "Couple profondément harmonieux, stable et serein." },
       { "partnerCardId": "belline_36", "partnerName": "Pourparlers", "combinedMeaning": "Discussion constructive aboutissant à une entente durable." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_26_albedo.ktx2", "normal": "decks/belline/belline_26_normal.ktx2", "orm": "decks/belline/belline_26_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/belline_26_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_27",
@@ -568,7 +568,7 @@
       "timingIndication": "Signature, engagement ou rapprochement concret à moyen terme"
     },
     "visualSymbolism": {
-      "summary": "Deux anneaux entrelacés ou deux mains unies entourées de roses sous Vénus : mariage, pacte sincère, association officielle et fidélité.",
+      "summary": "Deux anneaux entrelacés et deux mains unies, entourés de roses : mariage, pacte sincère, association officielle et fidélité.",
       "keySymbols": [
         { "symbol": "Anneaux unis", "meaning": "Engagement durable, mariage ou PACS" },
         { "symbol": "Mains jointes", "meaning": "Partenariat équilibré et promesse tenue" },
@@ -601,7 +601,7 @@
       { "partnerCardId": "belline_22", "partnerName": "Entreprise", "combinedMeaning": "Signature d'une association professionnelle solide." },
       { "partnerCardId": "belline_28", "partnerName": "Famille", "combinedMeaning": "Fondation d'un foyer uni et heureux." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_27_albedo.ktx2", "normal": "decks/belline/belline_27_normal.ktx2", "orm": "decks/belline/belline_27_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/belline_27_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_28",
@@ -620,12 +620,12 @@
       "timingIndication": "Réunion familiale ou cycle lié aux proches"
     },
     "visualSymbolism": {
-      "summary": "Un arbre généalogique fécond ou un nid abritant ses petits sous Vénus : la lignée, la solidarité familiale, les proches et le cercle protecteur.",
+      "summary": "Un rouge-gorge nourrit ses petits au nid, dans un arbre en fleurs : la lignée, la solidarité familiale, les proches et le cercle protecteur.",
       "keySymbols": [
-        { "symbol": "Arbre fécond / Nid", "meaning": "Protection des siens, lignée et solidarité" },
-        { "symbol": "Branches entrelacées", "meaning": "Liens durables entre générations" },
+        { "symbol": "Nid et oisillons", "meaning": "Protection des siens, lignée et solidarité" },
+        { "symbol": "Branches solides", "meaning": "Liens durables entre générations" },
         { "symbol": "Glyphe Vénus ♀", "meaning": "Tendresse et appartenance" },
-        { "symbol": "Fruits mûrs", "meaning": "Transmission et continuité" }
+        { "symbol": "Fleurs ouvertes", "meaning": "Transmission et continuité" }
       ]
     },
     "meanings": {
@@ -653,7 +653,7 @@
       { "partnerCardId": "belline_16", "partnerName": "Les Pénates", "combinedMeaning": "Maison familiale chaleureuse et achat immobilier solide." },
       { "partnerCardId": "belline_41", "partnerName": "Héritage", "combinedMeaning": "Transmission patrimoniale ou valeurs léguées par la lignée." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_28_albedo.ktx2", "normal": "decks/belline/belline_28_normal.ktx2", "orm": "decks/belline/belline_28_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": { "albedo": "oracle-art/belline_28_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_29",
@@ -705,7 +705,7 @@
       { "partnerCardId": "belline_45", "partnerName": "Bonheur", "combinedMeaning": "Comble de la joie amoureuse et épanouissement total." },
       { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Amour protégé, lumineux et durable." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_29_albedo.ktx2", "normal": "decks/belline/belline_29_normal.ktx2", "orm": "decks/belline/belline_29_orm.ktx2", "iridescence": 0.45 }
+    "pbrAssets": { "albedo": "oracle-art/belline_29_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_30",
@@ -727,9 +727,9 @@
       "summary": "Une table dressée avec coupes, fruits et mets raffinés sous Vénus : convivialité, invitations, célébrations et ententes conclues dans la bonne humeur.",
       "keySymbols": [
         { "symbol": "Table garnie", "meaning": "Abondance partagée, invitations et fête" },
-        { "symbol": "Coupes levées", "meaning": "Célébration, accord convivial et amitié" },
+        { "symbol": "Deux coupes", "meaning": "Célébration, accord convivial et amitié" },
         { "symbol": "Glyphe Vénus ♀", "meaning": "Plaisirs gastronomiques et accueil chaleureux" },
-        { "symbol": "Cercle autour de la table", "meaning": "Dialogue facilité par la convivialité" }
+        { "symbol": "Table ronde", "meaning": "Dialogue facilité par la convivialité" }
       ]
     },
     "meanings": {
@@ -757,7 +757,7 @@
       { "partnerCardId": "belline_36", "partnerName": "Pourparlers", "combinedMeaning": "Négociation ou réconciliation réussie lors d'un repas." },
       { "partnerCardId": "belline_28", "partnerName": "Famille", "combinedMeaning": "Repas de famille chaleureux et soudé." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_30_albedo.ktx2", "normal": "decks/belline/belline_30_normal.ktx2", "orm": "decks/belline/belline_30_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": { "albedo": "oracle-art/belline_30_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_31",
@@ -776,10 +776,10 @@
       "timingIndication": "Embrasement soudain et immédiat"
     },
     "visualSymbolism": {
-      "summary": "Dernière lame de Vénus : deux cœurs ardents ou une flamme vive au-dessus d'un brasier fleuri incarnent l'attirance irrésistible, l'enthousiasme brûlant et la fougue créative.",
+      "summary": "Dernière lame de Vénus : deux cœurs en flammes percés d'une même flèche, au-dessus d'un brasier fleuri, incarnent l'attirance irrésistible, l'enthousiasme brûlant et la fougue créative.",
       "keySymbols": [
         { "symbol": "Flamme vive", "meaning": "Désir intense, coup de foudre et enthousiasme" },
-        { "symbol": "Cœurs magnétiques", "meaning": "Attraction puissante et élan irrépressible" },
+        { "symbol": "Deux cœurs, une flèche", "meaning": "Attraction puissante et élan irrépressible" },
         { "symbol": "Glyphe Vénus ♀", "meaning": "Sensualité et ardeur du sentiment" },
         { "symbol": "Étincelles", "meaning": "Intensité à canaliser avec conscience" }
       ]
@@ -809,7 +809,7 @@
       { "partnerCardId": "belline_37", "partnerName": "Feu", "combinedMeaning": "Intensité volcanique : passion fulgurante ou dispute vive à canaliser." },
       { "partnerCardId": "belline_13", "partnerName": "Inconstance", "combinedMeaning": "Flamme intense mais potentiellement éphémère si non ancrée." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_31_albedo.ktx2", "normal": "decks/belline/belline_31_normal.ktx2", "orm": "decks/belline/belline_31_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/belline_31_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_32",
@@ -828,12 +828,12 @@
       "timingIndication": "Tension ponctuelle active dans l'entourage immédiat"
     },
     "visualSymbolism": {
-      "summary": "Première lame de Mars : un serpent sifflant ou des épines acérées sous le glyphe martial évoquent la jalousie, les paroles blessantes et les médisances.",
+      "summary": "Première lame de Mars : une vipère sifflante enroulée dans les ronces évoque la jalousie, les paroles blessantes et les médisances.",
       "keySymbols": [
         { "symbol": "Épines & dards", "meaning": "Paroles piquantes, critiques malveillantes" },
         { "symbol": "Glyphe Mars ♂", "meaning": "Agressivité latente et rivalité" },
-        { "symbol": "Ombres anguleuses", "meaning": "Jalousie ou mesquinerie de l'entourage" },
-        { "symbol": "Posture défensive", "meaning": "Invitation à ne pas répondre par le venin" }
+        { "symbol": "Ciel d'orage", "meaning": "Jalousie ou mesquinerie de l'entourage" },
+        { "symbol": "Vipère sifflante", "meaning": "Invitation à ne pas répondre par le venin" }
       ]
     },
     "meanings": {
@@ -861,7 +861,7 @@
       { "partnerCardId": "belline_36", "partnerName": "Pourparlers", "combinedMeaning": "Discussion vive ou explication tendue nécessitant beaucoup de sang-froid." },
       { "partnerCardId": "belline_07", "partnerName": "Honneurs", "combinedMeaning": "Votre réussite attire quelques envieux, mais votre légitimité l'emporte." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_32_albedo.ktx2", "normal": "decks/belline/belline_32_normal.ktx2", "orm": "decks/belline/belline_32_orm.ktx2", "iridescence": 0.2 }
+    "pbrAssets": { "albedo": "oracle-art/belline_32_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_33",
@@ -885,7 +885,7 @@
         { "symbol": "Balance & Glaive", "meaning": "Décision de justice, droit et arbitrage strict" },
         { "symbol": "Parchemin juridique", "meaning": "Contrat, procédure administrative ou tribunal" },
         { "symbol": "Glyphe Mars ♂", "meaning": "Confrontation d'intérêts exigeant rigueur" },
-        { "symbol": "Axe vertical", "meaning": "Impartialité et preuves factuelles" }
+        { "symbol": "Glaive droit", "meaning": "Impartialité et preuves factuelles" }
       ]
     },
     "meanings": {
@@ -913,7 +913,7 @@
       { "partnerCardId": "belline_26", "partnerName": "Paix", "combinedMeaning": "Résolution amiable mettant un terme définitif au litige." },
       { "partnerCardId": "belline_51", "partnerName": "Retard", "combinedMeaning": "Procédure administrative ou judiciaire qui s'allonge." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_33_albedo.ktx2", "normal": "decks/belline/belline_33_normal.ktx2", "orm": "decks/belline/belline_33_orm.ktx2", "iridescence": 0.25 }
+    "pbrAssets": { "albedo": "oracle-art/belline_33_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_34",
@@ -932,7 +932,7 @@
       "timingIndication": "Situation contraignante actuelle à desserrer"
     },
     "visualSymbolism": {
-      "summary": "Un personnage enchaîné face à une autorité rigide sous Mars : soumission subie, pression hiérarchique, emprise affective ou blocage par rigidité.",
+      "summary": "Un sceptre et une couronne de fer pris dans les chaînes, au pied d'une forteresse : soumission subie, pression hiérarchique, emprise affective ou blocage par rigidité.",
       "keySymbols": [
         { "symbol": "Chaînes", "meaning": "Sentiment d'être lié, contraint ou privé de marge" },
         { "symbol": "Sceptre sévère", "meaning": "Abus d'autorité ou intransigeance" },
@@ -965,7 +965,7 @@
       { "partnerCardId": "belline_01", "partnerName": "La Destinée", "combinedMeaning": "Vous trouvez la clé pour vous affranchir de cette contrainte." },
       { "partnerCardId": "belline_49", "partnerName": "Grâce", "combinedMeaning": "Libération douce et soulagement d'un poids ancien." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_34_albedo.ktx2", "normal": "decks/belline/belline_34_normal.ktx2", "orm": "decks/belline/belline_34_orm.ktx2", "iridescence": 0.2 }
+    "pbrAssets": { "albedo": "oracle-art/belline_34_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_35",
@@ -989,7 +989,7 @@
         { "symbol": "Épées en garde", "meaning": "Opposition frontale ou concurrence sérieuse" },
         { "symbol": "Bouclier", "meaning": "Nécessité de protéger ses positions" },
         { "symbol": "Glyphe Mars ♂", "meaning": "Combat d'intérêts et combativité" },
-        { "symbol": "Regard vigilant", "meaning": "Anticiper sans céder à la peur" }
+        { "symbol": "Serpent dressé", "meaning": "Anticiper sans céder à la peur" }
       ]
     },
     "meanings": {
@@ -1017,7 +1017,7 @@
       { "partnerCardId": "belline_39", "partnerName": "Appui", "combinedMeaning": "Un allié puissant vous protège face à un adversaire." },
       { "partnerCardId": "belline_00", "partnerName": "La Carte Bleue", "combinedMeaning": "Protection totale neutralisant l'hostilité." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_35_albedo.ktx2", "normal": "decks/belline/belline_35_normal.ktx2", "orm": "decks/belline/belline_35_orm.ktx2", "iridescence": 0.2 }
+    "pbrAssets": { "albedo": "oracle-art/belline_35_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_36",
@@ -1036,12 +1036,12 @@
       "timingIndication": "Discussion décisive imminente"
     },
     "visualSymbolism": {
-      "summary": "Deux oiseaux ou interlocuteurs face à face dans un échange animé sous Mars : débats, négociations serrées, explications franches et mise au point.",
+      "summary": "Deux coqs face à face sur un muret, en plein échange : débats, négociations serrées, explications franches et mise au point.",
       "keySymbols": [
-        { "symbol": "Interlocuteurs face à face", "meaning": "Dialogue direct, confrontation d'idées" },
-        { "symbol": "Parole vive", "meaning": "Débat animé ou négociation exigeante" },
+        { "symbol": "Deux coqs face à face", "meaning": "Dialogue direct, confrontation d'idées" },
+        { "symbol": "Becs ouverts", "meaning": "Débat animé ou négociation exigeante" },
         { "symbol": "Glyphe Mars ♂", "meaning": "Franchise tranchante et énergie dans le verbe" },
-        { "symbol": "Pont verbal", "meaning": "Possibilité de terrain d'entente si l'écoute demeure" }
+        { "symbol": "Muret partagé", "meaning": "Possibilité de terrain d'entente si l'écoute demeure" }
       ]
     },
     "meanings": {
@@ -1069,7 +1069,7 @@
       { "partnerCardId": "belline_27", "partnerName": "Union", "combinedMeaning": "Négociation aboutissant à la signature d'un contrat ou d'une entente." },
       { "partnerCardId": "belline_37", "partnerName": "Feu", "combinedMeaning": "Échange particulièrement explosif exigeant un calme olympien." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_36_albedo.ktx2", "normal": "decks/belline/belline_36_normal.ktx2", "orm": "decks/belline/belline_36_orm.ktx2", "iridescence": 0.25 }
+    "pbrAssets": { "albedo": "oracle-art/belline_36_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_37",
@@ -1093,7 +1093,7 @@
         { "symbol": "Brasier ardent", "meaning": "Énergie puissante, passion ou emportement" },
         { "symbol": "Étincelles montantes", "meaning": "Action rapide et audace" },
         { "symbol": "Glyphe Mars ♂", "meaning": "Feu martial double : force conquérante ou risque de brûlure" },
-        { "symbol": "Creuset", "meaning": "Purification par l'action décisive" }
+        { "symbol": "Bois consumé", "meaning": "Purification par l'action décisive" }
       ]
     },
     "meanings": {
@@ -1121,7 +1121,7 @@
       { "partnerCardId": "belline_31", "partnerName": "Passions", "combinedMeaning": "Attraction brûlante et intensité émotionnelle extrême." },
       { "partnerCardId": "belline_38", "partnerName": "Accident", "combinedMeaning": "Prudence impérative contre la précipitation et l'imprudence." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_37_albedo.ktx2", "normal": "decks/belline/belline_37_normal.ktx2", "orm": "decks/belline/belline_37_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/belline_37_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "belline_38",
@@ -1140,12 +1140,12 @@
       "timingIndication": "Imprévu soudain demandant prudence immédiate"
     },
     "visualSymbolism": {
-      "summary": "Dernière lame de Mars : une tour foudroyée ou un incident soudain dans la tempête signale un contretemps brusque, une panne ou une rupture imprévue.",
+      "summary": "Dernière lame de Mars : une tour foudroyée dans la tempête signale un contretemps brusque, une panne ou une rupture imprévue.",
       "keySymbols": [
         { "symbol": "Éclair soudain", "meaning": "Événement imprévu qui bouscule les plans" },
-        { "symbol": "Structure secouée", "meaning": "Panne technique, incident matériel ou électrochoc" },
+        { "symbol": "Tour ébranlée", "meaning": "Panne technique, incident matériel ou électrochoc" },
         { "symbol": "Glyphe Mars ♂", "meaning": "Précipitation à maîtriser" },
-        { "symbol": "Ciel qui s'ouvre après l'orage", "meaning": "Réorganisation nécessaire après l'imprévu" }
+        { "symbol": "Pierres qui tombent", "meaning": "Réorganisation nécessaire après l'imprévu" }
       ]
     },
     "meanings": {
@@ -1173,6 +1173,6 @@
       { "partnerCardId": "belline_12", "partnerName": "Départ", "combinedMeaning": "Prudence lors d'un déplacement ou contretemps de transport." },
       { "partnerCardId": "belline_18", "partnerName": "Changement", "combinedMeaning": "Imprévu qui déclenche finalement une réorientation salutaire." }
     ],
-    "pbrAssets": { "albedo": "decks/belline/belline_38_albedo.ktx2", "normal": "decks/belline/belline_38_normal.ktx2", "orm": "decks/belline/belline_38_orm.ktx2", "iridescence": 0.25 }
+    "pbrAssets": { "albedo": "oracle-art/belline_38_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   }
 ]

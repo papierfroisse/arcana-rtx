@@ -221,7 +221,7 @@
         "albedo": "oracle-art/belline_01_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -496,7 +496,7 @@
         "albedo": "oracle-art/belline_04_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -587,7 +587,7 @@
         "albedo": "oracle-art/belline_05_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -678,7 +678,7 @@
         "albedo": "oracle-art/belline_06_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -769,7 +769,7 @@
         "albedo": "oracle-art/belline_07_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -860,7 +860,7 @@
         "albedo": "oracle-art/belline_08_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -951,7 +951,7 @@
         "albedo": "oracle-art/belline_09_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -1042,7 +1042,7 @@
         "albedo": "oracle-art/belline_10_albedo.webp",
         "normal": "oracle-art/paper_normal.webp",
         "orm": "oracle-art/paper_orm.webp",
-        "iridescence": 0.0
+        "iridescence": 0
       }
     },
     {
@@ -2404,10 +2404,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_25_albedo.ktx2",
-        "normal": "decks/belline/belline_25_normal.ktx2",
-        "orm": "decks/belline/belline_25_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_25_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2442,7 +2442,7 @@
             "meaning": "Concorde affective et douceur"
           },
           {
-            "symbol": "Ciel limpide",
+            "symbol": "Lac paisible",
             "meaning": "Quiétude et absence de menaces"
           }
         ]
@@ -2495,10 +2495,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_26_albedo.ktx2",
-        "normal": "decks/belline/belline_26_normal.ktx2",
-        "orm": "decks/belline/belline_26_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_26_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2518,7 +2518,7 @@
         "timingIndication": "Signature, engagement ou rapprochement concret à moyen terme"
       },
       "visualSymbolism": {
-        "summary": "Deux anneaux entrelacés ou deux mains unies entourées de roses sous Vénus : mariage, pacte sincère, association officielle et fidélité.",
+        "summary": "Deux anneaux entrelacés et deux mains unies, entourés de roses : mariage, pacte sincère, association officielle et fidélité.",
         "keySymbols": [
           {
             "symbol": "Anneaux unis",
@@ -2586,10 +2586,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_27_albedo.ktx2",
-        "normal": "decks/belline/belline_27_normal.ktx2",
-        "orm": "decks/belline/belline_27_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_27_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2609,14 +2609,14 @@
         "timingIndication": "Réunion familiale ou cycle lié aux proches"
       },
       "visualSymbolism": {
-        "summary": "Un arbre généalogique fécond ou un nid abritant ses petits sous Vénus : la lignée, la solidarité familiale, les proches et le cercle protecteur.",
+        "summary": "Un rouge-gorge nourrit ses petits au nid, dans un arbre en fleurs : la lignée, la solidarité familiale, les proches et le cercle protecteur.",
         "keySymbols": [
           {
-            "symbol": "Arbre fécond / Nid",
+            "symbol": "Nid et oisillons",
             "meaning": "Protection des siens, lignée et solidarité"
           },
           {
-            "symbol": "Branches entrelacées",
+            "symbol": "Branches solides",
             "meaning": "Liens durables entre générations"
           },
           {
@@ -2624,7 +2624,7 @@
             "meaning": "Tendresse et appartenance"
           },
           {
-            "symbol": "Fruits mûrs",
+            "symbol": "Fleurs ouvertes",
             "meaning": "Transmission et continuité"
           }
         ]
@@ -2677,10 +2677,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_28_albedo.ktx2",
-        "normal": "decks/belline/belline_28_normal.ktx2",
-        "orm": "decks/belline/belline_28_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_28_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2768,10 +2768,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_29_albedo.ktx2",
-        "normal": "decks/belline/belline_29_normal.ktx2",
-        "orm": "decks/belline/belline_29_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/belline_29_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2798,7 +2798,7 @@
             "meaning": "Abondance partagée, invitations et fête"
           },
           {
-            "symbol": "Coupes levées",
+            "symbol": "Deux coupes",
             "meaning": "Célébration, accord convivial et amitié"
           },
           {
@@ -2806,7 +2806,7 @@
             "meaning": "Plaisirs gastronomiques et accueil chaleureux"
           },
           {
-            "symbol": "Cercle autour de la table",
+            "symbol": "Table ronde",
             "meaning": "Dialogue facilité par la convivialité"
           }
         ]
@@ -2859,10 +2859,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_30_albedo.ktx2",
-        "normal": "decks/belline/belline_30_normal.ktx2",
-        "orm": "decks/belline/belline_30_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/belline_30_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2882,14 +2882,14 @@
         "timingIndication": "Embrasement soudain et immédiat"
       },
       "visualSymbolism": {
-        "summary": "Dernière lame de Vénus : deux cœurs ardents ou une flamme vive au-dessus d'un brasier fleuri incarnent l'attirance irrésistible, l'enthousiasme brûlant et la fougue créative.",
+        "summary": "Dernière lame de Vénus : deux cœurs en flammes percés d'une même flèche, au-dessus d'un brasier fleuri, incarnent l'attirance irrésistible, l'enthousiasme brûlant et la fougue créative.",
         "keySymbols": [
           {
             "symbol": "Flamme vive",
             "meaning": "Désir intense, coup de foudre et enthousiasme"
           },
           {
-            "symbol": "Cœurs magnétiques",
+            "symbol": "Deux cœurs, une flèche",
             "meaning": "Attraction puissante et élan irrépressible"
           },
           {
@@ -2951,10 +2951,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_31_albedo.ktx2",
-        "normal": "decks/belline/belline_31_normal.ktx2",
-        "orm": "decks/belline/belline_31_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_31_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2974,7 +2974,7 @@
         "timingIndication": "Tension ponctuelle active dans l'entourage immédiat"
       },
       "visualSymbolism": {
-        "summary": "Première lame de Mars : un serpent sifflant ou des épines acérées sous le glyphe martial évoquent la jalousie, les paroles blessantes et les médisances.",
+        "summary": "Première lame de Mars : une vipère sifflante enroulée dans les ronces évoque la jalousie, les paroles blessantes et les médisances.",
         "keySymbols": [
           {
             "symbol": "Épines & dards",
@@ -2985,11 +2985,11 @@
             "meaning": "Agressivité latente et rivalité"
           },
           {
-            "symbol": "Ombres anguleuses",
+            "symbol": "Ciel d'orage",
             "meaning": "Jalousie ou mesquinerie de l'entourage"
           },
           {
-            "symbol": "Posture défensive",
+            "symbol": "Vipère sifflante",
             "meaning": "Invitation à ne pas répondre par le venin"
           }
         ]
@@ -3042,10 +3042,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_32_albedo.ktx2",
-        "normal": "decks/belline/belline_32_normal.ktx2",
-        "orm": "decks/belline/belline_32_orm.ktx2",
-        "iridescence": 0.2
+        "albedo": "oracle-art/belline_32_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3080,7 +3080,7 @@
             "meaning": "Confrontation d'intérêts exigeant rigueur"
           },
           {
-            "symbol": "Axe vertical",
+            "symbol": "Glaive droit",
             "meaning": "Impartialité et preuves factuelles"
           }
         ]
@@ -3133,10 +3133,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_33_albedo.ktx2",
-        "normal": "decks/belline/belline_33_normal.ktx2",
-        "orm": "decks/belline/belline_33_orm.ktx2",
-        "iridescence": 0.25
+        "albedo": "oracle-art/belline_33_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3156,7 +3156,7 @@
         "timingIndication": "Situation contraignante actuelle à desserrer"
       },
       "visualSymbolism": {
-        "summary": "Un personnage enchaîné face à une autorité rigide sous Mars : soumission subie, pression hiérarchique, emprise affective ou blocage par rigidité.",
+        "summary": "Un sceptre et une couronne de fer pris dans les chaînes, au pied d'une forteresse : soumission subie, pression hiérarchique, emprise affective ou blocage par rigidité.",
         "keySymbols": [
           {
             "symbol": "Chaînes",
@@ -3224,10 +3224,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_34_albedo.ktx2",
-        "normal": "decks/belline/belline_34_normal.ktx2",
-        "orm": "decks/belline/belline_34_orm.ktx2",
-        "iridescence": 0.2
+        "albedo": "oracle-art/belline_34_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3262,7 +3262,7 @@
             "meaning": "Combat d'intérêts et combativité"
           },
           {
-            "symbol": "Regard vigilant",
+            "symbol": "Serpent dressé",
             "meaning": "Anticiper sans céder à la peur"
           }
         ]
@@ -3315,10 +3315,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_35_albedo.ktx2",
-        "normal": "decks/belline/belline_35_normal.ktx2",
-        "orm": "decks/belline/belline_35_orm.ktx2",
-        "iridescence": 0.2
+        "albedo": "oracle-art/belline_35_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3338,14 +3338,14 @@
         "timingIndication": "Discussion décisive imminente"
       },
       "visualSymbolism": {
-        "summary": "Deux oiseaux ou interlocuteurs face à face dans un échange animé sous Mars : débats, négociations serrées, explications franches et mise au point.",
+        "summary": "Deux coqs face à face sur un muret, en plein échange : débats, négociations serrées, explications franches et mise au point.",
         "keySymbols": [
           {
-            "symbol": "Interlocuteurs face à face",
+            "symbol": "Deux coqs face à face",
             "meaning": "Dialogue direct, confrontation d'idées"
           },
           {
-            "symbol": "Parole vive",
+            "symbol": "Becs ouverts",
             "meaning": "Débat animé ou négociation exigeante"
           },
           {
@@ -3353,7 +3353,7 @@
             "meaning": "Franchise tranchante et énergie dans le verbe"
           },
           {
-            "symbol": "Pont verbal",
+            "symbol": "Muret partagé",
             "meaning": "Possibilité de terrain d'entente si l'écoute demeure"
           }
         ]
@@ -3406,10 +3406,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_36_albedo.ktx2",
-        "normal": "decks/belline/belline_36_normal.ktx2",
-        "orm": "decks/belline/belline_36_orm.ktx2",
-        "iridescence": 0.25
+        "albedo": "oracle-art/belline_36_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3444,7 +3444,7 @@
             "meaning": "Feu martial double : force conquérante ou risque de brûlure"
           },
           {
-            "symbol": "Creuset",
+            "symbol": "Bois consumé",
             "meaning": "Purification par l'action décisive"
           }
         ]
@@ -3497,10 +3497,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_37_albedo.ktx2",
-        "normal": "decks/belline/belline_37_normal.ktx2",
-        "orm": "decks/belline/belline_37_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_37_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3520,14 +3520,14 @@
         "timingIndication": "Imprévu soudain demandant prudence immédiate"
       },
       "visualSymbolism": {
-        "summary": "Dernière lame de Mars : une tour foudroyée ou un incident soudain dans la tempête signale un contretemps brusque, une panne ou une rupture imprévue.",
+        "summary": "Dernière lame de Mars : une tour foudroyée dans la tempête signale un contretemps brusque, une panne ou une rupture imprévue.",
         "keySymbols": [
           {
             "symbol": "Éclair soudain",
             "meaning": "Événement imprévu qui bouscule les plans"
           },
           {
-            "symbol": "Structure secouée",
+            "symbol": "Tour ébranlée",
             "meaning": "Panne technique, incident matériel ou électrochoc"
           },
           {
@@ -3535,7 +3535,7 @@
             "meaning": "Précipitation à maîtriser"
           },
           {
-            "symbol": "Ciel qui s'ouvre après l'orage",
+            "symbol": "Pierres qui tombent",
             "meaning": "Réorganisation nécessaire après l'imprévu"
           }
         ]
@@ -3588,10 +3588,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_38_albedo.ktx2",
-        "normal": "decks/belline/belline_38_normal.ktx2",
-        "orm": "decks/belline/belline_38_orm.ktx2",
-        "iridescence": 0.25
+        "albedo": "oracle-art/belline_38_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3611,7 +3611,7 @@
         "timingIndication": "Aide concrète et décisive disponible très prochainement"
       },
       "visualSymbolism": {
-        "summary": "Première lame de Jupiter : un aigle majestueux ou un pilier couronné soutenant un sceptre incarne la protection bienveillante, le mentor et l'allié influent.",
+        "summary": "Première lame de Jupiter : un aigle majestueux posé sur une colonne de marbre incarne la protection bienveillante, le mentor et l'allié influent.",
         "keySymbols": [
           {
             "symbol": "Aigle de Jupiter",
@@ -3626,7 +3626,7 @@
             "meaning": "Expansion, chance et bienveillance institutionnelle"
           },
           {
-            "symbol": "Main secourable",
+            "symbol": "Guirlande de laurier",
             "meaning": "Recommandation et parrainage"
           }
         ]
@@ -3679,10 +3679,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_39_albedo.ktx2",
-        "normal": "decks/belline/belline_39_normal.ktx2",
-        "orm": "decks/belline/belline_39_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_39_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3717,7 +3717,7 @@
             "meaning": "Noblesse, ampleur et éclat"
           },
           {
-            "symbol": "Proportions harmonieuses",
+            "symbol": "Plume de paon",
             "meaning": "Création artistique réussie"
           }
         ]
@@ -3770,10 +3770,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_40_albedo.ktx2",
-        "normal": "decks/belline/belline_40_normal.ktx2",
-        "orm": "decks/belline/belline_40_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_40_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3861,10 +3861,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_41_albedo.ktx2",
-        "normal": "decks/belline/belline_41_normal.ktx2",
-        "orm": "decks/belline/belline_41_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_41_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3884,7 +3884,7 @@
         "timingIndication": "Évolution mûrie, posée et pérenne"
       },
       "visualSymbolism": {
-        "summary": "Une chouette perchée sur un livre d'or sous Jupiter : clairvoyance posée, conseil avisé, pondération et intelligence du cœur.",
+        "summary": "Une chouette perchée sur un épais livre ancien, à la lueur d'une bougie : clairvoyance posée, conseil avisé, pondération et intelligence du cœur.",
         "keySymbols": [
           {
             "symbol": "Chouette d'Athéna",
@@ -3952,10 +3952,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_42_albedo.ktx2",
-        "normal": "decks/belline/belline_42_normal.ktx2",
-        "orm": "decks/belline/belline_42_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/belline_42_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -3978,7 +3978,7 @@
         "summary": "Une trompette de la Renommée ornée de lauriers proclamant la gloire sous Jupiter : réputation excellente, diffusion publique et succès médiatique ou professionnel.",
         "keySymbols": [
           {
-            "symbol": "Trompette ailée",
+            "symbol": "Trompette d'or",
             "meaning": "Annonce publique, notoriété et bouche-à-oreille positif"
           },
           {
@@ -4043,10 +4043,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_43_albedo.ktx2",
-        "normal": "decks/belline/belline_43_normal.ktx2",
-        "orm": "decks/belline/belline_43_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/belline_43_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -4134,10 +4134,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/belline/belline_44_albedo.ktx2",
-        "normal": "decks/belline/belline_44_normal.ktx2",
-        "orm": "decks/belline/belline_44_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/belline_44_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
