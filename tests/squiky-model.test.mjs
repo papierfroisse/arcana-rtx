@@ -525,10 +525,14 @@ test('folded vanes face outwards on both sides and breast contours stop beneath 
       for(let i=0;i<normal.count;i++)outward+=side*normal.getX(i);
       assert.ok(outward/normal.count>.7,wing.parent.name);
     }
-    const p=root.getObjectByName('Squiky.contourFeathers').geometry.attributes.position;
+    const p=root.getObjectByName('Squiky.softCoat').geometry.userData.roots;
     let bib=0;
-    for(let i=0;i<p.count;i++)if(p.getZ(i)>.055&&p.getY(i)<.085)bib++;
-    assert.ok(bib>600,'sculpted breast vanes');
+    for(let i=0;i<p.length;i+=3){
+      assert.ok(Number.isFinite(p[i]+p[i+1]+p[i+2]));
+      if(p[i+2]>.055&&p[i+1]<.085)bib++;
+      assert.ok(Math.hypot(Math.abs(p[i])-.0212,p[i+1]-.1443,p[i+2]-.0452)>.006,'eyes stay clear');
+    }
+    assert.ok(bib>150,'soft breast feathers '+bib);
   }finally{delete globalThis.document}
 });
 
