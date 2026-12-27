@@ -5,7 +5,7 @@ import {SPREAD_CATALOG} from '../src/engine/divination/SpreadDefinitions.ts';
 import {cardMetrics,stackLayerY,tablePlan,largeGrid,CLOTH_BACK} from '../src/renderer/TableLayout.ts';
 import {SquikyDeal,SquikyHome,cardRotationForYaw,gripForCard} from '../src/renderer/SquikyDeal.ts';
 import {SQUIKY_PERCH} from '../src/renderer/SquikyMotion.ts';
-import {phoneRevealFrame,portraitDealFrame,nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
+import {readingFrame,dealFrame,nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
 import {placePlate} from '../src/renderer/RefugePlate.ts';
 
 const decks=[[58,98],[66,120],[56,89]];
@@ -106,38 +106,23 @@ test('closing view fills the area beside the reading with all the cards',()=>{
   }
 });
 
-test('portrait deal keeps the pile, moving paper and tail inside the shot',()=>{
-  for(const s of small)for(const mm of decks){
-    const m=cardMetrics(mm),plan=tablePlan(s.id,m,true);
-    const cameras=[.37,390/844,.61,.8,.99].map(a=>cameraFor(portraitDealFrame(a,m,plan),a));
-    const q=new THREE.Vector3();
-    function inside(p,what){
-      for(const camera of cameras){
-        q.copy(p).project(camera);
-        if(!(Math.abs(q.x)<.99&&q.y<.85&&q.y>-.46))
-          assert.fail(JSON.stringify([s.id,mm,camera.aspect,what,q.toArray()]));
-      }
+test('the deal shows every card, the pile and the head of Squiky, close up',()=>{
+  for(const s of small)for(const mm of decks)for(const a of [.42,390/844,.5625,.8,1.33,1.6,1.78,2.16]){
+    const m=cardMetrics(mm),plan=tablePlan(s.id,m,a<1),camera=cameraFor(dealFrame(a,m,plan),a);
+    for(const p of [...cardCorners(plan.slots,m),[plan.stack.x,.02,plan.stack.z],[-.134,.20,-.326]]){
+      const [u,v]=screen(p,camera);
+      assert.ok(u>.01&&u<.99&&v>.01&&v<.92,JSON.stringify([s.id,mm,a,u,v]));
     }
-    for(const pt of cardCorners([...plan.slots,{...plan.stack,y:.022}],m))
-      inside(new THREE.Vector3(...pt),'paper');
-    let root=new THREE.Vector3(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z),yaw=SQUIKY_PERCH.yaw;
-    const grip=s=>gripForCard(new THREE.Vector3(s.x,s.y,s.z),cardRotationForYaw(s.yaw),m.height);
-    for(const [i,slot] of plan.slots.entries()){
-      const source=grip({...plan.stack,y:stackLayerY(40-i,m.thickness)});
-      const deal=new SquikyDeal(root,yaw,source,plan.stack.yaw,grip(slot),slot.yaw,
-        i===plan.slots.length-1,m.height,plan.footLift(i),plan.lane);
-      for(let t=0;t<deal.duration;t+=1/30){
-        const p=deal.sample(t),axis=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
-        // Folded tail in the walking pose, including the rig's world scale.
-        inside(p.root.clone().addScaledVector(axis,-.23).setY(.12),'tail '+p.phase);
-        if(!p.attached)continue;
-        const tip=p.root.clone().addScaledVector(axis,p.forward).setY(p.gripY);
-        const rotation=cardRotationForYaw(p.yaw,p.cardPitch);
-        for(const x of [-m.width/2,m.width/2])for(const z of [0,m.height])
-          inside(new THREE.Vector3(x,0,z).applyQuaternion(rotation).add(tip),'in flight');
-      }
-      const end=deal.sample(deal.duration);root=end.root;yaw=end.yaw;
-    }
+  }
+});
+test('nine cards are large on every screen, the far row too',()=>{
+  for(const mm of decks)for(const [w,h,right] of [[1366,768,.76],[1440,900,.76],[1920,1080,.76],[844,390,.65]]){
+    const m=cardMetrics(mm),plan=tablePlan('box_of_nine',m,false),a=w/h,camera=cameraFor(readingFrame(a,m,plan,right),a);
+    const pts=cardCorners(plan.slots,m).map(p=>screen(p,camera)),ys=pts.map(p=>p[1]),xs=pts.map(p=>p[0]);
+    assert.ok(Math.min(...ys)>.08&&Math.max(...ys)<.985&&Math.min(...xs)>.03&&Math.max(...xs)<right+.01,JSON.stringify([mm,w,Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]));
+    assert.ok(Math.max(...ys)-Math.min(...ys)>(w>900?.66:.78),JSON.stringify([mm,w,Math.min(...ys),Math.max(...ys)]));
+    const far=pts.slice(0,4).map(p=>p[1]),near=pts.slice(24,28).map(p=>p[1]);
+    assert.ok((Math.max(...far)-Math.min(...far))/(Math.max(...near)-Math.min(...near))>.42,JSON.stringify([mm,w,far,near]));
   }
 });
 
@@ -153,7 +138,7 @@ test('large grids never overlap and houses keep their order',()=>{
 test('upright phone reading: cards fill the width and stay above the dock',()=>{
   for(const s of small)for(const mm of decks)for(const [w,h] of [[390,844],[360,640],[412,915]]){
     const m=cardMetrics(mm),plan=tablePlan(s.id,m,true),a=w/h;
-    const pts=cardCorners(plan.slots,m).map(p=>screen(p,cameraFor(phoneRevealFrame(a,m,plan),a)));
+    const pts=cardCorners(plan.slots,m).map(p=>screen(p,cameraFor(readingFrame(a,m,plan),a)));
     const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),label=JSON.stringify([s.id,mm,w,Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]);
     assert.ok(Math.min(...xs)>.015&&Math.max(...xs)<.985&&Math.min(...ys)>.06&&Math.max(...ys)<.84,label);
     if(s.id==='box_of_nine'&&a<.5)assert.ok(Math.max(...xs)-Math.min(...xs)>.88,label);

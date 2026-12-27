@@ -85,40 +85,39 @@ export function synthesisFrame(aspect:number,m:CardMetrics,slots:readonly TableS
   return fitFrame(cardCorners(slots,m),aspect,1.36,34,area,.18);
 }
 
-/** One fixed portrait shot for the whole deal. On the way out the tail
- * swings past the pile, then past the outer slots on the way home. */
-export function portraitDealFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
-  const points=cardCorners([...plan.slots,{...plan.stack,y:.022}],m);
-  const reach=.165+m.height/2;
-  const left=Math.min(plan.stack.x-reach*Math.sin(plan.stack.yaw),plan.lane,-.134,...plan.slots.map(s=>s.x));
-  const right=Math.max(plan.lane,-.134,...plan.slots.map(s=>s.x));
-  const near=Math.max(plan.stack.z,...plan.slots.map(s=>s.z))-reach;
-  points.push([left-.19,.092,plan.stack.z-reach],[plan.lane-.19,.092,near],
-    [right+.202,.092,near],[-.134,.25,-.326],[-.134,.22,near]);
-  // A card laid sideways is brought from its end: body and tail reach farther.
-  for(const s of plan.slots)if(Math.abs(s.yaw)>1)points.push([Math.max(right+.305,s.x+reach+.25),.11,near]);
-  const lens=2*Math.atan(.425/aspect)*180/Math.PI;
-  // Below the painted candle on tall phones, clear of the action dock.
-  const offset=Math.min(.073,Math.max(0,(.72-aspect)*.29));
-  return fitFrame(points,aspect,.56,lens,{left:.032,right:.968,top:.115+offset,bottom:.71+offset},.62);
+/** One fixed shot for the whole deal, as close as the paper allows: cards and
+ * pile fill the window, Squiky's head stays in view behind them. Her tail and
+ * the sheet in flight may leave it for a moment: a screen shows cards, not cloth. */
+export function dealFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.97):Frame {
+  const portrait=aspect<1,cards=cardCorners(plan.slots,m);
+  const pile=cardCorners([{...plan.stack,y:.022}],m);
+  if(portrait){
+    // Half the pile is enough to see where the cards come from.
+    const points:Point[]=[...cards,[plan.stack.x,.02,plan.stack.z],[-.134,.235,-.326]];
+    return fitFrame(points,aspect,.66,38,{left:.03,right:.975,top:.09,bottom:aspect>.52?.76:.81},.34);
+  }
+  return fitFrame([...cards,...pile,[-.134,.20,-.326]],aspect,.66,38,{left:.03,right,top:.03,bottom:.90},.46);
 }
 
-/** Phones, once every card is laid. Upright, readable cards come first: they
- * take the whole width and Squiky stands behind them. Lying down, there is
- * room beside the dock for her whole head too. */
-export function phoneRevealFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
+/** Cards laid, to be turned and read: the spread itself fills the free part of
+ * the window, seen from high enough that the far row is as readable as the
+ * near one. Squiky stands behind it. */
+export function readingFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.74):Frame {
   const cards=cardCorners(plan.slots,m);
-  if(aspect>=1)return fitFrame([...cards,[-.134,.235,-.326],[-.134,.16,-.29]],aspect,.52,38,
-    {left:.05,right:.66,top:.05,bottom:.975},.30);
-  const bottom=aspect>.52?.76:.82;
-  const at=(top:number)=>fitFrame(cards,aspect,.72,34,{left:.025,right:.975,top,bottom},.30);
-  // Rest the spread just above the dock, as low as it goes without shrinking:
-  // what is left above belongs to Squiky.
+  // A phone lying down has no height left for Squiky; a desktop does.
+  const portrait=aspect<1,low=right<.7,bottom=portrait?(aspect>.52?.76:.82):.97;
+  const rows=Math.max(...cards.map(p=>p[2]))-Math.min(...cards.map(p=>p[2]))>.2;
+  const at=(top:number)=>portrait
+    ?fitFrame(cards,aspect,.72,34,{left:.025,right:.975,top,bottom},.30)
+    :low?fitFrame(cards,aspect,.86,34,{left:.04,right,top,bottom},.36)
+    :fitFrame(cards,aspect,rows?.74:.64,40,{left:.04,right,top,bottom},rows?.36:.50);
   const away=(f:Frame)=>Math.hypot(...f.position.map((v,i)=>v-f.look[i]!));
-  const largest=at(.16);
-  for(let top=.66;top>.16;top-=.04){
+  // Rest the spread as low as it goes without shrinking: what is left above
+  // belongs to Squiky.
+  const least=portrait?.16:low?.13:.24,largest=at(least);
+  for(let top=.66;top>least;top-=.04){
     const frame=at(top);
-    if(away(frame)<away(largest)*1.03)return frame;
+    if(away(frame)<away(largest)*1.015)return frame;
   }
   return largest;
 }

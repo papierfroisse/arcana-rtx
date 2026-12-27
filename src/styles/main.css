@@ -1878,3 +1878,7 @@ body[data-render-state="diagnostic"] #viewport{overflow:auto;display:grid;place-
 @media (orientation:portrait) {
   .lite-scene[data-closing="true"][data-spread] .lite-spread {left:3%;right:3%;top:64px;bottom:48%}
 }
+
+/* Lecture : passer d'une carte à l'autre sans la reposer. */
+.reading-footer .btn-game:disabled{opacity:.35;cursor:default}
+.reading-footer .macro-hint{flex:1;text-align:right}

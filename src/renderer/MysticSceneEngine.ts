@@ -40,7 +40,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, largeGrid, tablePlan, type TablePlan } from './TableLayout.ts';
-import {nineConsultationFrame,portraitDealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,phoneRevealFrame,macroComposition} from './ConsultationFraming.ts';
+import {nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,macroComposition} from './ConsultationFraming.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
@@ -1030,6 +1030,17 @@ export class MysticSceneEngine {
 
     const table=this.table;
     const aside=this.readingStageMode==='synthesis';
+    if(this.readingStageMode==='intro'&&(this.ritualShown||(this.painted&&this.isPortraitViewport()))){
+      // Until the deal, the deck rests where it is shuffled and cut.
+      const spot=this.ritualSpot();
+      fanCards.forEach((c,i)=>{
+        c.state='fan';
+        c.targetPos.set(spot.x,stackLayerY(count-1-i,this.metrics.thickness*this.spreadCardScale),spot.z);
+        c.targetQuat.setFromEuler(new THREE.Euler(0,0,Math.PI));
+        c.targetBend=0;c.shingleRoll=0;
+      });
+      return;
+    }
     if (table || aside || (this.activeSpread?.cardCount ?? 0) >= 9) {
       const stack=aside?{x:-1.5,z:0,yaw:0}:table?.stack??{x:-.44,z:.30,yaw:.22};
       // Ledger index 0 is physically on top; only that card glides on hover
@@ -1214,10 +1225,24 @@ export class MysticSceneEngine {
     hc.targetBend = 0.004 * clearance;
   }
 
+  /** One place for shuffling and cutting: mid-table, clear of the dock. */
+  private ritualShown=false;
+  private ritualSpot():{x:number;z:number} {
+    const portrait=this.isPortraitViewport();
+    if(!this.painted)return {x:0,z:portrait?.085:.045};
+    const eye=this.camera.position;
+    const ray=new THREE.Vector3(portrait?0:this.compactProfile?-.24:-.04,portrait?-.10:-.30,.5).unproject(this.camera).sub(eye);
+    if(ray.y>-.01)return {x:-.045,z:0};
+    ray.multiplyScalar(-eye.y/ray.y).add(eye);
+    // Squiky stands at the back: the cards never reach her feet.
+    return {x:ray.x,z:Math.max(-.19+this.metrics.height/2,ray.z)};
+  }
+
   /**
    * Animated 3D riffle shuffle cascade with strict non-intersecting vertical spacing & cardstock arch.
    */
   public playShuffleAnimation(): void {
+    this.ritualShown=true;
     this.ritualAnimationRevision++;
     this.hoveredCard=null;
     this.audio.playRiffleShuffle();
@@ -1242,7 +1267,7 @@ export class MysticSceneEngine {
     const count=this.cards.length;
     const portrait=this.isPortraitViewport();
     const halfGap=portrait?.062:.087;
-    const z=portrait?.085:.045;
+    const spot=this.ritualSpot();
     for(let i=0;i<count;i++){
       const c=this.cards[i];
       if(c.state!=='stack'&&c.state!=='fan')continue;
@@ -1252,8 +1277,8 @@ export class MysticSceneEngine {
       const offset=side*halfGap*(1-progress);
       const layer=THREE.MathUtils.lerp(Math.floor(depth/2),depth,progress);
       const flex=.009*(1-progress)*THREE.MathUtils.smoothstep(age,0,.24);
-      c.targetPos.set(offset,stackLayerY(layer,this.metrics.thickness*this.spreadCardScale)+
-        .012*Math.sin(Math.PI*progress),z);
+      c.targetPos.set(spot.x+offset,stackLayerY(layer,this.metrics.thickness*this.spreadCardScale)+
+        .012*Math.sin(Math.PI*progress),spot.z);
       c.targetQuat.setFromEuler(new THREE.Euler(0,side*.11*(1-progress),Math.PI));
       // Face-down local Y points at the cloth. Negative flex lifts the arch.
       c.targetBend=-flex;
@@ -1265,24 +1290,42 @@ export class MysticSceneEngine {
    */
   public playCutAnimation(): void {
     this.riffleAge=null;
+    this.ritualShown=true;
     const revision = ++this.ritualAnimationRevision;
     this.audio.playCardSlide([0, 0.02, 0.22]);
-    this.fanFrozenByRitual = true;
     this.hoveredCard = null;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      this.fanFrozenByRitual=false;
+      this.arrangeFan();
+      return;
+    }
+    this.fanFrozenByRitual = true;
+    // First card on top. The packet which ends on top is set aside, the other
+    // comes back to the middle, then the first one is laid over it.
     const unplaced = this.cards.filter((c) => c.state !== 'placed' && c.state !== 'macro');
     const mid = Math.max(1, Math.floor(unplaced.length / 2));
-    unplaced.forEach((c, idx) => {
-      const isTop = idx >= mid;
-      const localRank = isTop ? idx - mid : idx;
-      c.targetPos.set(isTop ? 0.11 : -0.11, stackLayerY(localRank,this.metrics.thickness), 0.25);
-      c.targetQuat.setFromEuler(new THREE.Euler(0, 0, Math.PI));
-      c.targetBend = 0;
-    });
-    setTimeout(() => {
-      if(!this.alive || revision !== this.ritualAnimationRevision) return;
+    const low = unplaced.length-mid;
+    const pose=(over:number,under:number,lift:number)=>{
+      const spot=this.ritualSpot();
+      unplaced.forEach((c, i) => {
+        const top=i<mid,layer=top?mid-1-i+(lift?low:0):unplaced.length-1-i;
+        c.targetPos.set(spot.x+(top?over:under),stackLayerY(layer,this.metrics.thickness*this.spreadCardScale)+(top?lift:0),spot.z);
+        c.targetQuat.setFromEuler(new THREE.Euler(0, 0, Math.PI));
+        c.targetBend = 0;
+      });
+    };
+    const later=(ms:number,act:()=>void)=>setTimeout(()=>{
+      if(this.alive&&revision===this.ritualAnimationRevision)act();
+    },ms);
+    const gap=this.metrics.width*.5+.014;
+    pose(-gap,gap,0);
+    later(560,()=>pose(-gap,0,.045));
+    later(840,()=>pose(0,0,.045));
+    later(1130,()=>{
+      this.audio.playCardSlide([0, 0.02, 0.22]);
       this.fanFrozenByRitual = false;
       this.arrangeFan();
-    }, 580);
+    });
   }
 
   /**
@@ -1711,15 +1754,15 @@ export class MysticSceneEngine {
 
     const placed=this.readingStageMode==='synthesis'?this.cards.filter(c=>c.slotIndex!==null&&c.state!=='fan'&&c.state!=='stack'):[];
     const plan=this.table;
-    const dealing=this.painted&&isPortrait&&this.guidedShot&&this.readingStageMode==='draw'&&this.cameraPreset==='seer';
-    const reading=this.painted&&this.compactProfile&&this.readingStageMode==='reveal'&&this.cameraPreset==='seer';
+    const dealing=this.painted&&this.readingStageMode==='draw'&&this.cameraPreset==='seer';
+    const reading=this.painted&&this.readingStageMode==='reveal'&&this.cameraPreset==='seer';
     // Without Squiky, the whole spread is seen from above, as large as it fits.
     const large=!plan&&this.painted&&(this.cameraPreset==='seer'||this.cameraPreset==='zenith')&&
       ((isPortrait&&this.readingStageMode==='draw')||this.readingStageMode==='reveal')&&!!largeGrid(this.activeSpread?.id??'',0,this.metrics,isPortrait);
     const frame=large?synthesisFrame(aspect,this.metrics,this.activeSpread!.slots.map(s=>{
         const {pos,rotY}=this.getSlotWorldTransform(s.index);
         return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
-      }),isPortrait?{left:.02,right:.98,top:.09,bottom:.77}:{left:.03,right:this.compactProfile?.62:.74,top:.09,bottom:.96}):dealing&&plan?portraitDealFrame(aspect,this.metrics,plan):reading&&plan?phoneRevealFrame(aspect,this.metrics,plan):placed.length
+      }),isPortrait?{left:.02,right:.98,top:.09,bottom:.77}:{left:.03,right:this.compactProfile?.62:.74,top:.09,bottom:.96}):dealing&&plan?dealFrame(aspect,this.metrics,plan,this.compactProfile?.66:.97):reading&&plan?readingFrame(aspect,this.metrics,plan,this.compactProfile?.65:.76):placed.length
       ? synthesisFrame(aspect,this.scaledMetrics(),placed.map(c=>{
           const {pos,rotY}=this.getSlotWorldTransform(c.slotIndex!);
           return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};

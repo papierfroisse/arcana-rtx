@@ -117,6 +117,8 @@ const readingContentEl = document.getElementById('reading-content')!;
 const btnMacroSpeak = document.getElementById('btn-macro-speak')!;
 const gameTopbar = document.getElementById('game-topbar')!;
 const btnMacroExit = document.getElementById('btn-macro-exit')!;
+const btnMacroPrev = document.getElementById('btn-macro-prev') as HTMLButtonElement;
+const btnMacroNext = document.getElementById('btn-macro-next') as HTMLButtonElement;
 
 // Dialogs
 const settingsDialog = document.getElementById('settings-dialog') as HTMLDialogElement;
@@ -521,6 +523,17 @@ function renderCardReading(slotIndex:number):void {
     return block;
   }));
   readingContentEl.scrollTop=0;
+  btnMacroPrev.disabled=neighbourReading(-1)===null;
+  btnMacroNext.disabled=neighbourReading(1)===null;
+}
+/** Next or previous card already turned, in the order of the spread. */
+function neighbourReading(step:1|-1):number|null {
+  const open=[...revealedSlots].sort((a,b)=>a-b);
+  return open[open.indexOf(selectedSlotForSheet??-1)+step]??null;
+}
+function openNeighbour(step:1|-1):void {
+  const slot=inMacroMode?neighbourReading(step):null;
+  if(slot!==null)sceneEngine.inspectCardBySlot(slot);
 }
 
 function resetReadingView():void {
@@ -907,6 +920,7 @@ function renderStoryStage(): void {
     const remainingDeck = dealLedger?.getRemainingCount() ?? 0;
     const speech = getDrawPromptSpeech(drawnCards.length, spread.cardCount, remainingDeck);
     applySpeechCard(speech);
+    if(guidedDrawRevision===drawRevision)pigeonHeadingEl.textContent=`Squiky tire les cartes · ${drawnCards.length}/${spread.cardCount}`;
 
     const isFree = spread.cardCount === 0;
     pigeonActionsEl.innerHTML = isFree
@@ -1229,6 +1243,19 @@ btnMacroSpeak.addEventListener('click',()=>{
     btnMacroSpeak.textContent='Écouter';
   });
 });
+btnMacroPrev.addEventListener('click', () => openNeighbour(-1));
+btnMacroNext.addEventListener('click', () => openNeighbour(1));
+// A sideways swipe on the text turns to the neighbouring card.
+let swipe:{x:number;y:number}|null=null;
+macroBarEl.addEventListener('touchstart',e=>{
+  const t=e.touches[0]!;swipe=e.touches.length===1?{x:t.clientX,y:t.clientY}:null;
+},{passive:true});
+macroBarEl.addEventListener('touchend',e=>{
+  const t=e.changedTouches[0]!,from=swipe;swipe=null;
+  if(!from)return;
+  const dx=t.clientX-from.x,dy=t.clientY-from.y;
+  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*2)openNeighbour(dx<0?1:-1);
+},{passive:true});
 btnMacroExit.addEventListener('click', () => {
   sceneEngine.exitMacroInspection();
   resetReadingView();
