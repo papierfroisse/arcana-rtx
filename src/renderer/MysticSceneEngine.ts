@@ -1,4 +1,5 @@
-import {loadRefuge} from './RefugePlate.ts';
+import {loadRefuge,type PlateView} from './RefugePlate.ts';
+import {buildPaintedRoom,type PaintedRoom} from './PaintedRefuge.ts';
 /**
  * ARCANA RTX — Photorealistic 3D WebGPU / TSL Engine + kinematic card animation
  * Uses Three.js 0.180 WebGPURenderer (automatic WebGPU with WebGL2 fallback),
@@ -39,7 +40,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
-import {nineConsultationFrame,macroComposition} from './ConsultationFraming.ts';
+import {nineConsultationFrame,paintedPortraitFrame,macroComposition} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
 import {CARD_REVEAL_DURATION,sampleCardReveal,type RevealOrigin} from './CardReveal.ts';
@@ -265,32 +266,23 @@ export class MysticSceneEngine {
       this.turnTest.running=true;
     };
   }
-  private plate?:{texture:THREE.CanvasTexture;paint:Awaited<ReturnType<typeof loadRefuge>>};
-  public async useRefugePlate(){
-    const paint=await loadRefuge();
-    const texture=new THREE.CanvasTexture(document.createElement('canvas'));
-    texture.colorSpace=THREE.SRGBColorSpace;
-    this.plate={texture,paint};
-    this.scene.background=texture;
-    // Keep the original spatial lights, but exclude the opaque scenery.
-    this.mysticRoom?.root.traverse(o=>{
-      if(o instanceof THREE.Mesh||o instanceof THREE.Sprite||o instanceof THREE.Points||o instanceof THREE.Line)o.layers.disableAll();
-    });
-    for(const smoke of this.smokeSprites)smoke.sprite.visible=false;
-  }
+  private painted?:PaintedRoom;
+  private readingLight=0;
   private frameTurn(){
-    if(this.plate){
-      const canvas=this.plate.texture.image as HTMLCanvasElement;
-      canvas.height=Math.round(Math.min(1846,Math.sqrt(1800000/this.camera.aspect)));
-      canvas.width=Math.round(canvas.height*this.camera.aspect);
-      this.plate.paint(canvas.getContext('2d')!,canvas.width,canvas.height);
-      this.plate.texture.needsUpdate=true;
-    }
     const frame=turnFrame(this.camera.aspect);
     this.camTargetPos.set(...frame.position);
     this.camTargetLook.set(...frame.look);
     this.camera.fov=frame.fov;
     this.camera.updateProjectionMatrix();
+    this.alignPainting('room');
+  }
+  /** The picture has one viewpoint: the camera goes there at once, no drift. */
+  private alignPainting(view:PlateView){
+    if(!this.painted)return;
+    this.camera.position.copy(this.camTargetPos);
+    this.camCurrentLook.copy(this.camTargetLook);
+    this.camera.lookAt(this.camCurrentLook);
+    this.painted.layout(this.camera,view);
   }
   private animateTurn(dt:number){
     const test=this.turnTest!,bird=this.whitePigeon!,c=test.card;
@@ -329,7 +321,7 @@ export class MysticSceneEngine {
     this.callbacks = callbacks;
   }
 
-  public async init(forceWebGL=false): Promise<void> {
+  public async init(forceWebGL=false,painted=false): Promise<void> {
     const w = Math.max(320, this.container.clientWidth);
     const h = Math.max(240, this.container.clientHeight);
     const mobile = matchMedia('(pointer: coarse)').matches || Math.min(w,h) <= 540;
@@ -390,8 +382,9 @@ export class MysticSceneEngine {
     const compactAssets = mobile || document.documentElement.dataset.assets === 'compact';
     this.container.dataset.assetMode=compactAssets?'compact':'full';
     const artworkTask = loadArtworkCatalog(compactAssets);
-    const cabinTask = resolveCabinAssetRoot(compactAssets)
-      .then(assetRoot=>buildRhosgobelCabin3D(assetRoot,compactAssets));
+    const cabinTask:Promise<RhosgobelCabinHandles> = painted
+      ? loadRefuge().then(paint=>this.painted=buildPaintedRoom(this.scene,paint))
+      : resolveCabinAssetRoot(compactAssets).then(assetRoot=>buildRhosgobelCabin3D(assetRoot,compactAssets));
     const backs=loadDiskPBRSetAsync('/oracle-art/quill','webp','/oracle-art/paper')
       .catch(()=>buildProceduralDeckBack('belline',this.compactProfile));
     const [environment,artwork,cabin,backPbr] = await Promise.all([environmentTask,artworkTask,cabinTask,backs]);
@@ -551,7 +544,7 @@ export class MysticSceneEngine {
     if(this.effects==='direct')return;
     try {
       const pp = new THREE.PostProcessing(this.renderer);
-      const scenePass = pass(this.scene, this.camera,{samples:0});
+      const scenePass = pass(this.scene, this.camera,{samples:this.painted&&this.effects!=='cinema'?4:0});
       this.resources.push(pp,scenePass);
       if (this.effects==='cinema') {
         // Full MRT single-pass pipeline: SSR + GTAO + HDR Bloom
@@ -644,6 +637,7 @@ export class MysticSceneEngine {
     const warmFill = new THREE.DirectionalLight(CABIN_LOOK.bounce.color,CABIN_LOOK.bounce.intensity);
     warmFill.position.set(...CABIN_LOOK.bounce.position);
     this.scene.add(hemi,warmFill);
+    if(this.painted)return;
 
     // Subtle rising herbal sage smoke wisps above the scanned carved wooden plate at (-0.54, 0, 0.07)
     const smokeCanvas = document.createElement('canvas');
@@ -1609,12 +1603,18 @@ export class MysticSceneEngine {
    */
   private applyCameraPresetGeometry(): void {
     if (this.cameraPreset === 'macro') return;
+    this.computeCamera();
+    // Views from above, and the 36-card table without Squiky, use the linen only.
+    this.alignPainting(this.cameraPreset==='seer'&&(this.activeSpread?.cardCount??9)<13?'room':'cloth');
+  }
+  private computeCamera(): void {
+    if (this.cameraPreset === 'macro') return;
     const cfg = CAMERA_PRESETS[this.cameraPreset];
     const aspect = this.camera.aspect || 1.6;
     const isPortrait = aspect < 1;
 
     if (isPortrait && this.cameraPreset === 'seer' && this.activeSpread?.id === 'box_of_nine') {
-      const frame=nineConsultationFrame(aspect,this.metrics);
+      const frame=(this.painted?paintedPortraitFrame:nineConsultationFrame)(aspect,this.metrics);
       this.camTargetPos.set(...frame.position);
       this.camTargetLook.set(...frame.look);
       this.camera.fov=frame.fov;
@@ -1937,6 +1937,10 @@ export class MysticSceneEngine {
       m.opacity=.012+.067*crystalShimmer(t-this.crystalRevealTime);
     }
     this.mysticRoom?.update(t);
+    if(this.painted){
+      this.readingLight=THREE.MathUtils.lerp(this.readingLight,this.inspectedCard?1:0,1-Math.exp(-dt*5));
+      this.painted.setReading(this.readingLight,this.camera);
+    }
 
     if (this.whitePigeon) {
       const movingFocus=this.watchedFlip?.flipping?this.watchedFlip:this.inspectedCard;
@@ -1984,7 +1988,7 @@ export class MysticSceneEngine {
 
     // 6. Smooth Camera transitions + gentle subtle parallax (portrait-aware Macro framing!)
     const isPortrait = this.camera.aspect < 0.95;
-    if (this.cameraPreset === 'macro' && this.inspectedCard) {
+    if (this.cameraPreset === 'macro' && this.inspectedCard && !this.painted) {
       if (isPortrait) {
         this.camTargetPos.set(0, 0.31, 0.44);
         this.camTargetLook.set(0, 0.24, 0.08);
@@ -1995,7 +1999,7 @@ export class MysticSceneEngine {
     }
     const camLerp = 1 - Math.exp(-dt * 5.2);
     const desiredCamPos = this.camTargetPos.clone();
-    if (!this.turnTest && this.cameraPreset !== 'macro' && this.cameraPreset !== 'zenith') {
+    if (!this.turnTest && !this.painted && this.cameraPreset !== 'macro' && this.cameraPreset !== 'zenith') {
       const square=this.activeSpread?.id==='box_of_nine';
       desiredCamPos.x += this.pointerNdc.x * (square?.008:isPortrait?.018:.035);
       desiredCamPos.y += this.pointerNdc.y * (square?.006:isPortrait?.012:.02);
@@ -2259,7 +2263,7 @@ export class MysticSceneEngine {
   }
 
   public dispose(): void {
-    this.plate?.texture.dispose();
+    
     this.alive = false;
     if(this.animFrameRunning)this.renderer?.setAnimationLoop(null);
     this.animFrameRunning = false;

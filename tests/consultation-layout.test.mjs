@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import fs from 'node:fs';
 import {nineSlot,cardMetrics} from '../src/renderer/TableLayout.ts';
-import {nineConsultationFrame,macroComposition} from '../src/renderer/ConsultationFraming.ts';
+import {nineConsultationFrame,paintedPortraitFrame,macroComposition} from '../src/renderer/ConsultationFraming.ts';
 import {cardReadingSections} from '../src/ui/ReadingContent.ts';
 
 function screenBounds(aspect,frame,metrics) {
@@ -76,5 +76,20 @@ test('portrait keeps the live hearth, candle, window and pigeon inside the nine-
       const p=new THREE.Vector3(...point).project(camera);
       assert.ok(Math.abs(p.x)<.94&&Math.abs(p.y)<.96,JSON.stringify({a,dims,point,p}));
     }
+  }
+});
+
+test('painted portrait view enlarges the square and keeps Squiky whole above it',()=>{
+  for(const a of [360/860,390/844,375/667,.75])for(const dims of [[58,98],[66,120],[56,89]]){
+    const m=cardMetrics(dims),frame=paintedPortraitFrame(a,m);
+    const [left,right,top,bottom]=screenBounds(a,frame,m);
+    const old=screenBounds(a,nineConsultationFrame(a,m),m);
+    const camera=new THREE.PerspectiveCamera(frame.fov,a,.02,24);
+    camera.position.set(...frame.position);camera.lookAt(...frame.look);camera.updateMatrixWorld();
+    const crown=new THREE.Vector3(-.134,.215,-.326).project(camera),side=new THREE.Vector3(-.215,.1,-.326).project(camera);
+    const label=JSON.stringify({a,dims,left,right,top,bottom,crown:(1-crown.y)/2,side:(side.x+1)/2});
+    assert.ok(left>.02&&right<.98&&bottom<.80&&top>.34,label);
+    if(a<.6)assert.ok(right-left>(old[1]-old[0])*1.3,label);
+    assert.ok(crown.y<.90&&side.x>-.98,label);
   }
 });

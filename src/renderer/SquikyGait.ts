@@ -27,15 +27,16 @@ export function localRestFoot(index:FootIndex){return REST[index]}
  * including during in-place turns. The swing phase alone moves a toe.
  * Each movement starts and ends on the same neutral foot offsets so adjacent
  * segments connect without teleporting an ankle. */
-export function sampleGait(from:GaitKey,to:GaitKey,progress:number):GaitPose {
+export interface GaitRoute {keyAt:(progress:number)=>GaitKey;cycles:number}
+export function sampleGait(from:GaitKey,to:GaitKey,progress:number,route?:GaitRoute):GaitPose {
   const q=THREE.MathUtils.clamp(progress,0,1);
   const dist=from.root.distanceTo(to.root),turn=arc(from.yaw,to.yaw);
-  const cycles=Math.max(1,Math.ceil(dist/.078),Math.ceil(Math.abs(turn)/.48));
-  const moving=dist>.001||Math.abs(turn)>.018;
-  const keyAt=(p:number):GaitKey=>({
+  const cycles=route?.cycles??Math.max(1,Math.ceil(dist/.078),Math.ceil(Math.abs(turn)/.48));
+  const moving=!!route||dist>.001||Math.abs(turn)>.018;
+  const keyAt=route?.keyAt??((p:number):GaitKey=>({
     root:from.root.clone().lerp(to.root,p),
     yaw:from.yaw+turn*p,
-  });
+  }));
   const result=(index:FootIndex):FootContact=>{
     if(!moving)return restFoot(from,index);
     const atEnd=restFoot(to,index);

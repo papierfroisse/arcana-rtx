@@ -1,0 +1,133 @@
+/** The painted cabin used by every consultation. One picture carries walls,
+ * cloth and still life; its flames move inside the picture, and Squiky and the
+ * cards receive real light and cast real shadows on an invisible table. */
+import * as THREE from 'three/webgpu';
+import {Fn,exp,float,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/tsl';
+import type {loadRefuge,PlateView} from './RefugePlate.ts';
+import type {RhosgobelCabinHandles} from './RhosgobelCabin3D.ts';
+import {candleFlicker,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
+import {CLOTH_SURFACE} from './TableLayout.ts';
+
+/** Centres and half-sizes measured on the two pictures, in picture fractions. */
+const SPOTS={
+  wide:{fire:[.945,.215,.062,.125],wax:[.1445,.262,.011,.044],ball:[.747,.292,.054,.088]},
+  tall:{fire:[.945,.225,.095,.062],wax:[.0555,.327,.018,.020],ball:[.925,.348,.070,.032]},
+} as const;
+
+export interface PaintedRoom extends RhosgobelCabinHandles {
+  /** Soft light on the card held up for reading, 0 to 1. */
+  setReading(amount:number,camera:THREE.PerspectiveCamera):void;
+  layout(camera:THREE.PerspectiveCamera,view:PlateView):void;
+}
+
+export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<typeof loadRefuge>>):PaintedRoom{
+  const root=new THREE.Group();
+  const plate=new THREE.CanvasTexture(document.createElement('canvas'));
+  plate.colorSpace=THREE.SRGBColorSpace;
+  plate.generateMipmaps=false;
+  plate.minFilter=THREE.LinearFilter;
+  const time=uniform(0),pulse=uniform(1),glint=uniform(0);
+  const map=uniform(new THREE.Vector4(1,1,0,0));
+  const fire=uniform(new THREE.Vector4()),wax=uniform(new THREE.Vector4()),ball=uniform(new THREE.Vector4());
+
+  scene.backgroundNode=Fn(()=>{
+    // Screen position -> position in the picture, both from the top left.
+    const p=screenUV.mul(map.xy).add(map.zw);
+    const inside=(spot:typeof fire)=>{
+      const d=p.sub(spot.xy).div(spot.zw);
+      return exp(d.dot(d).mul(-1.25));
+    };
+    const hearth=inside(fire),flame=inside(wax);
+    // Height above the bottom of the flame: embers and wick hold still.
+    const rise=fire.y.add(fire.w).sub(p.y).div(fire.w.mul(2)).clamp(0,1);
+    const y=p.y.div(fire.w),x=p.x.div(fire.z);
+    const sway=sin(y.mul(5.1).add(time.mul(7.3)).add(x.mul(2.1))).mul(.5)
+      .add(sin(y.mul(9.7).add(time.mul(11.9)).sub(x.mul(3.7))).mul(.32))
+      .add(sin(y.mul(17.3).add(time.mul(18.7)).add(x.mul(6.3))).mul(.18));
+    const lick=sin(time.mul(5.3).add(x.mul(4.6))).mul(.6).add(sin(time.mul(8.9).sub(x.mul(7.9))).mul(.4));
+    const waxRise=wax.y.add(wax.w).sub(p.y).div(wax.w.mul(2)).clamp(0,1);
+    const breeze=sin(time.mul(2.3)).mul(.6).add(sin(time.mul(5.9)).mul(.4));
+    const shift=vec2(
+      sway.mul(hearth).mul(rise).mul(fire.z).mul(.26)
+        .add(breeze.mul(flame).mul(waxRise).mul(waxRise).mul(wax.z).mul(.55)),
+      lick.mul(hearth).mul(rise).mul(fire.w).mul(.20)
+        .add(sin(time.mul(7.1)).mul(flame).mul(waxRise).mul(wax.w).mul(.10)));
+    const at=screenUV.add(shift.div(map.xy)).clamp(.001,.999);
+    const colour=texture(plate,vec2(at.x,float(1).sub(at.y))).rgb;
+    // Firelight spreads around the hearth and candle with the same pulse.
+    const far=(spot:typeof fire,reach:number)=>exp(p.sub(spot.xy).div(spot.zw.mul(reach)).length().mul(-1.6));
+    const warm=far(fire,3.4).mul(pulse.sub(1)).mul(2.1).add(far(wax,7).mul(breeze).mul(.10));
+    const b=p.sub(ball.xy).div(ball.zw);
+    const shine=exp(b.dot(b).mul(-1.7)).mul(glint);
+    return vec4(colour.mul(warm.add(1).max(.55)).add(colour.add(.05).mul(vec3(1,.82,.5)).mul(shine)),1);
+  })();
+
+  // Table which only darkens where the window light is blocked.
+  const ground=new THREE.ShadowNodeMaterial({color:0x080503,opacity:.40,transparent:true,depthWrite:false});
+  const cloth=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.2),ground);
+  cloth.rotation.x=-Math.PI/2;
+  cloth.position.y=CLOTH_SURFACE;
+  cloth.receiveShadow=true;
+  cloth.renderOrder=-4;
+  root.add(cloth);
+
+  const window=new THREE.SpotLight('#B9D4EE',7.2,5.5,.42,.8,1.55);
+  window.position.set(-.80,1.95,-1.35);
+  window.target.position.set(-.05,0,-.03);
+  window.castShadow=true;
+  window.shadow.mapSize.setScalar(320); // Few texels: a wide, soft penumbra like the painted light.
+  window.shadow.camera.near=.4;window.shadow.camera.far=4;
+  window.shadow.bias=-.0002;window.shadow.normalBias=.0011;
+  window.shadow.radius=5;
+  const hearth=new THREE.SpotLight('#FF9A4E',7.8,4.2,.8,.9,1.7);
+  hearth.position.set(1.15,.42,-.75);
+  hearth.target.position.set(-.08,.06,-.08);
+  const candle=new THREE.PointLight(TABLE_CANDLE.color,.42,1.3,TABLE_CANDLE.decay);
+  candle.position.set(-.42,TABLE_CANDLE.lightY,-.25);
+  const reading=new THREE.DirectionalLight('#FFE6C4',0);
+  root.add(reading,reading.target);
+  root.add(window,window.target,hearth,hearth.target,candle);
+
+  // Same handles as the modelled cabin. The core is never drawn: its opacity
+  // carries the reveal glint to the painted sphere.
+  const crystalCore=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicNodeMaterial({transparent:true,opacity:0}));
+  let key='';
+  return {
+    root,crystalCore,linenMaterial:new THREE.MeshPhysicalNodeMaterial(),
+    setNineLayout(){},
+    update(t){
+      time.value=t%1000;
+      pulse.value=hearthFlicker(t);
+      hearth.intensity=7.8*(1+(pulse.value-1)*.75);
+      candle.intensity=.42*candleFlicker(t,.9);
+      glint.value=Math.max(0,(crystalCore.material as THREE.MeshBasicNodeMaterial).opacity-.012)*17;
+    },
+    setReading(amount,camera){
+      reading.intensity=2.3*amount;
+      reading.position.set(-.25,.35,1).applyQuaternion(camera.quaternion);
+    },
+    layout(camera,view){
+      const canvas=plate.image as HTMLCanvasElement;
+      const h=Math.round(Math.min(1846,Math.sqrt(1800000/camera.aspect))),w=Math.round(h*camera.aspect);
+      if(key!==w+':'+h+':'+view){
+        key=w+':'+h+':'+view;
+        // A resized canvas needs a new GPU texture, not an update in place.
+        if(canvas.width!==w||canvas.height!==h){plate.dispose();canvas.width=w;canvas.height=h}
+        const r=paint(canvas.getContext('2d')!,w,h,view);
+        plate.needsUpdate=true;
+        map.value.set(w/r.width,h/r.height,-r.x/r.width,-r.y/r.height);
+        const spots:{fire:readonly number[];wax:readonly number[];ball:readonly number[]}=r.portrait?SPOTS.tall:SPOTS.wide;
+        fire.value.fromArray(spots.fire);wax.value.fromArray(spots.wax);ball.value.fromArray(spots.ball);
+      }
+      // Put the real candle light over the painted wick, wherever it lands.
+      if(view!=='room')return;
+      camera.updateMatrixWorld();
+      const foot=new THREE.Vector3((wax.value.x-map.value.z)/map.value.x*2-1,
+        1-(wax.value.y+wax.value.w*2.6-map.value.w)/map.value.y*2,.5).unproject(camera).sub(camera.position);
+      if(foot.y<-.01){
+        foot.multiplyScalar(-camera.position.y/foot.y).add(camera.position);
+        candle.position.set(THREE.MathUtils.clamp(foot.x,-.9,.9),TABLE_CANDLE.lightY,THREE.MathUtils.clamp(foot.z,-.9,.4));
+      }
+    },
+  };
+}

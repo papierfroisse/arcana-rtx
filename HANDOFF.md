@@ -8,6 +8,8 @@
 
 ## État actuel — à lire en premier
 
+**Décor unique et démarche continue (27/12/2026, branche `feat/decor-peint-carre-9`) :** tous les tirages utilisent le décor peint (`PaintedRefuge.ts`), plus seulement la carte du jour. La cabane modélisée n'est plus chargée ; elle reste accessible avec `?decor=libre`. Les flammes sont animées dans l'image, Squiky et les cartes reçoivent la lumière et projettent une ombre sur une table invisible. La caméra est fixe : ne pas remettre de parallaxe, l'image a un seul point de vue. `SquikyDeal.ts` suit des trajets courbes (`Route`) avec un seul départ et un seul arrêt. Pose des neuf cartes : 46 s au lieu de 80 s (Chrome, PC). Reste : modèle de Squiky, illustrations manquantes, cartes petites dans les tirages à trois cartes, téléphone réel.
+
 - **Code à déployer :** branche `feat/squiky-heure-bleue`, et non `main` (ancienne base). Release d'aperçu `squiky-vps-v0.1.1`.
 - **Installation :** lire [DEPLOY.md](DEPLOY.md) ; utiliser `npm ci && npm run build:deploy` ou Docker Compose. Les ressources d'exécution CC0, HD et compactes, sont livrées via le pack release GitHub vérifié par SHA-256. Les autres assets, le code et les jeux sont versionnés dans Git.
 - **Direction actuelle :** Squiky, la pigeonne blanche de Nicolas, une cabane originale en forêt à l'heure bleue, feu chaud, caméra basse assise. Mobile **paysage**, même angle qu'en ordinateur. Tirage **carré de 9** par défaut.

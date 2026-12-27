@@ -932,7 +932,7 @@ function renderStoryStage(): void {
           if(skip)sceneEngine.drawCardIntoNextSlot();
           else sceneEngine.drawCardWithSquiky();
         }
-        setTimeout(step,skip?95:125);
+        setTimeout(step,skip?95:30);
       };
       step();
     });
@@ -1390,8 +1390,7 @@ async function bootRenderer(): Promise<void> {
         await launchGraphics(mode,async forceGL=>{
           const engine=new MysticSceneEngine(viewportEl,audio,sceneCallbacks);
           try{
-            await engine.init(forceGL);
-            if(testing&&options.get('decor')!=='libre')await engine.useRefugePlate();
+            await engine.init(forceGL,options.get('decor')!=='libre');
             fullScene=engine;
             sceneEngine=engine;
             prepareFresh3DDeal(DEFAULT_SPREAD);

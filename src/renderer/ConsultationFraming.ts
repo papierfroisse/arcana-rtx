@@ -24,3 +24,12 @@ export function macroComposition(aspect:number,metrics:CardMetrics) {
   const heightFraction=Math.min(landscape?.73:.40,widthFraction*aspect/(metrics.width/metrics.height));
   return {x:landscape?-.5:0,y:landscape?0:.48,heightFraction, distance:.29};
 }
+
+/** Portrait view over the painted room: the square fills the width, Squiky
+ * stands above it at the back of the cloth and the dock stays clear below. */
+export function paintedPortraitFrame(aspect:number,metrics:CardMetrics): ReturnType<typeof nineConsultationFrame> {
+  const x=-.045,y=.40,z=.62;
+  const reach=Math.hypot(y,z-.09);
+  const lens=Math.max(.55,(metrics.width*1.5+.069)/(aspect*reach));
+  return {position:[x,y,z],look:[x,0,-.02],fov:2*Math.atan(lens)*180/Math.PI};
+}

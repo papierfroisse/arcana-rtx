@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
-import {sampleGait,type FootContact} from './SquikyGait.ts';
+import {sampleGait,type FootContact,type GaitKey} from './SquikyGait.ts';
 
 const PI=Math.PI, reach=.147, carryReach=.128, carryY=.155, lane=-.262;
 export type DealPhase='prepare'|'approach'|'inspect'|'lower'|'grasp'|'peel'|'lift'|'carry'|'place'|'settle'|'release'|'check'|'recover';
@@ -11,7 +11,7 @@ export interface DealPose {
   entryBlend?:number; lookYaw?:number; lookRoll?:number; breath?:number; ruffle?:number;
 }
 interface Key {root:THREE.Vector3;yaw:number;forward:number;gripY:number;jaw:number;pitch:number;lookYaw:number;lookRoll:number}
-interface Segment {phase:DealPhase;from:Key;to:Key;duration:number;distance:number;attached:boolean;placed:boolean}
+interface Segment {phase:DealPhase;from:Key;to:Key;duration:number;distance:number;attached:boolean;placed:boolean;route?:Route;mid?:Partial<Key>}
 const smooth=(t:number)=>t*t*(3-2*t);
 const angle=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const direction=(yaw:number)=>new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
@@ -24,6 +24,77 @@ export function cardRotationForYaw(yaw:number,pitch=0):THREE.Quaternion {
 }
 function contactRoot(grip:THREE.Vector3,yaw:number) {
   const pos=grip.clone().addScaledVector(direction(yaw),-reach);pos.y=SQUIKY_PERCH.y;return pos;
+}
+const PACE=.50,TURN_RATE=5,CADENCE=4.3,RAMP=.20;
+/** A curved walk. Corners are rounded and the body turns while it advances,
+ * so a whole crossing has one start and one stop. Time is shared between
+ * distance and rotation: tight turns slow the bird down by themselves. */
+class Route {
+  private readonly keys:GaitKey[]=[];
+  private readonly clock:number[]=[0];
+  readonly duration:number;
+  readonly cycles:number;
+  readonly length:number;
+  constructor(points:THREE.Vector3[],startYaw:number,endYaw:number) {
+    const line=[points[0]!.clone()];
+    for(let i=1;i<points.length-1;i++){
+      const p=points[i]!,before=points[i-1]!.clone().sub(p),after=points[i+1]!.clone().sub(p);
+      const r=Math.min(.10,before.length()*.5,after.length()*.5);
+      const a=p.clone().addScaledVector(before.normalize(),r),b=p.clone().addScaledVector(after.normalize(),r);
+      for(let k=0;k<=12;k++){
+        const t=k/12;
+        line.push(a.clone().multiplyScalar((1-t)**2).addScaledVector(p,2*t*(1-t)).addScaledVector(b,t*t));
+      }
+    }
+    line.push(points[points.length-1]!.clone());
+    const curve:number[]=[0];
+    for(let i=1;i<line.length;i++)curve.push(curve[i-1]!+line[i]!.distanceTo(line[i-1]!));
+    const total=this.length=curve[curve.length-1]!,N=96;
+    const along=(d:number)=>{
+      let i=1;while(i<line.length-1&&curve[i]!<d)i++;
+      const span=curve[i]!-curve[i-1]!;
+      return line[i-1]!.clone().lerp(line[i]!,span>0?THREE.MathUtils.clamp((d-curve[i-1]!)/span,0,1):1);
+    };
+    // Unwrapped headings: never spin the long way when facing backwards.
+    const heading:number[]=[];
+    let last=startYaw;
+    for(let i=0;i<=N;i++){
+      const d=total*i/N,step=along(Math.min(total,d+.02)).sub(along(Math.max(0,d-.02)));
+      last+=angle(last,Math.atan2(step.x,step.z));
+      heading.push(last);
+    }
+    const arrival=last+angle(last,endYaw),blend=Math.min(.13,total*.5);
+    for(let i=0;i<=N;i++){
+      const d=total*i/N;
+      const leave=smooth(Math.min(1,d/blend)),land=smooth(Math.min(1,(total-d)/blend));
+      const yaw=arrival+((startYaw+(heading[i]!-startYaw)*leave)-arrival)*land;
+      this.keys.push({root:along(d),yaw});
+      if(i)this.clock.push(this.clock[i-1]!+total/N/PACE+Math.abs(yaw-this.keys[i-1]!.yaw)/TURN_RATE);
+    }
+    const walk=this.clock[N]!;
+    this.duration=walk+RAMP;
+    this.cycles=Math.max(1,Math.round(walk*CADENCE));
+  }
+  /** Constant pace between a short start and a short stop. */
+  progress(time:number):number {
+    const T=this.duration,t=THREE.MathUtils.clamp(time,0,T);
+    if(t<RAMP)return t*t/(2*RAMP*(T-RAMP));
+    if(t>T-RAMP)return 1-(T-t)**2/(2*RAMP*(T-RAMP));
+    return (t-RAMP/2)/(T-RAMP);
+  }
+  keyAt=(progress:number):GaitKey=>{
+    const target=THREE.MathUtils.clamp(progress,0,1)*this.clock[this.clock.length-1]!;
+    let i=1;while(i<this.clock.length-1&&this.clock[i]!<target)i++;
+    const a=this.keys[i-1]!,b=this.keys[i]!,span=this.clock[i]!-this.clock[i-1]!;
+    const q=span>0?THREE.MathUtils.clamp((target-this.clock[i-1]!)/span,0,1):1;
+    return {root:a.root.clone().lerp(b.root,q),yaw:a.yaw+(b.yaw-a.yaw)*q};
+  };
+}
+/** Pigeons hold the head still in space, then throw it forward: one long hold
+ * and one quick thrust for each step. Zero mean, continuous. */
+function headBob(phase:number):number {
+  const u=(phase/PI)%1;
+  return u<.68?1-2*u/.68:-1+2*smooth((u-.68)/.32);
 }
 /**
  * One continuous performed deal. The edge grip is the same local point from
@@ -40,62 +111,54 @@ export class SquikyDeal {
     targetGrip:THREE.Vector3,targetYaw:number,last:boolean,cardHeight=.098) {
     this.cardHeight=cardHeight;
     this.at={root:start.clone(),yaw:startYaw,forward:carryReach,gripY:carryY,jaw:0,pitch:0,lookYaw:0,lookRoll:0};
-    const pickupYaw=sourceYaw,dropYaw=targetYaw;
-    const pick=contactRoot(sourceGrip,pickupYaw),drop=contactRoot(targetGrip,dropYaw);
+    const pick=contactRoot(sourceGrip,sourceYaw),drop=contactRoot(targetGrip,targetYaw);
     const edgeLift=.010;
     const edgePitch=Math.asin(edgeLift/cardHeight);
     const edgeReach=reach+cardHeight*(1-Math.cos(edgePitch));
     const side=targetGrip.x<-.045?-1:1;
-    // The first stationary beat also blends from the actual idle pose.
-    this.add('prepare',{},.18,false,false,false);
     // A lateral aisle between pile and spread. No need to traverse any laid row.
     const waypoint=(x:number,z:number)=>new THREE.Vector3(x,SQUIKY_PERCH.y,z);
-    this.walkTo(waypoint(lane,start.z),'approach',false,false);
-    this.walkTo(waypoint(lane,pick.z),'approach',false,false);
-    this.walkTo(pick,'approach',false,false);
-    this.turnTo(pickupYaw,'approach',false,false);
+    this.walk([waypoint(lane,start.z),waypoint(lane,pick.z)],pick,sourceYaw,'approach',false,false,
+      {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{forward:.145,gripY:sourceGrip.y+.112});
     // A lateral-eyed bird first studies the edge, then aligns the bill.
-    this.add('inspect',{forward:.145,gripY:sourceGrip.y+.103,lookYaw:side*.16,lookRoll:side*.18},.19,false,false,false);
-    this.add('lower',{forward:reach,gripY:sourceGrip.y,jaw:.20,lookYaw:0,lookRoll:0},.32,false,false,false);
+    this.add('inspect',{gripY:sourceGrip.y+.100,lookYaw:side*.16,lookRoll:side*.18},.15,false,false);
+    this.add('lower',{forward:reach,gripY:sourceGrip.y,jaw:.20,lookYaw:0,lookRoll:0},.25,false,false);
     // The card remains on the pile while the mandibles close.
-    this.add('grasp',{jaw:0},.11,false,false,false);
+    this.add('grasp',{jaw:0},.08,false,false);
     // Lift just the gripped edge; the far edge stays on the pile.
-    this.add('peel',{forward:edgeReach,gripY:sourceGrip.y+edgeLift,pitch:edgePitch},.14,false,true,false);
-    this.add('lift',{forward:carryReach,gripY:carryY,pitch:.19},.27,false,true,false);
-    this.walkTo(waypoint(lane,pick.z),'carry',true,false);
-    this.walkTo(waypoint(lane,drop.z),'carry',true,false);
-    this.walkTo(drop,'carry',true,false);
-    this.turnTo(dropYaw,'carry',true,false);
+    this.add('peel',{forward:edgeReach,gripY:sourceGrip.y+edgeLift,pitch:edgePitch},.11,true,false);
+    this.add('lift',{forward:reach-.004,gripY:sourceGrip.y+.055,pitch:.19},.14,true,false);
+    // The first steps finish the lift and the last ones begin the deposit.
+    this.walk([waypoint(lane,pick.z),waypoint(lane,drop.z)],drop,targetYaw,'carry',true,false,
+      {forward:carryReach,gripY:carryY,pitch:.19},{forward:reach-.006,gripY:targetGrip.y+.062,pitch:.19});
     // Lower onto the far edge, flatten the last centimetre, then release.
-    this.add('place',{forward:edgeReach,gripY:targetGrip.y+edgeLift,pitch:edgePitch},.28,false,true,false);
-    this.add('settle',{forward:reach,gripY:targetGrip.y,pitch:0},.15,false,true,false);
-    this.add('release',{jaw:.24},.11,false,false,true);
-    this.add('check',{forward:.150,gripY:targetGrip.y+.130,jaw:0,lookYaw:-side*.12,lookRoll:-side*.16},.22,false,false,true);
-    this.add('recover',{forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},.18,false,false,true);
+    this.add('place',{forward:edgeReach,gripY:targetGrip.y+edgeLift,pitch:edgePitch},.20,true,false);
+    this.add('settle',{forward:reach,gripY:targetGrip.y,pitch:0},.12,true,false);
+    this.add('release',{jaw:.24},.08,false,true);
+    this.add('check',{forward:.146,gripY:targetGrip.y+.115,jaw:0,lookYaw:-side*.12,lookRoll:-side*.16},.20,false,true);
     if(last){
-      // Retreat behind the completed spread and return to the original perch.
-      this.walkTo(waypoint(lane,drop.z),'recover',false,true);
-      this.walkTo(waypoint(lane,SQUIKY_PERCH.z),'recover',false,true);
-      this.walkTo(waypoint(SQUIKY_PERCH.x,SQUIKY_PERCH.z),'recover',false,true);
-      this.turnTo(SQUIKY_PERCH.yaw,'recover',false,true);
+      // Return to the original perch behind the completed spread.
+      const home=waypoint(SQUIKY_PERCH.x,SQUIKY_PERCH.z);
+      this.walk([],home,SQUIKY_PERCH.yaw,'recover',false,true,
+        {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{});
     }
     this.duration=this.segments.reduce((sum,s)=>sum+s.duration,0);
   }
-  private add(phase:DealPhase,patch:Partial<Key>,duration:number,_moving:boolean,attached:boolean,placed:boolean) {
+  private add(phase:DealPhase,patch:Partial<Key>,duration:number,attached:boolean,placed:boolean) {
     const next={...this.at,...patch};
     this.segments.push({phase,from:this.at,to:next,duration,distance:this.distance,attached,placed});
-    this.distance+=this.at.root.distanceTo(next.root);this.at=next;
+    this.at=next;
   }
-  private turnTo(yaw:number,phase:DealPhase,attached:boolean,placed:boolean) {
-    const turn=Math.abs(angle(this.at.yaw,yaw));
-    if(turn>.01)this.add(phase,{yaw},.12+turn*.18,false,attached,placed);
-  }
-  private walkTo(root:THREE.Vector3,phase:DealPhase,attached:boolean,placed:boolean) {
-    const delta=root.clone().sub(this.at.root),dist=delta.length();
-    if(dist<.004)return;
-    const yaw=Math.atan2(delta.x,delta.z);
-    this.turnTo(yaw,phase,attached,placed);
-    this.add(phase,{root,yaw},Math.max(.18,dist/.37),true,attached,placed);
+  private walk(via:THREE.Vector3[],root:THREE.Vector3,yaw:number,phase:DealPhase,attached:boolean,placed:boolean,
+    mid:Partial<Key>,end:Partial<Key>) {
+    // Waypoints on top of each other add no corner.
+    const points=[this.at.root,...via,root].filter((p,i,all)=>i===0||p.distanceTo(all[i-1]!)>.012);
+    if(points.length<2)points.push(root);
+    points[points.length-1]=root;
+    const route=new Route(points,this.at.yaw,yaw);
+    const next={...this.at,...mid,...end,root:root.clone(),yaw};
+    this.segments.push({phase,from:this.at,to:next,mid,duration:route.duration,distance:this.distance,attached,placed,route});
+    this.distance+=route.length;this.at=next;
   }
   sample(time:number):DealPose {
     let elapsed=Math.max(0,time);
@@ -103,44 +166,49 @@ export class SquikyDeal {
       const s=this.segments[i]!,last=i===this.segments.length-1;
       if(elapsed<s.duration||last){
         const t=Math.min(1,elapsed/s.duration),q=smooth(t);
-        const lerp=(a:number,b:number)=>a+(b-a)*q;
-        const gait=sampleGait(s.from,s.to,q);
+        const progress=s.route?s.route.progress(elapsed):q;
+        const place=s.route?s.route.keyAt(progress):{root:s.from.root,yaw:s.from.yaw};
+        // On a walk, head and card settle early and prepare the arrival late.
+        const settleIn=s.route?smooth(Math.min(1,elapsed/Math.min(.42,s.duration*.45))):0;
+        const prepare=s.route?smooth(THREE.MathUtils.clamp(1-(s.duration-elapsed)/Math.min(.42,s.duration*.45),0,1)):0;
+        const value=(name:'forward'|'gripY'|'jaw'|'pitch'|'lookYaw'|'lookRoll')=>{
+          if(!s.route)return s.from[name]+(s.to[name]-s.from[name])*q;
+          const cruise=s.mid?.[name]??s.to[name],a=s.from[name]+(cruise-s.from[name])*settleIn;
+          return a+(s.to[name]-a)*prepare;
+        };
+        const gait=sampleGait(s.from,s.to,progress,s.route);
         // Head stabilizes against the moving feet. The small bob is zero at
         // every stationary key, especially pickup and release.
-        const translating=s.from.root.distanceToSquared(s.to.root)>.000016;
+        const translating=!!s.route;
         const bob=gait.activity*(s.attached?.0018:.003)*Math.sin(gait.phase*2);
-        // Pigeons alternate a head hold and a short forward thrust in a
-        // translating step. Reduce that travel when the bill holds paper,
-        // and don't thrust forward during a turn on the same spot.
-        const headStep=translating?-gait.activity*(s.attached?.0014:.0045)*Math.sin(gait.phase*2):0;
+        const headStep=translating?gait.activity*(s.attached?.0022:.0115)*headBob(gait.phase):0;
         const blinkCycle=(Math.max(0,time)+.27)%3.4;
         const blink=gait.activity>0&&blinkCycle<.18?Math.sin(PI*blinkCycle/.18)**2*Math.min(1,gait.activity*2):0;
         // A held sheet hangs slightly under its weight. At the two
         // contact phases, solve the pitch from the edge height so the
         // opposite edge remains on the source/target plane.
-        let tilt=lerp(s.from.pitch,s.to.pitch),forward=lerp(s.from.forward,s.to.forward);
+        let tilt=value('pitch'),forward=value('forward');
         if(s.phase==='peel'||s.phase==='settle'){
           const edgeHeight=s.phase==='peel'?s.from.gripY:s.to.gripY;
-          const relative=lerp(s.from.gripY,s.to.gripY)-edgeHeight;
+          const relative=value('gripY')-edgeHeight;
           tilt=Math.asin(THREE.MathUtils.clamp(relative/this.cardHeight,0,1));
           forward=reach+this.cardHeight*(1-Math.cos(tilt));
         }else if(s.phase==='carry'){
           tilt+=.028*gait.activity*Math.sin(gait.phase);
         }
-        // Look slightly ahead of an in-place turn before the body catches up.
-        // Never rotate the gaze independently when the bill holds the card.
-        const turning=angle(s.from.yaw,s.to.yaw);
-        const lead=!s.attached&&!translating?Math.sin(PI*q)*THREE.MathUtils.clamp(turning*.22,-.26,.26):0;
-        return {phase:s.phase,root:s.from.root.clone().lerp(s.to.root,q),
-          yaw:s.from.yaw+angle(s.from.yaw,s.to.yaw)*q,
-          forward:forward+headStep+bob*.30,gripY:lerp(s.from.gripY,s.to.gripY)+bob,
-          jaw:lerp(s.from.jaw,s.to.jaw),walk:gait.activity,feet:gait.feet,gaitPhase:gait.phase,blink,cardPitch:tilt,
-          entryBlend:s.phase==='prepare'?q:1,
+        // Look into the curve before the body follows. Never rotate the gaze
+        // independently when the bill holds the card.
+        const ahead=s.route&&!s.attached?s.route.keyAt(progress+.12).yaw-place.yaw:0;
+        const lead=THREE.MathUtils.clamp(ahead*.45,-.34,.34)*gait.activity;
+        return {phase:s.phase,root:place.root.clone(),yaw:place.yaw,
+          forward:forward+headStep+bob*.30,gripY:value('gripY')+bob,
+          jaw:value('jaw'),walk:gait.activity,feet:gait.feet,gaitPhase:gait.phase,blink,cardPitch:tilt,
+          entryBlend:smooth(Math.min(1,Math.max(0,time)/.26)),
           // Only the local chest surface breathes, even if a card is held.
           // The contact solver, rigid skull and feet remain unchanged.
           breath:.0065*Math.sin(Math.max(0,time)*2.7),
-          lookYaw:lerp(s.from.lookYaw,s.to.lookYaw)+lead,lookRoll:lerp(s.from.lookRoll,s.to.lookRoll),
-          distance:s.distance+s.from.root.distanceTo(s.to.root)*q,
+          lookYaw:value('lookYaw')+lead,lookRoll:value('lookRoll'),
+          distance:s.distance+(s.route?.length??0)*progress,
           attached:s.attached,placed:s.placed,done:last&&time>=this.duration-1e-8};
       }
       elapsed-=s.duration;

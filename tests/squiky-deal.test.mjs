@@ -82,7 +82,7 @@ test('all nine guided deals are sequential, grip is exact at pickup and placemen
       assert.ok(end.done&&attached&&placed);root=end.root;yaw=end.yaw;laid.push(target);
     }
     assert.ok(root.distanceTo(new THREE.Vector3(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z))<1e-8);
-    assert.ok(total<85,'nine deals must not be excessively long: '+total);
+    assert.ok(total<55,'nine deals must not be excessively long: '+total);
   }
 });
 
@@ -150,5 +150,32 @@ test('bill closes before pickup; peel and deposit hold the opposite edge fixed f
       if(p.attached){assert.equal(p.lookYaw,0);assert.equal(p.lookRoll,0);}
     }
     assert.ok(sawPeel&&sawSettle&&sawInspect&&sawCheck);
+  }
+});
+
+test('each crossing is one continuous walk: no stop on the way, no snap of the body',()=>{
+  const m=cardMetrics([58,98]);
+  let root=center(SQUIKY_PERCH),yaw=SQUIKY_PERCH.yaw;
+  for(let i=0;i<9;i++){
+    const source=new THREE.Vector3(NINE_STACK.x,stackLayerY(52-i,m.thickness),NINE_STACK.z),slot=nineSlot(nineDealSlot(i),m);
+    const plan=new SquikyDeal(root,yaw,gripForCard(source,cardRotationForYaw(NINE_STACK.yaw),m.height),NINE_STACK.yaw,
+      gripForCard(center(slot),cardRotationForYaw(slot.yaw),m.height),slot.yaw,i===8,m.height);
+    let previous=plan.sample(0),phase='',age=0,runs=new Map();
+    for(let t=1/120;t<=plan.duration;t+=1/120){
+      const p=plan.sample(t);
+      if(p.phase!==phase){phase=p.phase;age=0}else age+=1/120;
+      const speed=p.root.distanceTo(previous.root)*120,spin=Math.abs(p.yaw-previous.yaw)*120;
+      assert.ok(speed<.75&&spin<7.5,JSON.stringify({i,phase,speed,spin}));
+      if(phase==='approach'||phase==='carry'||phase==='recover'){
+        const list=runs.get(phase)??[];list.push(speed+spin*.05);runs.set(phase,list);
+      }
+      previous=p;
+    }
+    for(const [name,list] of runs){
+      const middle=list.slice(18,-18);
+      assert.ok(middle.every(v=>v>.10),name+' stops on the way '+Math.min(...middle));
+    }
+    root=previous.root;yaw=previous.yaw;
+    const end=plan.sample(plan.duration);root=end.root;yaw=end.yaw;
   }
 });
