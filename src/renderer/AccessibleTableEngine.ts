@@ -5,7 +5,6 @@
 import type { DeckMetadata, DrawnCard, GrandTableauRelations, SpreadDefinition } from '../data/schema.ts';
 import type { DeckDealLedger, PreparedCard } from '../engine/divination/RitualEntropyEngine.ts';
 import type { MysticAudioEngine } from '../audio/MysticAudioEngine.ts';
-import {nineDealSlot} from './TableLayout.ts';
 import { buildFlatCardFace, drawDeckBack } from './CardCanvasArt.ts';
 import { loadArtworkCatalog } from './ArtworkAssets.ts';
 import type { CameraPreset, EngineCallbacks, QualityPreset } from './MysticSceneEngine.ts';
@@ -111,7 +110,7 @@ export class AccessibleTableEngine {
     if(!this.ledger||!this.spread||this.mode!=='draw'||!this.ledger.getRemainingCount())return false;
     const count=this.placedCount;
     if(this.spread.cardCount>0&&count>=this.spread.cardCount)return false;
-    const slot=this.spread.id==='box_of_nine'?nineDealSlot(count):count;
+    const slot=count;
     if(cardId&&!this.ledger.isCardStillAvailable(cardId))return false;
     const prepared=this.ledger.dealCard(slot,cardId);
     this.placement[slot]={prepared,revealed:false};this.audio.playCardSlide();

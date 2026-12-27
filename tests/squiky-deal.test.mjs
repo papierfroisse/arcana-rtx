@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {cardMetrics,cardSurfaceY,nineSlot,nineDealSlot,stackLayerY,NINE_STACK} from '../src/renderer/TableLayout.ts';
+import {cardMetrics,cardSurfaceY,nineSlot,dealFootLift,stackLayerY,NINE_STACK} from '../src/renderer/TableLayout.ts';
 import {SquikyDeal,cardRotationForYaw,cardGripLocal,gripForCard} from '../src/renderer/SquikyDeal.ts';
 import {SQUIKY_PERCH} from '../src/renderer/SquikyMotion.ts';
 
@@ -13,7 +13,6 @@ function bounds(s,m){return {
   z:m.width/2*Math.abs(Math.sin(s.yaw))+m.height/2*Math.abs(Math.cos(s.yaw))
 }}
 test('real dimensions, paper thickness, nonintersecting hand-laid square and semantic deal order',()=>{
-  assert.deepEqual(Array.from({length:9},(_,i)=>nineDealSlot(i)),[6,7,8,3,4,5,0,1,2]);
   for(const mm of decks){
     const m=cardMetrics(mm);
     assert.equal(m.width,mm[0]/1000);assert.equal(m.height,mm[1]/1000);
@@ -33,10 +32,10 @@ test('all nine guided deals are sequential, grip is exact at pickup and placemen
     const laid=[];
     for(let i=0;i<9;i++){
       const source=new THREE.Vector3(NINE_STACK.x,stackLayerY(52-i,m.thickness),NINE_STACK.z);
-      const target=nineSlot(nineDealSlot(i),m);
+      const target=nineSlot(i,m);
       const sourceGrip=gripForCard(source,cardRotationForYaw(NINE_STACK.yaw),m.height);
       const targetGrip=gripForCard(center(target),cardRotationForYaw(target.yaw),m.height);
-      const plan=new SquikyDeal(root,yaw,sourceGrip,NINE_STACK.yaw,targetGrip,target.yaw,i===8,m.height);
+      const plan=new SquikyDeal(root,yaw,sourceGrip,NINE_STACK.yaw,targetGrip,target.yaw,i===8,m.height,dealFootLift(i));
       total+=plan.duration;
       let attached=false,placed=false;
       for(let t=0;t<=plan.duration+.005;t+=.005){
@@ -59,20 +58,17 @@ test('all nine guided deals are sequential, grip is exact at pickup and placemen
           assert.ok(Math.min(...corners.map(v=>v.y))>=CLOTH_FLOOR,'paper penetrates table during carry');
         }
         for(const s of laid){
-          const b=bounds(s,m);
-          // Root centre plus lateral toe footprint; actual mesh test separately.
-          assert.ok(Math.abs(p.root.x-s.x)>b.x+.040||Math.abs(p.root.z-s.z)>b.z+.040,
-            'route crosses laid card '+JSON.stringify({mm,i,phase:p.phase,x:p.root.x,z:p.root.z,s}));
-          // Test each actual planted / low swing toe against all previous
-          // cards in their own rotated local coordinates.
+          // Reading order means walking on laid cards: no toe may sink
+          // through their paper. Checked in each card's own coordinates.
           for(const foot of p.feet??[]){
             if(foot.position.y>.002+.056*SQUIKY_PERCH.scale+.004)continue;
             for(const [a,length] of [[-.62,.0285],[0,.0335],[.62,.0285],[Math.PI-.3,.0225]]){
               for(const fraction of [0,.5,1]){
                 const toe=foot.position.clone().add(new THREE.Vector3(Math.sin(foot.yaw+a),0,Math.cos(foot.yaw+a)).multiplyScalar(length*fraction*SQUIKY_PERCH.scale));
                 const local=toe.sub(center(s)).applyAxisAngle(new THREE.Vector3(0,1,0),-s.yaw);
-                assert.ok(Math.abs(local.x)>m.width*.5+.002||Math.abs(local.z)>m.height*.5+.002,
-                  'toe crosses previously laid card '+JSON.stringify({mm,i,phase:p.phase,s}));
+                const sole=foot.position.y-.056*SQUIKY_PERCH.scale,paper=s.y+m.thickness/2;
+                assert.ok(Math.abs(local.x)>m.width*.5||Math.abs(local.z)>m.height*.5||sole>=paper-.00012,
+                  'toe sinks into laid card '+(sole-paper)+JSON.stringify({mm,i,phase:p.phase,s}));
               }
             }
           }
@@ -157,9 +153,9 @@ test('each crossing is one continuous walk: no stop on the way, no snap of the b
   const m=cardMetrics([58,98]);
   let root=center(SQUIKY_PERCH),yaw=SQUIKY_PERCH.yaw;
   for(let i=0;i<9;i++){
-    const source=new THREE.Vector3(NINE_STACK.x,stackLayerY(52-i,m.thickness),NINE_STACK.z),slot=nineSlot(nineDealSlot(i),m);
+    const source=new THREE.Vector3(NINE_STACK.x,stackLayerY(52-i,m.thickness),NINE_STACK.z),slot=nineSlot(i,m);
     const plan=new SquikyDeal(root,yaw,gripForCard(source,cardRotationForYaw(NINE_STACK.yaw),m.height),NINE_STACK.yaw,
-      gripForCard(center(slot),cardRotationForYaw(slot.yaw),m.height),slot.yaw,i===8,m.height);
+      gripForCard(center(slot),cardRotationForYaw(slot.yaw),m.height),slot.yaw,i===8,m.height,dealFootLift(i));
     let previous=plan.sample(0),phase='',age=0,runs=new Map();
     for(let t=1/120;t<=plan.duration;t+=1/120){
       const p=plan.sample(t);

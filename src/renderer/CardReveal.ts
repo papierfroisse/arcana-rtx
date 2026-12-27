@@ -4,6 +4,7 @@ import type {CardMetrics} from './TableLayout.ts';
 export const CARD_REVEAL_DURATION=.64;
 export interface RevealOrigin {position:THREE.Vector3;rotation:THREE.Quaternion}
 export interface RevealPose {position:THREE.Vector3;rotation:THREE.Quaternion;bend:number;done:boolean}
+const LONG_AXIS=new THREE.Vector3(0,0,1);
 const ease=(t:number)=>t*t*t*(t*(t*6-15)+10);
 
 /** Exact oriented-box support height, including a scaled cardstock edge.
@@ -15,14 +16,19 @@ export function cardSupportHeight(rotation:THREE.Quaternion,m:CardMetrics,scale=
 }
 
 /** One continuous turn from the actual current transform, followed by a
- * precise landing. A reversed card naturally rolls over its short edge.
+ * precise landing. Every card, reversed or not, rolls around its long axis
+ * and to the same side: the way it turns must not announce what it shows.
  * No spring or second interpolation is applied to this curve at runtime. */
 export function sampleCardReveal(
   origin:RevealOrigin,target:RevealOrigin,m:CardMetrics,scale:number,progress:number,
 ):RevealPose{
   const t=THREE.MathUtils.clamp(progress,0,1),q=ease(t);
   if(t===1)return {position:target.position.clone(),rotation:target.rotation.clone(),bend:0,done:true};
-  const rotation=origin.rotation.clone().slerp(target.rotation,q);
+  const roll=(angle:number)=>target.rotation.clone().multiply(new THREE.Quaternion().setFromAxisAngle(LONG_AXIS,angle));
+  // Whatever the paper was doing at the start (hover, late landing) fades out.
+  const offset=roll(Math.PI).invert().multiply(origin.rotation);
+  if(offset.w<0)offset.set(-offset.x,-offset.y,-offset.z,-offset.w);
+  const rotation=roll(Math.PI*(1-q)).multiply(offset.slerp(new THREE.Quaternion(),q));
   const position=origin.position.clone().lerp(target.position,q);
   const arch=Math.sin(Math.PI*q)**2,bend=.0014*arch;
   const clothY=target.position.y-m.thickness*scale*.5;

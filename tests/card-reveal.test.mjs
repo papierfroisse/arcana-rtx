@@ -5,12 +5,12 @@ import {sampleCardReveal,cardSupportHeight} from '../src/renderer/CardReveal.ts'
 import {cardMetrics,cardSurfaceY,nineSlot} from '../src/renderer/TableLayout.ts';
 import {cardRotationForYaw} from '../src/renderer/SquikyDeal.ts';
 
-test('turns the actual card without penetrating the cloth, upright or reversed at any scale',()=>{
+test('turns the actual card without penetrating the cloth, at any scale',()=>{
   for(const mm of [[58,98],[66,120],[56,89]])for(const scale of [.56,1,1.18]){
     const m=cardMetrics(mm);
-    for(const reversed of [false,true])for(const yaw of [-.024,.22,0]){
+    for(const yaw of [-.024,.22,0]){
       const target={position:new THREE.Vector3(.08,cardSurfaceY(m.thickness*scale),.05),
-        rotation:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw+(reversed?Math.PI:0),0))};
+        rotation:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,0))};
       const origin={position:target.position.clone(),rotation:cardRotationForYaw(yaw)};
       const cloth=target.position.y-m.thickness*scale/2;
       let previous=sampleCardReveal(origin,target,m,scale,0),peak=0;
@@ -87,4 +87,22 @@ test('real scene lifecycle reserves once, publishes only on landing, batches rea
   finally{delete globalThis.matchMedia;}
   assert.equal(events.filter(x=>x==='published:3').length,1);
   assert.ok(!instant.flipping);
+});
+
+test('reversed cards share the back, the turn and its side; only the hidden face is upside down',async()=>{
+  const {buildCardGeometry}=await import('../src/renderer/CardGeometry.ts');
+  const m=cardMetrics([58,98]),a=buildCardGeometry(m),b=buildCardGeometry(m,true);
+  const uv=g=>g.attributes.uv,n=a.attributes.normal;
+  for(let i=0;i<n.count;i++){
+    const front=n.getY(i)>.99;
+    assert.ok(Math.abs(uv(b).getX(i)-(front?1-uv(a).getX(i):uv(a).getX(i)))<1e-6);
+    assert.ok(Math.abs(uv(b).getY(i)-(front?1-uv(a).getY(i):uv(a).getY(i)))<1e-6);
+  }
+  for(let slot=0;slot<9;slot++)for(const jitter of [-.002,0,.002]){
+    const s=nineSlot(slot,m),position=new THREE.Vector3(s.x,s.y,s.z);
+    const target={position,rotation:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,s.yaw,0))};
+    const origin={position,rotation:cardRotationForYaw(s.yaw+jitter,jitter)};
+    const right=new THREE.Vector3(1,0,0).applyQuaternion(sampleCardReveal(origin,target,m,1,.5).rotation);
+    assert.ok(right.y>.98,'slot '+slot+' turns to the other side');
+  }
 });

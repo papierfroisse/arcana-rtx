@@ -538,9 +538,9 @@ test('top row turns remain inside their footprint, with continuous grip and prop
   installCanvasStub();
   try{
     const bird=new WhitePigeonOracle(),m=cardMetrics([58,98]);
-    for(const slot of [0,1,2])for(const reversed of [false,true]){
+    for(const slot of [0,1,2]){
       const {x,y,z,yaw}=nineSlot(slot,m);
-      const plan={position:new THREE.Vector3(x,y,z),yaw,reversed,
+      const plan={position:new THREE.Vector3(x,y,z),yaw,
         start:{root:bird.root.position.clone(),yaw:bird.root.rotation.y}};
       const expected=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,Math.PI));
       const axis=new THREE.Vector3(0,1,0);
@@ -561,7 +561,7 @@ test('top row turns remain inside their footprint, with continuous grip and prop
       }
       const landed=sampleTurn(TURN.land,m,slot,0,'study',plan);
       assert.ok(landed.center.distanceTo(plan.position)<1e-8);
-      expected.setFromEuler(new THREE.Euler(0,yaw+(reversed?Math.PI:0),0));
+      expected.setFromEuler(new THREE.Euler(0,yaw,0));
       assert.ok(landed.rotation.angleTo(expected)<1e-6);
     }
   }finally{delete globalThis.document}

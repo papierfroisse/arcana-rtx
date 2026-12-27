@@ -39,7 +39,7 @@ import {CABIN_LOOK,crystalShimmer} from './CabinLighting.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
-import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, nineDealSlot, NINE_STACK } from './TableLayout.ts';
+import { cardMetrics, cardSurfaceY, stackLayerY, nineSlot, dealFootLift, NINE_STACK } from './TableLayout.ts';
 import {nineConsultationFrame,paintedPortraitFrame,macroComposition} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { SquikyDeal, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
@@ -147,6 +147,7 @@ export class MysticSceneEngine {
   private readonly nextRotation=new THREE.Quaternion();
   private readonly nextScale=new THREE.Vector3();
   private cardGeometry!: THREE.BufferGeometry;
+  private reversedGeometry?: THREE.BufferGeometry;
   private backTexturesByDeck = new Map<DeckId, CardPBRTextureSet>();
   private backTextures!: CardPBRTextureSet;
   private edgeMaterial!: THREE.MeshPhysicalNodeMaterial;
@@ -782,7 +783,9 @@ export class MysticSceneEngine {
     this.deckBatch?.dispose();
     this.cards = [];
     this.cardGeometry.dispose();
+    this.reversedGeometry?.dispose();
     this.cardGeometry = buildCardGeometry(this.metrics);
+    this.reversedGeometry = buildCardGeometry(this.metrics,true);
     this.releaseFronts();
     if(this.cardContactShadows)this.cardContactShadows.count=0;
     this.hoveredCard = null;
@@ -937,9 +940,8 @@ export class MysticSceneEngine {
       if (c.state === 'placed' && c.slotIndex !== null) {
         const tf = this.getSlotWorldTransform(c.slotIndex);
         c.targetPos.copy(tf.pos);
-        const revRot = c.revealed && c.prepared.orientation === 'reversed' ? Math.PI : 0;
         const flipZ = c.revealed ? 0 : Math.PI;
-        c.targetQuat.setFromEuler(new THREE.Euler(0, tf.rotY + revRot, flipZ));
+        c.targetQuat.setFromEuler(new THREE.Euler(0, tf.rotY, flipZ));
       }
     }
   }
@@ -1332,7 +1334,7 @@ export class MysticSceneEngine {
       return false;
     }
 
-    const slotIdx = this.activeSpread.id==='box_of_nine'?nineDealSlot(this.nextSlotToFill):this.nextSlotToFill;
+    const slotIdx = this.nextSlotToFill;
     // Confirm an actual available mesh before mutating the exclusive ledger.
     const expectedId=requestedId??this.dealLedger.getRemainingSnapshot()[0]?.card.id;
     const physical=this.cards.find(c=>(c.state==='fan'||c.state==='stack')&&c.prepared.card.id===expectedId);
@@ -1375,7 +1377,7 @@ export class MysticSceneEngine {
       this.whitePigeon.beginDeal();
       this.pigeonDeal={card:candidate,elapsed:0,source,sourceQuat,landed:false,
         plan:new SquikyDeal(this.whitePigeon.root.position,this.whitePigeon.root.rotation.y,
-          sourceGrip,NINE_STACK.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots,this.metrics.height)};
+          sourceGrip,NINE_STACK.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots,this.metrics.height,dealFootLift(slotIdx))};
     }else{
       this.whitePigeon?.triggerCardPick(candidate.flightStartPos, destPos);
     }
@@ -1418,6 +1420,8 @@ export class MysticSceneEngine {
     const old = mats[2];
     mats[2] = this.createCardSideMaterial(texSet,c.prepared.card.pbrAssets.iridescence,c.bendUniform);
     if(c.frontLoaded) old.dispose();
+    // The orientation is printed on the hidden side, never shown by the back.
+    c.mesh.geometry = c.prepared.orientation==='reversed'&&this.reversedGeometry?this.reversedGeometry:this.cardGeometry;
     c.frontLoaded = true;
   }
 
@@ -1462,15 +1466,14 @@ export class MysticSceneEngine {
     c.flipOrigin={position:c.mesh.position.clone(),rotation:c.mesh.quaternion.clone()};
     this.watchedFlip=c;
     const baseRotY=this.getSlotWorldTransform(c.slotIndex).rotY;
-    const revRot=c.prepared.orientation==='reversed'?Math.PI:0;
-    c.targetQuat.setFromEuler(new THREE.Euler(0,baseRotY+revRot,0));
+    c.targetQuat.setFromEuler(new THREE.Euler(0,baseRotY,0));
     const reduced=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(solo&&!reduced&&this.activeSpread?.id==='box_of_nine'&&c.slotIndex<3&&
         c.prepared.card.id.startsWith('belline_')&&this.whitePigeon){
       const bird=this.whitePigeon;
       bird.beginDeal();
       this.tableTurn={card:c,time:0,raised:0,reaction:reactionFor(c.prepared.card.correspondences.polarity),
-        plan:{position:c.targetPos.clone(),yaw:baseRotY,reversed:revRot!==0,
+        plan:{position:c.targetPos.clone(),yaw:baseRotY,
           start:{root:bird.root.position.clone(),yaw:bird.root.rotation.y}}};
       return;
     }
@@ -1577,9 +1580,8 @@ export class MysticSceneEngine {
     c.state = 'placed';
     if (c.slotIndex !== null) {
       const tf = this.getSlotWorldTransform(c.slotIndex);
-      const revRot = c.prepared.orientation === 'reversed' ? Math.PI : 0;
       c.targetPos.copy(tf.pos);
-      c.targetQuat.setFromEuler(new THREE.Euler(0, tf.rotY + revRot, 0));
+      c.targetQuat.setFromEuler(new THREE.Euler(0, tf.rotY, 0));
       c.targetBend = 0;
     }
     this.setCameraPreset(this.preMacroPreset);
@@ -1682,9 +1684,8 @@ export class MysticSceneEngine {
       this.inspectedCard = null;
       c.state = 'placed';
       if (c.slotIndex !== null && this.activeSpread?.slots[c.slotIndex]) {
-        const revRot = c.prepared.orientation === 'reversed' ? Math.PI : 0;
-        c.targetPos.copy(this.getSlotWorldTransform(c.slotIndex).pos);
-        c.targetQuat.setFromEuler(new THREE.Euler(0, this.getSlotWorldTransform(c.slotIndex).rotY + revRot, 0));
+          c.targetPos.copy(this.getSlotWorldTransform(c.slotIndex).pos);
+        c.targetQuat.setFromEuler(new THREE.Euler(0, this.getSlotWorldTransform(c.slotIndex).rotY, 0));
       }
     }
     this.cameraPreset = preset;
@@ -2056,10 +2057,7 @@ export class MysticSceneEngine {
         const tiltQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(
           THREE.MathUtils.clamp(this.pointerNdc.y*.20,-.20,.20),
           THREE.MathUtils.clamp((this.pointerNdc.x-layout.x)*.24,-.24,.24),0));
-        const revQ=c.prepared.orientation==='reversed'
-          ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI,0))
-          : new THREE.Quaternion();
-        desiredQuat=this.camera.quaternion.clone().multiply(tiltQ).multiply(macroBaseQuat).multiply(revQ);
+        desiredQuat=this.camera.quaternion.clone().multiply(tiltQ).multiply(macroBaseQuat);
         desiredBend=0;
       }
 
@@ -2272,6 +2270,7 @@ export class MysticSceneEngine {
     this.cards=[];
     this.deckBatch?.dispose();
     this.cardGeometry?.dispose();
+    this.reversedGeometry?.dispose();
     this.edgeMaterial?.dispose();
     this.releaseFronts();
     for (const set of this.backTexturesByDeck.values()) {

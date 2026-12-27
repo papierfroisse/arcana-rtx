@@ -15,7 +15,6 @@ function ease(t:number,a:number,b:number){
 export interface TableTurn{
   position:Vector3;
   yaw:number;
-  reversed:boolean;
   start:GaitKey;
 }
 // The longitudinal edge stays on the cloth. The opposite corner travels
@@ -28,21 +27,16 @@ export function sampleTurn(t:number,m:CardMetrics,variant=0,idleSeconds=0,reacti
   const corner=new Vector3(m.width/2,0,-m.height/2+.003);
   const center=new Vector3(m.width/2,0,0).applyQuaternion(rotation).add(new Vector3(x,y,z));
   if(table){
-    // Within a spread the supporting edge slides beneath the sheet. Rolling
-    // around the short axis for reversed cards preserves the original back.
-    if(table.reversed){
-      rotation.setFromAxisAngle(new Vector3(1,0,0),Math.PI-angle)
-        .multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),Math.PI));
-    }
+    // Within a spread the supporting edge slides beneath the sheet.
     rotation.premultiply(new Quaternion().setFromAxisAngle(new Vector3(0,1,0),table.yaw));
     center.copy(table.position);
     center.y+=cardSupportHeight(rotation,m)-m.thickness/2;
   }
   const tip=corner.clone().applyQuaternion(rotation).add(center);
   const start=table?.start??{root:new Vector3(home.x,home.y,home.z),yaw:home.yaw};
-  // Keep the feet stationary through the turn, including a reverse roll.
+  // Keep the feet stationary through the turn.
   const offset=table ? .080 : .084;
-  const depth=table?.reversed ? .111 : .145;
+  const depth=.145;
   const at={root:new Vector3((table?.position.x??x)-offset,home.y,
     (table?table.position.z-m.height/2+.003:tip.z)-depth),yaw:Math.atan2(offset,.145)};
   const dx=tip.x-at.root.x,dz=tip.z-at.root.z;

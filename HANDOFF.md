@@ -129,6 +129,7 @@ Demande utilisateur : *« trouver un meilleur moyen d'afficher les infos de la c
 - **Sandbox de l'agent (Antigravity)** : les commandes `npm`/`node`/`git` dans `e:\arcana-rtx` échouent en `EPERM`/« Accès refusé » dans le sandbox → les lancer hors sandbox.
 - **Mobile** : ne jamais « reculer la caméra » pour faire tenir la table desktop dans 390 px. Caméras portrait dédiées dans `applyCameraPresetGeometry()`, coordonnées de slots recalculées dans `getSlotWorldTransform()`.
 - **Géométrie du pigeon** : `Math.pow(négatif, 0.7)` → NaN dans le bounding sphere. Clamper `t` dans `[0,1]`.
+- **Cartes renversées et ordre de pose** (demande de Nicolas) : une carte renversée est déjà posée à l'envers. Son dos, son geste et son sens de retournement sont ceux de toutes les autres ; seul le recto est tourné (`buildCardGeometry(m, true)`), jamais l'objet. La pose suit l'ordre 1 2 3 / 4 5 6 / 7 8 9 : Squiky marche sur la première rangée pour poser la dernière (`dealFootLift`).
 
 ## 7. Prochaines étapes suggérées (dans l'ordre)
 

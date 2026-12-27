@@ -26,8 +26,6 @@ export function nineSlot(index:number,m:CardMetrics) {
     y:cardSurfaceY(m.thickness),yaw};
 }
 export const NINE_STACK={x:-.29,z:.105,yaw:.22} as const;
-/** Lay the near row first so Squiky can stand behind each new row.
- * Reading still uses the original row-major slot meanings and reveal order. */
-export function nineDealSlot(drawIndex:number):number {
-  return (2-Math.floor(drawIndex/3))*3+drawIndex%3;
-}
+/** Cards are laid in reading order, 1 to 9. From the second row on, Squiky
+ * steps on cards already laid, so her feet rise by a little over their paper. */
+export function dealFootLift(slot:number):number {return slot<3?0:.001}

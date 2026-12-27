@@ -5,8 +5,10 @@ export const cardCornerRadius=(width:number)=>Math.min(.0024,width*.036);
 
 /** Rounded, paper-thin card. Subdivided faces retain the TSL flex and the
  * top/bottom UV orientation of Three.BoxGeometry. Material 2 is recto,
- * 3 is verso, 0 is the exposed cardstock edge. */
-export function buildCardGeometry(m:CardMetrics):THREE.BufferGeometry{
+ * 3 is verso, 0 is the exposed cardstock edge.
+ * A reversed card has its recto upside down under the same verso: lying face
+ * down it looks like the others, and the same turn reveals it reversed. */
+export function buildCardGeometry(m:CardMetrics,reversed=false):THREE.BufferGeometry{
   const {width:w,height:h,thickness:t}=m,r=cardCornerRadius(w);
   const axis=(size:number,segments:number)=>{
     const a=-size/2,b=size/2,start=a+r,end=b-r;
@@ -26,7 +28,8 @@ export function buildCardGeometry(m:CardMetrics):THREE.BufferGeometry{
     for(const z of zs)for(const x of xs){
       const [rx,rz]=round(x,z) as [number,number];
       p.push(rx,sign*t*.5,rz);n.push(0,sign,0);
-      uv.push(rx/w+.5,.5-sign*rz/h);
+      const turn=reversed&&sign===1?-1:1;
+      uv.push(turn*rx/w+.5,.5-turn*sign*rz/h);
     }
     for(let j=0;j<rows-1;j++)for(let i=0;i<cols-1;i++){
       const a=vertex+j*cols+i,b=a+1,c=a+cols,d=c+1;

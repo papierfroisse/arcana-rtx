@@ -98,7 +98,8 @@ function headBob(phase:number):number {
 }
 /**
  * One continuous performed deal. The edge grip is the same local point from
- * pickup to release. Behind-row staging keeps feet off earlier rows.
+ * pickup to release. Cards come in reading order, so the
+ * last row is laid from above the first one, walking on its cards.
  * Movement is kinematic, not a rigid-body or obstacle simulation.
  */
 export class SquikyDeal {
@@ -108,17 +109,20 @@ export class SquikyDeal {
   private distance=0;
   private readonly cardHeight:number;
   constructor(start:THREE.Vector3,startYaw:number,sourceGrip:THREE.Vector3,sourceYaw:number,
-    targetGrip:THREE.Vector3,targetYaw:number,last:boolean,cardHeight=.098) {
+    targetGrip:THREE.Vector3,targetYaw:number,last:boolean,cardHeight=.098,footLift=0) {
     this.cardHeight=cardHeight;
     this.at={root:start.clone(),yaw:startYaw,forward:carryReach,gripY:carryY,jaw:0,pitch:0,lookYaw:0,lookRoll:0};
     const pick=contactRoot(sourceGrip,sourceYaw),drop=contactRoot(targetGrip,targetYaw);
+    drop.y+=footLift;
     const edgeLift=.010;
     const edgePitch=Math.asin(edgeLift/cardHeight);
     const edgeReach=reach+cardHeight*(1-Math.cos(edgePitch));
     const side=targetGrip.x<-.045?-1:1;
-    // A lateral aisle between pile and spread. No need to traverse any laid row.
-    const waypoint=(x:number,z:number)=>new THREE.Vector3(x,SQUIKY_PERCH.y,z);
-    this.walk([waypoint(lane,start.z),waypoint(lane,pick.z)],pick,sourceYaw,'approach',false,false,
+    // A lateral aisle between pile and spread. Feet keep their height over
+    // laid paper until the aisle is reached.
+    const waypoint=(x:number,z:number,lift=0)=>new THREE.Vector3(x,SQUIKY_PERCH.y+lift,z);
+    const startLift=start.y-SQUIKY_PERCH.y;
+    this.walk([waypoint(lane,start.z,startLift),waypoint(lane,pick.z)],pick,sourceYaw,'approach',false,false,
       {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{forward:.145,gripY:sourceGrip.y+.112});
     // A lateral-eyed bird first studies the edge, then aligns the bill.
     this.add('inspect',{gripY:sourceGrip.y+.100,lookYaw:side*.16,lookRoll:side*.18},.15,false,false);
@@ -129,7 +133,7 @@ export class SquikyDeal {
     this.add('peel',{forward:edgeReach,gripY:sourceGrip.y+edgeLift,pitch:edgePitch},.11,true,false);
     this.add('lift',{forward:reach-.004,gripY:sourceGrip.y+.055,pitch:.19},.14,true,false);
     // The first steps finish the lift and the last ones begin the deposit.
-    this.walk([waypoint(lane,pick.z),waypoint(lane,drop.z)],drop,targetYaw,'carry',true,false,
+    this.walk([waypoint(lane,pick.z),waypoint(lane,drop.z,footLift)],drop,targetYaw,'carry',true,false,
       {forward:carryReach,gripY:carryY,pitch:.19},{forward:reach-.006,gripY:targetGrip.y+.062,pitch:.19});
     // Lower onto the far edge, flatten the last centimetre, then release.
     this.add('place',{forward:edgeReach,gripY:targetGrip.y+edgeLift,pitch:edgePitch},.20,true,false);
