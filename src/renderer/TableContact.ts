@@ -24,14 +24,17 @@ export function contactAlpha(kind:'body'|'foot',u:number,v:number):number{
   const edge=THREE.MathUtils.smoothstep(Math.min(u,1-u,v,1-v),0,.085);
   if(kind==='body'){
     const x=(u-.5)*2,z=(v-.5)*2,r=x*x+z*z;
-    return .42*Math.exp(-3.8*r)*edge;
+    // Dense under the breast, diffuse beneath the lighter rump.
+    const chest=x*x+(z-.19)**2;
+    return (.38*Math.exp(-3.9*r)+.26*Math.exp(-6*chest))*edge;
   }
   const x=(u-.5)*FOOT_WIDTH,z=(.5-v)*FOOT_DEPTH+FOOT_CENTER_Z;
   // Palm + individual digits, including the rear-facing hallux.
   let a=.86*Math.exp(-((x/.0052)**2+(z/.0064)**2));
   for(const [angle,length] of PIGEON_DIGITS){
     const L=length+.0038,d=segmentDistance(x,z,Math.sin(angle)*L,Math.cos(angle)*L);
-    a=Math.max(a,.77*Math.exp(-((d/.0042)**2)));
+    // Tighter core under each toe with a low, broad penumbra.
+    a=Math.max(a,.69*Math.exp(-((d/.0028)**2))+.18*Math.exp(-((d/.007)**2)));
   }
   return a*edge;
 }
@@ -55,7 +58,7 @@ export function footContactAtLift(lift:number):{opacity:number;spread:number}{
   return {opacity:.72*Math.exp(-l/.0085),spread:1+Math.min(1.0,l/.022)*.65};
 }
 
-/** Three inexpensive horizontal decals on the real cloth, anchored to the
+/** Four inexpensive horizontal decals on the real cloth, anchored to the
  * animated torso and world-planted feet. No extra light, shadow-camera pass
  * or screen-space dependency. Root only has yaw and a uniform scale. */
 export class PigeonContactRig{
@@ -73,7 +76,7 @@ export class PigeonContactRig{
     this.geometry.rotateX(-Math.PI/2);
     const create=(name:string,map:THREE.Texture)=>{
       const m=new THREE.Mesh(this.geometry,new THREE.MeshBasicNodeMaterial({
-        color:'#211910',map,transparent:true,depthWrite:false,depthTest:true,toneMapped:false,
+        color:'#100b07',map,transparent:true,depthWrite:false,depthTest:true,toneMapped:false,
       }));
       m.name=name;m.castShadow=false;m.receiveShadow=false;m.renderOrder=-2;
       this.group.add(m);return m;
@@ -93,7 +96,7 @@ export class PigeonContactRig{
     // A crouching bird blocks more of the ambient light near the floor.
     const proximity=1-THREE.MathUtils.smoothstep(this.center.y,.053,.105);
     this.body.scale.set(.220-.023*proximity,1,.265-.025*proximity);
-    this.body.material.opacity=.66+.24*proximity;
+    this.body.material.opacity=.78+.20*proximity;
     // Resolve the actual bill in root space, including head roll and neck flexion.
     this.center.set(0,0,0);
     for(let part:THREE.Object3D|null=grip;part&&part!==root;part=part.parent){

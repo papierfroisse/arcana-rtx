@@ -1,3 +1,4 @@
+import {linenLight} from './LinenLight.ts';
 /** Two native fixed-camera plates. Cover at the table line so a resize never
  * stretches the crystal sphere. Use the same pixels for GPU and CPU. */
 export type PlateView='room'|'cloth';
@@ -40,6 +41,17 @@ export function placePlate(w:number,h:number,iw:number,ih:number,portrait:boolea
 export async function loadRefuge(){
   const load=async(url:string)=>{const image=new Image();image.src=url;await image.decode();return image};
   const [wide,tall]=await Promise.all([load('/refuge-wide.webp'),load('/refuge-tall.webp')]);
+  const overlays=new Map<boolean,HTMLCanvasElement>();
+  function lightMap(tall:boolean){
+    const cached=overlays.get(tall);
+    if(cached)return cached;
+    const {w,h,pixels}=linenLight(tall);
+    const tile=document.createElement('canvas');tile.width=w;tile.height=h;
+    const ctx=tile.getContext('2d')!,data=ctx.createImageData(w,h);
+    data.data.set(pixels);ctx.putImageData(data,0,0);
+    overlays.set(tall,tile);
+    return tile;
+  }
   return (ctx:CanvasRenderingContext2D,w:number,h:number,view:PlateView='room',edge?:EdgeRange)=>{
     const portrait=w/h<.82;
     const image=portrait?tall:wide;
@@ -50,6 +62,10 @@ export async function loadRefuge(){
     }
     const {x,y,width:dw,height:dh}=placePlate(w,h,image.width,image.height,portrait,edge);
     ctx.drawImage(image,x,y,dw,dh);
+    ctx.save();
+    ctx.globalCompositeOperation='overlay';
+    ctx.drawImage(lightMap(portrait),x,y,dw,dh);
+    ctx.restore();
     const host=document.getElementById('viewport');
     if(host){
       host.style.setProperty('--wax-x',100*(x+dw*(portrait?.058:.144))/w+'%');

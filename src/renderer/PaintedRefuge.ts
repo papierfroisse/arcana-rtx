@@ -6,6 +6,7 @@ import {Fn,exp,float,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/ts
 import type {loadRefuge,PlateView} from './RefugePlate.ts';
 import type {RhosgobelCabinHandles} from './RhosgobelCabin3D.ts';
 import {candleFlicker,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
+import {CANDLE_BASE} from './LinenLight.ts';
 import {CLOTH_BACK,CLOTH_SURFACE} from './TableLayout.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 
@@ -27,7 +28,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   plate.colorSpace=THREE.SRGBColorSpace;
   plate.generateMipmaps=false;
   plate.minFilter=THREE.LinearFilter;
-  const time=uniform(0),pulse=uniform(1),glint=uniform(0);
+  const time=uniform(0),pulse=uniform(1),waxPulse=uniform(1),glint=uniform(0);
   const map=uniform(new THREE.Vector4(1,1,0,0));
   const fire=uniform(new THREE.Vector4()),wax=uniform(new THREE.Vector4()),ball=uniform(new THREE.Vector4());
 
@@ -57,7 +58,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
     const colour=texture(plate,vec2(at.x,float(1).sub(at.y))).rgb;
     // Firelight spreads around the hearth and candle with the same pulse.
     const far=(spot:typeof fire,reach:number)=>exp(p.sub(spot.xy).div(spot.zw.mul(reach)).length().mul(-1.6));
-    const warm=far(fire,3.4).mul(pulse.sub(1)).mul(2.1).add(far(wax,7).mul(breeze).mul(.10));
+    const warm=far(fire,3.4).mul(pulse.sub(1)).mul(2.1).add(far(wax,7).mul(waxPulse.sub(1)).mul(1.35));
     const b=p.sub(ball.xy).div(ball.zw);
     const shine=exp(b.dot(b).mul(-1.7)).mul(glint);
     return vec4(colour.mul(warm.add(1).max(.55)).add(colour.add(.05).mul(vec3(1,.82,.5)).mul(shine)),1);
@@ -93,6 +94,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   // carries the reveal glint to the painted sphere.
   const crystalCore=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicNodeMaterial({transparent:true,opacity:0}));
   let key='';
+  let base:typeof CANDLE_BASE[keyof typeof CANDLE_BASE]=CANDLE_BASE.wide;
   return {
     root,crystalCore,linenMaterial:new THREE.MeshPhysicalNodeMaterial(),
     setNineLayout(){},
@@ -100,7 +102,8 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
       time.value=t%1000;
       pulse.value=hearthFlicker(t);
       hearth.intensity=7.8*(1+(pulse.value-1)*.75);
-      candle.intensity=.42*candleFlicker(t,.9);
+      waxPulse.value=candleFlicker(t,.9);
+      candle.intensity=.42*waxPulse.value;
       glint.value=Math.max(0,(crystalCore.material as THREE.MeshBasicNodeMaterial).opacity-.012)*17;
     },
     setReading(amount,camera){
@@ -122,13 +125,14 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
         const r=paint(canvas.getContext('2d')!,w,h,view,edge);
         plate.needsUpdate=true;
         map.value.set(w/r.width,h/r.height,-r.x/r.width,-r.y/r.height);
+        base=r.portrait?CANDLE_BASE.tall:CANDLE_BASE.wide;
         const spots:{fire:readonly number[];wax:readonly number[];ball:readonly number[]}=r.portrait?SPOTS.tall:SPOTS.wide;
         fire.value.fromArray(spots.fire);wax.value.fromArray(spots.wax);ball.value.fromArray(spots.ball);
       }
       // Put the real candle light over the painted wick, wherever it lands.
       if(view!=='room')return;
-      const foot=new THREE.Vector3((wax.value.x-map.value.z)/map.value.x*2-1,
-        1-(wax.value.y+wax.value.w*2.6-map.value.w)/map.value.y*2,.5).unproject(camera).sub(camera.position);
+      const foot=new THREE.Vector3((base.x-map.value.z)/map.value.x*2-1,
+        1-(base.y-map.value.w)/map.value.y*2,.5).unproject(camera).sub(camera.position);
       if(foot.y<-.01){
         foot.multiplyScalar(-camera.position.y/foot.y).add(camera.position);
         candle.position.set(THREE.MathUtils.clamp(foot.x,-.9,.9),TABLE_CANDLE.lightY,THREE.MathUtils.clamp(foot.z,-.9,.4));

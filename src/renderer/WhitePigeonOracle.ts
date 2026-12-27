@@ -86,7 +86,10 @@ class PigeonSkin {
       // chest, brow and crown keep the bird's characteristic clean white.
       const underside=1-THREE.MathUtils.smoothstep(y,.018,.076);
       const rump=THREE.MathUtils.smoothstep(-z,.035,.115);
-      const tint=1-.065*underside-.035*rump;
+      // Match the soft coat at the wing seam, especially in the CPU view
+      // where the continuous skin is visible without instanced feathers.
+      const cavity=1-plumageOcclusion(this.v.fromBufferAttribute(pos,i));
+      const tint=1-.065*underside-.035*rump-.65*cavity;
       plumageColors.set([tint,tint*.996,tint*.988],i*3);
     }
     geo.setAttribute('color',new THREE.BufferAttribute(plumageColors,3));
