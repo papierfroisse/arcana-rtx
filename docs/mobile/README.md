@@ -1,6 +1,6 @@
 # Squiky sur petit écran
 
-Captures locales de Chromium en WebGL2 logiciel, avec les animations réduites. La référence est le commit eb904bc, dont la compilation correspond au site vérifié (c898983a85f3dcea). Les tirages sont aléatoires. Comparer les commandes et la place du texte.
+Captures locales de Chromium en WebGL2 logiciel, avec les animations réduites sauf pour le geste de Squiky. La référence est le commit eb904bc, dont la compilation correspond au site vérifié (c898983a85f3dcea). Les tirages sont aléatoires. Comparer les commandes et la place du texte.
 
 ## Accueil en paysage · 568 × 280
 
@@ -18,7 +18,15 @@ Après
 
 ## Tirage en portrait · 320 × 568
 
-![Les trois actions restent dans la largeur de la table](revelation.png)
+| Approche | Geste | Retour à la table |
+|---|---|---|
+| ![Squiky dans la cabane](squiky-approche.png) | ![Squiky penchée sur la première carte](squiky-geste.png) | ![Neuf cartes en gros plan](table.png) |
+
+Le plan large laisse de la place à Squiky pendant son déplacement. Quand elle termine son geste, la caméra coupe directement sur les cartes pour éviter un zoom répété. Avec les animations réduites, on arrive directement au gros plan. La troisième capture vient d’un autre tirage.
+
+[Première carte en portrait](solo-portrait.png) · [Même carte après rotation](solo-paysage.png). Les Pénates sont renversées dans ce tirage.
+
+Le test de cadrage dans `tests/shared-table.test.mjs` projette les coins des neuf cartes et les repères de hauteur de Squiky pour les trois jeux, les neuf positions et cinq formats d’écran.
 
 ## Lecture en portrait
 
@@ -49,6 +57,6 @@ Contrôle tactile simulé sur 320 × 568. Après avoir défilé de 80 px dans la
 ## Contrôles sur téléphone physique
 
 - Essayer le clavier ouvert, la rotation et les barres du navigateur sur Android et iOS.
-- Contrôler le cadrage de Squiky au-dessus des neuf cartes en portrait serré. Le gros plan peut encore couper le personnage.
+- Retourner une carte de chaque rangée, ouvrir sa fiche puis la reposer. Vérifier que Squiky revient au geste suivant, y compris après rotation.
 - Mesurer les temps par image en lecture immobile, au zoom et pendant la distribution. Le chronométrage du rendu logiciel ne permet pas de prédire les performances du GPU mobile.
 - Références de conception [W3C, redistribution du texte](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) et [dimensions des cibles tactiles](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html).

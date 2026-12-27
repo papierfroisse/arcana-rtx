@@ -101,11 +101,15 @@ export function dealFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.97):
 
 /** Cards laid, to be turned and read: the spread itself fills the free part of
  * the window, seen from high enough that the far row is as readable as the
- * near one. Squiky stands behind it. */
+ * near one. The animated turn has its own wider composition. */
 export function readingFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.74):Frame {
   const cards=cardCorners(plan.slots,m);
   // A phone lying down has no height left for Squiky; a desktop does.
   const portrait=aspect<1,low=right<.7,bottom=portrait?(aspect>.52?.76:.82):.98;
+  // A steeper view fills the gap above the nine without shrinking the far row.
+  if(portrait&&plan.slots.length===9){
+    return fitFrame(cards,aspect,.96,34,{left:.025,right:.975,top:.12,bottom:bottom-.015},.27);
+  }
   const rows=Math.max(...cards.map(p=>p[2]))-Math.min(...cards.map(p=>p[2]))>.2;
   const at=(top:number)=>portrait
     ?fitFrame(cards,aspect,.72,34,{left:.016,right:.984,top,bottom},.27)
@@ -120,4 +124,19 @@ export function readingFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.7
     if(away(frame)<away(largest)*1.015)return frame;
   }
   return largest;
+}
+
+/** One stable composition from approach through release. Use the actual
+ * start and the perch behind the chosen corner, not an idle pose estimate. */
+export function turnReadingFrame(aspect:number,m:CardMetrics,plan:TablePlan,
+  start:{x:number;z:number},target:{x:number;z:number},right:number):Frame {
+  const portrait=aspect<1;
+  const points=cardCorners(plan.slots,m);
+  const reachZ=target.z-m.height/2-.142;
+  for(const [x,z] of [[start.x,start.z],[target.x-.08,reachZ],[target.x-.098,reachZ-.041]] as const){
+    for(const dx of [-.065,.085])for(const dz of [-.07,.08])points.push([x+dx,.258,z+dz]);
+  }
+  return fitFrame(points,aspect,portrait?.58:.57,44,
+    portrait?{left:.025,right:.975,top:.09,bottom:aspect>.52?.74:.80}
+      :{left:.035,right,top:.105,bottom:.955},.38);
 }

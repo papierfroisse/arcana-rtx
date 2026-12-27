@@ -40,7 +40,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, largeGrid, tablePlan, type TablePlan } from './TableLayout.ts';
-import {cardCorners,nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,macroComposition} from './ConsultationFraming.ts';
+import {cardCorners,nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,turnReadingFrame,macroComposition} from './ConsultationFraming.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
@@ -256,7 +256,10 @@ export class MysticSceneEngine {
       }
     }
     if(turn.reaction==='delight'&&prev<TURN.coo&&time>=TURN.coo)this.audio.playPigeonCoo(bird.getBillGrip().toArray());
-    if(f.pose.done)this.tableTurn=undefined;
+    if(f.pose.done){
+      this.tableTurn=undefined;
+      if(this.painted && this.cameraPreset==='seer')this.applyCameraPresetGeometry();
+    }
   }
   private turnTest?:{reaction:Reaction;card:CardEntity;time:number;variant:number;idle:number;raised:number;running:boolean;finish:()=>void};
   public prepareTurnTest(finish:()=>void,id='belline_05',reaction:Reaction='delight'){
@@ -1031,7 +1034,7 @@ export class MysticSceneEngine {
     if (count === 0) return;
 
     const table=this.table;
-    const aside=this.readingStageMode==='synthesis';
+    const aside=this.readingStageMode==='synthesis'||(this.painted&&table&&this.readingStageMode==='reveal');
     if(this.readingStageMode==='intro'&&(this.ritualShown||(this.painted&&this.isPortraitViewport()))){
       // Until the deal, the deck rests where it is shuffled and cut.
       const spot=this.ritualSpot();
@@ -1532,6 +1535,7 @@ export class MysticSceneEngine {
   public revealCard(c: CardEntity,individual=true): void {
     if (!this.alive || this.readingStageMode !== 'reveal' || c.state !== 'placed' || c.revealed || c.slotIndex === null || !this.cards.includes(c)) return;
     if(this.tableTurn?.card.flipping)return;
+    const interrupted=!!this.tableTurn;
     const solo=individual&&!this.watchedFlip&&!this.inspectedCard&&!this.pigeonDeal;
     this.tableTurn=undefined;
     this.ensureCardFrontLoaded(c);
@@ -1551,8 +1555,10 @@ export class MysticSceneEngine {
       this.tableTurn={card:c,time:0,raised:0,reaction:reactionFor(c.prepared.card.correspondences.polarity),
         plan:{position:c.targetPos.clone(),yaw:baseRotY,
           start:{root:bird.root.position.clone(),yaw:bird.root.rotation.y}}};
+      if(this.painted&&this.cameraPreset==='seer')this.applyCameraPresetGeometry();
       return;
     }
+    if(interrupted&&this.painted&&this.cameraPreset==='seer')this.applyCameraPresetGeometry();
     this.audio.playCardFlip([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
     if(reduced){
       this.completeCardReveal(c);
@@ -1585,7 +1591,9 @@ export class MysticSceneEngine {
 
   public revealAllPlaced(): void {
     if(this.tableTurn?.card.flipping)this.completeCardReveal(this.tableTurn.card);
+    const interrupted=!!this.tableTurn;
     this.tableTurn=undefined;
+    if(interrupted&&this.painted&&this.cameraPreset==='seer')this.applyCameraPresetGeometry();
     const placed = this.cards
       .filter((c) => c.state === 'placed' && !c.revealed)
       .sort((a, b) => (a.slotIndex ?? 0) - (b.slotIndex ?? 0));
@@ -1649,6 +1657,7 @@ export class MysticSceneEngine {
     this.inspectedCard = target;
     target.state = 'macro';
     this.cameraPreset = 'macro';
+    this.syncShotVisibility();
     this.callbacks.onCardInspected(slotIndex, target.prepared);
   }
 
@@ -1680,18 +1689,21 @@ export class MysticSceneEngine {
       this.homeWalk=undefined;this.tableTurn=undefined;
       if(mode==='synthesis')this.selectedCard=null;
       this.whitePigeon?.setVisible(mode!=='synthesis'&&(this.activeSpread?.cardCount??0)<13);
-      this.arrangeFan();
     }
+    if(above||(this.painted&&this.table))this.arrangeFan();
     this.applyCameraPresetGeometry();
   }
 
-  /**
-   * Dedicated Mobile-First Portrait Framing (`aspect < 0.85`):
-   * NEVER backs far away to reveal a floating table pedestal! Instead frames tightly & warmly
-   * over the weathered oak planks so cards are 2.4x larger & clearly readable while the White Pigeon,
-   * live animated 3D stone fireplace fire, and sunlit forest window shine right above the spread!
-   */
+  /** Keep the animated rig intact while the lens is on the cards. */
+  private syncShotVisibility():void {
+    if(!this.painted||!this.whitePigeon||this.turnTest)return;
+    const close=this.cameraPreset==='macro'||(this.cameraPreset==='seer'&&this.readingStageMode==='reveal'&&this.table&&!this.tableTurn);
+    // Visibility is a framing choice. setVisible(false) would also reset the
+    // animated skeleton, breaking a turn interrupted by an inspection.
+    this.whitePigeon.root.visible=!close&&this.readingStageMode!=='synthesis'&&(this.activeSpread?.cardCount??9)<13;
+  }
   private applyCameraPresetGeometry(): void {
+    this.syncShotVisibility();
     if (this.cameraPreset === 'macro') return;
     this.computeCamera();
     // Views from above, and the 36-card table without Squiky, use the linen only.
@@ -1765,7 +1777,9 @@ export class MysticSceneEngine {
     // Without Squiky, the whole spread is seen from above, as large as it fits.
     const large=!plan&&this.painted&&(this.cameraPreset==='seer'||this.cameraPreset==='zenith')&&
       ((isPortrait&&this.readingStageMode==='draw')||this.readingStageMode==='reveal')&&!!largeGrid(this.activeSpread?.id??'',0,this.metrics,isPortrait);
-    const frame=large?synthesisFrame(aspect,this.metrics,this.activeSpread!.slots.map(s=>{
+    const turn=reading&&plan?this.tableTurn?.plan:undefined;
+    const frame=turn&&plan?turnReadingFrame(aspect,this.metrics,plan,turn.start.root,turn.position,this.compactProfile?.65:.76)
+      :large?synthesisFrame(aspect,this.metrics,this.activeSpread!.slots.map(s=>{
         const {pos,rotY}=this.getSlotWorldTransform(s.index);
         return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
       }),isPortrait?{left:.02,right:.98,top:.09,bottom:.77}:{left:.03,right:this.compactProfile?.62:.74,top:.09,bottom:.96}):dealing&&plan?dealFrame(aspect,this.metrics,plan,this.compactProfile?.66:.97):reading&&plan?readingFrame(aspect,this.metrics,plan,this.compactProfile?.65:.76):placed.length
