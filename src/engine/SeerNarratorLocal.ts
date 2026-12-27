@@ -3,7 +3,7 @@
  * side, their place, the question. Hard cards are said plainly.
  */
 import type { DrawnCard, ReadingAnalysisReport } from '../data/schema.ts';
-import { faceOf, houseTheme, isReversed, lineAt, pairOf, placeOf, themeOf, THEME_TITLE, type Place } from './CardVoice.ts';
+import { chainOf, faceOf, houseTheme, isReversed, lineAt, pairOf, placeOf, themeOf, THEME_TITLE, type Place } from './CardVoice.ts';
 
 export interface NarrativeSection { title: string; paragraphs: string[] }
 export interface SeerReadingNarrative {
@@ -61,7 +61,19 @@ function opening(cards: DrawnCard[], question: string): string {
   return start + mood + count + weigh;
 }
 
+/** Grand Tableau: each life domain has its own card, read with its neighbours. */
+const KEY_CARDS: readonly [number, string][] = [[24, 'Amour'], [35, 'Travail'], [34, 'Argent'], [5, 'Santé']];
+function tableau(cards: DrawnCard[]): NarrativeSection[] {
+  return KEY_CARDS.flatMap(([number, title]) => {
+    const i = cards.findIndex((d) => d.card.number === number), key = cards[i];
+    if (!key) return [];
+    const near = [i % 9 ? cards[i - 1] : undefined, i % 9 < 8 ? cards[i + 1] : undefined].filter((d): d is DrawnCard => !!d);
+    return [{ title, paragraphs: near.map((d) => `${key.card.nameFr} et ${d.card.nameFr} — ${chainOf(key, d) ?? faceOf(d).now}`) }];
+  });
+}
+
 function story(cards: DrawnCard[]): NarrativeSection[] {
+  if (cards.length === 36 && cards[0]!.card.deckId === 'lenormand') return tableau(cards);
   if (cards.length < 2) return [];
   if (cards.length > 13) return [];
   const houses = cards.filter((d) => placeOf(d.slotLabel) === 'house');
@@ -105,7 +117,7 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
   const act3Synergies: string[] = [];
   const add = (a: DrawnCard, b: DrawnCard, meaning: string) =>
     act3Synergies.push(`${a.card.nameFr} + ${b.card.nameFr} : ${meaning}`);
-  if (report.deckId === 'belline') {
+  if (report.deckId !== 'lenormand') {
     // Darkest pairs first: they are what the player must not miss.
     const pairs = cards.flatMap((a, i) => cards.slice(i + 1).flatMap((b) => {
       const meaning = pairOf(a, b);
@@ -116,9 +128,18 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
     if (report.bellineMetrics?.hasCarteBleue && softened.length) {
       act3Synergies.push(`La Carte Bleue amortit ${list(softened)}. Elle réduit la casse, elle n’efface rien.`);
     }
+    act3Synergies.push(...(report.marseilleMetrics?.gazeInteractions.slice(0, 2) ?? []));
   } else {
-    act3Synergies.push(...(report.marseilleMetrics?.gazeInteractions ?? []));
-    act3Synergies.push(...(report.lenormandMetrics?.directionalNotes.slice(0, 4) ?? []));
+    // Neighbours on the table: rows of three, rows of nine, or one line.
+    const width = cards.length === 9 ? 3 : gt ? 9 : cards.length;
+    const me = gt?.significatorSlot;
+    const chains = cards.slice(1).flatMap((b, i) => {
+      const a = cards[i]!, meaning = (i + 1) % width ? chainOf(a, b) : null;
+      // In the Grand Tableau, only what surrounds the player is told here.
+      if (!meaning || (me !== undefined && (Math.floor(i / 9) !== Math.floor(me / 9) || Math.abs(i + 0.5 - me) > 2))) return [];
+      return [{ a, b, meaning }];
+    });
+    for (const { a, b, meaning } of chains.slice(0, 9)) add(a, b, meaning);
     if (gt) {
       const at = (slots: (number | null)[]) => slots.filter((s): s is number => s !== null)
         .map((s) => cards[s]?.card.nameFr).filter(Boolean).join(' · ');
@@ -127,11 +148,6 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
       if (mirrors) act3Synergies.push(`En miroir de ta carte : ${mirrors}.`);
       if (knights) act3Synergies.push(`Au saut du cavalier, les influences cachées : ${knights}.`);
       act3Synergies.push(`Aux quatre coins, le cadre du tirage : ${at(gt.fourCornersSlots)}.`);
-    }
-    // These pairs describe upright cards only.
-    for (const combo of report.detectedCombinations) {
-      const [a, b] = combo.cards.map((id) => cards.find((d) => d.card.id === id));
-      if (a && b && !isReversed(a) && !isReversed(b)) add(a, b, combo.meaning);
     }
   }
 
@@ -160,7 +176,7 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
           : `Le tirage finit sur ${named(end)}, et c’est une sortie favorable. `;
     act4Synthesis = verdict + (endFace.trap ? `${isReversed(end) ? 'Le pire' : 'Le piège'} : ${endFace.trap.charAt(0).toLowerCase()}${endFace.trap.slice(1)} ` : '') + endFace.advice;
   }
-  if (theme === 'health' || cards.some((d) => d.card.id === 'belline_17')) {
+  if (theme === 'health' || cards.some((d) => ['belline_17', 'lenormand_05', 'marseille_13'].includes(d.card.id))) {
     act4Synthesis += ' Pour la santé, les cartes donnent l’alerte. C’est un médecin qui donne la réponse.';
   }
 

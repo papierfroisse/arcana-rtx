@@ -344,9 +344,9 @@ export function analyzeReading(params: AnalyzeReadingParams): ReadingAnalysisRep
       const gL = left.card.directionality?.gazeOrFlow;
       const gR = right.card.directionality?.gazeOrFlow;
       if (gL === 'right' && gR === 'left') {
-        gazeInteractions.push(`« ${left.card.nameFr} » et « ${right.card.nameFr} » se font face (dialogue direct ou confrontation constructive).`);
+        gazeInteractions.push(`« ${left.card.nameFr} » et « ${right.card.nameFr} » se font face : ils se parlent, ou ils s’affrontent.`);
       } else if (gL === 'left' && gR === 'right') {
-        gazeInteractions.push(`« ${left.card.nameFr} » et « ${right.card.nameFr} » se tournent le dos (divergence d'énergie ou rupture).`);
+        gazeInteractions.push(`« ${left.card.nameFr} » et « ${right.card.nameFr} » se tournent le dos : chacun part de son côté.`);
       }
     }
 

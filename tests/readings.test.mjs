@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {BELLINE_1} from '../src/data/readings/belline1.ts';
 import {BELLINE_2,BELLINE_PAIRS} from '../src/data/readings/belline2.ts';
 import {BELLINE_DEPTH} from '../src/data/readings/belline3.ts';
+import {WRITTEN,DEPTH,LINKS,PAIRS} from '../src/data/readings/index.ts';
 import {faceOf,lineAt,loadReadings,placeOf,themeOf} from '../src/engine/CardVoice.ts';
 import {composeSeerReading} from '../src/engine/SeerNarratorLocal.ts';
 import {analyzeReading} from '../src/engine/divination/EsotericAnalyzer.ts';
@@ -44,6 +45,43 @@ test('every Belline card is written on both sides, without repeats',()=>{
     const [a,b]=key.split('-').map(Number);
     assert.ok(a<b&&card(a)&&card(b),key);
   }
+});
+const load=name=>JSON.parse(fs.readFileSync(new URL('../src/data/decks/'+name+'.json',import.meta.url))).cards;
+const table=(name,spread,list,question='')=>{
+  const cards=load(name);
+  const drawnCards=list.map(([n,r],i)=>({slotIndex:i,slotLabel:SPREAD_CATALOG[spread].slots[i].labelFr,card:cards.find(c=>c.id===name+'_'+String(n).padStart(2,'0')),orientation:r?'reversed':'upright'}));
+  return composeSeerReading(analyzeReading({readingId:'t',deckId:name,spreadId:spread,question,drawnCards}));
+};
+test('Lenormand and Marseille are fully written, without repeats, « vous » or a gendered player',()=>{
+  const seen=new Map(),bad=[];
+  const check=(text,id,min=8)=>{
+    if(!new RegExp('^[A-ZÀÉÊÇ].{'+min+',}[.?]$').test(text))bad.push(id+' forme : '+text);
+    if(/'|\b(vous|votre|vos)\b/i.test(text.replace(/rendez-vous/g,'').replace(/\b(vous vous|vous (déchirez|retrouvez|recommencez|deux|êtes)|entre vous|pour vous deux)\b/gi,'')))bad.push(id+' vous : '+text);
+    if(/\b[Tt]u (es|seras|étais|te sens|restes) (?:très |trop |déjà )?(?:seul|prêt|perdu|épuisé|fatigué|bloqué|isolé|déçu|entouré|attaché|fort|sûr)\b/.test(text))bad.push(id+' genre : '+text);
+    if(seen.has(text))bad.push(id+' doublon : '+text);seen.set(text,id);
+  };
+  for(const [name,written,sides] of [['lenormand',WRITTEN,1],['marseille',WRITTEN,2]])for(const c of load(name)){
+    const entry=written[c.id];assert.equal(entry?.length,sides,c.id);
+    for(const face of entry){assert.equal(face.length,10,c.id);assert.ok(face[0]>=-2&&face[0]<=2);face.slice(1).forEach(t=>check(t,c.id))}
+    const [trap,worst,signs]=DEPTH[c.id];[trap,signs,...sides===2?[worst]:[]].forEach(t=>check(t,c.id));
+    if(sides===1)check(LINKS[c.id][1],c.id);
+    for(const key of Object.keys(PAIRS[name])){const [a,b]=key.split('-').map(Number);assert.ok(a<b&&b<=(sides===1?36:21),key)}
+  }
+  assert.deepEqual(bad,[]);
+});
+test('Lenormand cards act on their neighbour, whatever the pair',()=>{
+  const three=table('lenormand','three_cards',[[24],[23],[8]]).act3Synergies;
+  assert.deepEqual(three,['Le Cœur + Les Souris : L’amour s’use.','Les Souris + Le Cercueil : Une perte, un souci qui ronge. Cela s’arrête. Il n’y aura pas de retour.']);
+  // Rows of three: the third and the fourth card do not touch.
+  assert.equal(table('lenormand','box_of_nine',[1,2,3,4,5,6,7,8,9].map(n=>[n])).act3Synergies.length,6);
+  const all=table('lenormand','grand_tableau',Array.from({length:36},(_,i)=>[i+1]));
+  assert.deepEqual(all.story.map(s=>s.title),['Amour','Travail','Argent','Santé']);
+  assert.ok(all.act3Synergies.length>=5&&!/undefined|null/.test(JSON.stringify(all)));
+});
+test('Marseille reads its reversed side and its dark pairs',()=>{
+  assert.match(table('marseille','three_cards',[[13],[16],[9,true]]).act4Synthesis,/finit mal/);
+  assert.ok(table('marseille','three_cards',[[13],[16],[9]]).act3Synergies.some(s=>/très dur/.test(s)));
+  assert.match(table('marseille','three_cards',[[1],[13],[19]]).act4Synthesis,/médecin/);
 });
 test('hard cards stay hard: illness, loss and endings are named',()=>{
   assert.match(faceOf({card:card(17),orientation:'upright'}).health,/problème de santé/);

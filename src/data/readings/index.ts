@@ -1,10 +1,13 @@
 /** All written readings, loaded as one separate chunk: they are long, and the
  * phone must not wait for them before showing the first screen. */
-import type {Entry} from './types.ts';
+import type {Depth,Entry} from './types.ts';
 import {BELLINE_1} from './belline1.ts';
 import {BELLINE_2,BELLINE_PAIRS} from './belline2.ts';
-import {BELLINE_DEPTH,type Depth} from './belline3.ts';
+import {BELLINE_DEPTH} from './belline3.ts';
+import {LENORMAND,LENORMAND_DEPTH,LENORMAND_LINKS,LENORMAND_PAIRS} from './lenormand.ts';
+import {MARSEILLE,MARSEILLE_DEPTH,MARSEILLE_PAIRS} from './marseille.ts';
 
-export const WRITTEN:Record<string,Entry>={...BELLINE_1,...BELLINE_2};
-export const DEPTH:Record<string,Depth>=BELLINE_DEPTH;
-export const PAIRS:Record<string,string>=BELLINE_PAIRS;
+export const WRITTEN:Record<string,Entry>={...BELLINE_1,...BELLINE_2,...LENORMAND,...MARSEILLE};
+export const DEPTH:Record<string,Depth>={...BELLINE_DEPTH,...LENORMAND_DEPTH,...MARSEILLE_DEPTH};
+export const LINKS=LENORMAND_LINKS;
+export const PAIRS:Record<string,Record<string,string>>={belline:BELLINE_PAIRS,lenormand:LENORMAND_PAIRS,marseille:MARSEILLE_PAIRS};

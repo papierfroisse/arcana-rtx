@@ -168,8 +168,10 @@ function getDeck(id: DeckId): OfficialDeckFile {
 }
 function getActiveDeck(): OfficialDeckFile { return getDeck(activeDeckId); }
 
+/** French spacing: a colon or question mark never starts a line. */
+const glue=(text:string)=>text.replace(/ ([:;?!»—])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
 function escapeHtml(text: string): string {
-  return text
+  return glue(text)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
@@ -514,8 +516,8 @@ function renderCardReading(slotIndex:number):void {
   const sections=cardReadingSections(entry,userQuestion);
   readingContentEl.replaceChildren(...sections.map(section=>{
     const block=document.createElement('section');
-    const heading=document.createElement('h3');heading.textContent=section.title;block.append(heading);
-    for(const text of section.paragraphs){const para=document.createElement('p');para.textContent=text;block.append(para);}
+    const heading=document.createElement('h3');heading.textContent=glue(section.title);block.append(heading);
+    for(const text of section.paragraphs){const para=document.createElement('p');para.textContent=glue(text);block.append(para);}
     return block;
   }));
   const open=[...revealedSlots].sort((a,b)=>a-b);

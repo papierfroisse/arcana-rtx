@@ -1,7 +1,7 @@
 /** Belline, suite : le piège à l’endroit, le pire à l’envers, puis les faits
  * auxquels on reconnaît la carte. Thèmes contrôlés carte par carte avec les
  * listes d’avantages et d’inconvénients de fr.astrologyk.com, textes originaux. */
-export type Depth=[trap:string,worst:string,signs:string];
+import type {Depth} from './types.ts';
 export const BELLINE_DEPTH:Record<string,Depth>={
 belline_00:['Te croire intouchable. Une protection sert à traverser le danger, pas à le provoquer.','','Une aide venue de l’extérieur, un délai accordé, un problème qui se dégonfle au dernier moment.'],
 belline_01:['Prendre une occasion pour un dû. La porte s’ouvre une fois, et l’arrogance la referme.','Dans dix ans, tu raconteras encore ce que tu aurais pu faire.','Une proposition inattendue, une rencontre qui tombe trop bien, une date butoir.'],

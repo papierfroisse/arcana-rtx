@@ -1,5 +1,5 @@
 import type { DrawnCard } from '../data/schema.ts';
-import { THEME_TITLE,faceOf,houseTheme,lineAt,themeOf,type Theme } from '../engine/CardVoice.ts';
+import { THEME_TITLE,faceOf,houseTheme,isReversed,lineAt,themeOf,type Theme } from '../engine/CardVoice.ts';
 
 export interface ReadingSection { title:string; paragraphs:string[] }
 const SINGLE='Conseil';
@@ -14,7 +14,7 @@ export function cardReadingSections(drawn:DrawnCard,question=''):ReadingSection[
   return [
     {title:'Essentiel',paragraphs:[f.sense]},
     {title:'À cette place : '+drawn.slotLabel,paragraphs:[f.sense.startsWith(place)?'':place]},
-    {title:drawn.orientation==='reversed'?'Le pire':'Le piège',paragraphs:[f.trap??'']},
+    {title:isReversed(drawn)?'Le pire':'Le piège',paragraphs:[f.trap??'']},
     ...themes.map(t=>({title:THEME_TITLE[t],paragraphs:[f[t]]})),
     {title:'Conseil',paragraphs:[f.advice]},
     {title:'À quoi la reconnaître',paragraphs:[f.signs??'']},

@@ -47,8 +47,13 @@ export function faceOf(d:Side):Face {
 }
 /** Frank meaning of two upright cards of the spread, when one is written. */
 export function pairOf(a:DrawnCard,b:DrawnCard):string|null {
-  if(a.card.deckId!=='belline'||isReversed(a)||isReversed(b))return null;
-  return readings?.PAIRS[[a,b].map(d=>String(d.card.number??0).padStart(2,'0')).sort().join('-')]??null;
+  if(isReversed(a)||isReversed(b))return null;
+  return readings?.PAIRS[a.card.deckId]?.[[a,b].map(d=>String(d.card.number??0).padStart(2,'0')).sort().join('-')]??null;
+}
+/** Lenormand reads in chains: the first card sets the subject, the next acts on it. */
+export function chainOf(a:DrawnCard,b:DrawnCard):string|null {
+  const subject=readings?.LINKS[a.card.id],effect=readings?.LINKS[b.card.id];
+  return pairOf(a,b)??(subject&&effect?`${subject[0]}. ${effect[1]}`:null);
 }
 
 export type Place='past'|'now'|'next'|'block'|'help'|'advice'|'self'|'others'|'hope'|'house';
