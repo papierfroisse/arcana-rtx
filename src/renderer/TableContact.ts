@@ -61,6 +61,7 @@ export function footContactAtLift(lift:number):{opacity:number;spread:number}{
 export class PigeonContactRig{
   readonly group=new THREE.Group();
   private readonly body:THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicNodeMaterial>;
+  private readonly bill:typeof this.body;
   private readonly feet:[typeof this.body,typeof this.body];
   private readonly bodyTexture=makeContactTexture('body');
   private readonly footTexture=makeContactTexture('foot');
@@ -78,9 +79,10 @@ export class PigeonContactRig{
       this.group.add(m);return m;
     };
     this.body=create('Squiky.bodyContact',this.bodyTexture);
+    this.bill=create('Squiky.billContact',this.bodyTexture);
     this.feet=[create('Squiky.leftContact',this.footTexture),create('Squiky.rightContact',this.footTexture)];
   }
-  update(root:THREE.Group,torso:THREE.Group,feet:readonly [THREE.Group,THREE.Group],neutralY:number):void{
+  update(root:THREE.Group,torso:THREE.Group,feet:readonly [THREE.Group,THREE.Group],neutralY:number,grip:THREE.Object3D):void{
     const scale=root.scale.x;
     const ground=(CONTACT_Y-root.position.y)/scale,toeGround=(TOE_CONTACT_Y-root.position.y)/scale;
     torso.updateMatrix();
@@ -92,6 +94,18 @@ export class PigeonContactRig{
     const proximity=1-THREE.MathUtils.smoothstep(this.center.y,.053,.105);
     this.body.scale.set(.220-.023*proximity,1,.265-.025*proximity);
     this.body.material.opacity=.66+.24*proximity;
+    // Resolve the actual bill in root space, including head roll and neck flexion.
+    this.center.set(0,0,0);
+    for(let part:THREE.Object3D|null=grip;part&&part!==root;part=part.parent){
+      part.updateMatrix();
+      this.center.applyMatrix4(part.matrix);
+    }
+    const lift=Math.max(0,(this.center.y-ground)*scale);
+    const near=1-THREE.MathUtils.smoothstep(lift,0,.115);
+    this.bill.visible=near>0;
+    this.bill.position.set(this.center.x,ground,this.center.z);
+    this.bill.scale.set(.066+.13*(1-near),1,.082+.13*(1-near));
+    this.bill.material.opacity=.92*near;
     for(let i=0;i<2;i++){
       const foot=feet[i]!,shadow=this.feet[i]!;
       const {opacity,spread}=footContactAtLift((foot.position.y-neutralY)*scale);
@@ -104,6 +118,6 @@ export class PigeonContactRig{
   }
   dispose():void{
     this.geometry.dispose();this.bodyTexture.dispose();this.footTexture.dispose();
-    this.body.material.dispose();for(const f of this.feet)f.material.dispose();
+    this.bill.material.dispose();this.body.material.dispose();for(const f of this.feet)f.material.dispose();
   }
 }

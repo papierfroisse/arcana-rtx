@@ -3,7 +3,8 @@ import {Matrix3,Matrix4,PerspectiveCamera,Vector3,Mesh,MeshStandardMaterial} fro
 import {WhitePigeonOracle} from './WhitePigeonOracle.ts';
 import type {Reaction} from '../engine/DailyCard.ts';
 import {sampleTurn,TURN,turnFrame} from './SquikyTurn.ts';
-import {cardMetrics} from './TableLayout.ts';
+import {contactAlpha,cardContactShrink} from './TableContact.ts';
+import {cardMetrics,cardSurfaceY} from './TableLayout.ts';
 import type {MysticAudioEngine} from '../audio/MysticAudioEngine.ts';
 
 // Small z-buffer for the articulated meshes only. Keep the static room off
@@ -86,7 +87,7 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
   bird.root.traverse(o=>{if(o instanceof Mesh)meshes.push(o)});
   const canvas=document.createElement('canvas'),layer=document.createElement('canvas'),bg=document.createElement('canvas');
   const ctx=canvas.getContext('2d')!,fg=layer.getContext('2d')!,wall=bg.getContext('2d')!;
-  let w=0,h=0,buf:BirdBuffer,time=0,variant=0,playing=false,started=0,last=0;
+  let w=0,h=0,buf:BirdBuffer,time=0,variant=0,playing=false,raised=0,started=0,last=0;
   const camera=new PerspectiveCamera(),vp=new Matrix4();
   const project=(p:Vector3)=>{p.applyMatrix4(vp);return {x:(1+p.x)*w/2,y:(1-p.y)*h/2}};
   function resize(){
@@ -103,6 +104,32 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
     buf=new BirdBuffer(w,h);
     plate(wall,w,h);ctx.drawImage(bg,0,0);
   }
+  // Same metric masks as the GPU. Canvas has its vertical origin at the top.
+  function mask(kind:'body'|'foot'){
+    const c=document.createElement('canvas');
+    c.width=c.height=96;
+    const context=c.getContext('2d')!,pixels=context.createImageData(96,96);
+    for(let y=0;y<96;y++)for(let x=0;x<96;x++){
+      pixels.data.set([12,7,3,255*contactAlpha(kind,x/95,1-y/95)],4*(y*96+x));
+    }
+    context.putImageData(pixels,0,0);
+    return c;
+  }
+  const body=mask('body'),foot=mask('foot');
+  const contacts=bird.root.getObjectByName('Squiky.contactShadows')!.children as Mesh[];
+  function drawContacts(){
+    for(const plane of contacts){
+      if(!plane.visible)continue;
+      const at=(x:number,z:number)=>project(new Vector3(x,0,z).applyMatrix4(plane.matrixWorld));
+      const center=at(0,0),right=at(.5,0),front=at(0,.5);
+      const sprite=plane.name.endsWith('leftContact')||plane.name.endsWith('rightContact')?foot:body;
+      ctx.save();
+      ctx.globalAlpha=(plane.material as MeshStandardMaterial).opacity;
+      ctx.setTransform(right.x-center.x,right.y-center.y,front.x-center.x,front.y-center.y,center.x,center.y);
+      ctx.drawImage(sprite,-1,-1,2,2);
+      ctx.restore();
+    }
+  }
   function shadow(p:Vector3,radius:number,alpha:number){
     const a=project(p.clone()),r=Math.abs(project(p.clone().add(new Vector3(radius,0,0))).x-a.x);
     ctx.save();ctx.translate(a.x,a.y);ctx.scale(r,r*.46);
@@ -116,9 +143,11 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
     const f=sampleTurn(time,m,variant,playing?0:(now-started)/1000,reaction);
     bird.applyDealPose(f.pose,f.sideAngle);
     ctx.drawImage(bg,0,0);
-    shadow(f.pose.root,.142,.69);
-    for(const foot of f.pose.feet??[])shadow(foot.position.clone().setY(.002),.038,foot.planted?.68:.24);
-    shadow(f.center.clone().setY(.002),.065,.6);
+    drawContacts();
+    // Firelight from the right throws a soft, offset silhouette across the linen.
+    shadow(f.pose.root.clone().add(new Vector3(-.052,0,.032)),.163,.42);
+    const lift=f.center.y-cardSurfaceY(m.thickness);
+    shadow(f.center.clone().setY(.002),.065+lift,.19+.48*cardContactShrink(lift));
     const point=(u:number,v:number)=>project(new Vector3((u-.5)*m.width,0,(v-.5)*m.height).applyQuaternion(f.rotation).add(f.center));
     const face=time>(TURN.land+TURN.lift)*.5,art=face?front:back;
     for(let i=0;i<32;i++){
@@ -130,6 +159,15 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
     buf.depth.fill(0);buf.image.data.fill(0);
     for(const mesh of meshes)if(mesh.visible)buf.draw(mesh,vp);
     fg.putImageData(buf.image,0,0);ctx.drawImage(layer,0,0);
+    if(playing&&f.pose.feet){
+      f.pose.feet.forEach((foot,index)=>{
+        if(!foot.planted)raised|=1<<index;
+        else if(raised&(1<<index)){
+          raised&=~(1<<index);
+          if((time>.22&&time<.9)||time>2.89)audio.playContact('foot',foot.position.toArray());
+        }
+      });
+    }
     if(prev<TURN.touch&&time>=TURN.touch)audio.playContact('bill',bird.getBillGrip().toArray());
     if(prev<TURN.lift&&time>=TURN.lift)audio.playCardFlip(f.center.toArray());
     if(prev<TURN.land&&time>=TURN.land)audio.playCardSlide(f.center.toArray());
@@ -149,6 +187,6 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
   return ()=>{
     if(playing)return;
     if(time>=TURN.end)variant=(variant+1)%3;
-    time=0;started=performance.now();playing=true;audio.playHoverRustle();
+    time=0;raised=0;started=performance.now();playing=true;audio.playHoverRustle();
   };
 }

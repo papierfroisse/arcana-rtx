@@ -487,3 +487,28 @@ test('phone framing includes the real bird and paper through all three takes',()
     }
   }finally{delete globalThis.document}
 });
+
+test('bill shadow follows contact and one eye stays in view during the turn',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(),m=cardMetrics([58,98]);
+    const eyes=bird.root.getObjectsByProperty('name','Squiky.eye');
+    const shadow=bird.root.getObjectByName('Squiky.billContact');
+    for(const t of [0,TURN.touch,1.8,2.1,2.3,TURN.land,TURN.end]){
+      const f=sampleTurn(t,m);
+      bird.applyDealPose(f.pose,f.sideAngle);
+      const tip=bird.getBillGrip(),spot=shadow.getWorldPosition(new THREE.Vector3());
+      assert.ok(Math.hypot(tip.x-spot.x,tip.z-spot.z)<1e-6);
+      assert.equal(shadow.visible,f.pose.attached);
+      if(!f.pose.attached)continue;
+      for(const aspect of [390/844,16/9]){
+        const origin=new THREE.Vector3(...turnFrame(aspect).position);
+        assert.ok(eyes.some(eye=>{
+          const to=eye.getWorldPosition(new THREE.Vector3()).sub(origin);
+          const ray=new THREE.Raycaster(origin,to.clone().normalize(),0,to.length());
+          return ray.intersectObject(bird.root,true).find(h=>h.object.geometry.type!=='PlaneGeometry')?.object===eye;
+        }), 'eye occluded at '+t);
+      }
+    }
+  }finally{delete globalThis.document}
+});
