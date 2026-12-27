@@ -19,6 +19,23 @@ class BirdBuffer{
     this.depth=new Float32Array(w*h);
     this.image=new ImageData(w,h);
   }
+  private top=0;
+  private bottom=-1;
+  begin(){
+    // Clear only the scanlines touched last frame, including the old silhouette.
+    if(this.bottom>=this.top){
+      const start=this.top*this.w,end=(this.bottom+1)*this.w;
+      this.depth.fill(0,start,end);
+      this.image.data.fill(0,4*start,4*end);
+    }
+    this.top=this.h;this.bottom=-1;
+  }
+  composite(fg:CanvasRenderingContext2D,ctx:CanvasRenderingContext2D){
+    const rows=this.bottom-this.top+1;
+    if(rows<=0)return;
+    fg.putImageData(this.image,0,0,0,this.top,this.w,rows);
+    ctx.drawImage(fg.canvas,0,this.top,this.w,rows,0,this.top,this.w,rows);
+  }
   draw(mesh:Mesh,vp:Matrix4){
     const geo=mesh.geometry, pos=geo.attributes.position,n=geo.attributes.normal,col=geo.attributes.color;
     if(!pos||!n||geo.type==='PlaneGeometry')return;
@@ -29,6 +46,7 @@ class BirdBuffer{
     if(this.scratch.length<pos.count*6)this.scratch=new Float32Array(pos.count*6);
     const v=this.scratch,N=new Vector3(),base=material.color;
     const tint=!!col&&material.vertexColors;
+    const eye=mesh.name==='Squiky.eye';
     const uv=geo.attributes.uv;
     const relief=material.normalMap?.image as {data:Uint8Array;width:number;height:number}|undefined;
     const color=material.map?.image as {data:Uint8Array}|undefined;
@@ -41,11 +59,14 @@ class BirdBuffer{
       N.set(n.getX(i),n.getY(i),n.getZ(i)).applyMatrix3(normal).normalize();
       const cold=Math.max(0,-.73*N.x+.62*N.y-.28*N.z);
       const warm=Math.max(0,.82*N.x+.43*N.y+.36*N.z);
-      const fill=.245+.12*N.y+.085*N.z;
-      const shine=mesh.name==='Squiky.eye'?230*Math.pow(Math.max(0,-.38*N.x+.54*N.y+.75*N.z),65):0;
-      v[k+3]=shine+255*Math.sqrt(base.r*(tint?col!.getX(i):1)*(fill+.43*cold+.72*warm));
-      v[k+4]=shine+245*Math.sqrt(base.g*(tint?col!.getY(i):1)*(fill+.59*cold+.51*warm));
-      v[k+5]=shine+235*Math.sqrt(base.b*(tint?col!.getZ(i):1)*(fill+.81*cold+.32*warm));
+      const fill=.215+.105*N.y+.074*N.z;
+      // Broad cool light from the panes, amber bounce under the breast.
+      const bounce=Math.max(0,-N.y)*.092;
+      const pane=eye?250*Math.pow(Math.max(0,-.38*N.x+.54*N.y+.75*N.z),52):0;
+      const flame=eye?180*Math.pow(Math.max(0,.54*N.x+.28*N.y+.793*N.z),86):0;
+      v[k+3]=pane+flame+255*Math.sqrt(base.r*(tint?col!.getX(i):1)*(fill+bounce+.42*cold+.69*warm));
+      v[k+4]=pane+flame*.61+245*Math.sqrt(base.g*(tint?col!.getY(i):1)*(fill+.54*bounce+.58*cold+.48*warm));
+      v[k+5]=pane+flame*.23+235*Math.sqrt(base.b*(tint?col!.getZ(i):1)*(fill+.20*bounce+.80*cold+.30*warm));
     }
     const idx=geo.index?.array,limit=idx?.length??pos.count;
     const {w,h,depth,image:{data}}=this;
@@ -56,6 +77,9 @@ class BirdBuffer{
       if(Math.abs(det)<.001)continue;
       const x0=Math.max(0,Math.ceil(Math.min(x,bx,cx))),x1=Math.min(w-1,Math.floor(Math.max(x,bx,cx)));
       const y0=Math.max(0,Math.ceil(Math.min(y,by,cy))),y1=Math.min(h-1,Math.floor(Math.max(y,by,cy)));
+      if(x0>x1||y0>y1)continue;
+      if(y0<this.top)this.top=y0;
+      if(y1>this.bottom)this.bottom=y1;
       for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){
         const u=((px-x)*(cy-y)-(py-y)*(cx-x))/det;
         const s=((py-y)*(bx-x)-(px-x)*(by-y))/det;
@@ -156,9 +180,9 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
       if(!face){ctx.translate(1,0);ctx.scale(-1,1)}
       ctx.drawImage(art,0,art.height*i/32,art.width,art.height/32,0,0,1,1.12);ctx.restore();
     }
-    buf.depth.fill(0);buf.image.data.fill(0);
+    buf.begin();
     for(const mesh of meshes)if(mesh.visible)buf.draw(mesh,vp);
-    fg.putImageData(buf.image,0,0);ctx.drawImage(layer,0,0);
+    buf.composite(fg,ctx);
     if(playing&&f.pose.feet){
       f.pose.feet.forEach((foot,index)=>{
         if(!foot.planted)raised|=1<<index;

@@ -109,7 +109,7 @@ class PigeonSkin {
         *THREE.MathUtils.smoothstep(forward,-.025,.055);
       // Mantle feathers lift less than a millimetre in a settling shake.
       ruffle[i]=mesh===this.mesh?0:THREE.MathUtils.smoothstep(y,.039,.065)
-        *(1-THREE.MathUtils.smoothstep(y,.084,.103))*(1-THREE.MathUtils.smoothstep(forward,-.018,.04));
+        *(1-THREE.MathUtils.smoothstep(y,.084,.103))*(1-.66*THREE.MathUtils.smoothstep(forward,-.018,.04));
     }
     (pos as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
     (geo.attributes.normal as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
@@ -122,6 +122,8 @@ class PigeonSkin {
     // Larger overlapping mantle feathers; progressively smaller on neck.
     const rows=[
       [.061,23,.019],[.076,24,.021],[.090,25,.017],[.099,24,.012],
+      // The bib ends below the folding neck. Stagger its narrow vanes.
+      [.043,32,.016],[.053,34,.016],[.063,35,.015],[.073,33,.014],[.083,34,.013],
     ] as const;
     const along=7,across=5;
     for(let row=0;row<rows.length;row++){
@@ -131,7 +133,8 @@ class PigeonSkin {
         const front=Math.sin(theta);
         // Small neck and facial feathers are represented by the surface map.
         // Limiting geometry to the mantle prevents lifted scales in a bow.
-        if(front>.70)continue;
+        const bib=row>=4;
+        if(bib?front<=.70:front>.70)continue;
         const localLen=len*(.81+.30*seed(row+1,n))*(front>.05?.78:1);
         const width=(Math.PI*2/count)*(.88+.21*seed(row+2,n));
         const start=positions.length/3;
@@ -147,11 +150,12 @@ class PigeonSkin {
             const vertical=point(yy+.0004,th).sub(point(yy-.0004,th));
             const norm=tangent.cross(vertical).normalize();
             // Quills emerge from the skin and feather tips barely separate.
-            const detail=y>.090?.36:front>.52?.38:.73;
+            const detail=bib?.60:y>.090?.36:front>.52?.38:.73;
             const lift=detail*(-.0004*(1-t)+(.00044+.00039*(1-front)*.5)*Math.sin(Math.PI*t)**.7*(1-.45*v*v)+.00028*t);
             p.addScaledVector(norm,lift);
             positions.push(p.x,p.y,p.z);uv.push(j/across,t);
-            const shade=.94+.055*seed(row+4,n)-.035*Math.abs(v)**4-.065*(1-t)**3;
+            const shade=bib?.965+.034*seed(row+4,n)-.065*(1-t)**3
+              :.94+.055*seed(row+4,n)-.035*Math.abs(v)**4-.065*(1-t)**3;
             colors.push(shade,shade,shade);
             if(i<along&&j<across){
               const k=start+i*(across+1)+j;
@@ -398,6 +402,17 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
   const combined=mergeGeometries(plumes);
   for(const geo of plumes)geo.dispose();
   if(combined){
+    // The vane frame (width x length) points towards -X. Mirroring
+    // positions across the sagittal plane must also reverse the winding.
+    if(side===1){
+      const triangles=combined.index!;
+      for(let i=0;i<triangles.count;i+=3){
+        const b=triangles.getX(i+1);
+        triangles.setX(i+1,triangles.getX(i+2));
+        triangles.setX(i+2,b);
+      }
+      combined.computeVertexNormals();
+    }
     const mesh=new THREE.Mesh(combined,vaneMat);
     mesh.name='Squiky.foldedWingFeathers';
     mesh.castShadow=mesh.receiveShadow=true;wing.add(mesh);
@@ -449,10 +464,15 @@ function buildBeak(upper:boolean):THREE.BufferGeometry {
     const z=p.getZ(n),t=(z+1)*.5;
     const width=(upper?.00465:.00375)*(1-.55*t);
     const localY=p.getY(n);
-    const h=upper?(localY>0?.0045:.0022):(localY>0?.00135:.00165);
-    // Keep the constrained endpoints precisely as before, but make the
-    // lower mandible thin and the keratin wedge more tapered.
-    p.setXYZ(n,p.getX(n)*width,localY*h*(1-.28*t)+(upper?-.003:.0018)*t*t,z*.0105);
+    // Shared curved cutting edge in face space. Flatten the two opposing
+    // surfaces so the relaxed bill closes all the way back to the cere.
+    const along=t-(upper?0:.0006/.021);
+    const seam=-.00245-.00142*along*along;
+    const inner=upper?localY<0:localY>0;
+    const depth=inner?.00017:upper?.0062:.0027;
+    const center=seam+(upper?.00014:-.00014);
+    const y=center+localY*depth*(1-.28*t);
+    p.setXYZ(n,p.getX(n)*width,y+(upper?.0005:.0055),z*.0105);
     const tone=root.clone().lerp(middle,THREE.MathUtils.smoothstep(t,.12,.58))
       .lerp(tip,THREE.MathUtils.smoothstep(t,.65,1));
     tone.multiplyScalar(.92+.08*THREE.MathUtils.smoothstep(localY,-.8,.4));

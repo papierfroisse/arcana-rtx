@@ -512,3 +512,22 @@ test('bill shadow follows contact and one eye stays in view during the turn',()=
     }
   }finally{delete globalThis.document}
 });
+
+test('folded vanes face outwards on both sides and breast contours stop beneath the throat',()=>{
+  installCanvasStub();
+  try{
+    const {root}=new WhitePigeonOracle();
+    const wings=root.getObjectsByProperty('name','Squiky.foldedWingFeathers');
+    assert.equal(wings.length,2);
+    for(const wing of wings){
+      const side=Math.sign(wing.parent.position.x),normal=wing.geometry.attributes.normal;
+      let outward=0;
+      for(let i=0;i<normal.count;i++)outward+=side*normal.getX(i);
+      assert.ok(outward/normal.count>.7,wing.parent.name);
+    }
+    const p=root.getObjectByName('Squiky.contourFeathers').geometry.attributes.position;
+    let bib=0;
+    for(let i=0;i<p.count;i++)if(p.getZ(i)>.055&&p.getY(i)<.085)bib++;
+    assert.ok(bib>600,'sculpted breast vanes');
+  }finally{delete globalThis.document}
+});
