@@ -1,6 +1,7 @@
 import {loadRefuge} from './RefugePlate.ts';
 import {Matrix3,Matrix4,PerspectiveCamera,Vector3,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {WhitePigeonOracle} from './WhitePigeonOracle.ts';
+import type {Reaction} from '../engine/DailyCard.ts';
 import {sampleTurn,TURN,turnFrame} from './SquikyTurn.ts';
 import {cardMetrics} from './TableLayout.ts';
 import type {MysticAudioEngine} from '../audio/MysticAudioEngine.ts';
@@ -77,9 +78,9 @@ class BirdBuffer{
   }
 }
 
-export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,finish:()=>void){
+export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,finish:()=>void,id='belline_05',reaction:Reaction='delight'){
   const load=async(url:string)=>{const img=new Image();img.src=url;await img.decode();return img};
-  const [plate,front,back]=await Promise.all([loadRefuge(),load('/oracle-art/belline_05_albedo.webp'),load('/oracle-art/quill_albedo.webp')]);
+  const [plate,front,back]=await Promise.all([loadRefuge(),load('/oracle-art/'+id+'_albedo.webp'),load('/oracle-art/quill_albedo.webp')]);
   const bird=new WhitePigeonOracle(),m=cardMetrics([58,98]);
   const meshes:Mesh[]=[];
   bird.root.traverse(o=>{if(o instanceof Mesh)meshes.push(o)});
@@ -112,7 +113,7 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
   function render(now:number){
     const prev=time;
     if(playing)time=Math.min(TURN.end,(now-started)/1000);
-    const f=sampleTurn(time,m,variant,playing?0:(now-started)/1000);
+    const f=sampleTurn(time,m,variant,playing?0:(now-started)/1000,reaction);
     bird.applyDealPose(f.pose,f.sideAngle);
     ctx.drawImage(bg,0,0);
     shadow(f.pose.root,.142,.69);
@@ -132,11 +133,11 @@ export async function softwareTurn(host:HTMLElement,audio:MysticAudioEngine,fini
     if(prev<TURN.touch&&time>=TURN.touch)audio.playContact('bill',bird.getBillGrip().toArray());
     if(prev<TURN.lift&&time>=TURN.lift)audio.playCardFlip(f.center.toArray());
     if(prev<TURN.land&&time>=TURN.land)audio.playCardSlide(f.center.toArray());
-    if(prev<TURN.coo&&time>=TURN.coo)audio.playPigeonCoo(bird.getBillGrip().toArray());
+    if(reaction==='delight'&&prev<TURN.coo&&time>=TURN.coo)audio.playPigeonCoo(bird.getBillGrip().toArray());
     if(playing&&f.pose.done){playing=false;started=now;finish()}
   }
   host.replaceChildren(canvas);host.dataset.renderBackend='CPU';
-  canvas.setAttribute('aria-label','Squiky et la carte Réussite, rendu 3D logiciel');
+  canvas.setAttribute('aria-label','Squiky et la carte de Belline, rendu 3D logiciel');
   resize();render(0);
   new ResizeObserver(resize).observe(host);
   function loop(now:number){

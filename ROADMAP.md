@@ -1,6 +1,10 @@
 # Squiky Voyance — Roadmap de production
 
-**État au 26 décembre 2026 · pré-alpha de développement**
+**État au 27 décembre 2026 · alpha**
+
+La carte du jour est accessible depuis l’accueil et via `?scene=jour`. Cycle local de 24 illustrations Belline, trois réactions, lecture agrandie. La scène de référence `?scene=squiky` reste sur Réussite. Le jeu principal conserve son carré de neuf. La cabane de la scène courte utilise un fond fixe et un premier plan 3D.
+
+Prochaine validation sur matériel réel avec `?diagnostic=1` puis contrôle du cou pendant la prise de trois quarts, des ombres de contact et du temps par image au mélange. Conserver la voie logicielle pour la scène courte. Les vrais sons et le passage de la prise au bec au carré de neuf restent à faire.
 
 ## Ordre de production convenu après la coupure
 

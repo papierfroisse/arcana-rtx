@@ -27,15 +27,15 @@ export function getWelcomeSpeech(): PigeonSpeech {
   return {
     mood: 'warm',
     title: 'Squiky Voyance',
-    text: 'Rou-cou… Entre te réchauffer près de l’âtre, voyageur. Les braises sont douces et les lames dorées attendent sur le chêne. Quel jeu veux-tu que je sorte pour toi aujourd’hui ?',
+    text: 'Squiky t’attend près du feu. Choisis ton jeu ou découvre ta carte du jour.',
   };
 }
 
 export function getChooseSpreadSpeech(deckName: string): PigeonSpeech {
   return {
     mood: 'curious',
-    title: 'La Colombe prépare les lames…',
-    text: `J’ai posé ${deckName} sur le lin. Quelle profondeur de lecture souhaites-tu pour cette consultation ?`,
+    title: 'Squiky prépare les cartes',
+    text: `${deckName} est sur la table. Quel tirage veux-tu essayer ?`,
   };
 }
 

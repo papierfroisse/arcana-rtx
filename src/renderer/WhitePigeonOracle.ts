@@ -426,6 +426,12 @@ function buildTail(vaneMat:THREE.Material):THREE.Mesh {
   }
   const geo=mergeGeometries(feathers)!;
   for(const g of feathers)g.dispose();
+  const {position,color}=geo.attributes;
+  for(let i=0;i<position.count;i++){
+    const ink=THREE.MathUtils.smoothstep(-position.getZ(i),.063,.073)
+      *(1-THREE.MathUtils.smoothstep(Math.abs(position.getX(i)),.008,.023));
+    color.setXYZ(i,color.getX(i)*(1-.91*ink),color.getY(i)*(1-.9*ink),color.getZ(i)*(1-.87*ink));
+  }
   const tail=new THREE.Mesh(geo,vaneMat);
   tail.name='Squiky.tailFeathers';tail.castShadow=tail.receiveShadow=true;
   return tail;

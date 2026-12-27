@@ -7,6 +7,7 @@ import {loadRefuge} from './RefugePlate.ts';
  * TSL vertex curvature, critically damped card movement, and 5 cinematic camera presets.
  */
 import * as THREE from 'three/webgpu';
+import type {Reaction} from '../engine/DailyCard.ts';
 import {sampleTurn,turnFrame,TURN} from './SquikyTurn.ts';
 import {DeckBatch} from './DeckBatch.ts';
 import {
@@ -204,12 +205,12 @@ export class MysticSceneEngine {
   private fpsAccum = 0;
   private animFrameRunning = false;
   private resizeObserver: ResizeObserver | null = null;
-  private turnTest?:{card:CardEntity;time:number;variant:number;idle:number;raised:number;running:boolean;finish:()=>void};
-  public prepareTurnTest(finish:()=>void){
-    const card=this.cards.find(c=>c.prepared.card.id==='belline_05');
+  private turnTest?:{reaction:Reaction;card:CardEntity;time:number;variant:number;idle:number;raised:number;running:boolean;finish:()=>void};
+  public prepareTurnTest(finish:()=>void,id='belline_05',reaction:Reaction='delight'){
+    const card=this.cards.find(c=>c.prepared.card.id===id);
     if(!card||!this.whitePigeon)throw new Error('Scène inaccessible');
     this.ensureCardFrontLoaded(card);
-    this.turnTest={card,time:0,variant:0,idle:0,raised:0,running:false,finish};
+    this.turnTest={reaction,card,time:0,variant:0,idle:0,raised:0,running:false,finish};
     this.slotMarkersGroup.visible=false;
     this.container.style.pointerEvents='none';
     this.frameTurn();
@@ -257,7 +258,7 @@ export class MysticSceneEngine {
     const prev=test.time;
     if(test.running)test.time=Math.min(TURN.end,prev+dt);
     else test.idle+=dt;
-    const frame=sampleTurn(test.time,this.metrics,test.variant,test.idle);
+    const frame=sampleTurn(test.time,this.metrics,test.variant,test.idle,test.reaction);
     bird.applyDealPose(frame.pose,frame.sideAngle);
     if(test.running && frame.pose.feet){
       for(const [index,foot] of frame.pose.feet.entries()){
@@ -278,7 +279,7 @@ export class MysticSceneEngine {
     c.bendUniform.value=0;
     if(prev<TURN.lift&&test.time>=TURN.lift)this.audio.playCardFlip(c.mesh.position.toArray());
     if(prev<TURN.land&&test.time>=TURN.land)this.audio.playCardSlide(c.mesh.position.toArray());
-    if(prev<TURN.coo&&test.time>=TURN.coo)this.audio.playPigeonCoo(bird.getBillGrip().toArray());
+    if(test.reaction==='delight'&&prev<TURN.coo&&test.time>=TURN.coo)this.audio.playPigeonCoo(bird.getBillGrip().toArray());
     if(test.running&&frame.pose.done){test.running=false;test.finish()}
   }
 

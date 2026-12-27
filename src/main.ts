@@ -6,6 +6,7 @@
  *   synthesis (complete reading, Grimoire & French read-aloud).
  * All technical settings (Camera, Quality RTX, Journal, Immersion) stay cleanly tucked in the ⚙ Menu!
  */
+import {dailyCard,reactionFor} from './engine/DailyCard.ts';
 import bellineJson from './data/decks/belline.json';
 import lenormandJson from './data/decks/lenormand.json';
 import marseilleJson from './data/decks/marseille.json';
@@ -693,6 +694,10 @@ function renderStoryStage(): void {
     applySpeechCard(getWelcomeSpeech());
     pigeonActionsEl.innerHTML = `
       <div class="story-grid-3">
+        <a class="story-choice featured" href="/?scene=jour" data-day>
+          <strong>Carte du jour</strong>
+          <span>Un instant avec Squiky dans la cabane.</span>
+        </a>
         <button type="button" class="story-choice featured" data-story-deck="belline">
           <strong>L’Oracle de Belline</strong>
           <span>53 lames planétaires &amp; La Carte Bleue — réponses précises.</span>
@@ -1330,7 +1335,9 @@ async function bootRenderer(): Promise<void> {
       await activateCompatibilityMode(null);
       return;
     }
-    const testing=new URLSearchParams(location.search).get('scene')==='squiky';
+    const today=new Date();
+    const daily=options.get('scene')==='jour'?dailyCard(today):null;
+    const testing=!!daily||options.get('scene')==='squiky';
     const mode=options.get('gpu')==='webgl2'?(canAttempt3D(false)?'webgl2':'cpu'):await chooseGraphics();
     if(mode==='cpu'&&!testing)throw new GraphicsUnavailableError();
     const {MysticSceneEngine,softwareTurn}=await import('./renderer/MysticSceneEngine.ts');
@@ -1361,12 +1368,35 @@ async function bootRenderer(): Promise<void> {
       controls.id='turn-controls';
       controls.innerHTML='<a class="btn-game" href="/">Retour au jeu</a><button type="button" class="btn-game btn-gold">Lancer la scène</button>';
       const button=controls.querySelector('button')!;
-      const finish=()=>{button.textContent='Rejouer';button.disabled=false};
-      const play=fullScene?fullScene.prepareTurnTest(finish):await softwareTurn(viewportEl,audio,finish);
+      const card=bellineJson.cards.find(c=>c.id===(daily?.id??'belline_05'))!;
+      const reaction=reactionFor(card.correspondences.polarity);
+      const read=document.createElement('button');
+      read.className='btn-game btn-gold';
+      read.textContent='Lire ma carte';
+      read.hidden=true;
+      const finish=()=>{
+        button.textContent='Rejouer';
+        button.disabled=false;
+        if(daily){read.hidden=false;button.classList.remove('btn-gold')}
+      };
+      const play=fullScene?fullScene.prepareTurnTest(finish,card.id,reaction):await softwareTurn(viewportEl,audio,finish,card.id,reaction);
       const label=document.createElement('small');
       label.textContent=fullScene?'3D · '+viewportEl.dataset.renderBackend:'3D · Processeur';
+      if(daily){
+        label.textContent='Carte du jour · '+today.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+        controls.querySelector('a')!.textContent='Accueil';
+        button.textContent='Laisser Squiky tirer';
+        const dialog=document.createElement('dialog');
+        dialog.setAttribute('aria-labelledby','daily-title');
+        dialog.innerHTML='<article><img alt=""><section><h2 id="daily-title"></h2><p></p><form method="dialog"><button class="btn-game btn-gold">Revenir à la table</button></form></section></article>';
+        dialog.querySelector('img')!.src='/oracle-art/'+card.id+'_albedo.webp';
+        dialog.querySelector('h2')!.textContent=card.nameFr;
+        dialog.querySelector('p')!.textContent=daily.prompt;
+        read.onclick=()=>dialog.showModal();
+        controls.append(read,dialog);
+      }
       controls.append(label);
-      button.onclick=()=>{button.disabled=true;button.textContent='Squiky en action…';play()};
+      button.onclick=()=>{read.hidden=true;button.disabled=true;button.textContent='Squiky en action…';play()};
       document.body.append(controls);
       document.body.dataset.graphicsMode=fullScene?'3d':'cpu';
       document.body.dataset.renderState='ready';
