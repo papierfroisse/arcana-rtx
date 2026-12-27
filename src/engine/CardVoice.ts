@@ -1,9 +1,6 @@
 /** What a card says here: its side, its place in the spread and the question. */
 import type {DrawnCard,OfficialCardEntry} from '../data/schema.ts';
-import type {Entry,FaceTuple} from '../data/readings/types.ts';
-import {BELLINE_1} from '../data/readings/belline1.ts';
-import {BELLINE_2,BELLINE_PAIRS} from '../data/readings/belline2.ts';
-import {BELLINE_DEPTH} from '../data/readings/belline3.ts';
+import type {FaceTuple} from '../data/readings/types.ts';
 
 export type Theme='love'|'work'|'money'|'health';
 export const THEME_TITLE:Record<Theme,string>={love:'Amour',work:'Travail',money:'Argent',health:'Santé'};
@@ -17,7 +14,12 @@ export interface Face {
 }
 const NAMES=['tone','sense','love','work','money','health','advice','past','now','next'] as const;
 const open=(t:FaceTuple)=>Object.fromEntries(NAMES.map((name,i)=>[name,t[i]])) as unknown as Face;
-const WRITTEN:Record<string,Entry>={...BELLINE_1,...BELLINE_2};
+type Readings=typeof import('../data/readings/index.ts');
+let readings:Readings|null=null;
+/** To await before the first draw. Without it, cards keep their short deck text. */
+export async function loadReadings():Promise<void> {
+  readings??=await import('../data/readings/index.ts');
+}
 /** Enough to know which side speaks. */
 type Side=Pick<DrawnCard,'card'|'orientation'>;
 export const isReversed=(d:Side)=>d.orientation==='reversed'&&d.card.meanings.reversedOrIllDignified.applicableAsReversed;
@@ -38,15 +40,15 @@ function fromEntry(card:OfficialCardEntry,reversed:boolean):Face {
     advice:[u.advice,u.warning].join(' '),past:line,now:line,next:line};
 }
 export function faceOf(d:Side):Face {
-  const reversed=isReversed(d),entry=WRITTEN[d.card.id];
-  if(!entry)return fromEntry(d.card,reversed);
-  const [trap,worst,signs]=BELLINE_DEPTH[d.card.id]!;
+  const reversed=isReversed(d),entry=readings?.WRITTEN[d.card.id];
+  if(!readings||!entry)return fromEntry(d.card,reversed);
+  const [trap,worst,signs]=readings.DEPTH[d.card.id]!;
   return {...open(reversed&&entry[1]?entry[1]:entry[0]),trap:reversed?worst:trap,signs};
 }
 /** Frank meaning of two upright cards of the spread, when one is written. */
 export function pairOf(a:DrawnCard,b:DrawnCard):string|null {
   if(a.card.deckId!=='belline'||isReversed(a)||isReversed(b))return null;
-  return BELLINE_PAIRS[[a,b].map(d=>String(d.card.number??0).padStart(2,'0')).sort().join('-')]??null;
+  return readings?.PAIRS[[a,b].map(d=>String(d.card.number??0).padStart(2,'0')).sort().join('-')]??null;
 }
 
 export type Place='past'|'now'|'next'|'block'|'help'|'advice'|'self'|'others'|'hope'|'house';

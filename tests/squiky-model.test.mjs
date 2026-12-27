@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { WhitePigeonOracle } from '../src/renderer/WhitePigeonOracle.ts';
+import {loadReadings} from '../src/engine/CardVoice.ts';
+await loadReadings();
 
 // Canvas drawing is covered by browser rendering, not this stub. This test
 // constructs the real Three geometries, materials and articulation in Node.

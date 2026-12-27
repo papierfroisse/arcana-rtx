@@ -4,12 +4,13 @@ import fs from 'node:fs';
 import {BELLINE_1} from '../src/data/readings/belline1.ts';
 import {BELLINE_2,BELLINE_PAIRS} from '../src/data/readings/belline2.ts';
 import {BELLINE_DEPTH} from '../src/data/readings/belline3.ts';
-import {faceOf,lineAt,placeOf,themeOf} from '../src/engine/CardVoice.ts';
+import {faceOf,lineAt,loadReadings,placeOf,themeOf} from '../src/engine/CardVoice.ts';
 import {composeSeerReading} from '../src/engine/SeerNarratorLocal.ts';
 import {analyzeReading} from '../src/engine/divination/EsotericAnalyzer.ts';
 import {SPREAD_CATALOG} from '../src/engine/divination/SpreadDefinitions.ts';
 import {cardReadingSections} from '../src/ui/ReadingContent.ts';
 
+await loadReadings();
 const deck=JSON.parse(fs.readFileSync(new URL('../src/data/decks/belline.json',import.meta.url)));
 const all={...BELLINE_1,...BELLINE_2};
 const card=n=>deck.cards.find(c=>c.id==='belline_'+String(n).padStart(2,'0'));

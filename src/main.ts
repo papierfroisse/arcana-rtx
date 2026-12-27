@@ -44,7 +44,7 @@ import { MysticAudioEngine } from './audio/MysticAudioEngine.ts';
 import { GraphicsUnavailableError, chooseGraphics, launchGraphics, canAttempt3D } from './renderer/GraphicsSupport.ts';
 import { AccessibleTableEngine } from './renderer/AccessibleTableEngine.ts';
 import { cardReadingSections } from './ui/ReadingContent.ts';
-import { faceOf } from './engine/CardVoice.ts';
+import { faceOf, loadReadings } from './engine/CardVoice.ts';
 import type {
   MysticSceneEngine,
   EngineCallbacks,
@@ -1451,7 +1451,10 @@ async function bootRenderer(): Promise<void> {
       const {showGraphicsCheck}=await import('./ui/GraphicsCheck.ts');
       return await showGraphicsCheck(viewportEl);
     }
+    // The renderer downloads meanwhile; a lost connection leaves the short texts.
+    const readings=loadReadings().catch(error=>console.warn('Textes des lectures non chargés',error));
     if(options.get('decor')==='illustre'){
+      await readings;
       await activateCompatibilityMode(null);
       return;
     }
@@ -1521,11 +1524,13 @@ async function bootRenderer(): Promise<void> {
       document.body.dataset.renderState='ready';
       return;
     }
+    await readings;
     setStoryStep('welcome');
     document.body.dataset.graphicsMode='3d';
     document.body.dataset.renderState='ready';
     setBootControls(true);
   } catch(error) {
+    await loadReadings().catch(()=>{});
     await activateCompatibilityMode(error);
   }
 }
