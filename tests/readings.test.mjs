@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {BELLINE_1} from '../src/data/readings/belline1.ts';
 import {BELLINE_2,BELLINE_PAIRS} from '../src/data/readings/belline2.ts';
+import {BELLINE_DEPTH} from '../src/data/readings/belline3.ts';
 import {faceOf,lineAt,placeOf,themeOf} from '../src/engine/CardVoice.ts';
 import {composeSeerReading} from '../src/engine/SeerNarratorLocal.ts';
 import {analyzeReading} from '../src/engine/divination/EsotericAnalyzer.ts';
@@ -31,6 +32,13 @@ test('every Belline card is written on both sides, without repeats',()=>{
       }
     }
   }
+  for(const c of deck.cards){
+    const [trap,worst,signs]=BELLINE_DEPTH[c.id];
+    for(const text of c.id==='belline_00'?[trap,signs]:[trap,worst,signs]){
+      assert.match(text,/^[A-ZÀÉÊÇ].{20,}[.?]$/,c.id+text);
+      assert.ok(!seen.has(text),text);seen.set(text,c.id);
+    }
+  }
   for(const key of Object.keys(BELLINE_PAIRS)){
     const [a,b]=key.split('-').map(Number);
     assert.ok(a<b&&card(a)&&card(b),key);
@@ -54,7 +62,7 @@ test('place and side both change what a card says',()=>{
 test('the question brings its own subject to the front',()=>{
   for(const [q,t] of [['Est-ce qu’il m’aime encore ?','love'],['Vais-je trouver un emploi ?','work'],['Ma santé va-t-elle s’améliorer ?','health'],['Vais-je rembourser mes dettes ?','money'],['Que dois-je savoir ?',null]])assert.equal(themeOf(q),t,q);
   const d={card:card(48),orientation:'reversed',slotIndex:8,slotLabel:'Issue concrète'};
-  assert.equal(cardReadingSections(d,'Ma santé ?')[2].title,'Santé');
+  assert.deepEqual(cardReadingSections(d,'Ma santé ?').slice(0,4).map(s=>s.title),['Essentiel','À cette place : Issue concrète','Le pire','Santé']);
   assert.match(draw('three_cards',[[11],[29],[12]],'Est-ce qu’il m’aime ?').story[0].title,/amour/);
 });
 test('a disaster on the way is not hidden by a kind last card',()=>{

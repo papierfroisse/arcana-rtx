@@ -158,7 +158,7 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
       : endFace.tone < 0 ? `Le tirage finit sur ${named(end)}, et ce n’est pas une bonne sortie. `
         : endFace.tone === 0 ? `Le tirage finit sur ${named(end)} : rien n’est joué. `
           : `Le tirage finit sur ${named(end)}, et c’est une sortie favorable. `;
-    act4Synthesis = verdict + endFace.advice;
+    act4Synthesis = verdict + (endFace.trap ? `${isReversed(end) ? 'Le pire' : 'Le piège'} : ${endFace.trap.charAt(0).toLowerCase()}${endFace.trap.slice(1)} ` : '') + endFace.advice;
   }
   if (theme === 'health' || cards.some((d) => d.card.id === 'belline_17')) {
     act4Synthesis += ' Pour la santé, les cartes donnent l’alerte. C’est un médecin qui donne la réponse.';

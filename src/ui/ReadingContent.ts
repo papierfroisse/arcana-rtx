@@ -14,8 +14,10 @@ export function cardReadingSections(drawn:DrawnCard,question=''):ReadingSection[
   return [
     {title:'Essentiel',paragraphs:[f.sense]},
     {title:'À cette place : '+drawn.slotLabel,paragraphs:[f.sense.startsWith(place)?'':place]},
+    {title:drawn.orientation==='reversed'?'Le pire':'Le piège',paragraphs:[f.trap??'']},
     ...themes.map(t=>({title:THEME_TITLE[t],paragraphs:[f[t]]})),
     {title:'Conseil',paragraphs:[f.advice]},
+    {title:'À quoi la reconnaître',paragraphs:[f.signs??'']},
     {title:'Symboles',paragraphs:[c.visualSymbolism.summary,...c.visualSymbolism.keySymbols.map(s=>s.symbol+' — '+s.meaning)]},
     {title:'Correspondances',paragraphs:[c.correspondences.planetOrSign??'Hors planète',c.correspondences.numerology]},
   ].map(section=>({...section,paragraphs:section.paragraphs.filter(Boolean)})).filter(s=>s.paragraphs.length>0);

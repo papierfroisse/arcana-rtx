@@ -4430,23 +4430,23 @@
         "timingIndication": "Basculer brutal ou clôture incontournable à court terme"
       },
       "visualSymbolism": {
-        "summary": "Un sablier brisé ou une roue brisée sous le sceau de Saturne : fin d'un chapitre que l'on ne peut plus retenir, événement indépendant de notre volonté qui impose une page blanche.",
+        "summary": "Un homme debout tient une faux dans une main et un fouet dans l’autre, sous le signe de Saturne : ce qui doit être coupé le sera.",
         "keySymbols": [
           {
-            "symbol": "Roue du destin brisée",
-            "meaning": "Fin nette d'un cycle arrivé à son terme"
+            "symbol": "Faux",
+            "meaning": "La fin que l’on ne négocie pas"
           },
           {
-            "symbol": "Sablier écoulé",
-            "meaning": "Le temps d'une ancienne structure est achevé"
+            "symbol": "Fouet",
+            "meaning": "La contrainte, ce que l’on subit"
+          },
+          {
+            "symbol": "Homme debout",
+            "meaning": "Le destin, qui ne se presse pas"
           },
           {
             "symbol": "Glyphe Saturne ♄",
-            "meaning": "Loi du temps et nécessité incontournable"
-          },
-          {
-            "symbol": "Ligne de rupture",
-            "meaning": "Clôture ouvrant ensuite un nouveau chapitre"
+            "meaning": "Le temps, la perte et la limite"
           }
         ]
       },
