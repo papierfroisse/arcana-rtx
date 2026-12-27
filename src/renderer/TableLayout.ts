@@ -18,11 +18,11 @@ const HAND = [
   [.0003,.0018,.019], [-.0011,-.0009,-.009], [-.0017,.0014,-.015],
   [-.0021,-.0006,-.026], [.0007,.0012,.017], [.0014,-.0013,-.011],
 ] as const;
-export function nineSlot(index:number,m:CardMetrics) {
+export function nineSlot(index:number,m:CardMetrics,gap=.018) {
   const [jx,jz,yaw]=HAND[index]!;
   // Generous enough that even the tall Marseille corners never intersect.
-  return {x:-.045+(index%3-1)*(m.width+.018)+jx,
-    z:.025+(Math.floor(index/3)-1)*(m.height+.018)+jz,
+  return {x:-.045+(index%3-1)*(m.width+gap)+jx,
+    z:.025+(Math.floor(index/3)-1)*(m.height+gap)+jz,
     y:cardSurfaceY(m.thickness),yaw};
 }
 export const NINE_STACK={x:-.29,z:.105,yaw:.22} as const;
@@ -45,7 +45,8 @@ type Place=readonly [x:number,z:number,yaw?:number];
 /** Centres of each spread around its own origin, from the real card size:
  * the same shapes as the tradition, laid as close as the paper allows. */
 function shape(id:string,m:CardMetrics,portrait:boolean):Place[]|null {
-  const dx=m.width+.020,dz=m.height+.018;
+  // A phone held upright has no width to spare: paper almost touches.
+  const dx=m.width+(portrait?.010:.020),dz=m.height+(portrait?.012:.018);
   switch(id){
     case 'daily_single':return [[0,0]];
     case 'three_cards':return [[-dx,0],[0,0],[dx,0]];
@@ -54,6 +55,9 @@ function shape(id:string,m:CardMetrics,portrait:boolean):Place[]|null {
     case 'celtic_cross':{
       // The crossing card lies sideways: the arms leave room for its length.
       const arm=(m.width+m.height)/2+.012,column=arm*2+.012,step=m.height+.014;
+      // Upright, the staff is laid as a row under the cross: larger cards.
+      if(portrait)return [[0,0],[0,0,-Math.PI/2],[0,dz],[-arm,0],[0,-dz],[arm,0],
+        ...[-1.5,-.5,.5,1.5].map(k=>[k*dx,dz*2] as const)];
       const cx=-(column-arm)/2;
       return [[cx,0],[cx,0,-Math.PI/2],[cx,dz],[cx-arm,0],[cx,-dz],[cx+arm,0],
         ...[1.5,.5,-.5,-1.5].map(k=>[cx+column,k*step] as const)];
@@ -64,12 +68,26 @@ function shape(id:string,m:CardMetrics,portrait:boolean):Place[]|null {
     default:return null;
   }
 }
+/** Houses I to XII run anticlockwise around a square, or a wide rectangle on
+ * a wide screen, from the left; the synthesis lies inside. */
+const TALL=[[0,1],[0,2],[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0],[2,0],[1,0],[0,0],[1.5,1.5]] as const;
+const WIDE=[[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0],[2,1]] as const;
+/** Spreads too large for Squiky, at real card size on a tight grid. */
+export function largeGrid(id:string,index:number,m:CardMetrics,portrait:boolean):{x:number;z:number}|null {
+  const gx=m.width+.008,gz=m.height+.008;
+  if(id==='astrological_wheel'){
+    const [c,r]=(portrait?TALL:WIDE)[index]!;
+    return portrait?{x:(c-1.5)*gx,z:(r-1.5)*gz}:{x:(c-2)*(gx+.010),z:(r-1)*gz};
+  }
+  if(id==='grand_tableau')return {x:(index%9-4)*(m.width+.004),z:(Math.floor(index/9)-1.5)*gz};
+  return null;
+}
 /** One table for every spread Squiky deals: cards, pile and aisle. */
 export function tablePlan(id:string,m:CardMetrics,portrait:boolean):TablePlan|null {
   const y=cardSurfaceY(m.thickness);
   const nine=id==='box_of_nine';
   let slots:TableSlot[];
-  if(nine)slots=Array.from({length:9},(_,i)=>nineSlot(i,m));
+  if(nine)slots=Array.from({length:9},(_,i)=>nineSlot(i,m,portrait?.010:.018));
   else {
     const places=shape(id,m,portrait);
     if(!places)return null;

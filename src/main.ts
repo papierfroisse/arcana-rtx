@@ -647,7 +647,7 @@ type SceneController = Pick<MysticSceneEngine,
   'showGrandTableauRelations3D'|'selectCardBySlot'|'setStoryCameraMode'|
   'triggerPigeonGreeting'|'playShuffleAnimation'|'syncRemainingOrderFromLedger'|'playCutAnimation'|
   'revealNextPlacedCard'|'revealAllPlaced'|'inspectCardBySlot'|'exitMacroInspection'|
-  'drawCardWithSquiky'|'isPigeonDelivering'|'finishPigeonDeal'> & {drawCardIntoNextSlot():boolean};
+  'drawCardWithSquiky'|'isPigeonDelivering'|'finishPigeonDeal'> & {drawCardIntoNextSlot():boolean;refreshFraming?():void};
 let fullScene: MysticSceneEngine | null = null;
 let sceneEngine: SceneController;
 
@@ -662,7 +662,10 @@ const STEP_PROGRESS_INDEX: Record<StoryStep, number> = {
   synthesis: 4,
 };
 
+/** Upright phones open the closing view on the cards; the text comes on demand. */
+let readingRaised = false;
 function setStoryStep(next: StoryStep): void {
+  readingRaised = false;
   stopOracleSpeech();
   pigeonAvatarEl.classList.remove('speaking');
   btnSpeak.classList.remove('active');
@@ -720,6 +723,7 @@ function renderStoryStage(): void {
   btnToggleFold.hidden = true;
   btnSpeak.hidden = storyStep === 'draw_cards' || storyStep === 'reveal_guide';
   pigeonStageEl.classList.remove('has-reading');
+  pigeonStageEl.classList.toggle('cards-first', storyStep === 'synthesis' && !readingRaised);
   btnToggleFold.textContent = dialogueFolded ? '⌃' : '⌄';
   pigeonKickerEl.textContent = 'LA COLOMBE DE RHOSGOBEL';
   pigeonMiniTabsEl.hidden = true;
@@ -1013,9 +1017,15 @@ function renderStoryStage(): void {
         ${saveWarning?`<p class="save-warning">${escapeHtml(saveWarning)}</p>`:''}
       </div>
       <div class="reading-actions">
+        <button type="button" class="btn-game phone-reading ${readingRaised?'':'btn-gold'}" id="btn-raise-reading">${readingRaised?'Voir les cartes':'Lire la synthèse'}</button>
         <button type="button" class="btn-game" id="btn-open-full-grimoire">Grimoire</button>
         <button type="button" class="btn-game btn-gold" id="btn-new-consultation">Nouveau tirage</button>
       </div>`;
+    document.getElementById('btn-raise-reading')?.addEventListener('click', () => {
+      readingRaised = !readingRaised;
+      renderStoryStage();
+      sceneEngine.refreshFraming?.();
+    });
     document.getElementById('btn-open-full-grimoire')?.addEventListener('click', () => {
       openGrimoire('reading');
     });

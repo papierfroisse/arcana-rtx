@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {SPREAD_CATALOG} from '../src/engine/divination/SpreadDefinitions.ts';
-import {cardMetrics,stackLayerY,tablePlan,CLOTH_BACK} from '../src/renderer/TableLayout.ts';
+import {cardMetrics,stackLayerY,tablePlan,largeGrid,CLOTH_BACK} from '../src/renderer/TableLayout.ts';
 import {SquikyDeal,SquikyHome,cardRotationForYaw,gripForCard} from '../src/renderer/SquikyDeal.ts';
 import {SQUIKY_PERCH} from '../src/renderer/SquikyMotion.ts';
-import {portraitDealFrame,nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
+import {phoneRevealFrame,portraitDealFrame,nineConsultationFrame,paintedPortraitFrame,tableFrame,synthesisFrame,cardCorners} from '../src/renderer/ConsultationFraming.ts';
 import {placePlate} from '../src/renderer/RefugePlate.ts';
 
 const decks=[[58,98],[66,120],[56,89]];
@@ -138,5 +138,24 @@ test('portrait deal keeps the pile, moving paper and tail inside the shot',()=>{
       }
       const end=deal.sample(deal.duration);root=end.root;yaw=end.yaw;
     }
+  }
+});
+
+test('large grids never overlap and houses keep their order',()=>{
+  for(const [id,count] of [['astrological_wheel',13],['grand_tableau',36]])for(const mm of decks)for(const portrait of [true,false]){
+    const m=cardMetrics(mm),places=Array.from({length:count},(_,i)=>largeGrid(id,i,m,portrait));
+    places.forEach((a,i)=>places.slice(0,i).forEach((b,j)=>
+      assert.ok(Math.abs(a.x-b.x)>=m.width+.003||Math.abs(a.z-b.z)>=m.height+.003,id+i+'/'+j)));
+  }
+  assert.equal(largeGrid('three_cards',0,cardMetrics(decks[0]),true),null);
+});
+
+test('upright phone reading: cards fill the width and stay above the dock',()=>{
+  for(const s of small)for(const mm of decks)for(const [w,h] of [[390,844],[360,640],[412,915]]){
+    const m=cardMetrics(mm),plan=tablePlan(s.id,m,true),a=w/h;
+    const pts=cardCorners(plan.slots,m).map(p=>screen(p,cameraFor(phoneRevealFrame(a,m,plan),a)));
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),label=JSON.stringify([s.id,mm,w,Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]);
+    assert.ok(Math.min(...xs)>.015&&Math.max(...xs)<.985&&Math.min(...ys)>.06&&Math.max(...ys)<.84,label);
+    if(s.id==='box_of_nine'&&a<.5)assert.ok(Math.max(...xs)-Math.min(...xs)>.88,label);
   }
 });

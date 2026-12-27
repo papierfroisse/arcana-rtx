@@ -78,7 +78,7 @@ export function tableFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
   const pile:Point[]=portrait?[[plan.stack.x,.01,plan.stack.z]]
     :cardCorners([{...plan.stack,y:.02}],m);
   return fitFrame([...cards,...pigeon,...pile],aspect,(portrait?.56:.36)+steep*(portrait?.10:.16),portrait?50:46,
-    portrait?{left:.03,right:.97,top:.11,bottom:.70}:{left:.04,right:.76,top:.09,bottom:.95},portrait?.62:.60);
+    portrait?{left:.03,right:.97,top:.11,bottom:.70}:{left:.04,right:.76,top:.09,bottom:.95},portrait?.62:.40);
 }
 /** From above, every card of the spread as large as the free area allows. */
 export function synthesisFrame(aspect:number,m:CardMetrics,slots:readonly TableSlot[],area:FreeArea):Frame {
@@ -95,18 +95,30 @@ export function portraitDealFrame(aspect:number,m:CardMetrics,plan:TablePlan):Fr
   const near=Math.max(plan.stack.z,...plan.slots.map(s=>s.z))-reach;
   points.push([left-.19,.092,plan.stack.z-reach],[plan.lane-.19,.092,near],
     [right+.202,.092,near],[-.134,.25,-.326],[-.134,.22,near]);
-  if(plan.slots.some(s=>Math.abs(s.yaw)>1))points.push([right+.305,.11,near]);
+  // A card laid sideways is brought from its end: body and tail reach farther.
+  for(const s of plan.slots)if(Math.abs(s.yaw)>1)points.push([Math.max(right+.305,s.x+reach+.25),.11,near]);
   const lens=2*Math.atan(.425/aspect)*180/Math.PI;
   // Below the painted candle on tall phones, clear of the action dock.
   const offset=Math.min(.073,Math.max(0,(.72-aspect)*.29));
   return fitFrame(points,aspect,.56,lens,{left:.032,right:.968,top:.115+offset,bottom:.71+offset},.62);
 }
 
-/** Phones, once every card is laid: the spread grows into the part of the
- * screen left by the dock, and Squiky always keeps her whole head in view. */
+/** Phones, once every card is laid. Upright, readable cards come first: they
+ * take the whole width and Squiky stands behind them. Lying down, there is
+ * room beside the dock for her whole head too. */
 export function phoneRevealFrame(aspect:number,m:CardMetrics,plan:TablePlan):Frame {
-  const portrait=aspect<1;
-  const head:Point[]=[[-.134,.235,-.326],[-.134,.16,-.29]];
-  return fitFrame([...cardCorners(plan.slots,m),...head],aspect,portrait?.72:.52,portrait?34:38,
-    portrait?{left:.03,right:.97,top:.075,bottom:aspect>.52?.75:.80}:{left:.05,right:.66,top:.05,bottom:.975},.30);
+  const cards=cardCorners(plan.slots,m);
+  if(aspect>=1)return fitFrame([...cards,[-.134,.235,-.326],[-.134,.16,-.29]],aspect,.52,38,
+    {left:.05,right:.66,top:.05,bottom:.975},.30);
+  const bottom=aspect>.52?.76:.82;
+  const at=(top:number)=>fitFrame(cards,aspect,.72,34,{left:.025,right:.975,top,bottom},.30);
+  // Rest the spread just above the dock, as low as it goes without shrinking:
+  // what is left above belongs to Squiky.
+  const away=(f:Frame)=>Math.hypot(...f.position.map((v,i)=>v-f.look[i]!));
+  const largest=at(.16);
+  for(let top=.66;top>.16;top-=.04){
+    const frame=at(top);
+    if(away(frame)<away(largest)*1.03)return frame;
+  }
+  return largest;
 }

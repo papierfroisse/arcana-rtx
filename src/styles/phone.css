@@ -10,7 +10,7 @@
 .ico{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #btn-audio .off,#btn-audio.muted .on{display:none}
 #btn-audio.muted .off{display:inline}
-.phone-only{display:none}
+.phone-only,.phone-reading{display:none}
 
 @media (orientation:portrait) and (max-width:600px),(orientation:landscape) and (max-height:540px){
   :root{
@@ -154,6 +154,14 @@
   body #pigeon-stage.compact .pigeon-card{max-height:none;padding:0}
   body #pigeon-stage[data-step="synthesis"]{left:0;right:0;bottom:0;top:50dvh}
   body #pigeon-stage[data-step="synthesis"] .pigeon-card{border-radius:18px 18px 0 0}
+  /* La synthèse s'ouvre sur les cartes en grand ; le texte vient au toucher. */
+  body #pigeon-stage[data-step="synthesis"] .phone-reading{display:block}
+  body #pigeon-stage[data-step="synthesis"] #btn-open-full-grimoire{display:none}
+  body #pigeon-stage[data-step="synthesis"].cards-first{top:auto}
+  body #pigeon-stage[data-step="synthesis"].cards-first .pigeon-card{height:auto;grid-template-rows:auto auto}
+  body #pigeon-stage[data-step="synthesis"].cards-first :is(.synthesis-reading,.pigeon-head){display:none}
+  body #pigeon-stage[data-step="synthesis"].cards-first .reading-actions{border:0}
+  body #pigeon-stage[data-step="synthesis"].cards-first #btn-new-consultation{background:#f3e9d414;border-color:#f3e9d42e;color:var(--parchment)}
   body #macro-bar.reading-drawer{left:0;right:0;bottom:0;top:50dvh;border-radius:18px 18px 0 0}
   body #pigeon-stage[data-step="synthesis"] .reading-actions,body .reading-footer{padding-bottom:var(--low)}
 }

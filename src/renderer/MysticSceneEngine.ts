@@ -39,7 +39,7 @@ import {CABIN_LOOK,crystalShimmer} from './CabinLighting.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
-import { cardMetrics, cardSurfaceY, stackLayerY, tablePlan, type TablePlan } from './TableLayout.ts';
+import { cardMetrics, cardSurfaceY, stackLayerY, largeGrid, tablePlan, type TablePlan } from './TableLayout.ts';
 import {nineConsultationFrame,portraitDealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,phoneRevealFrame,macroComposition} from './ConsultationFraming.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
@@ -904,6 +904,10 @@ export class MysticSceneEngine {
     const tf=this.table?.slots[slotIdx];
     if (tf) {
       return {pos:new THREE.Vector3(tf.x,tf.y,tf.z),rotY:tf.yaw};
+    }
+    const place=largeGrid(spread.id,slotIdx,this.metrics,isPortrait);
+    if(place){
+      x=place.x;z=place.z;
     } else if (isPortrait) {
       if (spread.cardCount <= 5) {
         // Portrait-native tight X / generous Z separation -> BIG readable cards with crisp spacing on 390x844 phones!
@@ -927,6 +931,9 @@ export class MysticSceneEngine {
     this.homeWalk=undefined;
     this.table=tablePlan(spread.id,this.metrics,isPortrait);
     if (this.table) {
+      this.spreadCardScale = 1.0;
+      this.spreadOffsetZ = 0;
+    } else if (largeGrid(spread.id,0,this.metrics,isPortrait)) {
       this.spreadCardScale = 1.0;
       this.spreadOffsetZ = 0;
     } else if (spread.cardCount >= 36) {
@@ -975,8 +982,9 @@ export class MysticSceneEngine {
       transparent: true,
       opacity: 0.34,
     });
-    const ringInner = 0.032 * this.spreadCardScale;
-    const ringOuter = 0.0355 * this.spreadCardScale;
+    const tight=!this.table&&!!largeGrid(spread.id,0,this.metrics,true);
+    const ringInner = tight ? this.metrics.width*.36 : 0.032 * this.spreadCardScale;
+    const ringOuter = ringInner + 0.0035 * this.spreadCardScale;
     for (const slot of spread.slots) {
       const tf = this.getSlotWorldTransform(slot.index);
       const outline = new THREE.Mesh(
@@ -1639,7 +1647,9 @@ export class MysticSceneEngine {
     if (this.cameraPreset === 'macro') return;
     this.computeCamera();
     // Views from above, and the 36-card table without Squiky, use the linen only.
-    this.alignPainting(this.cameraPreset==='seer'&&this.readingStageMode!=='synthesis'&&(this.activeSpread?.cardCount??9)<13?'room':'cloth');
+    const view=this.cameraPreset==='seer'&&this.readingStageMode!=='synthesis'&&(this.activeSpread?.cardCount??9)<13?'room':'cloth';
+    this.seenFromAbove=view==='cloth';
+    this.alignPainting(view);
   }
   private scaledMetrics(){
     const k=this.spreadCardScale;
@@ -1657,7 +1667,43 @@ export class MysticSceneEngine {
     else if(above>area.top+.15)area.bottom=above;
     return area;
   }
+  /** The reading panel changed size: give its room back to the cards. */
+  public refreshFraming():void {
+    this.applyCameraPresetGeometry();
+  }
+  private seenFromAbove=false;
+  /** Two fingers enlarge the cards seen from above, one finger slides them.
+   * Only the picture is cropped, so taps still land on the right card. */
+  private lens={k:1,x:0,y:0};
+  private setLens(k:number,x:number,y:number):void {
+    const w=this.container.clientWidth,h=this.container.clientHeight;
+    k=THREE.MathUtils.clamp(k,1,5);
+    x=THREE.MathUtils.clamp(x,0,w-w/k);y=THREE.MathUtils.clamp(y,0,h-h/k);
+    this.lens={k,x,y};
+    if(k===1)this.camera.clearViewOffset();else this.camera.setViewOffset(w,h,x,y,w/k,h/k);
+  }
+  private bindZoom(dom:HTMLElement):void {
+    const fingers=new Map<number,{x:number;y:number}>();
+    const at=(ev:PointerEvent)=>{const r=dom.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top}};
+    dom.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch')fingers.set(ev.pointerId,at(ev))});
+    dom.addEventListener('pointermove',ev=>{
+      if(!fingers.has(ev.pointerId))return;
+      const middle=()=>{const p=[...fingers.values()];return {
+        x:p.reduce((s,q)=>s+q.x,0)/p.length,y:p.reduce((s,q)=>s+q.y,0)/p.length,
+        d:p.length>1?Math.hypot(p[0]!.x-p[1]!.x,p[0]!.y-p[1]!.y):0}};
+      const before=middle();
+      fingers.set(ev.pointerId,at(ev));
+      if(!this.seenFromAbove||this.inspectedCard)return;
+      const after=middle(),{k,x,y}=this.lens;
+      const next=before.d>0?THREE.MathUtils.clamp(k*after.d/before.d,1,5):k;
+      // The point of the cloth between the fingers stays between them.
+      if(next>1||k>1)this.setLens(next,x+before.x/k-after.x/next,y+before.y/k-after.y/next);
+    });
+    for(const type of ['pointerup','pointercancel','pointerleave'] as const)
+      dom.addEventListener(type,ev=>{fingers.delete(ev.pointerId)});
+  }
   private computeCamera(): void {
+    this.setLens(1,0,0);
     if (this.cameraPreset === 'macro') return;
     const cfg = CAMERA_PRESETS[this.cameraPreset];
     const aspect = this.camera.aspect || 1.6;
@@ -1667,7 +1713,13 @@ export class MysticSceneEngine {
     const plan=this.table;
     const dealing=this.painted&&isPortrait&&this.guidedShot&&this.readingStageMode==='draw'&&this.cameraPreset==='seer';
     const reading=this.painted&&this.compactProfile&&this.readingStageMode==='reveal'&&this.cameraPreset==='seer';
-    const frame=dealing&&plan?portraitDealFrame(aspect,this.metrics,plan):reading&&plan?phoneRevealFrame(aspect,this.metrics,plan):placed.length
+    // Without Squiky, the whole spread is seen from above, as large as it fits.
+    const large=!plan&&this.painted&&(this.cameraPreset==='seer'||this.cameraPreset==='zenith')&&
+      ((isPortrait&&this.readingStageMode==='draw')||this.readingStageMode==='reveal')&&!!largeGrid(this.activeSpread?.id??'',0,this.metrics,isPortrait);
+    const frame=large?synthesisFrame(aspect,this.metrics,this.activeSpread!.slots.map(s=>{
+        const {pos,rotY}=this.getSlotWorldTransform(s.index);
+        return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
+      }),isPortrait?{left:.02,right:.98,top:.09,bottom:.77}:{left:.03,right:this.compactProfile?.62:.74,top:.09,bottom:.96}):dealing&&plan?portraitDealFrame(aspect,this.metrics,plan):reading&&plan?phoneRevealFrame(aspect,this.metrics,plan):placed.length
       ? synthesisFrame(aspect,this.scaledMetrics(),placed.map(c=>{
           const {pos,rotY}=this.getSlotWorldTransform(c.slotIndex!);
           return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
@@ -1832,6 +1884,7 @@ export class MysticSceneEngine {
 
   private bindInputEvents(): void {
     const dom = this.renderer.domElement;
+    this.bindZoom(dom);
 
     dom.addEventListener('pointerdown', (ev) => {
       globalRitualEntropyPool.feedHumanEvent(ev.clientX, ev.clientY, ev.buttons || 1);
@@ -1927,7 +1980,8 @@ export class MysticSceneEngine {
       if (c.state === 'fan') {
         this.drawCardIntoNextSlot(c);
       } else if (c.state === 'placed') {
-        if (this.readingStageMode !== 'reveal') return;
+        // From the closing view too, a tap opens the card in large.
+        if (this.readingStageMode !== 'reveal' && !(this.readingStageMode === 'synthesis' && c.revealed && ev.pointerType === 'touch')) return;
         if (!c.revealed) {
           this.revealCard(c);
         } else if (c.slotIndex !== null && !c.flipping) {
