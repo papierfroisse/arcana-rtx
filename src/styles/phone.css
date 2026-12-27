@@ -10,7 +10,7 @@
 .ico{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #btn-audio .off,#btn-audio.muted .on{display:none}
 #btn-audio.muted .off{display:inline}
-.phone-only,.phone-reading{display:none}
+.phone-only,.phone-reading,#btn-size-reading{display:none}
 
 @media (orientation:portrait) and (max-width:600px),(orientation:landscape) and (max-height:540px){
   :root{
@@ -155,11 +155,31 @@
   body #pigeon-stage:not([data-step="synthesis"]) .pigeon-card,
   body #pigeon-stage[data-step="reveal_guide"] .pigeon-card,
   body #pigeon-stage.compact .pigeon-card{max-height:calc(100dvh - var(--low) - max(62px,env(safe-area-inset-top) + 52px));padding:0}
-  body #pigeon-stage[data-step="synthesis"]{left:0;right:0;bottom:0;top:clamp(34dvh,100dvh - 370px,46dvh)}
+  body #pigeon-stage[data-step="synthesis"]{left:0;right:0;bottom:0;top:max(42dvh,100dvh - clamp(180px,32dvh,280px) - var(--low))}
   body #pigeon-stage[data-step="synthesis"] .pigeon-card{border-radius:18px 18px 0 0}
   /* La synthèse s'ouvre sur les cartes en grand ; le texte vient au toucher. */
   body #pigeon-stage[data-step="synthesis"] .phone-reading{display:block}
   body #pigeon-stage[data-step="synthesis"] #btn-open-full-grimoire{display:none}
+  /* Lecture compacte : la table reste visible, une seule barre sous le texte. */
+  body #pigeon-stage[data-step="synthesis"]:not(.cards-first){
+    &.reading-large{top:36dvh}
+    & .pigeon-card{
+      grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+      padding:0;gap:0;box-shadow:0 -4px 16px #0006}
+    & .pigeon-actions{display:contents}
+    & .pigeon-speaker,& #btn-new-consultation{display:none}
+    & .pigeon-head,& .reading-actions{
+      grid-row:2;gap:6px;border-top:1px solid #f3e9d426;padding:5px 0 var(--low)}
+    & .pigeon-head{grid-column:1;padding-left:max(6px,env(safe-area-inset-left))}
+    & .pigeon-head-tools{gap:0}
+    & .reading-actions{grid-column:2;padding-right:var(--edge-r);flex-wrap:nowrap}
+    & .reading-actions .btn-game{flex:1;min-width:0;padding:4px;min-height:44px;font-size:16px}
+    & #btn-size-reading{display:block;color:var(--wax)}
+    & #reading-summary{grid-area:1 / 1 / 2 / -1;padding:10px var(--edge-r) 18px var(--edge);scrollbar-width:thin;scrollbar-color:#b9ab8c66 transparent}
+    & #reading-summary h3{font-size:17px;margin:0 0 3px}
+    & #reading-summary p{font-size:16px;line-height:1.36}
+    &.reading-large #reading-summary p{font-size:18px;line-height:1.48}
+  }
   body #pigeon-stage[data-step="synthesis"].cards-first{top:auto}
   body #pigeon-stage[data-step="synthesis"].cards-first .pigeon-card{height:auto;grid-template-rows:auto auto}
   body #pigeon-stage[data-step="synthesis"].cards-first :is(.synthesis-reading,.pigeon-head){display:none}

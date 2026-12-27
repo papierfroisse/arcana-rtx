@@ -679,6 +679,7 @@ const STEP_PROGRESS_INDEX: Record<StoryStep, number> = {
 let readingRaised = false;
 function setStoryStep(next: StoryStep): void {
   readingRaised = false;
+  pigeonStageEl.classList.remove('reading-large');
   stopOracleSpeech();
   pigeonAvatarEl.classList.remove('speaking');
   btnSpeak.classList.remove('active');
@@ -1032,9 +1033,17 @@ function renderStoryStage(): void {
       </div>
       <div class="reading-actions">
         <button type="button" class="btn-game phone-reading ${readingRaised?'':'btn-gold'}" id="btn-raise-reading" aria-controls="reading-summary" aria-expanded="${readingRaised}">${readingRaised?'Voir les cartes':'Lire la synthèse'}</button>
+        <button type="button" class="btn-game" id="btn-size-reading" aria-controls="reading-summary" aria-pressed="${pigeonStageEl.classList.contains('reading-large')}">${pigeonStageEl.classList.contains('reading-large')?'Réduire':'Agrandir'}</button>
         <button type="button" class="btn-game" id="btn-open-full-grimoire">Grimoire</button>
         <button type="button" class="btn-game btn-gold" id="btn-new-consultation">Nouveau tirage</button>
       </div>`;
+    const sizeButton=document.getElementById('btn-size-reading')!;
+    sizeButton.addEventListener('click',()=>{
+      const large=pigeonStageEl.classList.toggle('reading-large');
+      sizeButton.textContent=large?'Réduire':'Agrandir';
+      sizeButton.setAttribute('aria-pressed',String(large));
+      sceneEngine.refreshFraming?.();
+    });
     const toggle=document.getElementById('btn-raise-reading')!;
     toggle.addEventListener('click', () => {
       // Keep the text node, reading position and keyboard focus across toggles.

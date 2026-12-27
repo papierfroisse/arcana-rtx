@@ -22,11 +22,15 @@ Après
 
 ## Lecture en portrait
 
-| Avant | Après |
-|---|---|
-| ![Synthèse sur une demi-hauteur](lecture-avant.png) | ![Zone de lecture agrandie](lecture.png) |
+| Ancienne version | Lecture compacte | Lecture agrandie |
+|---|---|---|
+| ![Ancienne synthèse](lecture-avant.png) | ![Cartes et texte](lecture.png) | ![Lecture agrandie](lecture-grande.png) |
 
-Le retour aux cartes puis au texte conservait 0 des 121 pixels parcourus. Le nouveau parcours en conserve 121. Le test de navigateur vérifie la position et le nombre de cartes révélées.
+Sur 320 × 568, la synthèse compacte occupe 196 px en bas de l’écran, contre 284 px sur la première capture. Le texte défile indépendamment des commandes. « Agrandir » passe de 16 à 18 px et donne plus de hauteur au texte. « Voir les cartes » libère la table et redonne accès au bouton « Nouveau tirage ».
+
+[Voir le résultat sur 390 × 844](lecture-390.png)
+
+Le test de navigateur contrôle la position de lecture après un aller-retour vers les cartes, les deux hauteurs et le nombre de cartes révélées.
 
 ## Contrôles sur téléphone physique
 

@@ -158,7 +158,18 @@ async function captureSequence(context,profile){
       await summary.waitFor();
       if(await summary.evaluate(el=>el.scrollTop)!==offset)throw new Error('Position de lecture perdue');
       await counter('revealed',9);
+      const panelHeight=()=>page.locator('#pigeon-stage').evaluate(el=>el.offsetHeight);
+      const compact=await panelHeight();
+      if(compact>568*.38)throw new Error('Lecture compacte trop haute');
       await shot('05a-lecture-portrait');
+      const resize=page.locator('#btn-size-reading');
+      await resize.tap();
+      if(await panelHeight()<=compact)throw new Error('Lecture non agrandie');
+      await resize.tap();
+      if(await panelHeight()!==compact)throw new Error('Lecture compacte non restaurée');
+      await toggle.tap();
+      await page.locator('#btn-new-consultation').waitFor();
+      await counter('revealed',9);
       await page.setViewportSize(profile.viewport);
     }
     await page.locator('#btn-settings').click();
