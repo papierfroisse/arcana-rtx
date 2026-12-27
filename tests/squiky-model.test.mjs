@@ -681,3 +681,37 @@ test('the hearth shadow follows the head through the turn and always falls away 
     bird.disposeContact();
   }finally{delete globalThis.document}
 });
+
+test('the hips follow the lifted corner without tipping the tail up or sliding the feet',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),root=bird.root;
+    const tail=root.getObjectByName('Squiky.tailFeathers');
+    const skin=root.getObjectByName('Squiky.continuousPlumage');
+    const feet=['Squiky.leftFoot','Squiky.rightFoot'].map(name=>root.getObjectByName(name));
+    const box=new THREE.Box3(),a=new THREE.Vector3(),b=new THREE.Vector3();
+    const normals=skin.geometry.attributes.normal;
+    for(const dims of [[58,98],[66,120],[56,89]]){
+      const metrics=cardMetrics(dims);
+      for(const yaw of [-.026,.026]){
+        const table={position:new THREE.Vector3(-.045,cardSurfaceY(metrics.thickness),0),yaw,
+          start:{root:new THREE.Vector3(-.134,.002,-.326),yaw:.78}};
+        let anchors;
+        for(let i=0;i<=60;i++){
+          const f=sampleTurn(TURN.touch+(TURN.land-TURN.touch)*i/60,metrics,0,0,'delight',table);
+          bird.applyDealPose(f.pose,f.sideAngle);
+          anchors??=feet.map(foot=>foot.getWorldPosition(new THREE.Vector3()));
+          feet.forEach((foot,j)=>assert.ok(foot.getWorldPosition(a).distanceTo(anchors[j])<1e-6));
+          assert.ok(box.setFromObject(tail,true).max.y<.19,'tail height');
+          assert.ok(box.setFromObject(skin,true).min.y>.005,'breast clears the table');
+          const corner=f.corner.applyQuaternion(f.rotation).add(f.center);
+          assert.ok(bird.getBillGrip().distanceTo(corner)<.0001,'bill contact');
+          for(let k=12*49;k<34*49;k++){
+            if(!(a.fromBufferAttribute(normals,k).dot(b.fromBufferAttribute(normals,k+49))>0))
+              assert.fail('neck fold '+JSON.stringify({dims,yaw,i,k}));
+          }
+        }
+      }
+    }
+  }finally{delete globalThis.document}
+});

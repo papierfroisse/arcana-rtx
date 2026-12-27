@@ -973,18 +973,24 @@ export class WhitePigeonOracle {
     this.root.position.copy(p.root);
     this.root.rotation.y=p.yaw;
     this.guideHold=.16;this.guideToIdle=.30;
-    // The body leads the bow: half lowered, the neck stays drawn out instead
-    // of telescoping into the breast.
-    const crouch=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1)**.62;
+    // Ease both ends of the bow so a tiny change in carrying height
+    // does not pitch the whole bird forward.
+    const u=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1);
+    const crouch=u*u*(3-2*u);
+    const far=THREE.MathUtils.smoothstep(p.forward,.15,.195);
+    const angle=(.55-.10*far)*crouch;
     const gait=p.gaitPhase??p.distance/.082*Math.PI*2;
     const support=p.feet?THREE.MathUtils.clamp((p.feet[0].position.y-p.feet[1].position.y)/.014,-1,1):0;
     const balance=.0025*support*p.walk;
-    this.bodyPivot.position.set(balance,.024+.022*crouch+.0014*p.walk*Math.sin(gait*2),-.022*crouch);
-    // A pecking pigeon tips its whole body from the hips, which move back.
-    this.bodyPivot.rotation.set(.15+.65*crouch,0,-balance*12+.026*Math.sin(gait)*p.walk);
+    // Follow the moving corner with the hips while keeping both feet planted.
+    const shift=.053*Math.sin(billYaw)*far*crouch;
+    this.bodyPivot.position.set(balance+shift,.024+.004*crouch+.0014*p.walk*Math.sin(gait*2),
+      (-.026+.033*far)*crouch);
+    // Share the sagittal tilt with the head while preserving the bill angle.
+    this.bodyPivot.rotation.set(.15+angle,0,-balance*12+.026*Math.sin(gait)*p.walk);
     this.bodyPivot.scale.set(1,1,1);
     const lookYaw=billYaw+(p.attached?0:(p.lookYaw??0)),lookRoll=p.attached?0:(p.lookRoll??0);
-    this.headGroup.rotation.set(.06+.52*crouch,lookYaw,lookRoll,'YXZ');
+    this.headGroup.rotation.set(.06+1.17*crouch-angle,lookYaw,lookRoll,'YXZ');
     // Compute bill vector in the head's coordinate frame, then solve for the
     // head joint in the body frame. The continuous plumage follows the joint.
     const markerInHead=this.tipInHead.clone();
@@ -995,7 +1001,7 @@ export class WhitePigeonOracle {
     this.lowerBeak.rotation.x=p.jaw;
     this.leftWing.rotation.set(0,0,-.04*p.walk);
     this.rightWing.rotation.set(0,0,.04*p.walk);
-    this.tailGroup.rotation.set(-.32*crouch-.045*p.walk*Math.sin(gait*2),0,0);
+    this.tailGroup.rotation.set(-.38*crouch-.045*p.walk*Math.sin(gait*2),0,0);
     let blink=p.blink??0,blinkRight=blink,breath=p.breath??0,ruffle=p.ruffle??0;
     const blend=p.entryBlend??1,entry=this.dealEntry;
     this.tail.spread(entry?(1-blend)*entry.fan:0);
