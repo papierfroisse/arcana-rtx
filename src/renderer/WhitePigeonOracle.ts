@@ -122,6 +122,28 @@ class PigeonSkin {
     geo.computeBoundingSphere();geo.boundingSphere!.radius+=.06;
     this.layers.push({mesh,base:new Float32Array(pos.array),normals:new Float32Array(geo.attributes.normal.array),weights,centers,slopes,breath,ruffle});
   }
+  // The inside of a tight bend is shorter than the radius of the breast.
+  // Bridge the compressed rows from chin to bib before computing normals.
+  // Use the two adjacent rows for tangent directions. Both anchors are fixed.
+  private easeThroat(p:THREE.BufferAttribute|THREE.InterleavedBufferAttribute,base:Float32Array,bow:number):void{
+    if(bow<=0)return;
+    const stride=49,chin=16,bib=33,handle=.004;
+    const a=this.center,b=this.transformed,c=this.restTangent,d=this.deformedTangent;
+    for(let col=0;col<stride;col++){
+      a.fromBufferAttribute(p,chin*stride+col);
+      // Anchor to the rest profile so breathing never pulls on the skull.
+      d.fromArray(base,3*(bib*stride+col));
+      b.fromBufferAttribute(p,(chin-1)*stride+col).sub(a).setLength(-handle).add(a);
+      c.fromArray(base,3*((bib+1)*stride+col)).sub(d).setLength(-handle).add(d);
+      for(let row=chin+1;row<bib;row++){
+        const i=row*stride+col,t=(row-chin)/(bib-chin),u=1-t;
+        this.v.copy(a).multiplyScalar(u*u*u).addScaledVector(b,3*u*u*t)
+          .addScaledVector(c,3*u*t*t).addScaledVector(d,t*t*t);
+        this.n.fromBufferAttribute(p,i).lerp(this.v,bow);
+        p.setXYZ(i,this.n.x,this.n.y,this.n.z);
+      }
+    }
+  }
   pose(joint:THREE.Group,breath=0,ruffle=0):void{
     // Hermite displacement pins the chest and exactly matches the rigid skull
     // at its upper join. Its derivative guides neck cross-sections around a
@@ -193,6 +215,7 @@ class PigeonSkin {
       // Use actual deformed surface normals rather than rotating the rest
       // normals through a non-rigid fold. Weld the duplicate UV seam normals.
       if(layer.mesh===this.mesh){
+        this.easeThroat(p,layer.base,THREE.MathUtils.smoothstep(top-joint.position.y,.008,.018));
         layer.mesh.geometry.computeVertexNormals();
         const radial=49,vertical=52;
         // The UV poles are duplicated as well; average all incident faces.
@@ -276,7 +299,9 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
   // oval plate. The folded primaries angle along the rump.
   const shell=new THREE.SphereGeometry(1,28,20);
   const a=shell.attributes.position;
-  const midX=(z:number)=>.003+.0015*z;
+  // Tuck the leading edge into the breast. The support and every covert
+  // share this profile so the feather roots stay embedded.
+  const midX=(z:number)=>.003+.0015*z-.004*THREE.MathUtils.smoothstep(z,.08,.92);
   const halfX=(z:number)=>.017*(.88+.12*z);
   const centerY=(z:number)=>-.008+z*.016;
   for(let n=0;n<a.count;n++){
@@ -913,7 +938,7 @@ export class WhitePigeonOracle {
     const gait=p.gaitPhase??p.distance/.082*Math.PI*2;
     const support=p.feet?THREE.MathUtils.clamp((p.feet[0].position.y-p.feet[1].position.y)/.014,-1,1):0;
     const balance=.0025*support*p.walk;
-    this.bodyPivot.position.set(balance,.024+.022*crouch+.0014*p.walk*Math.sin(gait*2),-.012*crouch);
+    this.bodyPivot.position.set(balance,.024+.022*crouch+.0014*p.walk*Math.sin(gait*2),-.022*crouch);
     // A pecking pigeon tips its whole body from the hips, which move back.
     this.bodyPivot.rotation.set(.15+.65*crouch,0,-balance*12+.026*Math.sin(gait)*p.walk);
     this.bodyPivot.scale.set(1,1,1);

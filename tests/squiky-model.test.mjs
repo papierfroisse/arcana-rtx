@@ -599,3 +599,23 @@ test('one reading at landing, duplicate input ignored, no second reveal after re
     assert.equal(engine.revealNextPlacedCard(),false);
   }finally{delete globalThis.document}
 });
+
+test('daily turn keeps the neck surface continuous through approach, lift and recovery',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),m=cardMetrics([58,98]);
+    const n=bird.root.getObjectByName('Squiky.continuousPlumage').geometry.attributes.normal;
+    const a=new THREE.Vector3(),b=new THREE.Vector3();
+    for(let variant=0;variant<3;variant++){
+      for(let frame=0;frame<=Math.ceil(TURN.end*60);frame++){
+        const {pose,sideAngle}=sampleTurn(frame/60,m,variant);
+        bird.applyDealPose(pose,sideAngle);
+        // All meridians, including the side opposite the direction of the turn.
+        for(let i=12*49;i<34*49;i++){
+          const dot=a.fromBufferAttribute(n,i).dot(b.fromBufferAttribute(n,i+49));
+          if(!(dot>0))assert.fail(`neck fold at variant ${variant}, frame ${frame}, vertex ${i} (dot ${dot})`);
+        }
+      }
+    }
+  }finally{delete globalThis.document}
+});
