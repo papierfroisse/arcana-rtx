@@ -22,7 +22,11 @@ function layLinen(ctx:CanvasRenderingContext2D,source:HTMLImageElement,w:number,
 /** Where the back edge of the painted cloth crosses the middle of each picture. */
 const CLOTH_EDGE={wide:.357,tall:.363} as const;
 /** Farthest and nearest screen heights (from the top) allowed for that edge. */
-export interface EdgeRange {far:number;near:number}
+export interface EdgeRange {far:number;near:number;
+  /** Lowest screen height where cards lie: the front hem stays below it. */
+  front?:number}
+/** Front hem of the landscape cloth; upright, the dock already hides it. */
+const FRONT_HEM=.90;
 /** Cover the screen, then slide and if needed enlarge the picture until its
  * cloth really passes behind the pigeon's feet, whatever the window shape. */
 export function placePlate(w:number,h:number,iw:number,ih:number,portrait:boolean,edge?:EdgeRange){
@@ -33,6 +37,7 @@ export function placePlate(w:number,h:number,iw:number,ih:number,portrait:boolea
     const f=portrait?CLOTH_EDGE.tall:CLOTH_EDGE.wide;
     const line=Math.min(edge.near*h,Math.max(edge.far*h,y+f*s*ih));
     s=Math.max(s,line/f/ih,(h-line)/(1-f)/ih);
+    if(!portrait&&edge.front!==undefined)s=Math.max(s,(edge.front*h-line)/(FRONT_HEM-f)/ih);
     y=Math.min(0,Math.max(h-s*ih,line-f*s*ih));
   }
   const width=s*iw,height=s*ih;

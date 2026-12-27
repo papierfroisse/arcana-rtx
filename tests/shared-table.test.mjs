@@ -126,6 +126,13 @@ test('nine cards are large on every screen, the far row too',()=>{
   }
 });
 
+test('the front row lies on the painted cloth, never on the bare wood',()=>{
+  for(const [w,h] of [[1366,768],[1920,1080],[844,390]])for(const line of [-.3,0,.2]){
+    const edge={far:line-.05,near:line,front:.99},r=placePlate(w,h,1671,941,false,edge);
+    assert.ok(r.y+.90*r.height>=.99*h-1,JSON.stringify([w,h,line,r]));
+    assert.ok(r.y<=.001&&r.y+r.height>=h-.001);
+  }
+});
 test('large grids never overlap and houses keep their order',()=>{
   for(const [id,count] of [['astrological_wheel',13],['grand_tableau',36]])for(const mm of decks)for(const portrait of [true,false]){
     const m=cardMetrics(mm),places=Array.from({length:count},(_,i)=>largeGrid(id,i,m,portrait));

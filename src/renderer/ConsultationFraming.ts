@@ -94,9 +94,9 @@ export function dealFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.97):
   if(portrait){
     // Half the pile is enough to see where the cards come from.
     const points:Point[]=[...cards,[plan.stack.x,.02,plan.stack.z],[-.134,.235,-.326]];
-    return fitFrame(points,aspect,.66,38,{left:.03,right:.975,top:.09,bottom:aspect>.52?.76:.81},.34);
+    return fitFrame(points,aspect,.66,38,{left:.015,right:.985,top:.08,bottom:aspect>.52?.76:.81},.31);
   }
-  return fitFrame([...cards,...pile,[-.134,.20,-.326]],aspect,.66,38,{left:.03,right,top:.03,bottom:.90},.46);
+  return fitFrame([...cards,...pile,[-.134,.20,-.326]],aspect,.66,38,{left:.02,right,top:.015,bottom:.915},.42);
 }
 
 /** Cards laid, to be turned and read: the spread itself fills the free part of
@@ -105,16 +105,16 @@ export function dealFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.97):
 export function readingFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.74):Frame {
   const cards=cardCorners(plan.slots,m);
   // A phone lying down has no height left for Squiky; a desktop does.
-  const portrait=aspect<1,low=right<.7,bottom=portrait?(aspect>.52?.76:.82):.97;
+  const portrait=aspect<1,low=right<.7,bottom=portrait?(aspect>.52?.76:.82):.98;
   const rows=Math.max(...cards.map(p=>p[2]))-Math.min(...cards.map(p=>p[2]))>.2;
   const at=(top:number)=>portrait
-    ?fitFrame(cards,aspect,.72,34,{left:.025,right:.975,top,bottom},.30)
+    ?fitFrame(cards,aspect,.72,34,{left:.016,right:.984,top,bottom},.27)
     :low?fitFrame(cards,aspect,.86,34,{left:.04,right,top,bottom},.36)
-    :fitFrame(cards,aspect,rows?.74:.64,40,{left:.04,right,top,bottom},rows?.36:.50);
+    :fitFrame(cards,aspect,rows?.74:.64,40,{left:.04,right,top,bottom},rows?.33:.44);
   const away=(f:Frame)=>Math.hypot(...f.position.map((v,i)=>v-f.look[i]!));
   // Rest the spread as low as it goes without shrinking: what is left above
   // belongs to Squiky.
-  const least=portrait?.16:low?.13:.24,largest=at(least);
+  const least=portrait?.14:low?.10:.18,largest=at(least);
   for(let top=.66;top>least;top-=.04){
     const frame=at(top);
     if(away(frame)<away(largest)*1.015)return frame;

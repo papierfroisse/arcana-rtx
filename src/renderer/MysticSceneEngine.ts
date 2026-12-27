@@ -40,7 +40,7 @@ import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCa
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, largeGrid, tablePlan, type TablePlan } from './TableLayout.ts';
-import {nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,macroComposition} from './ConsultationFraming.ts';
+import {cardCorners,nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,macroComposition} from './ConsultationFraming.ts';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
@@ -294,7 +294,8 @@ export class MysticSceneEngine {
     this.camera.position.copy(this.camTargetPos);
     this.camCurrentLook.copy(this.camTargetLook);
     this.camera.lookAt(this.camCurrentLook);
-    this.painted.layout(this.camera,view);
+    const front=this.table?Math.max(...cardCorners(this.table.slots,this.metrics).map(p=>p[2])):undefined;
+    this.painted.layout(this.camera,view,front);
   }
   private animateTurn(dt:number){
     const test=this.turnTest!,bird=this.whitePigeon!,c=test.card;

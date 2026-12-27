@@ -20,7 +20,7 @@ const SPOTS={
 export interface PaintedRoom extends RhosgobelCabinHandles {
   /** Soft light on the card held up for reading, 0 to 1. */
   setReading(amount:number,camera:THREE.PerspectiveCamera):void;
-  layout(camera:THREE.PerspectiveCamera,view:PlateView):void;
+  layout(camera:THREE.PerspectiveCamera,view:PlateView,front?:number):void;
 }
 
 export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<typeof loadRefuge>>):PaintedRoom{
@@ -111,14 +111,14 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
       reading.intensity=2.3*amount;
       reading.position.set(-.25,.35,1).applyQuaternion(camera.quaternion);
     },
-    layout(camera,view){
+    layout(camera,view,front){
       const canvas=plate.image as HTMLCanvasElement;
       const h=Math.round(Math.min(1846,Math.sqrt(1800000/camera.aspect))),w=Math.round(h*camera.aspect);
       // The painted cloth must end behind the pigeon, never under her feet.
       camera.updateMatrixWorld();
       const line=(z:number)=>(1-new THREE.Vector3(SQUIKY_PERCH.x,0,z).project(camera).y)/2;
-      const edge={far:line(CLOTH_BACK-.20),near:line(CLOTH_BACK)};
-      const next=[w,h,view,edge.far.toFixed(4),edge.near.toFixed(4)].join(':');
+      const edge={far:line(CLOTH_BACK-.20),near:line(CLOTH_BACK),front:front===undefined?undefined:Math.min(1.02,line(front)+.012)};
+      const next=[w,h,view,edge.far.toFixed(4),edge.near.toFixed(4),edge.front?.toFixed(4)].join(':');
       if(key!==next){
         key=next;
         // A resized canvas needs a new GPU texture, not an update in place.

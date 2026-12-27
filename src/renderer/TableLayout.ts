@@ -18,7 +18,7 @@ const HAND = [
   [.0003,.0018,.019], [-.0011,-.0009,-.009], [-.0017,.0014,-.015],
   [-.0021,-.0006,-.026], [.0007,.0012,.017], [.0014,-.0013,-.011],
 ] as const;
-export function nineSlot(index:number,m:CardMetrics,gap=.018) {
+export function nineSlot(index:number,m:CardMetrics,gap=.012) {
   const [jx,jz,yaw]=HAND[index]!;
   // Generous enough that even the tall Marseille corners never intersect.
   return {x:-.045+(index%3-1)*(m.width+gap)+jx,
@@ -46,7 +46,7 @@ type Place=readonly [x:number,z:number,yaw?:number];
  * the same shapes as the tradition, laid as close as the paper allows. */
 function shape(id:string,m:CardMetrics,portrait:boolean):Place[]|null {
   // A phone held upright has no width to spare: paper almost touches.
-  const dx=m.width+(portrait?.010:.020),dz=m.height+(portrait?.012:.018);
+  const dx=m.width+(portrait?.007:.014),dz=m.height+(portrait?.009:.012);
   switch(id){
     case 'daily_single':return [[0,0]];
     case 'three_cards':return [[-dx,0],[0,0],[dx,0]];
@@ -87,7 +87,7 @@ export function tablePlan(id:string,m:CardMetrics,portrait:boolean):TablePlan|nu
   const y=cardSurfaceY(m.thickness);
   const nine=id==='box_of_nine';
   let slots:TableSlot[];
-  if(nine)slots=Array.from({length:9},(_,i)=>nineSlot(i,m,portrait?.010:.018));
+  if(nine)slots=Array.from({length:9},(_,i)=>nineSlot(i,m,portrait?.007:.012));
   else {
     const places=shape(id,m,portrait);
     if(!places)return null;
