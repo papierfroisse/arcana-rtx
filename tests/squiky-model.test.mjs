@@ -530,7 +530,7 @@ test('folded vanes face outwards on both sides and breast contours stop beneath 
     for(let i=0;i<p.length;i+=3){
       assert.ok(Number.isFinite(p[i]+p[i+1]+p[i+2]));
       if(p[i+2]>.055&&p[i+1]<.085)bib++;
-      assert.ok(Math.hypot(Math.abs(p[i])-.0212,p[i+1]-.1443,p[i+2]-.0452)>.006,'eyes stay clear');
+      assert.ok(Math.hypot(Math.abs(p[i])-.01866,p[i+1]-.1438,p[i+2]-.0434)>.0054,'eyes stay clear');
     }
     assert.ok(bib>150,'soft breast feathers '+bib);
   }finally{delete globalThis.document}

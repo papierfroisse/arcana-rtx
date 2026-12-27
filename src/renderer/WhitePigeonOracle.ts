@@ -20,9 +20,10 @@ import {PigeonContactRig,PIGEON_DIGITS} from './TableContact.ts';
  * those rings, keeps the same material and avoids extra shader variants.
  */
 const NECK_JOINT=new THREE.Vector3(0,.132,.029);
+const HEAD_SIZE=.88,BILL_DROOP=.40;
 /** Bill, cere and eyes stay bare; everything else is feathered. */
 function isBareFace(p:THREE.Vector3):boolean{
-  return Math.hypot(Math.abs(p.x)-.0212,p.y-.1443,p.z-.0452)<.0066||Math.hypot(p.x,p.y-.1405,p.z-.0605)<.0088;
+  return Math.hypot(Math.abs(p.x)-.01866,p.y-.1438,p.z-.0434)<.0060||Math.hypot(p.x,p.y-.1372,p.z-.0560)<.0080;
 }
 /** Ambient light missing under the wings, the belly and the chin. */
 function plumageOcclusion(p:THREE.Vector3):number{
@@ -54,9 +55,9 @@ class PigeonSkin {
     const profile=[
       [0,0,0,-8],[6,22,33,-10],[17,40,58,-12],[35,54,81,-16],
       [54,59,91,-20],[68,59,86,-14],[84,54,72,0],[96,46,54,14],
-      [108,35,40,23],[119,29,30,28],[127,25,28,30],
-      [136,25,31,31],[144,24.5,30,31],[152,21.5,25,30],
-      [159,16.3,19,29],[164,9.5,12,28],[166,0,0,28],
+      [108,33.5,39,23],[119,27,28.5,28],[128.6,22.6,24.8,30],
+      [136.5,22,27.3,30.9],[143.5,21.6,26.6,30.7],[150.6,18.9,22.6,29.7],
+      [156.7,14.2,17,28.7],[161.1,8.2,10.8,28],[162.9,0,0,28],
     ];
     const curve=new THREE.CatmullRomCurve3(profile.map(([y,x,z])=>new THREE.Vector3(x,y,z)));
     const shift=new THREE.CatmullRomCurve3(profile.map(([y,,,d])=>new THREE.Vector3(d,y,0)));
@@ -131,7 +132,7 @@ class PigeonSkin {
     const topSlope=(this.centerZ(top+.0006)-this.centerZ(top-.0006))/.0012;
     this.restTangent.set(0,span,topSlope*span);
     this.tangentDelta.copy(this.restTangent).applyQuaternion(joint.quaternion).sub(this.restTangent);
-    const bow=THREE.MathUtils.smoothstep(Math.abs(joint.rotation.x),.30,.90);
+    const bow=THREE.MathUtils.smoothstep(top-joint.position.y,.008,.034);
     // A folded neck compresses in its sagittal plane, not like an inflated
     // rubber hose. The skull retains its dimensions and the breast is fixed.
     const tuck=THREE.MathUtils.smoothstep(top-joint.position.y,.021,.070);
@@ -170,19 +171,21 @@ class PigeonSkin {
             .addScaledVector(this.tangentDelta,3*u2-2*u);
           if(this.deformedTangent.lengthSq()>1e-8){
             this.tangentRotation.setFromUnitVectors(this.restTangent.normalize(),this.deformedTangent.normalize());
-            this.ringRotation.slerp(this.tangentRotation,.65*4*u*(1-u)*bow);
+            // Rings stay square to the neck: it arches over the breast instead
+            // of sinking into the body like the inside of a bowl.
+            this.ringRotation.slerp(this.tangentRotation,(1-(2*u-1)**6)*bow);
           }
         }
         const u=THREE.MathUtils.clamp((y-bottom)/span,0,1);
         const fold=Math.sin(Math.PI*u)**2*tuck;
         this.v.sub(this.center);
         this.v.x*=1-.15*fold;
-        this.v.z*=1-.62*fold;
+        this.v.z*=1-.16*fold;
         this.v.applyQuaternion(this.ringRotation).add(this.transformed);
         p.setXYZ(i,this.v.x,this.v.y,this.v.z);
         if(layer.mesh!==this.mesh){
           this.n.fromArray(layer.normals,i*3);
-          this.n.x/=1-.15*fold;this.n.z/=1-.62*fold;
+          this.n.x/=1-.15*fold;this.n.z/=1-.16*fold;
           this.n.applyQuaternion(this.ringRotation).normalize();
           n.setXYZ(i,this.n.x,this.n.y,this.n.z);
         }
@@ -440,17 +443,19 @@ function buildBeak(upper:boolean):THREE.BufferGeometry {
   const tip=new THREE.Color(upper?'#e3aaa2':'#dfa39d');
   for(let n=0;n<p.count;n++){
     const z=p.getZ(n),t=(z+1)*.5;
-    const width=(upper?.00465:.00375)*(1-.55*t);
+    const width=(upper?.0062:.0050)*(1-.66*t);
     const localY=p.getY(n);
     // Shared curved cutting edge in face space. Flatten the two opposing
     // surfaces so the relaxed bill closes all the way back to the cere.
-    const along=t-(upper?0:.0006/.021);
-    const seam=-.00245-.0050*along*along;
+    const along=t-(upper?0:.0006/.0176);
+    const seam=-.00245-.0062*along*along;
     const inner=upper?localY<0:localY>0;
     const depth=inner?.00017:upper?.0062:.0027;
     const center=seam+(upper?.00014:-.00014);
-    const y=center+localY*depth*(1-.28*t);
-    p.setXYZ(n,p.getX(n)*width,y+(upper?.0005:.0055),z*.0105);
+    // The upper tip hooks over the lower one.
+    const hook=upper?.0008*THREE.MathUtils.smoothstep(t,.78,1):0;
+    const y=center+localY*depth*(1-.28*t)-hook;
+    p.setXYZ(n,p.getX(n)*width,y+(upper?.0005:.0055),z*.0088);
     const tone=root.clone().lerp(middle,THREE.MathUtils.smoothstep(t,.12,.58))
       .lerp(tip,THREE.MathUtils.smoothstep(t,.65,1));
     tone.multiplyScalar(.92+.08*THREE.MathUtils.smoothstep(localY,-.8,.4));
@@ -465,12 +470,12 @@ function buildBeak(upper:boolean):THREE.BufferGeometry {
  * two protruding balls above the bill. Fine vertex variations are local. */
 function buildCere():THREE.BufferGeometry{
   const geo=new THREE.SphereGeometry(1,24,16),pos=geo.attributes.position;
-  const colors=new Float32Array(pos.count*3),pale=new THREE.Color('#e3c2b9'),rose=new THREE.Color('#bd8d86');
+  const colors=new Float32Array(pos.count*3),pale=new THREE.Color('#e6b3ab'),rose=new THREE.Color('#cb7d79');
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
-    const notch=y>0?.00062*Math.exp(-((x/.24)**2))*y:0;
+    const notch=y>0?.00075*Math.exp(-((x/.26)**2))*y:0;
     const grain=.00009*Math.sin(x*31+z*13)*Math.sin(y*17+z*27);
-    pos.setXYZ(i,x*.0057,y*.00245-notch+grain,z*.0044);
+    pos.setXYZ(i,x*.0063,y*.0030-notch+grain,z*.0046-.0018*x*x);
     const c=pale.clone().lerp(rose,.16+.28*(1-y)*.5+.09*Math.sin(x*19+z*13)*Math.sin(y*11));
     colors.set([c.r,c.g,c.b],i*3);
   }
@@ -482,11 +487,11 @@ function buildCere():THREE.BufferGeometry{
 function buildEyeDome():THREE.BufferGeometry{
   const radius=.00445,geo=new THREE.SphereGeometry(radius,32,24),pos=geo.attributes.position;
   const colors=new Float32Array(pos.count*3);
-  const pupil=new THREE.Color('#100908'),iris=new THREE.Color('#4c2b25'),limbus=new THREE.Color('#1c1310');
+  const pupil=new THREE.Color('#100908'),iris=new THREE.Color('#371c17'),limbus=new THREE.Color('#1c1310');
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i)/radius,y=pos.getY(i)/radius,z=pos.getZ(i)/radius;
     const r=Math.hypot(x,y),theta=Math.atan2(y,x);
-    const irisWeight=THREE.MathUtils.smoothstep(r,.68,.88)*(1-THREE.MathUtils.smoothstep(r,.94,1));
+    const irisWeight=THREE.MathUtils.smoothstep(r,.66,.88)*(1-THREE.MathUtils.smoothstep(r,.94,1));
     const streak=.82+.18*Math.sin(theta*23+.5*Math.sin(theta*7));
     const c=pupil.clone().lerp(iris,irisWeight*streak).lerp(limbus,THREE.MathUtils.smoothstep(r,.95,1));
     if(z<0)c.copy(limbus);
@@ -652,6 +657,8 @@ export class WhitePigeonOracle {
   private readonly skin:PigeonSkin;
   private readonly headGroup = new THREE.Group();
   private readonly grip = new THREE.Object3D();
+  /** Bill tip in the head's own frame, whatever the face scale and droop. */
+  private readonly tipInHead = new THREE.Vector3();
   private readonly feet:[PigeonFootRig,PigeonFootRig];
   private readonly lowerBeak: THREE.Group;
   private readonly leftWing: THREE.Group;
@@ -722,7 +729,7 @@ export class WhitePigeonOracle {
     });
 
     const eyeRingMat = new THREE.MeshPhysicalNodeMaterial({
-      color: new THREE.Color('#AC9384'),
+      color: new THREE.Color('#A98486'),
       roughness: 0.65,
     });
 
@@ -771,8 +778,11 @@ export class WhitePigeonOracle {
     this.headGroup.rotation.order='YXZ';
     this.bodyPivot.add(this.headGroup);
     const face=new THREE.Group();
-    face.position.set(0,.007*1.14,.002*1.14);
-    face.scale.setScalar(1.14);
+    // The photographed head is barely a third of the body's width. The face
+    // shrinks around the skull centre together with the upper body rings.
+    const skull=new THREE.Vector3(0,.140,.030).sub(NECK_JOINT);
+    face.position.set(0,.007*1.14,.002*1.14).sub(skull).multiplyScalar(HEAD_SIZE).add(skull);
+    face.scale.setScalar(1.14*HEAD_SIZE);
     this.headGroup.add(face);
     const eyelidMat=new THREE.MeshStandardNodeMaterial({
       color:'#C9ABA3',roughness:.82,side:THREE.DoubleSide,
@@ -784,9 +794,9 @@ export class WhitePigeonOracle {
       const axis=new THREE.Vector3(side*.93,.10,.36).normalize();
       eg.position.set(side*.0187,.0037,.0125).addScaledVector(axis,-.00082);
       eg.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),axis);
-      const socket=new THREE.Mesh(new THREE.SphereGeometry(.00485,16,12),eyeRingMat);
+      const socket=new THREE.Mesh(new THREE.SphereGeometry(.00545,20,14),eyeRingMat);
       socket.scale.set(1,.94,.24);socket.position.z=-.00018;eg.add(socket);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(.00448,.00016,8,28),eyeRingMat);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.00470,.00032,10,36),eyeRingMat);
       ring.scale.y=.94;ring.position.z=.00030;ring.name='Squiky.eyeRim';eg.add(ring);
       const orb=new THREE.Mesh(buildEyeDome(),eyeMat);
       orb.scale.set(1,.94,.40);orb.position.z=.00030;orb.name='Squiky.eye';eg.add(orb);
@@ -800,32 +810,40 @@ export class WhitePigeonOracle {
     };
     this.eyes=[buildEye(-1),buildEye(1)];
 
+    // Cere and both mandibles droop together from the lower face, as in the
+    // profile photograph, rather than pointing straight ahead.
+    const bill=new THREE.Group(),hinge=new THREE.Vector3(0,-.003,.0235);
+    bill.rotation.x=BILL_DROOP;
+    bill.position.copy(hinge).sub(hinge.clone().applyEuler(bill.rotation)).add(new THREE.Vector3(0,-.0024,.0006));
+    face.add(bill);
     const cere=new THREE.Mesh(buildCere(),cereMat);
-    cere.position.set(0,.0013,.0243);cere.name='Squiky.cere';face.add(cere);
+    cere.position.set(0,.0003,.0257);cere.name='Squiky.cere';bill.add(cere);
 
     // Two anatomically tapered bill volumes with a dark narrow seam between.
     const upperBeak = new THREE.Mesh(buildBeak(true), pinkBeakMat);
-    upperBeak.name='Squiky.upperBill';upperBeak.position.set(0,-.0005,.033);
+    upperBeak.name='Squiky.upperBill';upperBeak.position.set(0,-.0005,.0314);
     upperBeak.castShadow=true;
-    face.add(upperBeak);
+    bill.add(upperBeak);
     // The contact marker lies between the tips of the two actual bill meshes.
-    this.grip.position.set(0,-.0076,.043);
+    this.grip.position.set(0,-.0088,.0398);
     this.grip.name='Squiky.billGrip';
-    face.add(this.grip);
+    bill.add(this.grip);
     // The lower bill opens around its hinge, not its own centre.
     this.lowerBeak=new THREE.Group();
     this.lowerBeak.position.set(0,-.0055,.023);
     const lower=new THREE.Mesh(buildBeak(false),pinkBeakMat);
-    lower.name='Squiky.lowerBill';lower.position.set(0,0,.0094);this.lowerBeak.add(lower);
-    face.add(this.lowerBeak);
+    lower.name='Squiky.lowerBill';lower.position.set(0,0,.0078);this.lowerBeak.add(lower);
+    bill.add(this.lowerBeak);
     const nostrilMat=new THREE.MeshStandardNodeMaterial({color:'#845957',roughness:.83});
     for(const side of [-1,1]){
       const nostril=new THREE.Mesh(new THREE.SphereGeometry(.00085,8,6),nostrilMat);
       nostril.scale.set(.45,.37,1.22);
-      nostril.position.set(side*.0036,.0019,.0279);
+      nostril.position.set(side*.0034,.0009,.0300);
       nostril.rotation.y=side*.28;nostril.name='Squiky.nostril';
-      face.add(nostril);
+      bill.add(nostril);
     }
+    bill.updateMatrix();face.updateMatrix();
+    this.tipInHead.copy(this.grip.position).applyMatrix4(bill.matrix).applyMatrix4(face.matrix);
 
     // Slight natural warm-white size scaling (~24cm real domestic pigeon height on the oak table)
     this.root.scale.setScalar(SQUIKY_PERCH.scale);
@@ -889,18 +907,21 @@ export class WhitePigeonOracle {
     this.root.position.copy(p.root);
     this.root.rotation.y=p.yaw;
     this.guideHold=.16;this.guideToIdle=.30;
-    const crouch=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1);
+    // The body leads the bow: half lowered, the neck stays drawn out instead
+    // of telescoping into the breast.
+    const crouch=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1)**.62;
     const gait=p.gaitPhase??p.distance/.082*Math.PI*2;
     const support=p.feet?THREE.MathUtils.clamp((p.feet[0].position.y-p.feet[1].position.y)/.014,-1,1):0;
     const balance=.0025*support*p.walk;
-    this.bodyPivot.position.set(balance,.024+.006*crouch+.0014*p.walk*Math.sin(gait*2),.018*crouch);
-    this.bodyPivot.rotation.set(.15+.36*crouch,0,-balance*12+.026*Math.sin(gait)*p.walk);
+    this.bodyPivot.position.set(balance,.024+.022*crouch+.0014*p.walk*Math.sin(gait*2),-.012*crouch);
+    // A pecking pigeon tips its whole body from the hips, which move back.
+    this.bodyPivot.rotation.set(.15+.65*crouch,0,-balance*12+.026*Math.sin(gait)*p.walk);
     this.bodyPivot.scale.set(1,1,1);
     const lookYaw=billYaw+(p.attached?0:(p.lookYaw??0)),lookRoll=p.attached?0:(p.lookRoll??0);
-    this.headGroup.rotation.set(.13+.85*crouch,lookYaw,lookRoll,'YXZ');
+    this.headGroup.rotation.set(.06+.52*crouch,lookYaw,lookRoll,'YXZ');
     // Compute bill vector in the head's coordinate frame, then solve for the
     // head joint in the body frame. The continuous plumage follows the joint.
-    const markerInHead=this.grip.position.clone().multiplyScalar(1.14).add(new THREE.Vector3(0,.007*1.14,.002*1.14));
+    const markerInHead=this.tipInHead.clone();
     const localTip=new THREE.Vector3(Math.sin(lookYaw)*p.forward/SQUIKY_PERCH.scale,
       (p.gripY-p.root.y)/SQUIKY_PERCH.scale,Math.cos(lookYaw)*p.forward/SQUIKY_PERCH.scale);
     localTip.sub(this.bodyPivot.position).applyQuaternion(this.bodyPivot.quaternion.clone().invert());
@@ -941,10 +962,10 @@ export class WhitePigeonOracle {
     const wing=index===0?this.leftWing:this.rightWing;
     const target=this.preenPoints[index]!.clone().add(new THREE.Vector3(side*.0008,.0012,0))
       .applyQuaternion(wing.quaternion).add(wing.position);
-    const marker=this.grip.position.clone().multiplyScalar(1.14).add(new THREE.Vector3(0,.007*1.14,.002*1.14))
+    const marker=this.tipInHead.clone()
       .applyQuaternion(this.headGroup.quaternion);
     const correction=target.sub(marker).sub(this.headGroup.position);
-    this.headGroup.position.addScaledVector(correction.clampLength(0,.011),strength);
+    this.headGroup.position.addScaledVector(correction.clampLength(0,.019),strength);
   }
   public getBillGrip():THREE.Vector3 {return this.grip.getWorldPosition(new THREE.Vector3());}
   public setVisible(visible:boolean):void {

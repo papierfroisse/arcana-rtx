@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {SQUIKY_PERCH} from './SquikyMotion.ts';
 import {sampleGait,type FootContact,type GaitKey} from './SquikyGait.ts';
 
-const PI=Math.PI, reach=.147, carryReach=.128, carryY=.155, lane=-.262;
+const PI=Math.PI, reach=.165, carryReach=.128, carryY=.155, lane=-.262;
 export type DealPhase='prepare'|'approach'|'inspect'|'lower'|'grasp'|'peel'|'lift'|'carry'|'place'|'settle'|'release'|'check'|'recover';
 export interface DealPose {
   phase:DealPhase; root:THREE.Vector3; yaw:number; forward:number; gripY:number;
@@ -123,7 +123,7 @@ export class SquikyDeal {
     const waypoint=(x:number,z:number,lift=0)=>new THREE.Vector3(x,SQUIKY_PERCH.y+lift,z);
     const startLift=start.y-SQUIKY_PERCH.y;
     this.walk([waypoint(lane,start.z,startLift),waypoint(lane,pick.z)],pick,sourceYaw,'approach',false,false,
-      {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{forward:.145,gripY:sourceGrip.y+.112});
+      {forward:carryReach,gripY:carryY,lookYaw:0,lookRoll:0},{forward:.158,gripY:sourceGrip.y+.118});
     // A lateral-eyed bird first studies the edge, then aligns the bill.
     this.add('inspect',{gripY:sourceGrip.y+.100,lookYaw:side*.16,lookRoll:side*.18},.15,false,false);
     this.add('lower',{forward:reach,gripY:sourceGrip.y,jaw:.20,lookYaw:0,lookRoll:0},.25,false,false);
@@ -139,7 +139,7 @@ export class SquikyDeal {
     this.add('place',{forward:edgeReach,gripY:targetGrip.y+edgeLift,pitch:edgePitch},.20,true,false);
     this.add('settle',{forward:reach,gripY:targetGrip.y,pitch:0},.12,true,false);
     this.add('release',{jaw:.24},.08,false,true);
-    this.add('check',{forward:.146,gripY:targetGrip.y+.115,jaw:0,lookYaw:-side*.12,lookRoll:-side*.16},.20,false,true);
+    this.add('check',{forward:.158,gripY:targetGrip.y+.122,jaw:0,lookYaw:-side*.12,lookRoll:-side*.16},.20,false,true);
     if(last){
       // Return to the original perch behind the completed spread.
       const home=waypoint(SQUIKY_PERCH.x,SQUIKY_PERCH.z);

@@ -11,6 +11,8 @@ import {CABIN_LOOK} from '../../src/renderer/CabinLighting.ts';
 const W=460,H=500,grid=document.querySelector('#g')!;
 const params=new URLSearchParams(location.search);
 const zoom=Number(params.get('zoom')??1);
+/** `?tete` frames the head only, with the same crop on each photo. */
+const head=params.has('tete');
 const renderer=new THREE.WebGPURenderer({antialias:true,forceWebGL:params.has('gl')});
 renderer.setPixelRatio(2);renderer.setSize(W,H);
 renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=CABIN_LOOK.exposure;
@@ -19,11 +21,11 @@ await renderer.init();
 const env=await createMysticSalonEnvironment(renderer,false);
 
 type V3=[number,number,number];
-type View={eye:V3;look:V3;fov:number;yaw:number;photo?:string};
+type View={eye:V3;look:V3;fov:number;yaw:number;photo?:string;crop?:V3};
 const views:View[]=[
-  {eye:[0,.13,1],look:[0,.125,0],fov:17,yaw:0,photo:'media_1798217190034_d3887091.png'},
-  {eye:[-.95,.17,.22],look:[0,.12,-.01],fov:18,yaw:0,photo:'media_1798217239739_4e22c4c9.jpg'},
-  {eye:[.42,.2,.9],look:[0,.12,0],fov:18,yaw:0,photo:'media_1798217258500_34a16149.jpg'},
+  {eye:[0,.13,1],look:[0,.125,0],fov:17,yaw:0,photo:'media_1798217190034_d3887091.png',crop:[.52,.17,.36]},
+  {eye:[-.95,.17,.22],look:[0,.12,-.01],fov:18,yaw:0,photo:'media_1798217239739_4e22c4c9.jpg',crop:[.80,.22,.30]},
+  {eye:[.42,.2,.9],look:[0,.12,0],fov:18,yaw:0,photo:'media_1798217258500_34a16149.jpg',crop:[.59,.27,.36]},
   {eye:[.1,.42,1.15],look:[0,.11,0],fov:17,yaw:.25},
 ];
 function makeScene(cabin:boolean){
@@ -54,7 +56,14 @@ function makeScene(cabin:boolean){
   return {scene,bird};
 }
 for(const v of views){
-  if(v.photo){const i=new Image();i.src='/docs/references/'+v.photo;grid.append(i);}
+  if(head){
+    const c=document.createElement('canvas');c.width=W*2;c.height=H*2;grid.append(c);
+    if(v.photo&&v.crop){
+      const i=new Image();i.src='/docs/references/'+v.photo;await i.decode();
+      const w=i.width*v.crop[2],h=w*H/W;
+      c.getContext('2d')!.drawImage(i,i.width*v.crop[0]-w/2,i.height*v.crop[1]-h/2,w,h,0,0,W*2,H*2);
+    }
+  }else if(v.photo){const i=new Image();i.src='/docs/references/'+v.photo;grid.append(i);}
   else grid.append(document.createElement('canvas'));
 }
 const camera=new THREE.PerspectiveCamera(18,W/H,.02,10);
@@ -63,10 +72,14 @@ for(const cabin of [false,true]){
   const {scene,bird}=makeScene(cabin);
   for(const v of views){
     bird.root.rotation.y=v.yaw;
-    bird.update(1/60,viewer,null,'passive');
-    camera.fov=v.fov/zoom;camera.updateProjectionMatrix();
+    // `?penche` holds the bird at the paper, where the neck folds the most.
+    if(params.has('penche'))bird.applyDealPose({phase:'place',root:new THREE.Vector3(0,.002,0),yaw:v.yaw,forward:Number(params.get('av')||.165),
+      gripY:Number(params.get('penche')||.003),jaw:0,walk:0,distance:0,attached:true,placed:false,done:false});
+    else bird.update(1/60,viewer,null,'passive');
+    if(params.has('nu'))bird.root.getObjectByName('Squiky.softCoat')!.visible=false;
+    camera.fov=head?7:params.has('penche')?24:v.fov/zoom;camera.updateProjectionMatrix();
     camera.position.set(...v.eye);
-    const look=new THREE.Vector3(...v.look);if(zoom>1)look.y+=.055;
+    const look=new THREE.Vector3(...v.look);if(params.has('penche'))look.set(0,.08,.05);else if(head)look.set(0,.212,.045);else if(zoom>1)look.y+=.055;
     camera.lookAt(look);
     await renderer.renderAsync(scene,camera);
     const c=document.createElement('canvas');c.width=W*2;c.height=H*2;

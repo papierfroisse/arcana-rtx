@@ -82,6 +82,6 @@ export function turnFrame(aspect:number){
   return {
     position:[portrait?-.081:-.062,.28,portrait?.48:.44] as const,
     look:[portrait?-.081:-.062,.076,-.14] as const,
-    fov:portrait?Math.max(42,2*Math.atan(.260/aspect)*180/Math.PI):36
+    fov:portrait?Math.max(42,2*Math.atan(.272/aspect)*180/Math.PI):36
   };
 }
