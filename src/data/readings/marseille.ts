@@ -123,7 +123,7 @@ const CARDS:Card[]=[
 'Un pardon est possible. La rancune aussi, et elle a de la mémoire.','Une erreur cachée, un départ que l’on maquille, une entreprise qui perd de l’argent.','Tu survis au jour le jour. Demande de l’aide avant la fin du mois.','Tu récupères, avec des traces. L’alcool et les idées noires rôdent autour des ruines.','Reconstruis plus petit et plus solide.',
 'Tu n’as jamais vraiment réparé après le choc.','Tu fais comme si la fissure n’existait pas.','La crise sera moins forte que prévu, et plus longue.'],
 ['Rebâtir la même tour, avec les mêmes fissures.','Tu te détruis pour ne pas affronter ce qui s’est écroulé.','Un orage, une alarme, un plâtre, une vaisselle cassée, un appel en pleine nuit.']],
-[[2,'Après la foudre, le ciel se dégage. L’Étoile rend l’espoir, l’inspiration et la confiance. Elle se montre nue, sans défense.',
+[[2,'Après la foudre, le ciel se dégage. L’Étoile rend l’espoir, l’inspiration et la confiance. Elle s’agenouille et donne tout, sans défense.',
 'Romance, renouveau, attirance sincère. On peut enfin baisser la garde.','Innovation, création, nouvelles techniques. Ton idée a de la valeur.','Des revenus instables et un vrai espoir. Investis avec mesure.','La vitalité revient, et cela se voit sur ton visage.','Garde l’espoir, et garde les pieds sur terre.',
 'Un espoir t’a permis de tenir.','Tu recommences à y croire.','Une belle période s’annonce.'],
 [-1,'L’étoile était un reflet. Promesses non tenues, rêve sans action : on t’a vendu du ciel.',

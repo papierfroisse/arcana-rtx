@@ -38,7 +38,7 @@
       { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Voyage accompli, liberté totale et rayonnement international." },
       { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Élan joyeux et aventure bénie par la réussite." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_00_albedo.ktx2", "normal": "decks/marseille/marseille_00_normal.ktx2", "orm": "decks/marseille/marseille_00_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_00_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_01",
@@ -79,7 +79,7 @@
       { "partnerCardId": "marseille_03", "partnerName": "L'Impératrice", "combinedMeaning": "Explosion créative fertile et projet très productif." },
       { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Début couronné d'un succès lumineux." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_01_albedo.ktx2", "normal": "decks/marseille/marseille_01_normal.ktx2", "orm": "decks/marseille/marseille_01_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_01_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_02",
@@ -120,7 +120,7 @@
       { "partnerCardId": "marseille_18", "partnerName": "La Lune", "combinedMeaning": "Intuition visionnaire, rêves révélateurs et grande créativité." },
       { "partnerCardId": "marseille_05", "partnerName": "Le Pape", "combinedMeaning": "Union harmonieuse du savoir intérieur et de l'enseignement officiel." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_02_albedo.ktx2", "normal": "decks/marseille/marseille_02_normal.ktx2", "orm": "decks/marseille/marseille_02_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_02_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_03",
@@ -161,7 +161,7 @@
       { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Grand rayonnement, bonheur familial et succès créatif total." },
       { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Grâce artistique exceptionnelle et inspiration bénie." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_03_albedo.ktx2", "normal": "decks/marseille/marseille_03_normal.ktx2", "orm": "decks/marseille/marseille_03_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_03_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_04",
@@ -202,7 +202,7 @@
       { "partnerCardId": "marseille_08", "partnerName": "La Justice", "combinedMeaning": "Contrat officiel solide, loi respectée et cadre légal irréprochable." },
       { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Conquête maîtrisée et grande réussite professionnelle." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_04_albedo.ktx2", "normal": "decks/marseille/marseille_04_normal.ktx2", "orm": "decks/marseille/marseille_04_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_04_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_05",
@@ -243,7 +243,7 @@
       { "partnerCardId": "marseille_14", "partnerName": "Tempérance", "combinedMeaning": "Grande harmonie, guérison et réconciliation douce." },
       { "partnerCardId": "marseille_02", "partnerName": "La Papesse", "combinedMeaning": "Couple spirituel ou maîtrise totale d'un savoir." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_05_albedo.ktx2", "normal": "decks/marseille/marseille_05_normal.ktx2", "orm": "decks/marseille/marseille_05_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_05_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_06",
@@ -284,7 +284,7 @@
       { "partnerCardId": "marseille_05", "partnerName": "Le Pape", "combinedMeaning": "Engagement officiel, mariage ou alliance durable." },
       { "partnerCardId": "marseille_15", "partnerName": "Le Diable", "combinedMeaning": "Passion magnétique irrésistible mais exigeant de la lucidité." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_06_albedo.ktx2", "normal": "decks/marseille/marseille_06_normal.ktx2", "orm": "decks/marseille/marseille_06_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_06_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_07",
@@ -325,7 +325,7 @@
       { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Victoire radieuse et réussite sans obstacle." },
       { "partnerCardId": "marseille_10", "partnerName": "La Roue de Fortune", "combinedMeaning": "Accélération soudaine et très heureux tournant de destin." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_07_albedo.ktx2", "normal": "decks/marseille/marseille_07_normal.ktx2", "orm": "decks/marseille/marseille_07_orm.ktx2", "iridescence": 0.45 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_07_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_08",
@@ -407,7 +407,7 @@
       { "partnerCardId": "marseille_02", "partnerName": "La Papesse", "combinedMeaning": "Haute sagesse, secret protégé et recherche féconde." },
       { "partnerCardId": "marseille_10", "partnerName": "La Roue de Fortune", "combinedMeaning": "Fin d'une longue période de recul : le cycle repart !" }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_09_albedo.ktx2", "normal": "decks/marseille/marseille_09_normal.ktx2", "orm": "decks/marseille/marseille_09_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_09_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_10",
@@ -448,7 +448,7 @@
       { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Accélération fulgurante vers la victoire." },
       { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Tournant de destin menant à un plein accomplissement." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_10_albedo.ktx2", "normal": "decks/marseille/marseille_10_normal.ktx2", "orm": "decks/marseille/marseille_10_orm.ktx2", "iridescence": 0.45 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_10_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_11",
@@ -489,7 +489,7 @@
       { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Puissance maîtrisée conduisant à une victoire totale." },
       { "partnerCardId": "marseille_15", "partnerName": "Le Diable", "combinedMeaning": "Énergie magnétique et créative colossale à canaliser." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_11_albedo.ktx2", "normal": "decks/marseille/marseille_11_normal.ktx2", "orm": "decks/marseille/marseille_11_orm.ktx2", "iridescence": 0.45 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_11_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_12",
@@ -530,7 +530,7 @@
       { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Lâcher-prise menant à une guérison et une inspiration lumineuse." },
       { "partnerCardId": "marseille_10", "partnerName": "La Roue de Fortune", "combinedMeaning": "Fin du blocage et remise en mouvement rapide." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_12_albedo.ktx2", "normal": "decks/marseille/marseille_12_normal.ktx2", "orm": "decks/marseille/marseille_12_orm.ktx2", "iridescence": 0.3 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_12_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_13",
@@ -571,7 +571,7 @@
       { "partnerCardId": "marseille_14", "partnerName": "Tempérance", "combinedMeaning": "Mutation en douceur et guérison harmonieuse." },
       { "partnerCardId": "marseille_20", "partnerName": "Le Jugement", "combinedMeaning": "Renaissance totale et nouvel appel de vie." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_13_albedo.ktx2", "normal": "decks/marseille/marseille_13_normal.ktx2", "orm": "decks/marseille/marseille_13_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_13_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_14",
@@ -612,7 +612,7 @@
       { "partnerCardId": "marseille_05", "partnerName": "Le Pape", "combinedMeaning": "Réconciliation sincère et entente bénie." },
       { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Harmonie accomplie dans tous les plans de vie." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_14_albedo.ktx2", "normal": "decks/marseille/marseille_14_normal.ktx2", "orm": "decks/marseille/marseille_14_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_14_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_15",
@@ -653,7 +653,7 @@
       { "partnerCardId": "marseille_06", "partnerName": "L'Amoureux", "combinedMeaning": "Coup de foudre passionnel très magnétique." },
       { "partnerCardId": "marseille_11", "partnerName": "La Force", "combinedMeaning": "Puissance créative et sexuelle brillamment maîtrisée." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_15_albedo.ktx2", "normal": "decks/marseille/marseille_15_normal.ktx2", "orm": "decks/marseille/marseille_15_orm.ktx2", "iridescence": 0.35 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_15_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_16",
@@ -694,7 +694,7 @@
       { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Libération soudaine ouvrant sur une grande joie." },
       { "partnerCardId": "marseille_15", "partnerName": "Le Diable", "combinedMeaning": "Sortie spectaculaire d'une emprise ou d'une situation toxique." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_16_albedo.ktx2", "normal": "decks/marseille/marseille_16_normal.ktx2", "orm": "decks/marseille/marseille_16_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_16_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_17",
@@ -708,11 +708,11 @@
     "directionality": { "gazeOrFlow": "left", "directionalRule": "La jeune femme nue verse généreusement l'eau pure dans la rivière sous huit étoiles : grâce, espoir et juste place." },
     "correspondences": { "element": "Eau", "planetOrSign": "Verseau (♒) / Vénus", "kabbalah": "Tsadé", "numerology": "17 — Espoir pur, protection céleste, vocation", "polarity": "très_favorable", "timingIndication": "Période lumineuse, apaisement et réalisation douce" },
     "visualSymbolism": {
-      "summary": "Une femme nue agenouillée au bord de l'eau verse deux amphores d'eau vive sous un ciel parsemé de huit étoiles rayonnantes et un oiseau perché : confiance, pureté et grâce.",
+      "summary": "Une femme aux cheveux dénoués, agenouillée au bord de l'eau verse deux amphores d'eau vive sous un ciel parsemé de huit étoiles rayonnantes et un oiseau perché : confiance, pureté et grâce.",
       "keySymbols": [
         { "symbol": "Grande étoile centrale à 16 rayons", "meaning": "Protection céleste, chance pure et guidance sûre" },
         { "symbol": "Deux amphores versées", "meaning": "Don généreux, guérison et abondance qui se renouvelle" },
-        { "symbol": "Nudité sereine", "meaning": "Authenticité totale, vérité sans masque" },
+        { "symbol": "Cheveux dénoués", "meaning": "Authenticité totale, vérité sans masque" },
         { "symbol": "Oiseau noir sur l'arbre", "meaning": "Messager spirituel et harmonie avec la nature" }
       ]
     },
@@ -735,7 +735,7 @@
       { "partnerCardId": "marseille_21", "partnerName": "Le Monde", "combinedMeaning": "Accomplissement magistral d'une vocation." },
       { "partnerCardId": "marseille_14", "partnerName": "Tempérance", "combinedMeaning": "Guérison totale et paix profonde." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_17_albedo.ktx2", "normal": "decks/marseille/marseille_17_normal.ktx2", "orm": "decks/marseille/marseille_17_orm.ktx2", "iridescence": 0.5 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_17_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_18",
@@ -776,7 +776,7 @@
       { "partnerCardId": "marseille_02", "partnerName": "La Papesse", "combinedMeaning": "Intuition remarquable et révélation d'un secret." },
       { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Créativité artistique sublime et paix émotionnelle." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_18_albedo.ktx2", "normal": "decks/marseille/marseille_18_normal.ktx2", "orm": "decks/marseille/marseille_18_orm.ktx2", "iridescence": 0.4 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_18_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_19",
@@ -817,7 +817,7 @@
       { "partnerCardId": "marseille_06", "partnerName": "L'Amoureux", "combinedMeaning": "Grand amour réciproque et union heureuse." },
       { "partnerCardId": "marseille_17", "partnerName": "L'Étoile", "combinedMeaning": "Grâce, chance totale et vœu exaucé." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_19_albedo.ktx2", "normal": "decks/marseille/marseille_19_normal.ktx2", "orm": "decks/marseille/marseille_19_orm.ktx2", "iridescence": 0.5 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_19_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_20",
@@ -858,7 +858,7 @@
       { "partnerCardId": "marseille_19", "partnerName": "Le Soleil", "combinedMeaning": "Excellente nouvelle apportant un grand bonheur." },
       { "partnerCardId": "marseille_13", "partnerName": "L'Arcane Sans Nom", "combinedMeaning": "Clôture totale suivie d'une renaissance spectaculaire." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_20_albedo.ktx2", "normal": "decks/marseille/marseille_20_normal.ktx2", "orm": "decks/marseille/marseille_20_orm.ktx2", "iridescence": 0.45 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_20_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   },
   {
     "id": "marseille_21",
@@ -899,6 +899,6 @@
       { "partnerCardId": "marseille_07", "partnerName": "Le Chariot", "combinedMeaning": "Voyages internationaux réussis et expansion brillante." },
       { "partnerCardId": "marseille_00", "partnerName": "Le Mat", "combinedMeaning": "Un cycle accompli en gloire ouvre une nouvelle aventure libre." }
     ],
-    "pbrAssets": { "albedo": "decks/marseille/marseille_21_albedo.ktx2", "normal": "decks/marseille/marseille_21_normal.ktx2", "orm": "decks/marseille/marseille_21_orm.ktx2", "iridescence": 0.5 }
+    "pbrAssets": { "albedo": "oracle-art/marseille_21_albedo.webp", "normal": "oracle-art/paper_normal.webp", "orm": "oracle-art/paper_orm.webp", "iridescence": 0 }
   }
 ]

@@ -27,8 +27,8 @@ const sources=[
 ];
 const W=580,H=980; // 58 x 98 mm exactly
 // Faces composed elsewhere, kept in the manifest as they are.
-const EXTRA=['marseille_08'];
-const FACE_OVERRIDES={marseille_08:[528,960]};
+const EXTRA=Array.from({length:22},(_,i)=>'marseille_'+String(i).padStart(2,'0'));
+const FACE_OVERRIDES=Object.fromEntries(EXTRA.map(id=>[id,[528,960]]));
 // --from=7 rebuilds only the sheets from number 7 on.
 const from=Number((process.argv.find(a=>a.startsWith('--from='))||'').slice(7))||1;
 const tmp=mkdtempSync(join(tmpdir(),'squiky-oracle-'));
@@ -87,7 +87,7 @@ try {
   const ids=sources.flatMap(s=>s.ids).sort();
   const all=[...ids,...EXTRA];
   const bytes=[...all.map(id=>id+'_albedo.webp'),'paper_normal.webp','paper_orm.webp'].reduce((sum,f)=>sum+statSync(join(output,f)).size,0);
-  writeFileSync(join(output,'manifest.json'),JSON.stringify({version:1,edition:'L’Herbier des astres — Squiky',cards:all,faceWidth:W,faceHeight:H,bytes,sourceSheets:sources.map(s=>({file:s.file,quadrants:s.ids})),provenance:'Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes), composition typographique Squiky ; motifs traditionnels réinterprétés.',faceOverrides:FACE_OVERRIDES},null,2)+'\n');
+  writeFileSync(join(output,'manifest.json'),JSON.stringify({version:1,edition:'L’Herbier des astres — Squiky',cards:all,faceWidth:W,faceHeight:H,bytes,sourceSheets:sources.map(s=>({file:s.file,quadrants:s.ids})),provenance:'Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes, Figma pour le Marseille), composition typographique Squiky ; motifs traditionnels réinterprétés.',faceOverrides:FACE_OVERRIDES},null,2)+'\n');
   magick('montage','-font',font,...ids.map(id=>join(output,id+'_albedo.webp')),'-tile','8x','-geometry','200x338+8+8','-background','#292920','-quality','91',join(root,'docs/oracle-herbier-des-astres.jpg'));
   console.log(`${ids.length} cards, ${(bytes/1e6).toFixed(2)} MB lazy-loaded.`);
 }finally{rmSync(tmp,{recursive:true,force:true});}

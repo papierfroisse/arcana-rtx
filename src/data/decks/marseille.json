@@ -127,10 +127,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_00_albedo.ktx2",
-        "normal": "decks/marseille/marseille_00_normal.ktx2",
-        "orm": "decks/marseille/marseille_00_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/marseille_00_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -224,10 +224,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_01_albedo.ktx2",
-        "normal": "decks/marseille/marseille_01_normal.ktx2",
-        "orm": "decks/marseille/marseille_01_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/marseille_01_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -320,10 +320,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_02_albedo.ktx2",
-        "normal": "decks/marseille/marseille_02_normal.ktx2",
-        "orm": "decks/marseille/marseille_02_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/marseille_02_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -416,10 +416,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_03_albedo.ktx2",
-        "normal": "decks/marseille/marseille_03_normal.ktx2",
-        "orm": "decks/marseille/marseille_03_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/marseille_03_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -513,10 +513,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_04_albedo.ktx2",
-        "normal": "decks/marseille/marseille_04_normal.ktx2",
-        "orm": "decks/marseille/marseille_04_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/marseille_04_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -609,10 +609,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_05_albedo.ktx2",
-        "normal": "decks/marseille/marseille_05_normal.ktx2",
-        "orm": "decks/marseille/marseille_05_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/marseille_05_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -705,10 +705,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_06_albedo.ktx2",
-        "normal": "decks/marseille/marseille_06_normal.ktx2",
-        "orm": "decks/marseille/marseille_06_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/marseille_06_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -802,10 +802,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_07_albedo.ktx2",
-        "normal": "decks/marseille/marseille_07_normal.ktx2",
-        "orm": "decks/marseille/marseille_07_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/marseille_07_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -995,10 +995,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_09_albedo.ktx2",
-        "normal": "decks/marseille/marseille_09_normal.ktx2",
-        "orm": "decks/marseille/marseille_09_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/marseille_09_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1091,10 +1091,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_10_albedo.ktx2",
-        "normal": "decks/marseille/marseille_10_normal.ktx2",
-        "orm": "decks/marseille/marseille_10_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/marseille_10_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1188,10 +1188,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_11_albedo.ktx2",
-        "normal": "decks/marseille/marseille_11_normal.ktx2",
-        "orm": "decks/marseille/marseille_11_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/marseille_11_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1284,10 +1284,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_12_albedo.ktx2",
-        "normal": "decks/marseille/marseille_12_normal.ktx2",
-        "orm": "decks/marseille/marseille_12_orm.ktx2",
-        "iridescence": 0.3
+        "albedo": "oracle-art/marseille_12_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1380,10 +1380,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_13_albedo.ktx2",
-        "normal": "decks/marseille/marseille_13_normal.ktx2",
-        "orm": "decks/marseille/marseille_13_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/marseille_13_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1477,10 +1477,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_14_albedo.ktx2",
-        "normal": "decks/marseille/marseille_14_normal.ktx2",
-        "orm": "decks/marseille/marseille_14_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/marseille_14_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1573,10 +1573,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_15_albedo.ktx2",
-        "normal": "decks/marseille/marseille_15_normal.ktx2",
-        "orm": "decks/marseille/marseille_15_orm.ktx2",
-        "iridescence": 0.35
+        "albedo": "oracle-art/marseille_15_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1669,10 +1669,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_16_albedo.ktx2",
-        "normal": "decks/marseille/marseille_16_normal.ktx2",
-        "orm": "decks/marseille/marseille_16_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/marseille_16_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1697,7 +1697,7 @@
         "timingIndication": "Période lumineuse, apaisement et réalisation douce"
       },
       "visualSymbolism": {
-        "summary": "Une femme nue agenouillée au bord de l'eau verse deux amphores d'eau vive sous un ciel parsemé de huit étoiles rayonnantes et un oiseau perché : confiance, pureté et grâce.",
+        "summary": "Une femme aux cheveux dénoués, agenouillée au bord de l'eau verse deux amphores d'eau vive sous un ciel parsemé de huit étoiles rayonnantes et un oiseau perché : confiance, pureté et grâce.",
         "keySymbols": [
           {
             "symbol": "Grande étoile centrale à 16 rayons",
@@ -1708,7 +1708,7 @@
             "meaning": "Don généreux, guérison et abondance qui se renouvelle"
           },
           {
-            "symbol": "Nudité sereine",
+            "symbol": "Cheveux dénoués",
             "meaning": "Authenticité totale, vérité sans masque"
           },
           {
@@ -1765,10 +1765,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_17_albedo.ktx2",
-        "normal": "decks/marseille/marseille_17_normal.ktx2",
-        "orm": "decks/marseille/marseille_17_orm.ktx2",
-        "iridescence": 0.5
+        "albedo": "oracle-art/marseille_17_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1861,10 +1861,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_18_albedo.ktx2",
-        "normal": "decks/marseille/marseille_18_normal.ktx2",
-        "orm": "decks/marseille/marseille_18_orm.ktx2",
-        "iridescence": 0.4
+        "albedo": "oracle-art/marseille_18_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -1957,10 +1957,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_19_albedo.ktx2",
-        "normal": "decks/marseille/marseille_19_normal.ktx2",
-        "orm": "decks/marseille/marseille_19_orm.ktx2",
-        "iridescence": 0.5
+        "albedo": "oracle-art/marseille_19_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2053,10 +2053,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_20_albedo.ktx2",
-        "normal": "decks/marseille/marseille_20_normal.ktx2",
-        "orm": "decks/marseille/marseille_20_orm.ktx2",
-        "iridescence": 0.45
+        "albedo": "oracle-art/marseille_20_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     },
     {
@@ -2149,10 +2149,10 @@
         }
       ],
       "pbrAssets": {
-        "albedo": "decks/marseille/marseille_21_albedo.ktx2",
-        "normal": "decks/marseille/marseille_21_normal.ktx2",
-        "orm": "decks/marseille/marseille_21_orm.ktx2",
-        "iridescence": 0.5
+        "albedo": "oracle-art/marseille_21_albedo.webp",
+        "normal": "oracle-art/paper_normal.webp",
+        "orm": "oracle-art/paper_orm.webp",
+        "iridescence": 0
       }
     }
   ]

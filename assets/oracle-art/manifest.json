@@ -46,11 +46,32 @@
     "belline_42",
     "belline_43",
     "belline_44",
-    "marseille_08"
+    "marseille_00",
+    "marseille_01",
+    "marseille_02",
+    "marseille_03",
+    "marseille_04",
+    "marseille_05",
+    "marseille_06",
+    "marseille_07",
+    "marseille_08",
+    "marseille_09",
+    "marseille_10",
+    "marseille_11",
+    "marseille_12",
+    "marseille_13",
+    "marseille_14",
+    "marseille_15",
+    "marseille_16",
+    "marseille_17",
+    "marseille_18",
+    "marseille_19",
+    "marseille_20",
+    "marseille_21"
   ],
   "faceWidth": 580,
   "faceHeight": 980,
-  "bytes": 5079724,
+  "bytes": 9053628,
   "sourceSheets": [
     {
       "file": "oracle-sources-01.png",
@@ -152,9 +173,93 @@
       ]
     }
   ],
-  "provenance": "Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes), composition typographique Squiky ; motifs traditionnels réinterprétés.",
+  "provenance": "Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes, Figma pour le Marseille), composition typographique Squiky ; motifs traditionnels réinterprétés.",
   "faceOverrides": {
+    "marseille_00": [
+      528,
+      960
+    ],
+    "marseille_01": [
+      528,
+      960
+    ],
+    "marseille_02": [
+      528,
+      960
+    ],
+    "marseille_03": [
+      528,
+      960
+    ],
+    "marseille_04": [
+      528,
+      960
+    ],
+    "marseille_05": [
+      528,
+      960
+    ],
+    "marseille_06": [
+      528,
+      960
+    ],
+    "marseille_07": [
+      528,
+      960
+    ],
     "marseille_08": [
+      528,
+      960
+    ],
+    "marseille_09": [
+      528,
+      960
+    ],
+    "marseille_10": [
+      528,
+      960
+    ],
+    "marseille_11": [
+      528,
+      960
+    ],
+    "marseille_12": [
+      528,
+      960
+    ],
+    "marseille_13": [
+      528,
+      960
+    ],
+    "marseille_14": [
+      528,
+      960
+    ],
+    "marseille_15": [
+      528,
+      960
+    ],
+    "marseille_16": [
+      528,
+      960
+    ],
+    "marseille_17": [
+      528,
+      960
+    ],
+    "marseille_18": [
+      528,
+      960
+    ],
+    "marseille_19": [
+      528,
+      960
+    ],
+    "marseille_20": [
+      528,
+      960
+    ],
+    "marseille_21": [
       528,
       960
     ]
