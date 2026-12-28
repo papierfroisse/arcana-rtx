@@ -819,7 +819,7 @@ function renderStoryStage(): void {
       activeDeckId='belline';
       userQuestion='';
       prepareFresh3DDeal('box_of_nine');
-      setStoryStep('draw_cards');
+      setStoryStep('ask_question');
     };
     for (const btn of pigeonActionsEl.querySelectorAll<HTMLButtonElement>('[data-story-deck]')) {
       btn.addEventListener('click', () => {
