@@ -145,7 +145,7 @@ test('closed questions get a straight answer, fears are turned round, life and h
   assert.equal(themeOf('Est-ce que je vais trouver ma voie dans le graphisme ?'),'work');
   const first=(list,q)=>draw('three_cards',list,q).story[0].paragraphs[0];
   assert.equal(first([[5],[29],[45]],'Vais-je réussir ?'),'Oui.');
-  assert.equal(first([[5],[51],[45]],'Vais-je réussir ?'),'Plutôt oui, avec du retard.');
+  assert.equal(first([[5],[51],[45]],'Vais-je réussir ?'),'Oui, mais plus tard que tu ne l’espères.');
   assert.equal(first([[11],[46],[50]],'Vais-je réussir ?'),'Non, pas comme ça.');
   assert.match(first([[5],[29],[45]],'Est-ce qu’il me trompe ?'),/^Non/);
   assert.match(first([[29],[27],[11]],'Est-ce qu’il me trompe ?'),/ta crainte/);
