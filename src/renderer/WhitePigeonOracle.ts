@@ -964,6 +964,7 @@ export class WhitePigeonOracle {
     this.motion.resetAttention();
     this.guideHold=this.guideToIdle=0;
     this.dealEntry=null;
+    this.restingSide=0;
     this.root.position.set(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
     this.root.rotation.y=SQUIKY_PERCH.yaw;
     this.resetFeet();
@@ -973,6 +974,15 @@ export class WhitePigeonOracle {
     this.contact.update(this.root,this.bodyPivot,this.headGroup,this.tailGroup,[this.feet[0].group,this.feet[1].group],localRestFoot(0).y,this.grip);
   }
   public disposeContact():void{this.contact.dispose();}
+  private restingSide=0;
+  private tuckFoot(nap:number):void{
+    if(!nap)return;
+    const lift=THREE.MathUtils.smoothstep(Math.abs(nap),.38,.98);
+    const tucked=this.feet[nap>0?0:1].group;
+    tucked.position.y+=.046*lift;
+    tucked.position.x+=Math.sign(nap)*.016*lift;
+    tucked.rotation.x=.66*lift;
+  }
   private resetFeet():void {
     this.feet[0].reset(0);
     this.feet[1].reset(1);
@@ -1058,7 +1068,11 @@ export class WhitePigeonOracle {
     if(p.feet){
       this.feet[0].pose(p.feet[0],this.root,0);
       this.feet[1].pose(p.feet[1],this.root,1);
-    }else this.resetFeet();
+    }else{
+      this.resetFeet();
+      if(entry&&blend<1)this.tuckFoot(this.restingSide*(1-blend));
+    }
+    if(!entry||blend>=1)this.restingSide=0;
     this.poseEyes(blink,blinkRight);
     this.updateContact();
     this.root.updateMatrixWorld(true);
@@ -1083,17 +1097,37 @@ export class WhitePigeonOracle {
     this.root.visible=visible;
   }
 
-  public update(dt:number, viewer:THREE.Vector3, card:THREE.Vector3|null,mode:GazeMode='live'):void {
+  public update(dt:number, viewer:THREE.Vector3, card:THREE.Vector3|null,mode:GazeMode='live',nap=0):void {
     if(!this.root.visible)return;
     if(this.guideHold>0){this.guideHold=Math.max(0,this.guideHold-dt);return;}
     const blend=this.guideToIdle>0?1-Math.exp(-dt*15):1;
     this.guideToIdle=Math.max(0,this.guideToIdle-dt);
     this.resetFeet();
-    const p=this.motion.update(dt,viewer,card,{x:this.root.position.x,y:this.root.position.y,z:this.root.position.z,yaw:this.root.rotation.y},mode,this.reducedMotion?.matches??false);
+    const live=this.motion.update(dt,viewer,card,{x:this.root.position.x,y:this.root.position.y,z:this.root.position.z,yaw:this.root.rotation.y},mode,this.reducedMotion?.matches??false);
+    this.restingSide=nap;
+    const rest=Math.abs(nap);
+    const p=rest?{...live}:live;
+    if(rest){
+      // Move the breast over the supporting leg before drawing the other
+      // foot into the feathers. Reverse the order on waking.
+      this.tuckFoot(nap);
+      const mix=(v:number,target:number)=>THREE.MathUtils.lerp(v,target,rest);
+      p.bodyRoll=mix(p.bodyRoll,-.045*Math.sign(nap));
+      p.bodyPitch=mix(p.bodyPitch,.06);
+      p.headYaw=mix(p.headYaw,-.62*Math.sign(nap));
+      p.headPitch=mix(p.headPitch,.28);
+      p.headRoll=mix(p.headRoll,.14*Math.sign(nap));
+      p.headLift=mix(p.headLift,-.017);
+      p.headReach=mix(p.headReach,-.012);
+      p.blink=mix(p.blink,1);p.blinkRight=mix(p.blinkRight,1);
+      p.wingOpen*=1-rest;p.stretch*=1-rest;p.preen*=1-rest;
+      p.leftWing*=1-rest;p.rightWing*=1-rest;p.jaw*=1-rest;
+      p.ruffle=mix(p.ruffle,.22);p.bellyRuffle=mix(p.bellyRuffle,.22);
+    }
     const rot=(group:THREE.Group,x:number,y:number,z:number,order:THREE.EulerOrder='XYZ')=>{
       group.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(x,y,z,order)),blend);
     };
-    this.bodyPivot.position.lerp(new THREE.Vector3(0,.024+p.bodyLift,0),blend);
+    this.bodyPivot.position.lerp(new THREE.Vector3(.018*nap,.024+p.bodyLift-.008*rest,0),blend);
     rot(this.bodyPivot,p.bodyPitch,p.bodyYaw,p.bodyRoll,'YXZ');
     // The bill, eyes and wings must not expand and contract with the breast.
     this.bodyPivot.scale.lerp(new THREE.Vector3(1,1,1),blend);

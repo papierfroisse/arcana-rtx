@@ -70,3 +70,11 @@ Contrôle tactile simulé sur 320 × 568. Après avoir défilé de 80 px dans la
 Chromium en WebGL2 logiciel. Les deux premiers écrans viennent du parcours animé en 320 × 640. La fiche est prise avec les animations réduites en 360 × 740. Le bouton d’accueil conserve la page et la surface de rendu. « Rejouer » relit la date locale, sans ajouter de consultation au journal.
 
 En 2D, vérifier aussi le lien direct `?scene=jour&decor=illustre`, puis « Rejouer » et « Accueil ». Le tirage classique à une carte doit à nouveau proposer la question.
+
+## Une pause avec Squiky
+
+| Sur une patte | Trois graines | Premier coup de bec |
+|---|---|---|
+| ![Repos sur la table](sieste.png) | ![Graines sur la nappe](graines.png) | ![Squiky picore](picorage.png) |
+
+Accueil 3D, Chromium WebGL2 logiciel, 360 × 740. Après 20 secondes à l’accueil, Squiky déplace son poids puis replie une patte. Elle se redresse vers la 35e seconde et change d’appui à la sieste suivante. Elle reste sur la table. Le bouton « Graines » lance trois coups de bec et réveille Squiky. Choisir un tirage pendant le repas doit retirer toutes les graines immédiatement.

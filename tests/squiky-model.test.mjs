@@ -798,3 +798,71 @@ test('a stretched or flapping wing never dips into the table',()=>{
     assert.ok(lowest>.004,'clear of the cloth '+lowest);
   }finally{delete globalThis.document}
 });
+
+import {kernels,napAt,peckPose,seedPosition,mealDuration} from '../src/renderer/SquikyBreak.ts';
+
+test('Squiky pecks the three grains at their real positions with both feet planted',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle();
+    bird.beginDeal();
+    const feet=bird.feet.map(f=>f.group.getWorldPosition(new THREE.Vector3()));
+    for(const [i,k] of kernels.entries()){
+      bird.applyDealPose(peckPose(k.hit));
+      assert.ok(bird.getBillGrip().distanceTo(seedPosition(i,k.hit))<.0001);
+      bird.feet.forEach((f,j)=>assert.ok(f.group.getWorldPosition(new THREE.Vector3()).distanceTo(feet[j])<1e-6));
+    }
+    const sounds=[];
+    const engine=new MysticSceneEngine({}, {playContact:(kind,pos)=>sounds.push([kind,pos])},{});
+    engine.scene=new THREE.Scene();
+    engine.whitePigeon=bird;
+    engine.setWelcome(true);
+    let ended=0;
+    assert.ok(engine.offerGrains(()=>ended++));
+    assert.equal(engine.offerGrains(()=>ended++),false);
+    for(let i=0;i<Math.ceil(mealDuration*20);i++)engine.advanceMeal(.05);
+    assert.equal(ended,1);
+    assert.deepEqual(sounds,kernels.map((k,i)=>['bill',seedPosition(i,k.hit).toArray()]));
+    assert.equal(engine.grains.visible,false);
+    engine.offerGrains(()=>ended++);
+    engine.setWelcome(false);
+    assert.equal(ended,2);
+    assert.equal(engine.meal,undefined);
+    assert.equal(engine.grains.visible,false);
+  }finally{delete globalThis.document}
+});
+
+test('one-foot naps alternate, one foot stays planted and both return on waking',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),eye=new THREE.Vector3(0,.35,.7);
+    assert.equal(napAt(19),0);
+    for(const seconds of [23,68,82]){
+      bird.update(.04,eye,null,'passive',napAt(seconds));
+      bird.root.updateMatrixWorld(true);
+      const left=footBounds(bird.root,'Squiky.leftFoot').min.y,right=footBounds(bird.root,'Squiky.rightFoot').min.y;
+      assert.ok(Math.abs(Math.min(left,right))<.008);
+      if(seconds===23)assert.ok(left>.035&&right<.008);
+      if(seconds===68)assert.ok(right>.035&&left<.008);
+      if(seconds===82)assert.ok(Math.max(left,right)<.008);
+      checkFinite(bird.root);
+    }
+  }finally{delete globalThis.document}
+});
+
+test('feeding a sleepy bird lowers the raised foot before the first peck',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle();
+    bird.update(.04,new THREE.Vector3(0,.35,.7),null,'passive',1);
+    const y=()=>bird.feet[0].group.position.y;
+    const high=y();
+    bird.beginDeal();
+    bird.applyDealPose(peckPose(0));
+    assert.equal(y(),high);
+    bird.applyDealPose(peckPose(.13));
+    const midway=y();
+    bird.applyDealPose(peckPose(.34));
+    assert.ok(high>midway&&midway>y());
+  }finally{delete globalThis.document}
+});

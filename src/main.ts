@@ -712,7 +712,15 @@ const STEP_PROGRESS_INDEX: Record<StoryStep, number> = {
 
 /** Upright phones open the closing view on the cards; the text comes on demand. */
 let readingRaised = false;
+const grainButton=document.getElementById('btn-grains') as HTMLButtonElement;
+grainButton.onclick=()=>{
+  if(fullScene?.offerGrains(()=>{grainButton.disabled=false;}))grainButton.disabled=true;
+};
+
 function setStoryStep(next: StoryStep): void {
+  const welcome=next==='welcome'&&sceneEngine===fullScene;
+  grainButton.hidden=!welcome;
+  if(sceneEngine===fullScene)fullScene?.setWelcome(welcome);
   readingRaised = false;
   pigeonStageEl.classList.remove('reading-large');
   stopOracleSpeech();

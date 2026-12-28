@@ -1,3 +1,4 @@
+import {kernels,napAt,peckPose,seedPosition} from './SquikyBreak.ts';
 import {loadRefuge,type PlateView} from './RefugePlate.ts';
 import type {Mood} from '../audio/SquikyCall.ts';
 import {buildPaintedRoom,type PaintedRoom} from './PaintedRefuge.ts';
@@ -263,6 +264,60 @@ export class MysticSceneEngine {
         state.raised&=~bit;
         if(audible&&this.whitePigeon?.root.visible)this.audio.playContact('foot',foot.position.toArray());
       }
+    }
+  }
+
+  private welcome=false;
+  private quietSince=0;
+  private meal?:{time:number;finish:()=>void};
+  private grains?:THREE.InstancedMesh<THREE.SphereGeometry,THREE.MeshStandardMaterial>;
+  public setWelcome(active:boolean){
+    this.welcome=active;
+    this.quietSince=performance.now();
+    if(!active&&this.meal){
+      this.meal.finish();
+      this.meal=undefined;
+      if(this.grains)this.grains.visible=false;
+      this.whitePigeon?.resetAttention();
+    }
+  }
+  public offerGrains(finish:()=>void):boolean{
+    const bird=this.whitePigeon;
+    if(!this.welcome||!bird?.root.visible||this.meal||this.turnTest||this.pigeonDeal||this.homeWalk)return false;
+    if(!this.grains){
+      const seeds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),
+        new THREE.MeshStandardMaterial({color:0xe9b45e,roughness:.83}),kernels.length);
+      seeds.frustumCulled=false;
+      this.scene.add(seeds);
+      this.grains=seeds;
+    }
+    bird.beginDeal();
+    this.grains.visible=true;
+    this.meal={time:0,finish};
+    this.wakeMotion(3400);
+    return true;
+  }
+  private advanceMeal(dt:number):void{
+    const meal=this.meal!,seeds=this.grains!,bird=this.whitePigeon!;
+    const prev=meal.time,t=meal.time+=dt;
+    const pose=peckPose(t);
+    bird.applyDealPose(pose);
+    seeds.count=0;
+    for(let i=0;i<kernels.length;i++){
+      const hit=kernels[i]!.hit;
+      if(prev<hit&&t>=hit)this.audio.playContact('bill',seedPosition(i,hit).toArray());
+      if(t>=hit)continue;
+      const matrix=new THREE.Matrix4().makeRotationY(.5+1.6*i);
+      matrix.scale(new THREE.Vector3(.0033,.0024,.0055));
+      matrix.setPosition(seedPosition(i,t));
+      seeds.setMatrixAt(seeds.count++,matrix);
+    }
+    seeds.instanceMatrix.needsUpdate=true;
+    if(pose.done){
+      seeds.visible=false;
+      this.meal=undefined;
+      this.quietSince=performance.now();
+      meal.finish();
     }
   }
 
@@ -2255,7 +2310,7 @@ export class MysticSceneEngine {
       const movingFocus=this.watchedFlip?.flipping?this.watchedFlip:this.inspectedCard;
       const focus=movingFocus??this.hoveredCard??this.selectedCard;
       if(this.gust)this.advanceGust(dt);
-      if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
+      if(this.meal)this.advanceMeal(dt);else if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
         const deal=this.pigeonDeal;
         deal.elapsed+=dt;
         const pose=deal.plan.sample(deal.elapsed);
@@ -2297,7 +2352,8 @@ export class MysticSceneEngine {
           this.whitePigeon.beginDeal();
           this.homeWalk={raised:0,plan:new SquikyHome(root.position,root.rotation.y),time:0};
         }
-        this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null,movingFocus?'live':'passive');
+        const nap=this.welcome&&!focus&&!away?napAt((now-this.quietSince)/1000):0;
+        this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null,movingFocus?'live':'passive',nap);
       }
     }
 
@@ -2626,6 +2682,7 @@ export class MysticSceneEngine {
       set.albedo.dispose();set.normal.dispose();set.orm.dispose();
     }
     this.backTexturesByDeck.clear();
+    this.grains?.geometry.dispose();this.grains?.material.dispose();this.grains?.dispose();
     this.whitePigeon?.disposeContact();
     if(this.cardContactShadows){
       this.cardContactShadows.geometry.dispose();

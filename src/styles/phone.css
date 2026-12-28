@@ -260,3 +260,7 @@
   body #macro-bar.single-reading :is(#btn-macro-prev,#btn-macro-next,#reading-position){display:none}
   body #macro-bar.single-reading .reading-footer{padding-top:4px}
 }
+
+#btn-grains[hidden]{display:none}
+#btn-grains{display:inline-flex;align-items:center;gap:4px;padding:0 10px;min-height:44px;font-size:14px}
+#btn-grains .ico{width:19px;height:19px;color:#edc980}
