@@ -135,6 +135,7 @@ export class AccessibleTableEngine {
   }
   revealAllPlaced():void {
     const revision=this.revision;
+    this.audio.playWingClap();
     this.placement.forEach((p,i)=>{
       if(p&&!p.revealed)setTimeout(()=>{if(revision===this.revision)this.reveal(i)},i*100);
     });

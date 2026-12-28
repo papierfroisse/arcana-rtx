@@ -12,6 +12,8 @@ export interface SquikyPose {
   bodyYaw: number; bodyPitch: number; bodyRoll: number; bodyLift: number;
   breastBreath: number; headYaw: number; headPitch: number; headRoll: number;
   headLift: number; headReach: number; leftWing: number; rightWing: number;
+  /** Real open wings, only during the gust. */
+  wingOpen: number; wingLift: number;
   tailPitch: number; tailFan: number; tailYaw: number; jaw: number; blink: number; blinkRight: number; ruffle: number; bellyRuffle: number; preen: number;
 }
 
@@ -27,13 +29,26 @@ function lidClosure(age:number,depth:number):number{
   if(age<0||age>=.205)return 0;
   return depth*(age<.065?smooth(age/.065):age<.085?1:1-smooth((age-.085)/.12));
 }
-type Gesture = 'none' | 'nod' | 'delight' | 'study';
+type Gesture = 'none'|'sweep' | 'nod' | 'delight' | 'study';
+
+/** The gust that turns every card: seconds after the gesture starts. */
+export const SWEEP_TIME=1.15,SWEEP_BEAT=.44;
+const SWEEP_ANGLE=.42;
+/** Wing opening from 0 to 1: slow raise, fast beat, lighter second beat. */
+export function sweepWings(s:number):number {
+  if(s<=0||s>=SWEEP_TIME)return 0;
+  if(s<.34)return smooth(s/.34);
+  if(s<SWEEP_BEAT+.02)return 1-.86*smooth((s-.34)/(SWEEP_BEAT+.02-.34));
+  if(s<.66)return .14+.52*smooth((s-SWEEP_BEAT-.02)/(.66-SWEEP_BEAT-.02));
+  if(s<.78)return .66-.52*smooth((s-.66)/.12);
+  return .14*(1-smooth((s-.78)/(SWEEP_TIME-.78)));
+}
 
 export class SquikyMotion {
   readonly pose: SquikyPose = {
     bodyYaw: 0, bodyPitch: 0, bodyRoll: 0, bodyLift: 0, breastBreath: 0,
     headYaw: -.35, headPitch: -.10, headRoll: -.08, headLift: 0, headReach: 0,
-    leftWing: 0, rightWing: 0, tailPitch: 0, tailFan: 0, tailYaw: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,bellyRuffle:0,preen:0,
+    leftWing: 0, rightWing: 0, wingOpen:0, wingLift:0, tailPitch: 0, tailFan: 0, tailYaw: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,bellyRuffle:0,preen:0,
   };
   private time = 0;
   private gazeUntil = 0;
@@ -85,7 +100,7 @@ export class SquikyMotion {
     this.watchActualUntil=this.time+duration+.2;
     // The next paper takes precedence over any previous reveal response.
     // The filtered channels decay rather than snapping to zero.
-    this.gesture='none';
+    if(this.gesture!=='sweep')this.gesture='none';
   }
 
   reveal(point: GazePoint, special: boolean|'study' = false): void {
@@ -100,6 +115,8 @@ export class SquikyMotion {
   }
 
   celebrate(): void { this.react('delight'); }
+  /** Wings up, one strong beat at SWEEP_BEAT, a smaller one, then folded. */
+  sweep():void{this.gesture='none';this.react('sweep');}
 
   resetAttention():void {
     this.gazeUntil=this.time;
@@ -134,7 +151,7 @@ export class SquikyMotion {
   private react(kind: Exclude<Gesture,'none'>): void {
     // A special reveal can supersede an ordinary nod, but a burst of cards
     // must not repeatedly restart the same movement before it finishes.
-    if (this.gesture === 'delight' || this.gesture === kind) return;
+    if (this.gesture === 'delight' || this.gesture === 'sweep' || this.gesture === kind) return;
     this.gesture = kind;
     this.gestureStart = this.time;
     this.preenStart = -10;
@@ -219,12 +236,19 @@ export class SquikyMotion {
     const relativeYaw=Math.atan2(dx,dz)-anchor.yaw;
     const yaw=Math.atan2(Math.sin(relativeYaw),Math.cos(relativeYaw));
     const pitch=clamp(Math.atan2(anchor.y+.202-target.y,Math.max(.09,Math.hypot(dx,dz))),-.38,.60);
-    let nod=0, delight=0, study=0, flutter=0, jaw=0;
+    let nod=0, delight=0, study=0, flutter=0, jaw=0, wings=0, brace=0, open=0;
     if (this.gesture !== 'none') {
-      const duration=this.gesture==='delight' ? 1.12 : this.gesture==='study' ? .92 : .64;
+      const duration=this.gesture==='sweep'?SWEEP_TIME:this.gesture==='delight' ? 1.12 : this.gesture==='study' ? .92 : .64;
       const k=clamp((t-this.gestureStart)/duration,0,1);
       if(this.gesture==='nod') nod=held(k,.28,.46);
       else if(this.gesture==='study')study=held(k,.28,.68);
+      else if(this.gesture==='sweep'){
+        const s=t-this.gestureStart;
+        wings=sweepWings(s);
+        open=smooth(s/.24)*(1-smooth((s-.84)/(SWEEP_TIME-.84)));
+        // She rises with the wings and leans into the beat.
+        brace=wings-.9*pulse((s-SWEEP_BEAT+.08)/.4);
+      }
       else {
         delight=held(k,.38,.63);
         // Lift the folded feathers, then two brief asymmetric shakes.
@@ -233,7 +257,8 @@ export class SquikyMotion {
       }
       if(k>=1)this.gesture='none';
     }
-    if(reducedMotion){nod*=.4;study*=.5;delight*=.25;flutter*=.25;jaw*=.25;}
+    if(reducedMotion){nod*=.4;study*=.5;delight*=.25;flutter*=.25;jaw*=.25;wings*=.12;brace*=.12;open=0;}
+    p.wingOpen=open;p.wingLift=wings;
     const preenK=clamp((t-this.preenStart)/2.05,0,1);
     const preen=held(preenK,.26,.72);
     const nibble=preen*(.5+.5*Math.sin(preenK*Math.PI*14));
@@ -244,7 +269,7 @@ export class SquikyMotion {
     const breath=Math.sin(t*2.7+Math.sin(t*.51)*.24)*.5+Math.sin(t*1.35)*.15;
     if(preenK>=1&&this.preenStart>=0){this.preenStart=-10;this.preenSide=this.preenSide===-1?1:-1;}
     const bodyYaw=clamp(yaw*.13,-.11,.11);
-    const bodyPitch=nod*.055+delight*.035+preen*.06;
+    const bodyPitch=nod*.055+delight*.035+preen*.06-brace*.13;
     const bodyRoll=Math.sin(t*.87)*.018-preen*this.preenSide*.055+ruffle*.018*Math.sin(ruffleK*Math.PI*8);
     const studySide=dx<0?-1:1;
     const headYaw=mix(clamp(yaw-bodyYaw+mix(this.glanceYaw,this.peekSide*.48,peek)+study*studySide*.12,-1.03,1.03),this.preenSide*1.42,preen);
@@ -254,7 +279,7 @@ export class SquikyMotion {
     p.bodyYaw=damp(p.bodyYaw,bodyYaw,6,dt);
     p.bodyPitch=damp(p.bodyPitch,bodyPitch,10,dt);
     p.bodyRoll=damp(p.bodyRoll,bodyRoll,6,dt);
-    p.bodyLift=damp(p.bodyLift,breath*.0008+delight*.0025,8,dt);
+    p.bodyLift=damp(p.bodyLift,breath*.0008+delight*.0025+wings*.006,wings?18:8,dt);
     p.breastBreath=damp(p.breastBreath,breath*.020+delight*.012+.007*easeBack,7,dt);
     p.headYaw=damp(p.headYaw,headYaw,16,dt);
     p.headPitch=damp(p.headPitch,headPitch,15,dt);
@@ -264,10 +289,12 @@ export class SquikyMotion {
     const shake=ruffle*(.04+.026*Math.sin(ruffleK*Math.PI*8));
     p.leftWing=damp(p.leftWing,flutter+preen*(this.preenSide>0?.075:.03)+shake,14,dt);
     p.rightWing=damp(p.rightWing,flutter*.84+preen*(this.preenSide<0?.075:.03)+shake*.83,14,dt);
+    // The beat is a crisp curve: damping would swallow it.
+    if(wings>0){p.leftWing=Math.max(p.leftWing,wings*SWEEP_ANGLE);p.rightWing=Math.max(p.rightWing,wings*SWEEP_ANGLE*.96);}
     // A small fan follows the shoulder shake, then closes more slowly.
     // While preening, the tail balances the turn towards one wing.
     const settle=held(clamp((t-this.ruffleStart-.12)/.98,0,1),.29,.40);
-    const fan=Math.max(settle,.36*preen);
+    const fan=Math.max(settle,.36*preen,wings);
     p.tailFan=reducedMotion?0:damp(p.tailFan,fan,fan>p.tailFan?16:10,dt);
     p.tailYaw=reducedMotion?0:damp(p.tailYaw,this.preenSide*(.095*preen+.043*settle),9,dt);
     p.tailPitch=damp(p.tailPitch,-bodyPitch*.65+.073*settle+Math.sin(t*1.8)*.020+ruffle*.036*Math.sin(ruffleK*Math.PI*4),9,dt);

@@ -963,7 +963,8 @@ function renderStoryStage(): void {
       const revision=drawRevision,limit=performance.now()+1500;
       const take=()=>{
         if(revision!==drawRevision||storyStep!=='draw_cards'||sceneEngine.isPigeonDelivering())return;
-        if(!sceneEngine.drawCardWithSquiky()&&performance.now()<limit)setTimeout(take,40);
+        // This button is the player's own hand; Squiky has hers next to it.
+        if(!sceneEngine.drawCardIntoNextSlot()&&performance.now()<limit)setTimeout(take,40);
       };
       take();
     });
@@ -1003,7 +1004,7 @@ function renderStoryStage(): void {
       pigeonActionsEl.innerHTML = `
         <div class="btn-row spread-out">
           <button type="button" class="btn-game btn-ghost" id="btn-reveal-all-fast">Tout révéler</button>
-          <button type="button" class="btn-game btn-gold" id="btn-reveal-next">Retourner la première</button>
+          <button type="button" class="btn-game btn-gold" id="btn-reveal-next">Laisser Squiky</button>
         </div>
       `;
     } else {

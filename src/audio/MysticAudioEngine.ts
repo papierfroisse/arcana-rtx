@@ -143,10 +143,10 @@ export class MysticAudioEngine {
   }
 
   /** One wing clap, recorded with her voice. */
-  public playWingClap(pos: [number, number, number] = [0, 0.14, -0.35], delay = 0): void {
+  public playWingClap(pos: [number, number, number] = [0, 0.14, -0.35], delay = 0, strength = 1): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
-    this.whenBirdReady(() => { if (this.wing) this.playBird(ctx, this.wing, 0.16, pos, delay, 0.94 + Math.random() * 0.12); });
+    this.whenBirdReady(() => { if (this.wing) this.playBird(ctx, this.wing, 0.3 * strength, pos, delay, 0.94 + Math.random() * 0.12); });
   }
 
   /**

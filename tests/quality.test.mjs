@@ -18,6 +18,11 @@ test('resolution changes only after sustained pressure or sustained headroom',()
   for(let i=0;i<3;i++)assert.equal(b.sample(18),false);
   assert.equal(b.sample(18),true);
   assert.equal(b.scale,.9);
+  // Unplayable: two readings are enough, down to a firm floor.
+  const bad=new FrameBudget();
+  assert.equal(bad.sample(9),false);assert.equal(bad.sample(9),true);assert.equal(bad.scale,.8);
+  for(let i=0;i<20;i++)bad.sample(9);
+  assert.equal(bad.scale,.6);
   for(let i=0;i<11;i++)assert.equal(b.sample(55),false);
   assert.equal(b.sample(55),true);
   assert.equal(b.scale,1);

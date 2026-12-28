@@ -17,14 +17,18 @@ export function pixelRatio(q:QualityPreset,mobile:boolean,w:number,h:number,dpr:
 
 // Hysteresis avoids repeatedly reallocating buffers at the frame-rate threshold.
 export class FrameBudget{
-  scale=1;
+  /** Phones start a step below and earn full sharpness, not the reverse. */
+  scale:number;
+  constructor(scale=1){this.scale=scale;}
   private slow=0;
   private fast=0;
   sample(fps:number){
-    this.slow=fps<26?this.slow+1:0;
+    this.slow=fps<27?this.slow+1:0;
     this.fast=fps>45?this.fast+1:0;
     const prev=this.scale;
-    if(this.slow>=4)this.scale=Math.max(.7,this.scale-.1);
+    // Clearly too slow: a player should not wait seconds for relief.
+    if(fps<17&&this.slow>=2)this.scale=Math.max(.6,this.scale-.2);
+    else if(this.slow>=4)this.scale=Math.max(.6,this.scale-.1);
     else if(this.fast>=12)this.scale=Math.min(1,this.scale+.1);
     if(this.scale!==prev)this.slow=this.fast=0;
     return prev!==this.scale;

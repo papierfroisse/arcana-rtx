@@ -8,14 +8,14 @@ export const cardCornerRadius=(width:number)=>Math.min(.0024,width*.036);
  * 3 is verso, 0 is the exposed cardstock edge.
  * A reversed card has its recto upside down under the same verso: lying face
  * down it looks like the others, and the same turn reveals it reversed. */
-export function buildCardGeometry(m:CardMetrics,reversed=false):THREE.BufferGeometry{
+export function buildCardGeometry(m:CardMetrics,reversed=false,across=10,along=16):THREE.BufferGeometry{
   const {width:w,height:h,thickness:t}=m,r=cardCornerRadius(w);
   const axis=(size:number,segments:number)=>{
     const a=-size/2,b=size/2,start=a+r,end=b-r;
     return [a,a+r*.22,a+r*.58,...Array.from({length:segments+1},(_,i)=>start+(end-start)*i/segments),
       b-r*.58,b-r*.22,b];
   };
-  const xs=axis(w,10),zs=axis(h,16),cols=xs.length,rows=zs.length;
+  const xs=axis(w,across),zs=axis(h,along),cols=xs.length,rows=zs.length;
   const round=(x:number,z:number)=>{
     const cx=THREE.MathUtils.clamp(x,-w/2+r,w/2-r),cz=THREE.MathUtils.clamp(z,-h/2+r,h/2-r);
     const dx=x-cx,dz=z-cz,n=Math.hypot(dx,dz);

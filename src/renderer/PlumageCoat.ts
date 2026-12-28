@@ -152,7 +152,7 @@ const ZONES=[
   [.000,.0130,.0080,.0024],[.022,.0150,.0095,.0012],[.060,.0150,.0100,.0007],[.090,.0128,.0078,.0010],
   [.110,.0104,.0056,.0019],[.126,.0085,.0046,.0016],[.138,.0062,.0040,.0005],[.170,.0052,.0038,.0003],
 ] as const;
-function zone(y:number):[number,number,number]{
+function zoneAt(y:number):[number,number,number]{
   let i=0;while(i<ZONES.length-2&&ZONES[i+1]![0]<y)i++;
   const a=ZONES[i]!,b=ZONES[i+1]!,t=Math.min(1,Math.max(0,(y-a[0])/(b[0]-a[0])));
   return [mix(a[1],b[1],t),mix(a[2],b[2],t),mix(a[3],b[3],t)];
@@ -169,8 +169,11 @@ export class PlumageCoat {
   private readonly loose:Float32Array;
   private readonly bellyWeight:Float32Array;
   private readonly skin:THREE.BufferGeometry;
-  constructor(skin:THREE.BufferGeometry,columns:number,rows:number,bare:(p:THREE.Vector3)=>boolean,occlusion:(p:THREE.Vector3)=>number){
+  constructor(skin:THREE.BufferGeometry,columns:number,rows:number,bare:(p:THREE.Vector3)=>boolean,occlusion:(p:THREE.Vector3)=>number,coarse=1){
     this.skin=skin;
+    // On a phone she is a few centimetres tall: fewer, larger feathers cover
+    // the same skin. Length and width grow together, the tips stay as low.
+    const zone=(y:number):[number,number,number]=>{const [l,w,h]=zoneAt(y);return [l*coarse,w*coarse,h];};
     const pos=skin.attributes.position!,nor=skin.attributes.normal!,stride=columns+1;
     const at=(out:THREE.Vector3,source:THREE.BufferAttribute|THREE.InterleavedBufferAttribute,r:number,c:number)=>{
       const r0=Math.min(rows-1,Math.max(0,Math.floor(r))),c0=((Math.floor(c)%columns)+columns)%columns,fr=r-r0,fc=c-Math.floor(c),i=r0*stride+c0;

@@ -129,7 +129,8 @@ test('folded wings have fine overlapping vanes within the mesh budget; bill meet
     let triangles=0;
     const featherMeshes=[];
     root.traverse(o=>{
-      if(!o.isMesh)return;
+      // The open wings are drawn for one second only, and hidden at rest.
+      if(!o.isMesh||!o.visible)return;
       triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
       if(o.name==='Squiky.foldedWingFeathers')featherMeshes.push(o);
     });

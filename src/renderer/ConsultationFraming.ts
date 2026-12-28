@@ -129,13 +129,15 @@ export function readingFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.7
 /** One stable composition from approach through release. Use the actual
  * start and the perch behind the chosen corner, not an idle pose estimate. */
 export function turnReadingFrame(aspect:number,m:CardMetrics,plan:TablePlan,
-  start:{x:number;z:number},target:{x:number;z:number},right:number):Frame {
+  start:{x:number;z:number},target:{x:number;z:number},right:number,wings=false):Frame {
   const portrait=aspect<1;
   const points=cardCorners(plan.slots,m);
   const reachZ=target.z-m.height/2-.142;
   for(const [x,z] of [[start.x,start.z],[target.x-.08,reachZ],[target.x-.098,reachZ-.041]] as const){
     for(const dx of [-.065,.085])for(const dz of [-.07,.08])points.push([x+dx,.258,z+dz]);
   }
+  // Open wings reach higher and wider than the bird at work.
+  if(wings)for(const dx of [-.13,.17])points.push([start.x+dx,.335,start.z]);
   return fitFrame(points,aspect,portrait?.58:.57,44,
     portrait?{left:.025,right:.975,top:.09,bottom:aspect>.52?.74:.80}
       :{left:.035,right,top:.105,bottom:.955},.38);

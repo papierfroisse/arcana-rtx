@@ -76,7 +76,7 @@ export function getDrawPromptSpeech(drawnCount: number, totalSlots: number, rema
     title: `Choisis la lame ${nextNum} sur ${totalSlots}`,
     text:
       drawnCount === 0
-        ? 'Touche une carte ou laisse Squiky distribuer le jeu.'
+        ? 'Touche le paquet pour tirer toi-même, ou laisse Squiky distribuer.'
         : `Encore ${totalSlots - drawnCount} lame${totalSlots - drawnCount > 1 ? 's' : ''} à choisir pour achever ton tirage.`,
   };
 }
@@ -85,7 +85,7 @@ export function getReadyToRevealSpeech(totalSlots: number): PigeonSpeech {
   return {
     mood: 'mystic',
     title: 'À toi de jouer',
-    text: totalSlots === 1 ? 'Touche la carte pour la découvrir.' : 'Touche une carte ou laisse Squiky commencer.',
+    text: totalSlots === 1 ? 'Touche la carte pour la découvrir.' : 'Touche les cartes pour les retourner toi-même, ou laisse faire Squiky.',
   };
 }
 

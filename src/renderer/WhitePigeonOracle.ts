@@ -49,7 +49,7 @@ class PigeonSkin {
   private centerZ:(y:number)=>number=()=>0;
   private readonly coat:PlumageCoat;
 
-  constructor(material:THREE.Material){
+  constructor(material:THREE.Material,coarse=1){
     // Dimensions are in metres after conversion from mm. The uppermost
     // rings describe the forehead, cheeks and round crown of Squiky.
     const profile=[
@@ -101,7 +101,7 @@ class PigeonSkin {
     this.mesh.castShadow=true;
     this.addLayer(this.mesh);
     // The visible feathers are hinged on this skin and follow its pose.
-    this.coat=new PlumageCoat(geo,radial,vertical,isBareFace,plumageOcclusion);
+    this.coat=new PlumageCoat(geo,radial,vertical,isBareFace,plumageOcclusion,coarse);
     this.mesh.add(this.coat.mesh);
   }
   private addLayer(mesh:THREE.Mesh):void {
@@ -245,11 +245,11 @@ class PigeonSkin {
  * root (v=0) to tip (v=1), with a subtle rachis and slanted fine barbs.
  * No baked direct light or external asset is needed.
  */
-function buildFlightFeatherMaterial(): THREE.MeshPhysicalNodeMaterial {
+function buildFlightFeatherMaterial(lite=false): THREE.MeshPhysicalNodeMaterial {
   const maps=buildVaneMaps();
   return new PlumageMaterial({
     map:maps.albedo,normalMap:maps.normal,normalScale:new THREE.Vector2(.63,.63),
-    roughnessMap:maps.roughness,color:0xffffff,roughness:.89,metalness:0,sheen:.32,sheenRoughness:.72,
+    roughnessMap:maps.roughness,color:0xffffff,roughness:.89,metalness:0,sheen:lite?0:.32,sheenRoughness:.72,
     sheenColor:new THREE.Color('#faf3e6'),side:THREE.DoubleSide,vertexColors:true,
   });
 }
@@ -293,6 +293,50 @@ function buildVane(
   geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
   geo.setIndex(indices);geo.computeVertexNormals();
   return geo;
+}
+
+/** A wing really open, for the beat that turns the cards. Local frame: the
+ * shoulder at the origin, the span along x, the back of the bird towards -z.
+ * The vane material is double-sided: the underside is what shows most. */
+function buildOpenWing(side:-1|1,vaneMat:THREE.Material):THREE.Mesh {
+  const parts:THREE.BufferGeometry[]=[];
+  const lay=(x0:number,z0:number,angle:number,length:number,width:number,y:number,seed:number)=>{
+    // angle 0 points along the span, a quarter turn points at the tail.
+    const dx=Math.cos(angle),dz=-Math.sin(angle);
+    const geo=buildVane(length,width,(u,v,t)=>new THREE.Vector3(
+      side*(x0+dx*u-dz*v),
+      y+.0045*Math.sin(Math.PI*t)-.010*t*t*(length/.12)-.0012*(v/width)*(v/width)*4,
+      z0+dz*u+dx*v),seed);
+    if(side>0){
+      const index=geo.index!;
+      for(let i=0;i<index.count;i+=3){const b=index.getX(i+1);index.setX(i+1,index.getX(i+2));index.setX(i+2,b);}
+      geo.computeVertexNormals();
+    }
+    parts.push(geo);
+  };
+  // Hand: ten primaries fanned from the wrist.
+  for(let f=0;f<10;f++){
+    const t=f/9;
+    lay(.066+.016*(1-t),.016-.010*t,-.02+1.30*t,.118-.030*t+.010*Math.sin(Math.PI*t),.0195,-.0004*f,f);
+  }
+  // Arm: secondaries, side by side, trailing towards the tail.
+  for(let f=0;f<10;f++){
+    const t=f/9;
+    lay(.068-.066*t,.006,1.36+.24*t,.084-.006*t,.0205,-.004-.0004*f,12+f);
+  }
+  // Two rows of coverts hide every quill, then the soft leading edge.
+  for(let row=0;row<3;row++)for(let f=0;f<13-row;f++){
+    const t=f/(12-row),hand=Math.max(0,1-t*2.4);
+    lay(.084-.080*t+.012*hand,.013-.003*row+.006*Math.sin(Math.PI*t)+row*.004,.55+.92*Math.min(1,t*2.2),
+      .046-.011*row,.0175-.002*row,.0016+.0012*row,40+row*17+f);
+  }
+  const geometry=mergeGeometries(parts)!;
+  for(const part of parts)part.dispose();
+  const mesh=new THREE.Mesh(geometry,vaneMat);
+  mesh.name=side<0?'Squiky.leftOpenWing':'Squiky.rightOpenWing';
+  mesh.castShadow=false;mesh.visible=false;
+  mesh.rotation.order='ZYX';
+  return mesh;
 }
 
 function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Material):THREE.Group {
@@ -727,6 +771,8 @@ export class WhitePigeonOracle {
   private readonly lowerBeak: THREE.Group;
   private readonly leftWing: THREE.Group;
   private readonly rightWing: THREE.Group;
+  private heldPose:{breath:number;ruffle:number;belly:number;position:THREE.Vector3;quaternion:THREE.Quaternion}|null=null;
+  private readonly openWings: readonly [THREE.Mesh,THREE.Mesh];
   private readonly tail:ReturnType<typeof buildTail>;
   private readonly tailGroup = new THREE.Group();
   private readonly preenPoints:[THREE.Vector3,THREE.Vector3];
@@ -742,7 +788,8 @@ export class WhitePigeonOracle {
   private lastRuffle=0;
   private lastBellyRuffle=0;
 
-  constructor(random:()=>number=Math.random) {
+  /** `lite` is the phone version: same bird, lighter coat and shading. */
+  constructor(random:()=>number=Math.random,lite=false) {
     this.motion=new SquikyMotion(random);
     this.reducedMotion=typeof matchMedia==='undefined'?null:matchMedia('(prefers-reduced-motion: reduce)');
     const featherTex = buildBodyPlumageMaps();
@@ -753,7 +800,7 @@ export class WhitePigeonOracle {
       roughnessMap: featherTex.roughness,
       roughness: 0.91,
       metalness: 0.0,
-      sheen: 0.42,
+      sheen: lite?0:0.42,
       sheenRoughness: 0.76,
       sheenColor: new THREE.Color('#FFF6E8'),
       side: THREE.DoubleSide,
@@ -761,7 +808,7 @@ export class WhitePigeonOracle {
     const featherMat=new PlumageMaterial(featherOptions);
     const skinMat=new PlumageMaterial({...featherOptions,vertexColors:true});
 
-    const vaneMat = buildFlightFeatherMaterial();
+    const vaneMat = buildFlightFeatherMaterial(lite);
     const pinkBeakMat = new THREE.MeshPhysicalNodeMaterial({
       color: 0xffffff,vertexColors:true,
       roughness: 0.57,
@@ -812,7 +859,7 @@ export class WhitePigeonOracle {
     this.root.add(this.bodyPivot);
 
     // Watertight sculpted plump white torso + seamless curved neck
-    this.skin=new PigeonSkin(skinMat);
+    this.skin=new PigeonSkin(skinMat,lite?1.38:1);
     this.bodyPivot.add(this.skin.mesh);
     // Left & Right sculpted feathered wings tucked naturally along flanks
     this.leftWing = buildSculptedWing(-1, featherMat, vaneMat);
@@ -820,6 +867,8 @@ export class WhitePigeonOracle {
     this.rightWing = buildSculptedWing(1, featherMat, vaneMat);
     this.rightWing.position.set(0.0405, 0.066, 0.003);
     this.bodyPivot.add(this.leftWing, this.rightWing);
+    this.openWings=[buildOpenWing(-1,vaneMat),buildOpenWing(1,vaneMat)];
+    this.openWings.forEach((wing,i)=>{wing.position.set(i?.034:-.034,.086,.022);this.bodyPivot.add(wing);});
     // Pick a real shoulder covert vertex on each folded wing; no dependency
     // on a particular generated vertex index or its world-space position.
     const preenPoint=(wing:THREE.Group,side:number)=>{
@@ -934,6 +983,7 @@ export class WhitePigeonOracle {
 
   public triggerCardStudy(position:THREE.Vector3):void {this.motion.study(position);}
   public triggerCelebrate():void { this.motion.celebrate(); }
+  public triggerSweep():void { this.motion.sweep(); }
   public resetAttention():void {
     this.motion.resetAttention();
     this.guideHold=this.guideToIdle=0;
@@ -968,13 +1018,29 @@ export class WhitePigeonOracle {
   private posePlumage(breath:number,ruffle:number,bellyRuffle:number):void{
     this.lastBreath=breath;this.lastRuffle=ruffle;
     this.lastBellyRuffle=bellyRuffle;
+    // Thousands of feathers follow the skin: leave them alone while she holds
+    // still. The thresholds are well under a pixel, and never accumulate.
+    const joint=this.headGroup,held=this.heldPose;
+    if(held&&Math.abs(breath-held.breath)<.0016&&Math.abs(ruffle-held.ruffle)<.006&&Math.abs(bellyRuffle-held.belly)<.006&&
+      joint.position.distanceToSquared(held.position)<2.5e-8&&joint.quaternion.angleTo(held.quaternion)<.0045)return;
+    this.heldPose={breath,ruffle,belly:bellyRuffle,position:joint.position.clone(),quaternion:joint.quaternion.clone()};
     this.skin.pose(this.headGroup,breath,ruffle,bellyRuffle);
+  }
+  /** open 0..1 unfolds them from under the folded ones, lift 0..1 is the beat. */
+  private poseOpenWings(open:number,lift:number):void{
+    this.openWings.forEach((wing,i)=>{
+      const side=i?1:-1;
+      wing.visible=open>.03;
+      wing.scale.set(.30+.70*open,1,.45+.55*open);
+      wing.rotation.set(-.30*open,side*1.25*(1-open),side*(-.30+1.28*lift));
+    });
   }
   /** Solve the neck against the actual bill-tip marker, not a floating card proxy. */
   public applyDealPose(p:DealPose, billYaw=0):void {
     this.root.position.copy(p.root);
     this.root.rotation.y=p.yaw;
     this.guideHold=.16;this.guideToIdle=.30;
+    this.poseOpenWings(0,0);
     // Ease both ends of the bow so a tiny change in carrying height
     // does not pitch the whole bird forward.
     const u=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1);
@@ -1067,6 +1133,7 @@ export class WhitePigeonOracle {
     rot(this.headGroup,p.headPitch,p.headYaw,p.headRoll,'YXZ');
     rot(this.leftWing,0,-p.leftWing*.32,-p.leftWing);
     rot(this.rightWing,0,p.rightWing*.32,p.rightWing);
+    this.poseOpenWings(p.wingOpen,p.wingLift);
     this.guidePreen(p.preen,blend);
     this.posePlumage(THREE.MathUtils.lerp(this.lastBreath,p.breastBreath,blend),
       THREE.MathUtils.lerp(this.lastRuffle,p.ruffle,blend),
