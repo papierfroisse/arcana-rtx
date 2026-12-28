@@ -1887,3 +1887,6 @@ body[data-render-state="diagnostic"] #viewport{overflow:auto;display:grid;place-
 .player-card {align-items:center}
 .player-card strong {font-weight:500;align-self:center}
 body #pigeon-stage .player-card .quick-chip[aria-pressed="true"] {border-color:var(--gold,#d9b25c);background:#d9b25c33}
+
+.settings-credits{margin:14px 0 0;font-size:12px;line-height:1.5;opacity:.75}
+.settings-credits a{color:inherit}

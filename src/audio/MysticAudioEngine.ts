@@ -1,4 +1,4 @@
-import {cooNotes} from './SquikyCall.ts';
+import {cooNotes,nextTake,takeUrls} from './SquikyCall.ts';
 /**
  * ARCANA RTX — Procedural 3D Spatial Audio Engine (Web Audio API HRTF)
  * Synthesizes realistic tactile card rustles on velvet, crisp card flips, riffle shuffle cascades,
@@ -10,6 +10,7 @@ export class MysticAudioEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private ambientGain: GainNode | null = null;
   private enabled = true;
+  private coos: (AudioBuffer | null)[] = takeUrls.map(() => null);
 
   public isEnabled(): boolean {
     return this.enabled;
@@ -30,11 +31,20 @@ export class MysticAudioEngine {
       this.ctx = new AudioCtor();
       this.noiseBuffer = this.createNoiseBuffer(this.ctx);
       this.startSubtleAmbience(this.ctx);
+      this.loadCoos(this.ctx);
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
     }
     return this.ctx;
+  }
+
+  /** A missing file only means the synthetic call stays in use. */
+  private loadCoos(ctx: AudioContext): void {
+    takeUrls.forEach((url, i) => {
+      void fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
+        .then((data) => ctx.decodeAudioData(data)).then((buffer) => { this.coos[i] = buffer; }).catch(() => undefined);
+    });
   }
 
   private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -98,14 +108,23 @@ export class MysticAudioEngine {
   }
 
   /**
-   * Gentle synthetic woodland white-pigeon coo (warm 3-syllable frequency-modulated purr in 3D space!)
+   * Squiky's coo: a real recording, a different take each time. Synthetic
+   * three-syllable purr as long as the recordings are not there.
    */
   public playPigeonCoo(pos: [number, number, number] = [0, 0.14, -0.35]): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const panner = this.createPanner(ctx, pos);
-
+    const take = this.coos[nextTake(this.coos.map(Boolean))];
+    if (take) {
+      const source = ctx.createBufferSource(), gain = ctx.createGain();
+      source.buffer = take;
+      gain.gain.value = 0.3;
+      source.connect(gain).connect(panner);
+      source.start(now);
+      return;
+    }
 
     for (const s of cooNotes) {
       const osc = ctx.createOscillator();
