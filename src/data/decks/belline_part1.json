@@ -16,12 +16,28 @@
       "timingIndication": "Protection immédiate et durable sur l'ensemble du cycle du tirage"
     },
     "visualSymbolism": {
-      "summary": "Lame talismanique entièrement baignée d'un bleu lapis-lazuli profond, dépourvue de numéro, de planète et de titre, rayonnant une sérénité protectrice absolue.",
+      "summary": "Une plume blanche posée au centre d'un cercle d'étoiles, sur un fond de lapis-lazuli. Ni numéro, ni planète, ni titre : cette carte protège les autres.",
       "keySymbols": [
-        { "symbol": "Bleu lapis-lazuli profond", "meaning": "Paix céleste, vérité spirituelle et bouclier vibratoire" },
-        { "symbol": "Absence de numéro", "meaning": "Dépasse les limites du destin matériel et des cycles planétaires" },
-        { "symbol": "Absence de planète", "meaning": "Grâce libre qui transcende les tensions astrales" },
-        { "symbol": "Filigrane stellaire discret", "meaning": "Bienveillance invisible guidant les choix du consultant" }
+        {
+          "symbol": "Plume blanche",
+          "meaning": "La protection de Squiky, posée sur le tirage"
+        },
+        {
+          "symbol": "Bleu lapis-lazuli profond",
+          "meaning": "Paix céleste, vérité spirituelle et bouclier vibratoire"
+        },
+        {
+          "symbol": "Absence de numéro",
+          "meaning": "Dépasse les limites du destin matériel et des cycles planétaires"
+        },
+        {
+          "symbol": "Absence de planète",
+          "meaning": "Grâce libre qui transcende les tensions astrales"
+        },
+        {
+          "symbol": "Filigrane stellaire discret",
+          "meaning": "Bienveillance invisible guidant les choix du consultant"
+        }
       ]
     },
     "meanings": {
@@ -50,7 +66,12 @@
       { "partnerCardId": "belline_05", "partnerName": "La Réussite", "combinedMeaning": "Triomphe éclatant, succès total et durable dans le domaine visé." },
       { "partnerCardId": "belline_29", "partnerName": "Amour", "combinedMeaning": "Amour sincère, lien profondément béni et harmonie sentimentale." }
     ],
-    "pbrAssets": { "albedo": "pbr_pilots/belline_00_carte_bleue/belline_00_carte_bleue_albedo.png", "normal": "pbr_pilots/belline_00_carte_bleue/belline_00_carte_bleue_normal.png", "orm": "pbr_pilots/belline_00_carte_bleue/belline_00_carte_bleue_orm.png", "iridescence": 0.95 }
+    "pbrAssets": {
+      "albedo": "oracle-art/belline_00_albedo.webp",
+      "normal": "oracle-art/paper_normal.webp",
+      "orm": "oracle-art/paper_orm.webp",
+      "iridescence": 0
+    }
   },
   {
     "id": "belline_01",

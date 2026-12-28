@@ -1,6 +1,6 @@
 # L’Herbier des astres — Squiky
 
-**État : 44/53 faces définitives candidates pour l'alpha.** L'ensemble est intégré dans le catalogue de textures utilisé par le moteur 3D et le mode de compatibilité. Les autres cartes restent jouables mais provisoires visuellement.
+**État : 45/53 faces définitives candidates pour l'alpha.** L'ensemble est intégré dans le catalogue de textures utilisé par le moteur 3D et le mode de compatibilité. Les autres cartes restent jouables mais provisoires visuellement.
 
 ## Direction
 
@@ -29,4 +29,4 @@ Les motifs de la Lune et de Mercure ont été choisis notamment pour éviter la 
 - Les limites de poids s'appliquent à chaque face et aux neuf faces les plus lourdes, plutôt qu'à la taille de l'ensemble du futur deck.
 - La symbolique visuelle et les références d'assets sont synchronisées dans les fragments de données et le jeu compilé.
 
-Restent Bonheur (45), les sept lames de Saturne (46 à 52) et la Carte Bleue. Les validations de rendu sur GPU et téléphone physique restent à effectuer.
+Restent Bonheur (45) et les sept lames de Saturne (46 à 52). La Carte Bleue est dessinée par `tools/build_carte_bleue.py`. Les validations de rendu sur GPU et téléphone physique restent à effectuer.

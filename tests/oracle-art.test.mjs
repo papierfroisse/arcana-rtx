@@ -12,7 +12,7 @@ const marseille=JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/de
 const deck=JSON.parse(readFileSync(join(import.meta.dirname,'../src/data/decks/belline.json'),'utf8'));
 
 test('Illustrated astral collection overrides legacy pilots consistently on desktop and mobile',()=>{
-  const expected=Array.from({length:44},(_,i)=>'belline_'+String(i+1).padStart(2,'0'));
+  const expected=Array.from({length:45},(_,i)=>'belline_'+String(i).padStart(2,'0'));
   for(let i=0;i<22;i++)expected.push('marseille_'+String(i).padStart(2,'0'));
   assert.deepEqual(master.cards,expected);
   for(const compact of [false,true]){

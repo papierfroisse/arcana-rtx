@@ -84,10 +84,11 @@ try {
   for(const [map,colour] of [['normal','#8080ff'],['orm','#ffe600']]){
     magick('-size','64x64','xc:'+colour,'-strip','-define','webp:lossless=true',join(output,'paper_'+map+'.webp'));
   }
-  const ids=sources.flatMap(s=>s.ids).sort();
+  // La Carte Bleue vient de tools/build_carte_bleue.py.
+  const ids=['belline_00',...sources.flatMap(s=>s.ids)].sort();
   const all=[...ids,...EXTRA];
   const bytes=[...all.map(id=>id+'_albedo.webp'),'paper_normal.webp','paper_orm.webp'].reduce((sum,f)=>sum+statSync(join(output,f)).size,0);
-  writeFileSync(join(output,'manifest.json'),JSON.stringify({version:1,edition:'L’Herbier des astres — Squiky',cards:all,faceWidth:W,faceHeight:H,bytes,sourceSheets:sources.map(s=>({file:s.file,quadrants:s.ids})),provenance:'Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes, Figma pour le Marseille), composition typographique Squiky ; motifs traditionnels réinterprétés.',faceOverrides:FACE_OVERRIDES},null,2)+'\n');
+  writeFileSync(join(output,'manifest.json'),JSON.stringify({version:1,edition:'L’Herbier des astres — Squiky',cards:all,faceWidth:W,faceHeight:H,bytes,sourceSheets:sources.map(s=>({file:s.file,quadrants:s.ids})),provenance:'Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes, Figma pour le Marseille), composition typographique Squiky ; Carte Bleue dessinée par le code ; motifs traditionnels réinterprétés.',faceOverrides:FACE_OVERRIDES},null,2)+'\n');
   magick('montage','-font',font,...ids.map(id=>join(output,id+'_albedo.webp')),'-tile','8x','-geometry','200x338+8+8','-background','#292920','-quality','91',join(root,'docs/oracle-herbier-des-astres.jpg'));
   console.log(`${ids.length} cards, ${(bytes/1e6).toFixed(2)} MB lazy-loaded.`);
 }finally{rmSync(tmp,{recursive:true,force:true});}

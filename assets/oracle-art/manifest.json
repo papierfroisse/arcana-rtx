@@ -2,6 +2,7 @@
   "version": 1,
   "edition": "L’Herbier des astres — Squiky",
   "cards": [
+    "belline_00",
     "belline_01",
     "belline_02",
     "belline_03",
@@ -71,7 +72,7 @@
   ],
   "faceWidth": 580,
   "faceHeight": 980,
-  "bytes": 9053628,
+  "bytes": 9165078,
   "sourceSheets": [
     {
       "file": "oracle-sources-01.png",
@@ -173,7 +174,7 @@
       ]
     }
   ],
-  "provenance": "Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes, Figma pour le Marseille), composition typographique Squiky ; motifs traditionnels réinterprétés.",
+  "provenance": "Illustrations originales générées par IA (ImageGen pour les planches 1 à 6, Canva pour les suivantes, Figma pour le Marseille), composition typographique Squiky ; Carte Bleue dessinée par le code ; motifs traditionnels réinterprétés.",
   "faceOverrides": {
     "marseille_00": [
       528,
