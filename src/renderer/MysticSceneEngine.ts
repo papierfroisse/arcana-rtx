@@ -43,7 +43,7 @@ import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
 import { cardMetrics, cardSurfaceY, stackLayerY, largeGrid, tablePlan, type TablePlan } from './TableLayout.ts';
 import {readingTransition,cardCorners,nineConsultationFrame,dealFrame,tableFrame,synthesisFrame,paintedPortraitFrame,readingFrame,turnReadingFrame,macroComposition} from './ConsultationFraming.ts';
-import {SWEEP_BEAT,SWEEP_TIME,SQUIKY_PERCH} from './SquikyMotion.ts';
+import {JOY_CLAPS,SWEEP_BEAT,SWEEP_TIME,SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
 import { SquikyDeal,SquikyHome, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
@@ -1695,11 +1695,11 @@ export class MysticSceneEngine {
    * Lets the White Pigeon Oracle happily greet or react during narrative steps!
    */
   public triggerPigeonGreeting(mood:Mood='song'): void {
-    this.whitePigeon?.triggerCelebrate();
+    if(mood==='song')this.whitePigeon?.triggerJoy();else this.whitePigeon?.triggerCelebrate();
     const at=this.whitePigeon?.getBillGrip().toArray();
-    // Her wings open first, then she calls, as in the recording.
-    if(mood==='song')this.audio.playWingClap(at,.4,.55);
-    this.audio.playPigeonCoo(at,mood,mood==='song'?.6:.25);
+    // Her wings beat first, then she calls, as in the recording.
+    if(mood==='song')JOY_CLAPS.forEach((s,i)=>this.audio.playWingClap(at,s-.06,.55-.12*i));
+    this.audio.playPigeonCoo(at,mood,mood==='song'?1:.25);
   }
 
   public selectCardBySlot(slotIndex: number | null): void {

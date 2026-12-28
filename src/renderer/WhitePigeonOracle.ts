@@ -756,7 +756,7 @@ export class WhitePigeonOracle {
   private readonly reducedMotion:MediaQueryList|null;
   private guideHold=0;
   private guideToIdle=0;
-  private dealEntry:{fan:number;parts:{group:THREE.Object3D;position:THREE.Vector3;quaternion:THREE.Quaternion;scale:THREE.Vector3}[];blink:number;blinkRight:number;breath:number;ruffle:number;bellyRuffle:number}|null=null;
+  private dealEntry:{fan:number;wings:{open:number;lift:number;tip:number;back:number}[];parts:{group:THREE.Object3D;position:THREE.Vector3;quaternion:THREE.Quaternion;scale:THREE.Vector3}[];blink:number;blinkRight:number;breath:number;ruffle:number;bellyRuffle:number}|null=null;
   private lastBlink=0;
   private lastBlinkRight=0;
   private lastBreath=0;
@@ -958,6 +958,7 @@ export class WhitePigeonOracle {
 
   public triggerCardStudy(position:THREE.Vector3):void {this.motion.study(position);}
   public triggerCelebrate():void { this.motion.celebrate(); }
+  public triggerJoy():void { this.motion.joy(); }
   public triggerSweep():void { this.motion.sweep(); }
   public resetAttention():void {
     this.motion.resetAttention();
@@ -981,7 +982,7 @@ export class WhitePigeonOracle {
   public beginDeal():void{
     this.motion.resetAttention();
     const parts=[this.bodyPivot,this.headGroup,this.leftWing,this.rightWing,this.tailGroup,this.lowerBeak];
-    this.dealEntry={fan:this.tail.amount,parts:parts.map(group=>({group,position:group.position.clone(),
+    this.dealEntry={fan:this.tail.amount,wings:this.wingRigs.map(rig=>({...rig.now})),parts:parts.map(group=>({group,position:group.position.clone(),
       quaternion:group.quaternion.clone(),scale:group.scale.clone()})),blink:this.lastBlink,blinkRight:this.lastBlinkRight,
       breath:this.lastBreath,ruffle:this.lastRuffle,bellyRuffle:this.lastBellyRuffle};
   }
@@ -1006,7 +1007,6 @@ export class WhitePigeonOracle {
     this.root.position.copy(p.root);
     this.root.rotation.y=p.yaw;
     this.guideHold=.16;this.guideToIdle=.30;
-    for(const rig of this.wingRigs)rig.pose(0,0);
     // Ease both ends of the bow so a tiny change in carrying height
     // does not pitch the whole bird forward.
     const u=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1);
@@ -1039,6 +1039,8 @@ export class WhitePigeonOracle {
     let blink=p.blink??0,blinkRight=blink,breath=p.breath??0,ruffle=p.ruffle??0,bellyRuffle=ruffle;
     const blend=p.entryBlend??1,entry=this.dealEntry;
     this.tail.spread(entry?(1-blend)*entry.fan:0);
+    // Wings caught open fold as she sets off.
+    this.wingRigs.forEach((rig,i)=>{const w=entry?.wings[i];rig.pose(w?w.open*Math.max(0,1-blend):0,w?.lift??0,w?.tip??0,w?.back??0);});
     if(entry&&blend<1){
       for(const {group,position,quaternion,scale} of entry.parts){
         group.position.lerp(position,1-blend);
@@ -1099,7 +1101,10 @@ export class WhitePigeonOracle {
     rot(this.headGroup,p.headPitch,p.headYaw,p.headRoll,'YXZ');
     rot(this.leftWing,0,-p.leftWing*.32,-p.leftWing);
     rot(this.rightWing,0,p.rightWing*.32,p.rightWing);
-    for(const rig of this.wingRigs)rig.pose(p.wingOpen,p.wingLift,p.wingTip);
+    this.wingRigs.forEach((rig,i)=>{
+      const own=Math.max(0,i?p.stretch:-p.stretch),share=own/Math.max(1e-6,own+p.wingOpen),mix=THREE.MathUtils.lerp;
+      rig.pose(Math.max(own,p.wingOpen),mix(p.wingLift,-.04,share),mix(p.wingTip,-.10,share),own>0?share:0);
+    });
     this.guidePreen(p.preen,blend);
     this.posePlumage(THREE.MathUtils.lerp(this.lastBreath,p.breastBreath,blend),
       THREE.MathUtils.lerp(this.lastRuffle,p.ruffle,blend),

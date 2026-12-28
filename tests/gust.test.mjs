@@ -59,3 +59,34 @@ test('the folded feathers themselves unfold for the beat, then lie back exactly 
     assert.deepEqual(arm.scale.toArray(),[1,1,1]);
   }finally{delete globalThis.document}
 });
+
+test('left alone she stretches one wing at a time, sometimes shakes with both ajar, and folds without a jump',()=>{
+  const motion=new SquikyMotion(()=>.5),viewer={x:.36,y:.34,z:.7},sides=new Set();
+  let ajar=0,open=0,stretch=0;
+  for(let i=0;i<60*75;i++){
+    const p=motion.update(1/60,viewer,null);
+    assert.ok(Math.abs(p.stretch-stretch)<.06&&Math.abs(p.wingOpen-open)<.13);
+    stretch=p.stretch;open=p.wingOpen;ajar=Math.max(ajar,p.leftWing);
+    if(Math.abs(stretch)>.99)sides.add(Math.sign(stretch));
+    assert.ok(open===0||stretch===0,'one gesture at a time');
+  }
+  assert.equal(sides.size,2);
+  assert.ok(ajar>.45&&ajar<.7);
+});
+
+test('a moving card folds a stretched or flapping wing at once, and reduced motion keeps them closed',()=>{
+  const viewer={x:.36,y:.34,z:.7},card={x:.1,y:.003,z:.06};
+  const motion=new SquikyMotion(()=>.5);
+  for(let i=0;i<60*60&&Math.abs(motion.pose.stretch)<.9;i++)motion.update(1/60,viewer,null);
+  assert.ok(Math.abs(motion.pose.stretch)>=.9);
+  for(let i=0;i<30;i++)motion.update(1/60,viewer,card);
+  assert.equal(Math.abs(motion.pose.stretch),0);
+  motion.joy();
+  for(let i=0;i<24;i++)motion.update(1/60,viewer,null);
+  assert.ok(motion.pose.wingOpen>.99);
+  motion.watchFlip(card,.6);
+  for(let i=0;i<30;i++)motion.update(1/60,viewer,card);
+  assert.equal(motion.pose.wingOpen,0);
+  const calm=new SquikyMotion(()=>.5);calm.joy();
+  for(let i=0;i<60*40;i++){const p=calm.update(1/60,viewer,null,undefined,'live',true);assert.equal(p.wingOpen+Math.abs(p.stretch),0);}
+});

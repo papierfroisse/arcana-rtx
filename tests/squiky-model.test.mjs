@@ -779,3 +779,22 @@ test('inspection from the summary keeps the reading stage and never opens hidden
   assert.equal(engine.readingStageMode,'synthesis');
   assert.equal(engine.inspectedCard,engine.cards[1]);
 });
+
+test('a stretched or flapping wing never dips into the table',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5),viewer=new THREE.Vector3(.36,.34,.7),v=new THREE.Vector3();
+    const vanes=bird.root.getObjectsByProperty('name','Squiky.foldedWingFeathers');
+    let lowest=Infinity,widest=0;
+    const look=()=>{
+      bird.root.updateMatrixWorld(true);
+      for(const mesh of vanes){const p=mesh.geometry.attributes.position;
+        for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);lowest=Math.min(lowest,v.y);widest=Math.max(widest,Math.hypot(v.x-bird.root.position.x,v.z-bird.root.position.z));}}
+    };
+    for(let i=0;i<60*50;i++){bird.update(1/60,viewer,null);if(i%6===0)look();}
+    bird.triggerJoy();
+    for(let i=0;i<90;i++){bird.update(1/60,viewer,null);look();}
+    assert.ok(widest>.22,'the wing really reaches out '+widest);
+    assert.ok(lowest>.004,'clear of the cloth '+lowest);
+  }finally{delete globalThis.document}
+});

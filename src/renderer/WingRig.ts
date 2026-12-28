@@ -31,6 +31,8 @@ export class WingRig {
   private readonly restNormal:Float32Array;
   private readonly bones:{quill:Quill;folded:THREE.Quaternion;spread:THREE.Quaternion;at:THREE.Vector3}[];
   private readonly armSpread:THREE.Quaternion;
+  /** What the wing is doing now, for whoever has to fold it from there. */
+  public readonly now={open:0,lift:0,tip:0,back:0};
   private folded=true;
   private readonly group:THREE.Group;
   private readonly vanes:THREE.Mesh;
@@ -59,8 +61,10 @@ export class WingRig {
     arm.traverse(o=>{o.frustumCulled=false;});
   }
 
-  /** open 0..1 unfolds, lift 0..1 raises the arm, tip is the trailing hand. */
-  public pose(open:number,lift:number,tip=lift):void{
+  /** open 0..1 unfolds, lift 0..1 raises the arm, tip is the trailing
+   * hand, back 0..1 sweeps the whole span towards the tail. */
+  public pose(open:number,lift:number,tip=lift,back=0):void{
+    Object.assign(this.now,{open,lift,tip,back});
     const position=this.vanes.geometry.getAttribute('position') as THREE.BufferAttribute,normal=this.vanes.geometry.getAttribute('normal') as THREE.BufferAttribute;
     if(open<=.0005){
       if(this.folded)return;
@@ -75,7 +79,7 @@ export class WingRig {
     // The span is posed in the body's frame, whatever the folded wing does.
     const toGroup=this.group.quaternion.clone().invert();
     const shoulder=new THREE.Vector3(side*SHOULDER.x,SHOULDER.y,SHOULDER.z).sub(this.group.position).applyQuaternion(toGroup);
-    const span=toGroup.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.30,0,angle(lift),'ZYX')));
+    const span=toGroup.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-.30*(1-back),side*.85*back,angle(lift),'ZYX')));
     const bend=THREE.MathUtils.clamp(angle(tip)-angle(lift),-.42,.42);
     const wrist=new THREE.Quaternion(),turn=new THREE.Quaternion(),target=new THREE.Quaternion();
     const at=new THREE.Vector3(),root=new THREE.Vector3(),p=new THREE.Vector3(),n=new THREE.Vector3();
