@@ -11,6 +11,7 @@ import {localRestFoot,type FootIndex,type FootContact} from './SquikyGait.ts';
 import {buildVaneMaps} from './FeatherSurface.ts';
 import {buildBodyPlumageMaps} from './PlumageSurface.ts';
 import {PlumageCoat,PlumageMaterial,buildFeatherMesh,type Feather} from './PlumageCoat.ts';
+import {WingRig,type Quill} from './WingRig.ts';
 import {PigeonContactRig,PIGEON_DIGITS} from './TableContact.ts';
 
 /**
@@ -295,52 +296,9 @@ function buildVane(
   return geo;
 }
 
-/** A wing really open, for the beat that turns the cards. Local frame: the
- * shoulder at the origin, the span along x, the back of the bird towards -z.
- * The vane material is double-sided: the underside is what shows most. */
-function buildOpenWing(side:-1|1,vaneMat:THREE.Material):THREE.Mesh {
-  const parts:THREE.BufferGeometry[]=[];
-  const lay=(x0:number,z0:number,angle:number,length:number,width:number,y:number,seed:number)=>{
-    // angle 0 points along the span, a quarter turn points at the tail.
-    const dx=Math.cos(angle),dz=-Math.sin(angle);
-    const geo=buildVane(length,width,(u,v,t)=>new THREE.Vector3(
-      side*(x0+dx*u-dz*v),
-      y+.0045*Math.sin(Math.PI*t)-.010*t*t*(length/.12)-.0012*(v/width)*(v/width)*4,
-      z0+dz*u+dx*v),seed);
-    if(side>0){
-      const index=geo.index!;
-      for(let i=0;i<index.count;i+=3){const b=index.getX(i+1);index.setX(i+1,index.getX(i+2));index.setX(i+2,b);}
-      geo.computeVertexNormals();
-    }
-    parts.push(geo);
-  };
-  // Hand: ten primaries fanned from the wrist.
-  for(let f=0;f<10;f++){
-    const t=f/9;
-    lay(.066+.016*(1-t),.016-.010*t,-.02+1.30*t,.118-.030*t+.010*Math.sin(Math.PI*t),.0195,-.0004*f,f);
-  }
-  // Arm: secondaries, side by side, trailing towards the tail.
-  for(let f=0;f<10;f++){
-    const t=f/9;
-    lay(.068-.066*t,.006,1.36+.24*t,.084-.006*t,.0205,-.004-.0004*f,12+f);
-  }
-  // Two rows of coverts hide every quill, then the soft leading edge.
-  for(let row=0;row<3;row++)for(let f=0;f<13-row;f++){
-    const t=f/(12-row),hand=Math.max(0,1-t*2.4);
-    lay(.084-.080*t+.012*hand,.013-.003*row+.006*Math.sin(Math.PI*t)+row*.004,.55+.92*Math.min(1,t*2.2),
-      .046-.011*row,.0175-.002*row,.0016+.0012*row,40+row*17+f);
-  }
-  const geometry=mergeGeometries(parts)!;
-  for(const part of parts)part.dispose();
-  const mesh=new THREE.Mesh(geometry,vaneMat);
-  mesh.name=side<0?'Squiky.leftOpenWing':'Squiky.rightOpenWing';
-  mesh.castShadow=false;mesh.visible=false;
-  mesh.rotation.order='ZYX';
-  return mesh;
-}
-
-function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Material):THREE.Group {
-  const wing=new THREE.Group();
+function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Material):{group:THREE.Group;rig:WingRig} {
+  const wing=new THREE.Group(),arm=new THREE.Group();
+  arm.name='Squiky.wingArm';wing.add(arm);
   wing.name=side<0?'Squiky.leftWing':'Squiky.rightWing';
   // The scapular mass is a tapered, buried support, not a fully exposed
   // oval plate. The folded primaries angle along the rump.
@@ -363,14 +321,16 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
   }
   shell.computeVertexNormals();
   const shoulder=new THREE.Mesh(shell,bodyMat);
-  shoulder.name='Squiky.wingSupport';shoulder.castShadow=true;wing.add(shoulder);
-  const plumes:THREE.BufferGeometry[]=[];
+  shoulder.name='Squiky.wingSupport';shoulder.castShadow=true;arm.add(shoulder);
+  const plumes:THREE.BufferGeometry[]=[],quills:Quill[]=[];
+  let vertices=0;
   const surfaceX=(y:number,z:number)=>{
     const u=(z+.026)/.083;
     const v=(y-centerY(u))/.031;
     return midX(u)+halfX(u)*Math.sqrt(Math.max(0,1-u*u-v*v));
   };
-  const plume=(y0:number,z0:number,y1:number,z1:number,width:number,level:number,seed:number)=>{
+  const plume=(y0:number,z0:number,y1:number,z1:number,width:number,level:number,seed:number,
+    hand:number,x:number,z:number,angle:number,length:number,breadth:number,y=0)=>{
     const dy=y1-y0,dz=z1-z0,L=Math.hypot(dy,dz);
     const ny=-dz/L,nz=dy/L;
     plumes.push(buildVane(L,width,(_u,v,t)=>{
@@ -389,19 +349,32 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
       const lift=.00053*t*t+level+root+camber+rachis;
       return new THREE.Vector3(side*(surfaceX(y,z)+lift),y,z);
     },seed));
+    const count=plumes.at(-1)!.attributes.position!.count;
+    const root=new THREE.Vector3(side*surfaceX(y0,z0),y0,z0),tip=new THREE.Vector3(side*surfaceX(y1,z1),y1,z1);
+    quills.push({first:vertices,count,root,axis:tip.sub(root).normalize(),face:new THREE.Vector3(side,0,0),
+      open:{x,y,z,angle,length:length/L,width:breadth/width},hand});
+    vertices+=count;
   };
+  // The last numbers of each plume are its place on the open wing.
   // Ten long primaries, arranged in a real folded stack towards the tail.
   for(let f=0;f<10;f++){
     const t=f/9;
-    plume(-.025+.034*t,.031-.021*t,-.036+.020*t,-.077-.044*t,.0155,.0011,f);
+    plume(-.025+.034*t,.031-.021*t,-.036+.020*t,-.077-.044*t,.0155,.0011,f,
+      1,.066+.016*(1-t),.016-.010*t,-.02+1.30*t,.118-.030*t+.010*Math.sin(Math.PI*t),.0205,-.0004*f);
   }
   // Secondaries: the broad overlapping bar across the lower folded wing.
   for(let f=0;f<9;f++){
     const t=f/8;
-    plume(.018+.005*Math.sin(t*Math.PI),.044-.081*t,-.019+.005*t,-.017-.073*t,.0185,.0018,12+f);
+    plume(.018+.005*Math.sin(t*Math.PI),.044-.081*t,-.019+.005*t,-.017-.073*t,.0185,.0018,12+f,
+      .25*t,.002+.066*t,.006,1.60-.24*t,.080+.006*t,.0225,-.0076+.0004*f);
   }
   // Three staggered rows of coverts with rounded, slightly irregular tips.
   // Feathers get smaller closer to the shoulder. Roots remain buried.
+  // Open, they tile the arm in rows and hide every quill.
+  const covert=(t:number,row:number):[number,number,number,number,number,number,number]=>{
+    const hand=Math.max(0,1-t*2.4);
+    return [hand,.084-.080*t+.012*hand,.013-.003*row+.006*Math.sin(Math.PI*t)+row*.004,.55+.92*Math.min(1,t*2.2),.048-.010*row,.0215-.0015*row,.0042+.0014*row];
+  };
   for(let row=0;row<3;row++){
     const count=9-row;
     for(let f=0;f<count;f++){
@@ -410,23 +383,25 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
       const y0=.014+row*.006+.006*Math.sin(Math.PI*t);
       const z0=.046-.078*t;
       plume(y0,z0,y0-(.022-row*.004)+random*.0012,z0-(.028-row*.005),
-        .014-row*.001,.0003+.0002*row,30+row*11+f);
+        .014-row*.001,.0003+.0002*row,30+row*11+f,
+        ...covert(1-t,row));
     }
   }
   // Small anterior coverts soften the transition from the exposed shoulder
   // into the folded vane stack, especially from the player's front view.
   for(let f=0;f<7;f++){
     const t=f/6,z0=.041-.006*t,y0=-.007+.025*t;
-    plume(y0,z0,y0-.011-(f%2)*.001,z0-.015,.0088,.0003,115+f);
+    plume(y0,z0,y0-.011-(f%2)*.001,z0-.015,.0088,.0003,115+f,...covert((f+.5)/7,3));
   }
   // Shoulder mantle: short feathers bridge wing and breast along its edge.
   for(let f=0;f<6;f++){
     const t=f/5;
-    plume(.029-.006*t,.042-.067*t,.014-.005*t,.023-.066*t,.014,.0006,68+f);
+    plume(.029-.006*t,.042-.067*t,.014-.005*t,.023-.066*t,.014,.0006,68+f,...covert((f+.5)/6,1.5));
   }
-  const combined=mergeGeometries(plumes);
+  const combined=mergeGeometries(plumes)!;
   for(const geo of plumes)geo.dispose();
-  if(combined){
+  let mesh:THREE.Mesh;
+  {
     // The vane frame (width x length) points towards -X. Mirroring
     // positions across the sagittal plane must also reverse the winding.
     if(side===1){
@@ -438,7 +413,7 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
       }
       combined.computeVertexNormals();
     }
-    const mesh=new THREE.Mesh(combined,vaneMat);
+    mesh=new THREE.Mesh(combined,vaneMat);
     mesh.name='Squiky.foldedWingFeathers';
     mesh.castShadow=true;wing.add(mesh);
   }
@@ -469,8 +444,8 @@ function buildSculptedWing(side:-1|1,bodyMat:THREE.Material,vaneMat:THREE.Materi
         bendAlong:9,bendAcross:28,tone:(.96+.04*b)*(1-.13*under)*(1-.14*inner)});
     }
   }
-  const soft=buildFeatherMesh(coverts,false).mesh;soft.name='Squiky.softCoverts';wing.add(soft);
-  return wing;
+  const soft=buildFeatherMesh(coverts,false).mesh;soft.name='Squiky.softCoverts';arm.add(soft);
+  return {group:wing,rig:new WingRig(side,wing,mesh,arm,quills)};
 }
 
 /** Folded tail rectrices taper behind the rounded rump, sitting above the tabletop. */
@@ -772,7 +747,7 @@ export class WhitePigeonOracle {
   private readonly leftWing: THREE.Group;
   private readonly rightWing: THREE.Group;
   private heldPose:{breath:number;ruffle:number;belly:number;position:THREE.Vector3;quaternion:THREE.Quaternion}|null=null;
-  private readonly openWings: readonly [THREE.Mesh,THREE.Mesh];
+  private readonly wingRigs: readonly [WingRig,WingRig];
   private readonly tail:ReturnType<typeof buildTail>;
   private readonly tailGroup = new THREE.Group();
   private readonly preenPoints:[THREE.Vector3,THREE.Vector3];
@@ -862,13 +837,13 @@ export class WhitePigeonOracle {
     this.skin=new PigeonSkin(skinMat,lite?1.38:1);
     this.bodyPivot.add(this.skin.mesh);
     // Left & Right sculpted feathered wings tucked naturally along flanks
-    this.leftWing = buildSculptedWing(-1, featherMat, vaneMat);
+    const left=buildSculptedWing(-1, featherMat, vaneMat),right=buildSculptedWing(1, featherMat, vaneMat);
+    this.wingRigs=[left.rig,right.rig];
+    this.leftWing = left.group;
     this.leftWing.position.set(-0.0405, 0.066, 0.003);
-    this.rightWing = buildSculptedWing(1, featherMat, vaneMat);
+    this.rightWing = right.group;
     this.rightWing.position.set(0.0405, 0.066, 0.003);
     this.bodyPivot.add(this.leftWing, this.rightWing);
-    this.openWings=[buildOpenWing(-1,vaneMat),buildOpenWing(1,vaneMat)];
-    this.openWings.forEach((wing,i)=>{wing.position.set(i?.034:-.034,.086,.022);this.bodyPivot.add(wing);});
     // Pick a real shoulder covert vertex on each folded wing; no dependency
     // on a particular generated vertex index or its world-space position.
     const preenPoint=(wing:THREE.Group,side:number)=>{
@@ -1026,21 +1001,12 @@ export class WhitePigeonOracle {
     this.heldPose={breath,ruffle,belly:bellyRuffle,position:joint.position.clone(),quaternion:joint.quaternion.clone()};
     this.skin.pose(this.headGroup,breath,ruffle,bellyRuffle);
   }
-  /** open 0..1 unfolds them from under the folded ones, lift 0..1 is the beat. */
-  private poseOpenWings(open:number,lift:number):void{
-    this.openWings.forEach((wing,i)=>{
-      const side=i?1:-1;
-      wing.visible=open>.03;
-      wing.scale.set(.30+.70*open,1,.45+.55*open);
-      wing.rotation.set(-.30*open,side*1.25*(1-open),side*(-.30+1.28*lift));
-    });
-  }
   /** Solve the neck against the actual bill-tip marker, not a floating card proxy. */
   public applyDealPose(p:DealPose, billYaw=0):void {
     this.root.position.copy(p.root);
     this.root.rotation.y=p.yaw;
     this.guideHold=.16;this.guideToIdle=.30;
-    this.poseOpenWings(0,0);
+    for(const rig of this.wingRigs)rig.pose(0,0);
     // Ease both ends of the bow so a tiny change in carrying height
     // does not pitch the whole bird forward.
     const u=THREE.MathUtils.clamp((.155-p.gripY)/.153,0,1);
@@ -1133,7 +1099,7 @@ export class WhitePigeonOracle {
     rot(this.headGroup,p.headPitch,p.headYaw,p.headRoll,'YXZ');
     rot(this.leftWing,0,-p.leftWing*.32,-p.leftWing);
     rot(this.rightWing,0,p.rightWing*.32,p.rightWing);
-    this.poseOpenWings(p.wingOpen,p.wingLift);
+    for(const rig of this.wingRigs)rig.pose(p.wingOpen,p.wingLift,p.wingTip);
     this.guidePreen(p.preen,blend);
     this.posePlumage(THREE.MathUtils.lerp(this.lastBreath,p.breastBreath,blend),
       THREE.MathUtils.lerp(this.lastRuffle,p.ruffle,blend),

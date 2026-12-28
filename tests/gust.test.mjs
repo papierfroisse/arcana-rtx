@@ -1,3 +1,4 @@
+import {WingRig} from '../src/renderer/WingRig.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -36,4 +37,25 @@ test('the air reaches the near cards first, and the paper never cuts the cloth',
   }
   assert.ok(top>.07);
   assert.ok(sampleCardReveal(origin,target,m,1,1,true).position.distanceTo(position)<1e-9);
+});
+
+test('the folded feathers themselves unfold for the beat, then lie back exactly as before',()=>{
+  globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>null})};
+  try{
+    const quill=(root,axis,open,first)=>({first,count:3,root,axis,face:new THREE.Vector3(1,0,0),hand:1,open});
+    const geometry=new THREE.BufferGeometry();
+    const rest=[.01,.01,-.03, .01,.01,-.06, .01,.01,-.10];
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(rest,3));
+    geometry.setAttribute('normal',new THREE.Float32BufferAttribute([1,0,0,1,0,0,1,0,0],3));
+    const group=new THREE.Group(),arm=new THREE.Group(),vanes=new THREE.Mesh(geometry);
+    group.position.set(.0405,.066,.003);group.add(arm,vanes);
+    const rig=new WingRig(1,group,vanes,arm,[quill(new THREE.Vector3(.01,.01,-.03),new THREE.Vector3(0,0,-1),{x:.08,y:0,z:.016,angle:0,length:1.6,width:1.3},0)]);
+    const p=geometry.attributes.position,before=Array.from(p.array),tips=[];
+    for(let i=0;i<=20;i++){rig.pose(i/20,.4,.4);tips.push(new THREE.Vector3().fromBufferAttribute(p,2));}
+    assert.ok(tips.at(-1).x>.12,'the same primary now reaches out along the span');
+    for(let i=1;i<tips.length;i++)assert.ok(tips[i].distanceTo(tips[i-1])<.03,'it slides, it never jumps');
+    rig.pose(0,0);
+    assert.deepEqual(Array.from(p.array),before);
+    assert.deepEqual(arm.scale.toArray(),[1,1,1]);
+  }finally{delete globalThis.document}
 });

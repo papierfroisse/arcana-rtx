@@ -13,7 +13,7 @@ export interface SquikyPose {
   breastBreath: number; headYaw: number; headPitch: number; headRoll: number;
   headLift: number; headReach: number; leftWing: number; rightWing: number;
   /** Real open wings, only during the gust. */
-  wingOpen: number; wingLift: number;
+  wingOpen: number; wingLift: number; wingTip: number;
   tailPitch: number; tailFan: number; tailYaw: number; jaw: number; blink: number; blinkRight: number; ruffle: number; bellyRuffle: number; preen: number;
 }
 
@@ -48,7 +48,7 @@ export class SquikyMotion {
   readonly pose: SquikyPose = {
     bodyYaw: 0, bodyPitch: 0, bodyRoll: 0, bodyLift: 0, breastBreath: 0,
     headYaw: -.35, headPitch: -.10, headRoll: -.08, headLift: 0, headReach: 0,
-    leftWing: 0, rightWing: 0, wingOpen:0, wingLift:0, tailPitch: 0, tailFan: 0, tailYaw: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,bellyRuffle:0,preen:0,
+    leftWing: 0, rightWing: 0, wingOpen:0, wingLift:0, wingTip:0, tailPitch: 0, tailFan: 0, tailYaw: 0, jaw: 0, blink: 0, blinkRight:0,ruffle:0,bellyRuffle:0,preen:0,
   };
   private time = 0;
   private gazeUntil = 0;
@@ -236,7 +236,7 @@ export class SquikyMotion {
     const relativeYaw=Math.atan2(dx,dz)-anchor.yaw;
     const yaw=Math.atan2(Math.sin(relativeYaw),Math.cos(relativeYaw));
     const pitch=clamp(Math.atan2(anchor.y+.202-target.y,Math.max(.09,Math.hypot(dx,dz))),-.38,.60);
-    let nod=0, delight=0, study=0, flutter=0, jaw=0, wings=0, brace=0, open=0;
+    let nod=0, delight=0, study=0, flutter=0, jaw=0, wings=0,tip=0, brace=0, open=0;
     if (this.gesture !== 'none') {
       const duration=this.gesture==='sweep'?SWEEP_TIME:this.gesture==='delight' ? 1.12 : this.gesture==='study' ? .92 : .64;
       const k=clamp((t-this.gestureStart)/duration,0,1);
@@ -245,6 +245,8 @@ export class SquikyMotion {
       else if(this.gesture==='sweep'){
         const s=t-this.gestureStart;
         wings=sweepWings(s);
+        // The hand trails the arm: it whips down last.
+        tip=sweepWings(Math.max(.001,s-.045));
         open=smooth(s/.24)*(1-smooth((s-.84)/(SWEEP_TIME-.84)));
         // She rises with the wings and leans into the beat.
         brace=wings-.9*pulse((s-SWEEP_BEAT+.08)/.4);
@@ -258,7 +260,7 @@ export class SquikyMotion {
       if(k>=1)this.gesture='none';
     }
     if(reducedMotion){nod*=.4;study*=.5;delight*=.25;flutter*=.25;jaw*=.25;wings*=.12;brace*=.12;open=0;}
-    p.wingOpen=open;p.wingLift=wings;
+    p.wingOpen=open;p.wingLift=wings;p.wingTip=wings>0?tip:wings;
     const preenK=clamp((t-this.preenStart)/2.05,0,1);
     const preen=held(preenK,.26,.72);
     const nibble=preen*(.5+.5*Math.sin(preenK*Math.PI*14));
