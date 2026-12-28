@@ -97,3 +97,31 @@ test('a moving card folds a stretched or flapping wing at once, and reduced moti
   const calm=new SquikyMotion(()=>.5);calm.joy();
   for(let i=0;i<60*40;i++){const p=calm.update(1/60,viewer,null,undefined,'live',true);assert.equal(p.wingOpen+Math.abs(p.stretch),0);}
 });
+
+import {MysticSceneEngine} from '../src/renderer/MysticSceneEngine.ts';
+
+test('repeated taps do not restart a gust or interrupt it with a beak turn',()=>{
+  const engine=new MysticSceneEngine({}, {}, {});
+  engine.readingStageMode='reveal';
+  const card={state:'placed',slotIndex:0,revealed:false};
+  engine.cards=[card];
+  const sweep=engine.gust={time:.45,todo:[{card,at:1}]};
+  engine.revealAllPlaced();
+  assert.equal(engine.gust,sweep);
+  assert.equal(engine.revealNextPlacedCard(),false);
+  engine.revealCard(card);
+  assert.equal(card.revealed,false);
+});
+
+test('both recorded peaks coincide with the wing beats within one frame',()=>{
+  for(const fps of [24,30,60]){
+    let now=0,start=0;
+    const peaks=[];
+    const engine=new MysticSceneEngine({}, {playWingClap:(_pos,delay)=>peaks.push(now+delay+.058)}, {});
+    engine.whitePigeon={triggerSweep(){start=now;},getBillGrip:()=>new THREE.Vector3()};
+    engine.gust={time:0,todo:[]};
+    for(let i=1;i<=2*fps;i++){now=i/fps;engine.advanceGust(1/fps);}
+    assert.equal(peaks.length,2);
+    peaks.forEach((peak,i)=>assert.ok(Math.abs(peak-start-SWEEP_BEAT-i*.32)<=1/fps+1e-8));
+  }
+});

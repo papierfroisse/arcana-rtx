@@ -228,7 +228,7 @@ export class AccessibleTableEngine {
       btn.textContent='✧';btn.addEventListener('click',()=>this.drawCardIntoNextSlot(p.card.id));this.fan.append(btn);
     });
     this.fan.scrollLeft=scroll;
-    this.count.textContent=`${remaining.length} cartes · ${this.placedCount} posées`;
+    this.count.textContent=this.spread?.cardCount===1?'':`${remaining.length} cartes · ${this.placedCount} posées`;
     this.inspect.hidden=!this.macro;
     this.inspect.replaceChildren();
     if(this.macro&&this.selected!==null&&this.placement[this.selected]){

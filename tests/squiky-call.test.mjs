@@ -24,3 +24,20 @@ test('every bird file is shipped, and the throat follows the take that plays',()
   assert.equal(nextTake('song',takeUrls.song.map(()=>false)),-1);
   assert.ok(throatPulse(.12)>.9);
 });
+
+import {MysticAudioEngine} from '../src/audio/MysticAudioEngine.ts';
+
+test('the hearth only plays short wood pops, with no looping wind',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const sounds=[];
+  const node=()=>({connect(){},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{},Q:{}});
+  const ctx={currentTime:0,createGain:node,createBiquadFilter:node,
+    createBufferSource(){return {...node(),start(time,offset,duration){sounds.push({loop:this.loop,duration});}};}};
+  const audio=new MysticAudioEngine();
+  audio.ctx=ctx;audio.noiseBuffer={};
+  audio.startSubtleAmbience(ctx);
+  assert.equal(sounds.length,0);
+  t.mock.timers.tick(400);
+  assert.equal(sounds.length,1);
+  assert.ok(!sounds[0].loop&&sounds[0].duration<=.06);
+});

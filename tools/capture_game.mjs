@@ -94,6 +94,21 @@ async function captureSequence(context,profile){
     if(!['WebGPU','WebGL2',...(values['allow-compatibility']?['DOM']:[])].includes(result.backend))throw new Error('Backend 3D non confirmé. Pour tester la compatibilité 2D : --allow-compatibility.');
     await page.locator('#btn-audio[aria-pressed="true"]').click();
     await shot('01-accueil');
+    if(profile.isMobile){
+      const initial=page.url();
+      const surface=await page.locator('#viewport > :first-child').elementHandle();
+      await page.locator('[data-day]').tap();
+      await page.locator('#btn-pigeon-pick-all').tap();
+      await page.locator('#day-home').waitFor({timeout});
+      await counter('revealed',1);
+      if(page.url()!==initial||!await surface.evaluate(el=>el===document.querySelector('#viewport > :first-child')))
+        throw new Error('La carte du jour a changé de table');
+      await shot('01b-carte-du-jour');
+      await page.locator('#btn-macro-current').tap();
+      await page.locator('#reading-content section').first().waitFor();
+      await page.locator('#btn-macro-exit').tap();
+      await page.locator('#day-home').tap();
+    }
     await page.locator('[data-story-deck="belline"]').click();
     await page.locator('[data-story-spread="box_of_nine"]').click();
     await page.locator('#btn-skip-q').click();

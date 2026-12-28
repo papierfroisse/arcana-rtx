@@ -94,6 +94,11 @@ export function dealFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.97):
   if(portrait){
     // Half the pile is enough to see where the cards come from.
     const points:Point[]=[...cards,[plan.stack.x,.02,plan.stack.z],[-.134,.235,-.326]];
+    // A single card leaves no left-hand column to frame her folded tail.
+    if(plan.slots.length===1){
+      points.push([-.29,.16,-.35],[-.04,.245,-.31]);
+      return fitFrame(points,aspect,.61,40,{left:.035,right:.965,top:.10,bottom:.735},.31);
+    }
     return fitFrame(points,aspect,.66,38,{left:.015,right:.985,top:.08,bottom:aspect>.52?.76:.81},.31);
   }
   return fitFrame([...cards,...pile,[-.134,.20,-.326]],aspect,.66,38,{left:.02,right,top:.015,bottom:.915},.42);

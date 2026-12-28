@@ -129,6 +129,8 @@ const CAMERA_PRESETS: Record<Exclude<CameraPreset, 'macro'>, { pos: THREE.Vector
 
 /** Time for the lens to step back and show her before the wings open. */
 const GUST_LEAD=.42;
+// Peak of assets/sons/aile.mp3 measured 58 ms after the sample starts.
+const CLAP_ATTACK=.058;
 export class MysticSceneEngine {
   private container: HTMLElement;
   private audio: MysticAudioEngine;
@@ -239,7 +241,7 @@ export class MysticSceneEngine {
     const crosses=(at:number)=>prev<at&&time>=at;
     if(crosses(GUST_LEAD))bird.triggerSweep();
     for(const [at,force] of [[GUST_LEAD+SWEEP_BEAT,1],[GUST_LEAD+SWEEP_BEAT+.32,.5]] as const)
-      if(crosses(at))this.audio.playWingClap(bird.getBillGrip().toArray(),0,force);
+      if(crosses(at-CLAP_ATTACK))this.audio.playWingClap(bird.getBillGrip().toArray(),0,force);
     gust.todo=gust.todo.filter(({card,at})=>{
       if(time<at)return true;
       if(!card.revealed){card.gust=true;this.revealCard(card,false);}
@@ -1597,7 +1599,7 @@ export class MysticSceneEngine {
    */
   public revealCard(c: CardEntity,individual=true): void {
     if (!this.alive || this.readingStageMode !== 'reveal' || c.state !== 'placed' || c.revealed || c.slotIndex === null || !this.cards.includes(c)) return;
-    if(this.tableTurn?.card.flipping)return;
+    if(this.tableTurn?.card.flipping||(individual&&this.gust))return;
     const interrupted=!!this.tableTurn;
     const solo=individual&&!this.watchedFlip&&!this.inspectedCard&&!this.pigeonDeal;
     this.tableTurn=undefined;
@@ -1653,6 +1655,7 @@ export class MysticSceneEngine {
   }
 
   public revealAllPlaced(): void {
+    if(this.gust)return;
     if(this.tableTurn?.card.flipping)this.completeCardReveal(this.tableTurn.card);
     const interrupted=!!this.tableTurn;
     this.tableTurn=undefined;
@@ -1681,7 +1684,7 @@ export class MysticSceneEngine {
    * leaning over to flip and explain one card at a time!
    */
   public revealNextPlacedCard(): boolean {
-    if(this.tableTurn?.card.flipping)return false;
+    if(this.tableTurn?.card.flipping||this.gust)return false;
     if (!this.alive || this.readingStageMode !== 'reveal') return false;
     const next = this.cards
       .filter((c) => c.state === 'placed' && !c.revealed)
@@ -1698,7 +1701,7 @@ export class MysticSceneEngine {
     if(mood==='song')this.whitePigeon?.triggerJoy();else this.whitePigeon?.triggerCelebrate();
     const at=this.whitePigeon?.getBillGrip().toArray();
     // Her wings beat first, then she calls, as in the recording.
-    if(mood==='song')JOY_CLAPS.forEach((s,i)=>this.audio.playWingClap(at,s-.06,.55-.12*i));
+    if(mood==='song')JOY_CLAPS.forEach((s,i)=>this.audio.playWingClap(at,s-CLAP_ATTACK,.55-.12*i));
     this.audio.playPigeonCoo(at,mood,mood==='song'?1:.25);
   }
 
@@ -1773,7 +1776,7 @@ export class MysticSceneEngine {
   /** Keep the animated rig intact while the lens is on the cards. */
   private syncShotVisibility():void {
     if(!this.painted||!this.whitePigeon||this.turnTest)return;
-    const close=this.cameraPreset==='macro'||(this.cameraPreset==='seer'&&this.readingStageMode==='reveal'&&this.table&&!this.tableTurn&&!this.gust);
+    const close=this.cameraPreset==='macro'||(this.cameraPreset==='seer'&&this.readingStageMode==='reveal'&&this.table&&this.cards.length!==1&&!this.tableTurn&&!this.gust);
     // Visibility is a framing choice. setVisible(false) would also reset the
     // animated skeleton, breaking a turn interrupted by an inspection.
     this.whitePigeon.root.visible=!close&&this.readingStageMode!=='synthesis'&&(this.activeSpread?.cardCount??9)<13;
@@ -1860,7 +1863,7 @@ export class MysticSceneEngine {
       :large?synthesisFrame(aspect,this.metrics,this.activeSpread!.slots.map(s=>{
         const {pos,rotY}=this.getSlotWorldTransform(s.index);
         return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
-      }),isPortrait?{left:.02,right:.98,top:.09,bottom:.77}:{left:.03,right:this.compactProfile?.62:.74,top:.09,bottom:.96}):dealing&&plan?dealFrame(aspect,this.metrics,plan,this.compactProfile?.66:.97):reading&&plan?readingFrame(aspect,this.metrics,plan,this.compactProfile?.65:.76):placed.length
+      }),isPortrait?{left:.02,right:.98,top:.09,bottom:.77}:{left:.03,right:this.compactProfile?.62:.74,top:.09,bottom:.96}):(dealing||(reading&&this.cards.length===1))&&plan?dealFrame(aspect,this.metrics,plan,this.compactProfile?.66:.97):reading&&plan?readingFrame(aspect,this.metrics,plan,this.compactProfile?.65:.76):placed.length
       ? synthesisFrame(aspect,this.scaledMetrics(),placed.map(c=>{
           const {pos,rotY}=this.getSlotWorldTransform(c.slotIndex!);
           return {x:pos.x,y:pos.y,z:pos.z,yaw:rotY};
@@ -2288,7 +2291,7 @@ export class MysticSceneEngine {
       } else {
         // Never stay on the cards: once the look is over, walk back behind them.
         const root=this.whitePigeon.root,away=Math.hypot(root.position.x-SQUIKY_PERCH.x,root.position.z-SQUIKY_PERCH.z)>.03;
-        this.awayFor=away&&!movingFocus&&this.table?this.awayFor+dt:0;
+        this.awayFor=away&&!movingFocus&&!this.gust&&this.table?this.awayFor+dt:0;
         if(this.awayFor>.7){
           this.awayFor=0;
           this.whitePigeon.beginDeal();

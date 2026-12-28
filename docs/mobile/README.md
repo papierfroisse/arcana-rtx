@@ -60,3 +60,13 @@ Contrôle tactile simulé sur 320 × 568. Après avoir défilé de 80 px dans la
 - Retourner une carte de chaque rangée, ouvrir sa fiche puis la reposer. Vérifier que Squiky revient au geste suivant, y compris après rotation.
 - Mesurer les temps par image en lecture immobile, au zoom et pendant la distribution. Le chronométrage du rendu logiciel ne permet pas de prédire les performances du GPU mobile.
 - Références de conception [W3C, redistribution du texte](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) et [dimensions des cibles tactiles](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html).
+
+## Carte du jour dans la cabane
+
+| Départ | Après le retournement | Fiche de lecture |
+|---|---|---|
+| ![La carte sur la table](jour-table.png) | ![Squiky se redresse](jour-retour.png) | ![Question du jour et interprétation](jour-lecture.png) |
+
+Chromium en WebGL2 logiciel. Les deux premiers écrans viennent du parcours animé en 320 × 640. La fiche est prise avec les animations réduites en 360 × 740. Le bouton d’accueil conserve la page et la surface de rendu. « Rejouer » relit la date locale, sans ajouter de consultation au journal.
+
+En 2D, vérifier aussi le lien direct `?scene=jour&decor=illustre`, puis « Rejouer » et « Accueil ». Le tirage classique à une carte doit à nouveau proposer la question.

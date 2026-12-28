@@ -79,26 +79,11 @@ export class MysticAudioEngine {
   }
 
   private startSubtleAmbience(ctx: AudioContext): void {
-    // Cozy Rhosgobel crackling wood-fireplace hearth ambience (warm low rumble + gentle random wood pops!)
+    // Leave quiet gaps between wood pops. Continuous low noise masks the bird.
     const master = ctx.createGain();
     master.gain.value = 0.055;
     master.connect(ctx.destination);
     this.ambientGain = master;
-
-    if (this.noiseBuffer) {
-      const rumble = ctx.createBufferSource();
-      rumble.buffer = this.noiseBuffer;
-      rumble.loop = true;
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 185;
-      const rg = ctx.createGain();
-      rg.gain.value = 0.55;
-      rumble.connect(lp);
-      lp.connect(rg);
-      rg.connect(master);
-      rumble.start();
-    }
 
     // Periodic gentle hearth fire crackles
     const scheduleCrackle = () => {

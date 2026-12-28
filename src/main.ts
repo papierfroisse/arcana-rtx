@@ -434,7 +434,22 @@ function showQuality(q:QualityPreset|null,message:string){
   }
 }
 
-function prepareFresh3DDeal(spreadId: SpreadId): void {
+let todayReading:ReturnType<typeof dailyCard>|null=null;
+
+function startToday():void {
+  activeDeckId='belline';
+  userQuestion='';
+  prepareFresh3DDeal('daily_single',dailyCard(new Date()));
+  setStoryStep('draw_cards');
+}
+
+function leaveToday():void {
+  prepareFresh3DDeal(DEFAULT_SPREAD);
+  setStoryStep('welcome');
+}
+
+function prepareFresh3DDeal(spreadId: SpreadId, today:ReturnType<typeof dailyCard>|null=null): void {
+  todayReading=today;
   drawRevision++;
   const deck = getActiveDeck();
   let safeSpreadId = spreadId;
@@ -457,7 +472,10 @@ function prepareFresh3DDeal(spreadId: SpreadId): void {
   globalRitualEntropyPool.feedTextEntropy(userQuestion.trim());
   const spread = getSpreadById(safeSpreadId);
 
-  dealLedger = createRitualDeal(deck.cards, deck.meta, {
+  // Only the local calendar card is available, even for a manual draw.
+  dealLedger = today ? createRitualDeal(deck.cards.filter(c=>c.id===today.id),deck.meta,{
+    allowReversed:false,passes:0,
+  }) : createRitualDeal(deck.cards, deck.meta, {
     allowReversed: deck.meta.supportsReversed,
     reversedProbability: 0.22,
   });
@@ -496,7 +514,7 @@ function recomputeReadingReport(saveIfComplete: boolean): void {
 
   const spread = getSpreadById(activeSpreadId);
   const total = spread.cardCount || drawnCards.length;
-  if (saveIfComplete && total > 0 && revealedDrawn.length === total && !journalSave) {
+  if (!todayReading && saveIfComplete && total > 0 && revealedDrawn.length === total && !journalSave) {
     const id = readingId;
     journalStatus = 'saving';
     journalSave = saveReadingToJournal(latestReport).catch(() => false);
@@ -513,13 +531,19 @@ function recomputeReadingReport(saveIfComplete: boolean): void {
 }
 
 const readingOffsets=new Map<number,number>();
+function readingSections(entry:DrawnCard){
+  const sections=cardReadingSections(entry,userQuestion);
+  if(todayReading)sections.unshift({title:'Carte du jour',paragraphs:[todayReading.prompt]});
+  return sections;
+}
+
 function renderCardReading(slotIndex:number):void {
   const entry=drawnCards.find(d=>d.slotIndex===slotIndex);
   if(!entry||!revealedSlots.has(slotIndex))return;
   readingTitleEl.textContent=entry.card.nameFr;
   readingMetaEl.textContent=[entry.slotLabel,entry.card.groupOrSuit,
     entry.orientation==='reversed'?'Renversée':'Droite'].filter(Boolean).join(' · ');
-  const sections=cardReadingSections(entry,userQuestion);
+  const sections=readingSections(entry);
   readingContentEl.replaceChildren(...sections.map(section=>{
     const block=document.createElement('section');
     const heading=document.createElement('h3');heading.textContent=glue(section.title);block.append(heading);
@@ -564,6 +588,7 @@ const sceneCallbacks: EngineCallbacks = {
   onSpreadSettled: () => {
     if (squikySpreadComplete() && storyStep === 'draw_cards') {
       setStoryStep('reveal_guide');
+      if(todayReading)sceneEngine.revealNextPlacedCard();
     }
   },
   onCardDrawn: (slotIndex, prepared) => {
@@ -763,10 +788,10 @@ function renderStoryStage(): void {
     pigeonActionsEl.innerHTML = `
       <button type="button" class="btn-game btn-gold" id="quick-nine">Tirer neuf cartes</button>
       <div class="story-grid-3">
-        <a class="story-choice featured" href="/?scene=jour" data-day>
+        <button type="button" class="story-choice featured" data-day>
           <strong data-short="Carte du jour">Carte du jour</strong>
           <span>Un instant avec Squiky dans la cabane.</span>
-        </a>
+        </button>
         <button type="button" class="story-choice featured" data-story-deck="belline">
           <strong data-short="Belline">L’Oracle de Belline</strong>
           <span>53 lames planétaires &amp; La Carte Bleue — réponses précises.</span>
@@ -781,6 +806,7 @@ function renderStoryStage(): void {
         </button>
       </div>
     `;
+    pigeonActionsEl.querySelector<HTMLButtonElement>('[data-day]')!.onclick=startToday;
     document.getElementById('quick-nine')!.onclick=()=>{
       activeDeckId='belline';
       userQuestion='';
@@ -945,7 +971,8 @@ function renderStoryStage(): void {
     const remainingDeck = dealLedger?.getRemainingCount() ?? 0;
     const speech = getDrawPromptSpeech(drawnCards.length, spread.cardCount, remainingDeck);
     applySpeechCard(speech);
-    if(guidedDrawRevision===drawRevision)pigeonHeadingEl.textContent=`Squiky tire les cartes · ${drawnCards.length}/${spread.cardCount}`;
+    if(todayReading)applySpeechCard({...speech,title:'Carte du jour',text:'Une carte de Belline pour aujourd’hui.'});
+    else if(guidedDrawRevision===drawRevision)pigeonHeadingEl.textContent=`Squiky tire les cartes · ${drawnCards.length}/${spread.cardCount}`;
 
     const isFree = spread.cardCount === 0;
     pigeonActionsEl.innerHTML = isFree
@@ -996,6 +1023,24 @@ function renderStoryStage(): void {
 
   // STEP 5: GUIDED CARD-BY-CARD REVEAL & EXPLANATION BY THE WHITE PIGEON ORACLE!
   if (storyStep === 'reveal_guide') {
+    if(todayReading && !revealedSlots.size){
+      applySpeechCard({title:'Squiky retourne ta carte…',text:'',mood:'curious'});
+      return;
+    }
+    if(todayReading){
+      pigeonStageEl.classList.add('has-reading');
+      applySpeechCard({title:drawnCards[0].card.nameFr,text:'Carte du jour · Belline',mood:'warm'});
+      pigeonActionsEl.innerHTML=`
+        <button type="button" class="btn-game read-current" id="btn-macro-current">Lire ma carte</button>
+        <div class="reading-actions">
+          <button type="button" class="btn-game" id="day-home">Accueil</button>
+          <button type="button" class="btn-game" id="day-again">Rejouer</button>
+        </div>`;
+      document.getElementById('btn-macro-current')!.onclick=()=>sceneEngine.inspectCardBySlot(0);
+      document.getElementById('day-home')!.onclick=leaveToday;
+      document.getElementById('day-again')!.onclick=startToday;
+      return;
+    }
     const totalToReveal = spread.cardCount > 0 ? spread.cardCount : drawnCards.length;
     const unrevealedCount = Math.max(0, drawnCards.length - revealedSlots.size);
 
@@ -1224,6 +1269,7 @@ screenButton.addEventListener('click', async () => {
 
 btnHomePill.addEventListener('click', () => {
   if (storyStep === 'welcome') return;
+  if(todayReading){leaveToday();return;}
   if (drawnCards.length === 0) {
     setStoryStep('welcome');
   } else {
@@ -1278,7 +1324,7 @@ btnMacroSpeak.addEventListener('click',()=>{
   const entry=drawnCards.find(d=>d.slotIndex===selectedSlotForSheet);
   if(!entry)return;
   btnMacroSpeak.textContent='Arrêter';
-  const sections=cardReadingSections(entry,userQuestion);
+  const sections=readingSections(entry);
   speakOracleFrench([entry.card.nameFr,...sections.flatMap(s=>[s.title,...s.paragraphs])].join('. '),()=>{
     btnMacroSpeak.textContent='Écouter';
   });
@@ -1421,6 +1467,7 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
     document.querySelectorAll<HTMLButtonElement>('[data-cam], [data-pick-quality]').forEach(b=>b.disabled=true);
     const macroHint=document.querySelector<HTMLElement>('.macro-hint');
     if(macroHint)macroHint.textContent='Détail de la lame';
+    const openToday=!dealLedger && new URLSearchParams(location.search).get('scene')==='jour';
     if(dealLedger){
       lite.configureDeckVisuals(getActiveDeck().meta);
       lite.restore(dealLedger,getSpreadById(activeSpreadId),drawnCards,revealedSlots);
@@ -1429,7 +1476,8 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
       prepareFresh3DDeal(DEFAULT_SPREAD);
       storyStep='welcome';
     }
-    setStoryStep(storyStep);
+    if(openToday)startToday();
+    else setStoryStep(storyStep);
     if(new URLSearchParams(location.search).get('scene')==='squiky'){
       pigeonHeadingEl.textContent='Scène 3D indisponible';
       pigeonTextEl.textContent='Le navigateur a ouvert la table illustrée. Pour voir Squiky en mouvement, essaie ce lien dans Chrome avec la 3D activée.';
@@ -1481,9 +1529,7 @@ async function bootRenderer(): Promise<void> {
       await activateCompatibilityMode(null);
       return;
     }
-    const today=new Date();
-    const daily=options.get('scene')==='jour'?dailyCard(today):null;
-    const testing=!!daily||options.get('scene')==='squiky';
+    const testing=options.get('scene')==='squiky';
     const mode=options.get('gpu')==='webgl2'?(canAttempt3D(false)?'webgl2':'cpu'):await chooseGraphics();
     if(mode==='cpu'&&!testing)throw new GraphicsUnavailableError();
     const {MysticSceneEngine,softwareTurn}=await import('./renderer/MysticSceneEngine.ts');
@@ -1513,42 +1559,22 @@ async function bootRenderer(): Promise<void> {
       controls.id='turn-controls';
       controls.innerHTML='<a class="btn-game" href="/">Retour au jeu</a><button type="button" class="btn-game btn-gold">Lancer la scène</button>';
       const button=controls.querySelector('button')!;
-      const card=bellineJson.cards.find(c=>c.id===(daily?.id??'belline_05'))!;
+      const card=bellineJson.cards.find(c=>c.id==='belline_05')!;
       const reaction=reactionFor(card.correspondences.polarity);
-      const read=document.createElement('button');
-      read.className='btn-game btn-gold';
-      read.textContent='Lire ma carte';
-      read.hidden=true;
-      const finish=()=>{
-        button.textContent='Rejouer';
-        button.disabled=false;
-        if(daily){read.hidden=false;button.classList.remove('btn-gold')}
-      };
+      const finish=()=>{button.textContent='Rejouer';button.disabled=false};
       const play=fullScene?fullScene.prepareTurnTest(finish,card.id,reaction):await softwareTurn(viewportEl,audio,finish,card.id,reaction);
       const label=document.createElement('small');
       label.textContent=fullScene?'3D · '+viewportEl.dataset.renderBackend:'3D · Processeur';
-      if(daily){
-        label.textContent='Carte du jour · '+today.toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
-        controls.querySelector('a')!.textContent='Accueil';
-        button.textContent='Laisser Squiky tirer';
-        const dialog=document.createElement('dialog');
-        dialog.setAttribute('aria-labelledby','daily-title');
-        dialog.innerHTML='<article><img alt=""><section><h2 id="daily-title"></h2><p></p><form method="dialog"><button class="btn-game btn-gold">Revenir à la table</button></form></section></article>';
-        dialog.querySelector('img')!.src='/oracle-art/'+card.id+'_albedo.webp';
-        dialog.querySelector('h2')!.textContent=card.nameFr;
-        dialog.querySelector('p')!.textContent=daily.prompt;
-        read.onclick=()=>dialog.showModal();
-        controls.append(read,dialog);
-      }
       controls.append(label);
-      button.onclick=()=>{read.hidden=true;button.disabled=true;button.textContent='Squiky en action…';play()};
+      button.onclick=()=>{button.disabled=true;button.textContent='Squiky en action…';play()};
       document.body.append(controls);
       document.body.dataset.graphicsMode=fullScene?'3d':'cpu';
       document.body.dataset.renderState='ready';
       return;
     }
     await readings;
-    setStoryStep('welcome');
+    if(options.get('scene')==='jour')startToday();
+    else setStoryStep('welcome');
     document.body.dataset.graphicsMode='3d';
     document.body.dataset.renderState='ready';
     setBootControls(true);

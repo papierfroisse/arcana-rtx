@@ -1,12 +1,15 @@
 # Squiky Voyance — Roadmap de production
 
-**État au 27 décembre 2026 · alpha**
+**État au 28 décembre 2026 · alpha**
 
 Pistes de rendu, d’animation, de son et de lecture à explorer : [docs/PISTES.md](docs/PISTES.md).
 
-La carte du jour est accessible depuis l’accueil et via `?scene=jour`. Cycle local de 24 illustrations Belline, trois réactions, lecture agrandie. La scène de référence `?scene=squiky` reste sur Réussite. Le jeu principal conserve son carré de neuf. La cabane de la scène courte utilise un fond fixe et un premier plan 3D.
+La carte du jour partage maintenant la table du jeu, depuis l’accueil comme via `?scene=jour`. Une seule action lance la pose et le retournement. La date locale détermine la même carte droite parmi les 24 illustrations du cycle. Sa fiche commence par la question du jour. Rejouer ne crée pas de doublon dans le journal. Le tirage ordinaire à une carte reste indépendant. La scène de test `?scene=squiky` conserve sa propre mise en scène.
 
-Prochaine validation sur matériel réel avec `?diagnostic=1` puis contrôle du cou pendant la prise de trois quarts, des ombres de contact et du temps par image au mélange. Conserver la voie logicielle pour la scène courte. Depuis l’accueil, choisir **Carré de neuf · Belline** puis **Laisser Squiky tirer**. Dans la table 3D, toucher individuellement les trois cartes du fond pour observer la prise au bec. Les deux autres rangées gardent le retournement simple, comme la révélation groupée. Les mouvements réduits et la table 2D conservent leur parcours rapide. La rotation et la prise sont testées sur le modèle. Vérifier visuellement sur appareil le retournement par le bord court des cartes renversées avant d’étendre le geste. Les vrais sons restent à intégrer.
+Les roucoulements de Squiky et ses battements enregistrés sont intégrés. Le feu garde les petits craquements sans souffle grave continu. Pendant « Tout révéler », une deuxième pression ne relance plus le coup d’aile et le retour au perchoir attend la fin du geste.
+
+À vérifier sur téléphone avec `?diagnostic=1` — carte du jour puis retour au carré de neuf, rotation pendant la lecture, son sur haut-parleur et écouteurs. Pour les ailes, filmer le passage de la prise au bec au retournement groupé, vérifier le contact des pattes et la synchronisation entre le second battement, le son et les cartes. Tester aussi les animations réduites.
+
 
 ## Plan de production actuel
 
