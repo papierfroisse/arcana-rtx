@@ -46,7 +46,7 @@ import {readingTransition,cardCorners,nineConsultationFrame,dealFrame,tableFrame
 import {JOY_CLAPS,SWEEP_BEAT,SWEEP_TIME,SQUIKY_PERCH} from './SquikyMotion.ts';
 import type {FreeArea} from './ConsultationFraming.ts';
 import { WhitePigeonOracle } from './WhitePigeonOracle.ts';
-import { SquikyDeal,SquikyHome, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
+import { SquikyDeal,SquikyHome,type DealPose, cardGripLocal, cardRotationForYaw, gripForCard } from './SquikyDeal.ts';
 import {gustDelay,CARD_REVEAL_DURATION,sampleCardReveal,type RevealOrigin} from './CardReveal.ts';
 import { GraphicsUnavailableError, isUnavailableWebGLBackend } from './GraphicsSupport.ts';
 import { loadArtworkCatalog, resolveCabinAssetRoot, type CardArtSource } from './ArtworkAssets.ts';
@@ -209,12 +209,12 @@ export class MysticSceneEngine {
   private nextSlotToFill = 0;
   private guidedShot=false;
   private watchedFlip:CardEntity|null=null;
-  private pigeonDeal: {card:CardEntity;plan:SquikyDeal;elapsed:number;source:THREE.Vector3;sourceQuat:THREE.Quaternion;landed:boolean}|null=null;
+  private pigeonDeal: {card:CardEntity;plan:SquikyDeal;raised:number;elapsed:number;source:THREE.Vector3;sourceQuat:THREE.Quaternion;landed:boolean}|null=null;
   private spreadCardScale = 1.0;
   private spreadOffsetZ = -0.06;
   /** Shared table of every spread dealt by Squiky; null for the larger ones. */
   private table:TablePlan|null=null;
-  private homeWalk?:{plan:SquikyHome;time:number};
+  private homeWalk?:{plan:SquikyHome;raised:number;time:number};
   private awayFor=0;
 
   // Camera smooth spring state
@@ -251,6 +251,21 @@ export class MysticSceneEngine {
   private gustOver():boolean {
     return !!this.gust&&!this.gust.todo.length&&this.gust.time>GUST_LEAD+SWEEP_TIME+.5&&!this.cards.some(c=>c.flipping);
   }
+  /** Each performance owns its lifted feet. Starting, skipping or replacing a
+   * walk must never turn a resting foot into an audible landing. */
+  private footfalls(state:{raised:number},pose:DealPose,audible=true):void {
+    const feet=pose.feet;
+    if(!feet)return;
+    for(let i=0;i<feet.length;i++){
+      const foot=feet[i]!,bit=1<<i;
+      if(!foot.planted)state.raised|=bit;
+      else if(state.raised&bit){
+        state.raised&=~bit;
+        if(audible&&this.whitePigeon?.root.visible)this.audio.playContact('foot',foot.position.toArray());
+      }
+    }
+  }
+
   private tableTurn?:{card:CardEntity;plan:TableTurn;time:number;reaction:Reaction;raised:number};
   private advanceTableTurn(dt:number){
     const turn=this.tableTurn!,bird=this.whitePigeon!,card=turn.card;
@@ -262,14 +277,7 @@ export class MysticSceneEngine {
     const time=turn.time=Math.min(TURN.end,prev+dt*pace);
     const f=sampleTurn(time,this.metrics,card.slotIndex!,0,turn.reaction,turn.plan);
     bird.applyDealPose(f.pose,f.sideAngle);
-    for(const [index,foot] of (f.pose.feet??[]).entries()){
-      const bit=1<<index;
-      if(!foot.planted)turn.raised|=bit;
-      else if(turn.raised&bit){
-        turn.raised&=~bit;
-        if((time>.22&&time<.84)||time>2.89)this.audio.playContact('foot',foot.position.toArray());
-      }
-    }
+    this.footfalls(turn,f.pose,(time>.22&&time<.84)||time>2.89);
     if(card.flipping){
       card.mesh.position.copy(f.center);
       card.mesh.quaternion.copy(f.rotation);
@@ -373,17 +381,7 @@ export class MysticSceneEngine {
     else test.idle+=dt;
     const frame=sampleTurn(test.time,this.metrics,test.variant,test.idle,test.reaction);
     bird.applyDealPose(frame.pose,frame.sideAngle);
-    if(test.running && frame.pose.feet){
-      for(const [index,foot] of frame.pose.feet.entries()){
-        const bit=1<<index;
-        if(!foot.planted)test.raised|=bit;
-        else if(test.raised&bit){
-          test.raised&=~bit;
-          if((test.time>.22&&test.time<.9)||test.time>2.89)
-            this.audio.playContact('foot',foot.position.toArray());
-        }
-      }
-    }
+    if(test.running)this.footfalls(test,frame.pose,(test.time>.22&&test.time<.9)||test.time>2.89);
     if(prev<TURN.touch&&test.time>=TURN.touch)this.audio.playContact('bill',bird.getBillGrip().toArray());
     c.mesh.quaternion.copy(frame.rotation);
     if(frame.pose.attached)c.mesh.position.copy(bird.getBillGrip()).sub(frame.corner.applyQuaternion(frame.rotation));
@@ -1519,7 +1517,7 @@ export class MysticSceneEngine {
       const sourceGrip=gripForCard(source,sourceQuat,this.metrics.height);
       const targetGrip=gripForCard(destPos,candidate.targetQuat,this.metrics.height);
       this.whitePigeon.beginDeal();
-      this.pigeonDeal={card:candidate,elapsed:0,source,sourceQuat,landed:false,
+      this.pigeonDeal={card:candidate,raised:0,elapsed:0,source,sourceQuat,landed:false,
         plan:new SquikyDeal(this.whitePigeon.root.position,this.whitePigeon.root.rotation.y,
           sourceGrip,this.table.stack.yaw,targetGrip,rotY,this.nextSlotToFill===totalSlots,this.metrics.height,this.table.footLift(slotIdx),this.table.lane)};
     }else{
@@ -2262,6 +2260,7 @@ export class MysticSceneEngine {
         deal.elapsed+=dt;
         const pose=deal.plan.sample(deal.elapsed);
         this.whitePigeon.applyDealPose(pose);
+        this.footfalls(deal,pose);
         const c=deal.card;
         if(pose.placed){
           c.bendUniform.value=0;
@@ -2287,6 +2286,7 @@ export class MysticSceneEngine {
         const walk=this.homeWalk;
         const pose=walk.plan.sample(walk.time+=dt);
         this.whitePigeon.applyDealPose(pose);
+        this.footfalls(walk,pose);
         if(pose.done){this.homeWalk=undefined;this.whitePigeon.resetAttention();}
       } else {
         // Never stay on the cards: once the look is over, walk back behind them.
@@ -2295,7 +2295,7 @@ export class MysticSceneEngine {
         if(this.awayFor>.7){
           this.awayFor=0;
           this.whitePigeon.beginDeal();
-          this.homeWalk={plan:new SquikyHome(root.position,root.rotation.y),time:0};
+          this.homeWalk={raised:0,plan:new SquikyHome(root.position,root.rotation.y),time:0};
         }
         this.whitePigeon.update(dt, this.camera.position, focus?.mesh.position ?? null,movingFocus?'live':'passive');
       }

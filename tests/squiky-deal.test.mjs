@@ -175,3 +175,51 @@ test('each crossing is one continuous walk: no stop on the way, no snap of the b
     const end=plan.sample(plan.duration);root=end.root;yaw=end.yaw;
   }
 });
+
+import {MysticSceneEngine} from '../src/renderer/MysticSceneEngine.ts';
+import {SquikyHome} from '../src/renderer/SquikyDeal.ts';
+import {tablePlan} from '../src/renderer/TableLayout.ts';
+
+test('foot audio follows each landing once on approach, carry and return across all decks',()=>{
+  const heard=[];
+  const engine=new MysticSceneEngine({}, {playContact:(kind,pos)=>heard.push([kind,pos])}, {});
+  engine.whitePigeon={root:{visible:true}};
+  for(const mm of decks)for(const portrait of [true,false])for(const fps of [20,30,60]){
+    const m=cardMetrics(mm),table=tablePlan('box_of_nine',m,portrait);
+    const pile=table.stack,target=table.slots[4];
+    const start=new THREE.Vector3(SQUIKY_PERCH.x,SQUIKY_PERCH.y,SQUIKY_PERCH.z);
+    const source=new THREE.Vector3(pile.x,stackLayerY(25,m.thickness),pile.z);
+    const plan=new SquikyDeal(start,SQUIKY_PERCH.yaw,
+      gripForCard(source,cardRotationForYaw(pile.yaw),m.height),pile.yaw,
+      gripForCard(center(target),cardRotationForYaw(target.yaw),m.height),target.yaw,
+      true,m.height,table.footLift(4),table.lane);
+    const state={raised:0},phases=new Set();
+    let previous;
+    for(let i=0;i<=Math.ceil(plan.duration*fps);i++){
+      const pose=plan.sample(i/fps);
+      const expected=pose.feet.filter((foot,j)=>foot.planted&&previous?.feet[j].planted===false)
+        .map(foot=>['foot',foot.position.toArray()]);
+      if(expected.length)phases.add(previous.phase);
+      engine.footfalls(state,pose);
+      engine.footfalls(state,pose);
+      assert.deepEqual(heard.splice(0),expected);
+      previous=pose;
+    }
+    for(const phase of ['approach','carry','recover'])assert.ok(phases.has(phase),mm+' '+fps+' '+phase);
+    assert.equal(state.raised,0);
+  }
+});
+
+test('returning off camera or skipping a walk does not leave a phantom step',()=>{
+  const heard=[];
+  const engine=new MysticSceneEngine({}, {playContact:k=>heard.push(k)}, {});
+  engine.whitePigeon={root:{visible:false}};
+  const home=new SquikyHome(new THREE.Vector3(0,.002,0),0);
+  const state={raised:0};
+  for(let t=0;t<home.duration;t+=.025)engine.footfalls(state,home.sample(t));
+  engine.whitePigeon.root.visible=true;
+  engine.footfalls({raised:0},home.sample(home.duration));
+  assert.deepEqual(heard,[]);
+  for(let t=0;t<home.duration;t+=.025)engine.footfalls(state,home.sample(t));
+  assert.ok(heard.length>0&&heard.every(k=>k==='foot'));
+});
