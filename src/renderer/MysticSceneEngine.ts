@@ -1,4 +1,5 @@
 import {loadRefuge,type PlateView} from './RefugePlate.ts';
+import type {Mood} from '../audio/SquikyCall.ts';
 import {buildPaintedRoom,type PaintedRoom} from './PaintedRefuge.ts';
 /**
  * ARCANA RTX — Photorealistic 3D WebGPU / TSL Engine + kinematic card animation
@@ -1662,9 +1663,12 @@ export class MysticSceneEngine {
   /**
    * Lets the White Pigeon Oracle happily greet or react during narrative steps!
    */
-  public triggerPigeonGreeting(): void {
+  public triggerPigeonGreeting(mood:Mood='song'): void {
     this.whitePigeon?.triggerCelebrate();
-    this.audio.playPigeonCoo(this.whitePigeon?.getBillGrip().toArray());
+    const at=this.whitePigeon?.getBillGrip().toArray();
+    // Her wings open first, then she calls, as in the recording.
+    if(mood==='song')this.audio.playWingClap(at,.4);
+    this.audio.playPigeonCoo(at,mood,mood==='song'?.6:.25);
   }
 
   public selectCardBySlot(slotIndex: number | null): void {

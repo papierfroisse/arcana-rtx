@@ -2,6 +2,7 @@
  * DOM compatibility renderer. No WebGPU, WebGL, canvas or hardware GPU required.
  * The same strict ledger, card callbacks and narrative drive both renderers.
  */
+import type {Mood} from '../audio/SquikyCall.ts';
 import type { DeckMetadata, DrawnCard, GrandTableauRelations, SpreadDefinition } from '../data/schema.ts';
 import type { DeckDealLedger, PreparedCard } from '../engine/divination/RitualEntropyEngine.ts';
 import type { MysticAudioEngine } from '../audio/MysticAudioEngine.ts';
@@ -99,7 +100,7 @@ export class AccessibleTableEngine {
   playShuffleAnimation():void { this.animateFan(); }
   playCutAnimation():void { this.animateFan(); }
   syncRemainingOrderFromLedger():void { this.render(); }
-  triggerPigeonGreeting():void { this.audio.playPigeonCoo(); }
+  triggerPigeonGreeting(mood:Mood='song'):void { this.audio.playPigeonCoo(undefined,mood); }
 
   private animateFan():void{
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)

@@ -1,4 +1,4 @@
-import {cooNotes,nextTake,takeUrls} from './SquikyCall.ts';
+import {cooNotes,nextTake,takeUrls,WING_URL,type Mood} from './SquikyCall.ts';
 /**
  * ARCANA RTX — Procedural 3D Spatial Audio Engine (Web Audio API HRTF)
  * Synthesizes realistic tactile card rustles on velvet, crisp card flips, riffle shuffle cascades,
@@ -10,7 +10,19 @@ export class MysticAudioEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private ambientGain: GainNode | null = null;
   private enabled = true;
-  private coos: (AudioBuffer | null)[] = takeUrls.map(() => null);
+  private coos: Record<Mood, (AudioBuffer | null)[]> = { song: [], calm: [] };
+  private wing: AudioBuffer | null = null;
+  /** Settled once every bird recording is decoded, or known to be missing. */
+  private birdReady: Promise<unknown> | null = null;
+  private birdLoaded = false;
+  private readonly birdFiles = new Map<string, Promise<ArrayBuffer | null>>();
+
+  /** Fetches her voice before the first tap, so that her first call is real. */
+  public preloadBird(): void {
+    for (const url of [...takeUrls.song, WING_URL, ...takeUrls.calm]) {
+      if (!this.birdFiles.has(url)) this.birdFiles.set(url, fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+    }
+  }
 
   public isEnabled(): boolean {
     return this.enabled;
@@ -31,7 +43,7 @@ export class MysticAudioEngine {
       this.ctx = new AudioCtor();
       this.noiseBuffer = this.createNoiseBuffer(this.ctx);
       this.startSubtleAmbience(this.ctx);
-      this.loadCoos(this.ctx);
+      this.loadBird(this.ctx);
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
@@ -40,11 +52,16 @@ export class MysticAudioEngine {
   }
 
   /** A missing file only means the synthetic call stays in use. */
-  private loadCoos(ctx: AudioContext): void {
-    takeUrls.forEach((url, i) => {
-      void fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
-        .then((data) => ctx.decodeAudioData(data)).then((buffer) => { this.coos[i] = buffer; }).catch(() => undefined);
-    });
+  private loadBird(ctx: AudioContext): void {
+    this.preloadBird();
+    const decode = async (url: string) => {
+      const data = await this.birdFiles.get(url);
+      return data ? ctx.decodeAudioData(data).catch(() => null) : null;
+    };
+    const jobs = (['song', 'calm'] as const).flatMap((mood) =>
+      takeUrls[mood].map(async (url, i) => { this.coos[mood][i] = await decode(url); }));
+    jobs.push(decode(WING_URL).then((buffer) => { this.wing = buffer; }));
+    this.birdReady = Promise.all(jobs).then(() => { this.birdLoaded = true; });
   }
 
   private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -107,25 +124,48 @@ export class MysticAudioEngine {
     setTimeout(scheduleCrackle, 400);
   }
 
-  /**
-   * Squiky's coo: a real recording, a different take each time. Synthetic
-   * three-syllable purr as long as the recordings are not there.
-   */
-  public playPigeonCoo(pos: [number, number, number] = [0, 0.14, -0.35]): void {
+  /** The very first call may come a moment before the files are decoded. */
+  private whenBirdReady(play: () => void): void {
+    if (this.birdLoaded || !this.birdReady) { play(); return; }
+    let done = false;
+    const once = () => { if (!done) { done = true; play(); } };
+    void this.birdReady.then(once);
+    setTimeout(once, 1200);
+  }
+
+  private playBird(ctx: AudioContext, buffer: AudioBuffer, volume: number, pos: [number, number, number], delay: number, rate = 1): void {
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    gain.gain.value = volume;
+    source.connect(gain).connect(this.createPanner(ctx, pos));
+    source.start(ctx.currentTime + delay);
+  }
+
+  /** One wing clap, recorded with her voice. */
+  public playWingClap(pos: [number, number, number] = [0, 0.14, -0.35], delay = 0): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
+    this.whenBirdReady(() => { if (this.wing) this.playBird(ctx, this.wing, 0.16, pos, delay, 0.94 + Math.random() * 0.12); });
+  }
+
+  /**
+   * Squiky's own coo by default, a different take each time. Synthetic
+   * three-syllable purr only when the recordings cannot be loaded.
+   */
+  public playPigeonCoo(pos: [number, number, number] = [0, 0.14, -0.35], mood: Mood = 'song', delay = 0): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.whenBirdReady(() => {
+      const take = this.coos[mood][nextTake(mood, takeUrls[mood].map((_, i) => !!this.coos[mood][i]))];
+      if (take) this.playBird(ctx, take, mood === 'song' ? 0.36 : 0.26, pos, delay);
+      else this.synthCoo(ctx, pos);
+    });
+  }
+
+  private synthCoo(ctx: AudioContext, pos: [number, number, number]): void {
     const now = ctx.currentTime;
     const panner = this.createPanner(ctx, pos);
-    const take = this.coos[nextTake(this.coos.map(Boolean))];
-    if (take) {
-      const source = ctx.createBufferSource(), gain = ctx.createGain();
-      source.buffer = take;
-      gain.gain.value = 0.3;
-      source.connect(gain).connect(panner);
-      source.start(now);
-      return;
-    }
-
     for (const s of cooNotes) {
       const osc = ctx.createOscillator();
       osc.type = 'sine';

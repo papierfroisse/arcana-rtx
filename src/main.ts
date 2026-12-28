@@ -138,6 +138,8 @@ type GrimoireSubTab = 'climat' | 'lames' | 'synergies' | 'conseil';
 
 // Game State
 const audio = new MysticAudioEngine();
+// Her voice comes in quietly after the first image, before any tap needs it.
+setTimeout(() => audio.preloadBird(), 1500);
 let storyStep: StoryStep = 'welcome';
 let activeDeckId: DeckId = 'belline';
 let pickerDeckId: DeckId = activeDeckId;
@@ -1034,7 +1036,7 @@ function renderStoryStage(): void {
       if (lastExplainedSlot !== null) sceneEngine.inspectCardBySlot(lastExplainedSlot);
     });
     document.getElementById('btn-go-synthesis')?.addEventListener('click', () => {
-      sceneEngine.triggerPigeonGreeting();
+      sceneEngine.triggerPigeonGreeting('calm');
       setStoryStep('synthesis');
     });
     return;
