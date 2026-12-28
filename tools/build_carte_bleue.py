@@ -110,4 +110,31 @@ for col,w0,o in(((.45,.36,.26),5.4,.8),((.95,.89,.76),3.6,0)):
         x,y=spine(u);x2,y2=spine(v);c.move_to(x+o,y+o);c.line_to(x2+o,y2+o);c.set_line_width(max(.7,w0*(1-u)**.8));c.set_source_rgb(*col);c.stroke()
 s.flush()
 img=np.frombuffer(s.get_data(),np.uint8).reshape(H,W,4)[...,:3]
+
+# Finition peinte, comme les autres Belline : touches de pinceau (filtre de
+# Kuwahara), lavis de tons, relief du papier, bleus rabattus et réchauffés.
+def brush(src,r):
+    k=(r+1,r+1);best=np.full((H,W),1e9,np.float32);res=src.copy()
+    grey=src.mean(2)
+    for ax in(0,r):
+        for ay in(0,r):
+            box=lambda m:cv2.boxFilter(m,-1,k,anchor=(ax,ay),borderType=cv2.BORDER_REFLECT)
+            m=box(src);var=box(grey*grey)-box(grey)**2
+            pick=var<best;best=np.where(pick,var,best);res[pick]=m[pick]
+    return res
+f=img.astype(np.float32)
+dx,dy=(noise(60,100,2)-.5)*1.6,(noise(60,100,2)-.5)*1.6
+f=cv2.remap(f,xx+dx,yy+dy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+# La plume garde ses barbes : elle reçoit peu de matière.
+pale=np.clip((cv2.GaussianBlur(f.mean(2),(0,0),3)-105)/60,0,1)[...,None]
+painted=f+(brush(f,2)-f)*(.45-.35*pale)
+wash=noise(7,11,4)
+painted*=(.80+.44*wash)[...,None]*(1-pale)+.95*pale
+grain=noise(150,250,2);relief=cv2.GaussianBlur(np.roll(grain,(1,1),(0,1))-np.roll(grain,(-1,-1),(0,1)),(0,0),.7)
+painted*=1+.34*relief[...,None]*(1-.75*pale)
+grey=painted.mean(2,keepdims=True)
+painted=grey+(painted-grey)*.80
+painted=painted*np.array((.95,1.0,1.03),np.float32)+np.array((3,7,8),np.float32)
+frame=np.zeros((H,W,1),np.float32);frame[28:953,27:554]=1
+img=np.clip(painted*frame+img*(1-frame),0,255).astype(np.uint8)
 cv2.imwrite(out,img,[cv2.IMWRITE_WEBP_QUALITY,88])

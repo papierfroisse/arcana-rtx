@@ -100,7 +100,8 @@ export class WingRig {
       for(let i=quill.first;i<quill.first+quill.count;i++){
         const j=i*6,m=i*3;
         p.set(this.local[j]!*long,this.local[j+1]!*flat,this.local[j+2]!*wide).applyQuaternion(turn).add(root);
-        n.set(this.local[j+3]!,this.local[j+4]!,this.local[j+5]!).applyQuaternion(turn);
+        // A flattened vane faces up all over: normals scale the other way round.
+        n.set(this.local[j+3]!/long,this.local[j+4]!/flat,this.local[j+5]!/wide).normalize().applyQuaternion(turn);
         out[m]=p.x;out[m+1]=p.y;out[m+2]=p.z;outN[m]=n.x;outN[m+1]=n.y;outN[m+2]=n.z;
       }
     }

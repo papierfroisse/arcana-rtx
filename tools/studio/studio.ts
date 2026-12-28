@@ -75,9 +75,14 @@ for(const cabin of [false,true]){
     // `?penche` holds the bird at the paper, where the neck folds the most.
     if(params.has('penche'))bird.applyDealPose({phase:'place',root:new THREE.Vector3(0,.002,0),yaw:v.yaw,forward:Number(params.get('av')||.165),
       gripY:Number(params.get('penche')||.003),jaw:0,walk:0,distance:0,attached:true,placed:false,done:false});
-    else bird.update(1/60,viewer,null,'passive');
+    else if(params.has('ailes')){
+      // `?ailes=.34` holds the big wing beat at that many seconds.
+      bird.resetAttention();bird.triggerSweep();
+      for(let t=0;t<Number(params.get('ailes')||.34);t+=1/120)bird.update(1/120,viewer,null);
+      bird.root.position.set(0,0,0);
+    }else bird.update(1/60,viewer,null,'passive');
     if(params.has('nu'))bird.root.getObjectByName('Squiky.softCoat')!.visible=false;
-    camera.fov=head?7:params.has('penche')?24:v.fov/zoom;camera.updateProjectionMatrix();
+    camera.fov=head?7:params.has('penche')?24:params.has('ailes')?32:v.fov/zoom;camera.updateProjectionMatrix();
     camera.position.set(...v.eye);
     const look=new THREE.Vector3(...v.look);if(params.has('penche'))look.set(0,.08,.05);else if(head)look.set(0,.212,.045);else if(zoom>1)look.y+=.055;
     camera.lookAt(look);

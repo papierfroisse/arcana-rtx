@@ -54,6 +54,13 @@ test('the folded feathers themselves unfold for the beat, then lie back exactly 
     for(let i=0;i<=20;i++){rig.pose(i/20,.4,.4);tips.push(new THREE.Vector3().fromBufferAttribute(p,2));}
     assert.ok(tips.at(-1).x>.12,'the same primary now reaches out along the span');
     for(let i=1;i<tips.length;i++)assert.ok(tips[i].distanceTo(tips[i-1])<.03,'it slides, it never jumps');
+    // Its light must follow the flat open vane, not the curve it had when folded.
+    const tilted=new THREE.Group(),bowed=geometry.clone(),vane=new THREE.Mesh(bowed);tilted.position.copy(group.position);
+    bowed.setAttribute('position',new THREE.Float32BufferAttribute(rest,3));
+    bowed.setAttribute('normal',new THREE.Float32BufferAttribute([.6,.8,0,.6,.8,0,.6,.8,0],3));
+    new WingRig(1,tilted,vane,new THREE.Group(),[quill(new THREE.Vector3(.01,.01,-.03),new THREE.Vector3(0,0,-1),{x:.08,y:0,z:.016,angle:0,length:1.6,width:1.3},0)]).pose(1,.4,.4);
+    const flat=new THREE.Vector3().fromBufferAttribute(geometry.attributes.normal,0),lit=new THREE.Vector3().fromBufferAttribute(bowed.attributes.normal,0);
+    assert.ok(Math.abs(lit.length()-1)<1e-5&&lit.dot(flat)>.97,'normal '+lit.dot(flat));
     rig.pose(0,0);
     assert.deepEqual(Array.from(p.array),before);
     assert.deepEqual(arm.scale.toArray(),[1,1,1]);

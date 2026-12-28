@@ -10,10 +10,19 @@
 import * as THREE from 'three/webgpu';
 import {
   diffuseColor,float,instancedBufferAttribute,instancedDynamicBufferAttribute,normalView,
-  positionViewDirection,texture,transformNormalToView,uv as uvAttribute,varying,vec2,vec3,
+  positionViewDirection,sheen,sheenRoughness,texture,transformNormalToView,uv as uvAttribute,varying,vec2,vec3,
 } from 'three/tsl';
 
-type Lighting={direct(input:{lightDirection:any;lightColor:any;reflectedLight:any},builder:unknown):void};
+type Lighting={sheen:boolean;sheenSpecularDirect:any;direct(input:{lightDirection:any;lightColor:any;reflectedLight:any},builder:unknown):void};
+
+/** Charlie sheen as in three, except that its visibility term stays finite. */
+function safeSheen(lightDirection:any):any{
+  const nl=normalView.dot(lightDirection).saturate(),nv=normalView.dot(positionViewDirection).saturate();
+  const nh=normalView.dot(lightDirection.add(positionViewDirection).normalize()).saturate();
+  const inv=float(1).div(sheenRoughness.mul(sheenRoughness));
+  const lobe=inv.add(2).mul(nh.mul(nh).oneMinus().max(.0078125).pow(inv.mul(.5))).div(2*Math.PI);
+  return sheen.mul(lobe).div(nl.add(nv).sub(nl.mul(nv)).max(.05).mul(4));
+}
 
 /**
  * Matte keratin. Light wraps around the soft plumage and leaks through the
@@ -32,7 +41,11 @@ export class PlumageMaterial extends THREE.MeshPhysicalNodeMaterial {
       const rim=float(1).sub(normalView.dot(positionViewDirection).saturate());
       const through=positionViewDirection.dot(lightDirection.negate()).saturate().mul(rim.mul(rim)).mul(.55);
       reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseColor.rgb).mul(soft.add(through)).mul(1/Math.PI));
-      direct(input,builder);
+      // three's own sheen divides by zero where a surface faces neither the
+      // light nor the lens: such a feather came out pure black.
+      const silky=model.sheen;
+      model.sheen=false;direct(input,builder);model.sheen=silky;
+      if(silky)model.sheenSpecularDirect.addAssign(lightColor.mul(ndl.saturate()).mul(safeSheen(lightDirection)));
     };
     return model;
   }
