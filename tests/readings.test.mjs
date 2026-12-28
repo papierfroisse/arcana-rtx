@@ -154,3 +154,17 @@ test('the opening tells which way the spread goes',()=>{
   assert.match(draw('three_cards',[[46],[50],[5]]).act1Opening,/La suite se dégage/);
   assert.match(draw('three_cards',[[5],[45],[50]]).act1Opening,/ce répit/);
 });
+test('a card drawn alone never sends the reader to neighbouring cards',()=>{
+  let removed=0;
+  for(const id of ['belline','marseille','lenormand']){
+    const cards=JSON.parse(fs.readFileSync(new URL(`../src/data/decks/${id}.json`,import.meta.url))).cards;
+    for(const c of cards)for(const orientation of ['upright','reversed']){
+      const at=slotLabel=>cardReadingSections({slotIndex:0,slotLabel,card:c,orientation});
+      const one=at('Conseil');
+      assert.doesNotMatch(JSON.stringify(one),/voisine/i,c.id);
+      assert.ok(one[0].title==='Essentiel'&&one[0].paragraphs[0].length>20,c.id);
+      if(/voisine/i.test(JSON.stringify(at('Présent'))))removed++;
+    }
+  }
+  assert.ok(removed>=4);
+});

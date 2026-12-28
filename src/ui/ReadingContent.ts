@@ -1,8 +1,7 @@
 import type { DrawnCard } from '../data/schema.ts';
-import { THEME_TITLE,faceOf,houseTheme,isReversed,lineAt,themeOf,type Theme } from '../engine/CardVoice.ts';
+import { SINGLE,alone,THEME_TITLE,faceOf,houseTheme,isReversed,lineAt,themeOf,type Theme } from '../engine/CardVoice.ts';
 
 export interface ReadingSection { title:string; paragraphs:string[] }
-const SINGLE='Conseil';
 
 /** Full, non-truncated content; used by both graphic backends. */
 export function cardReadingSections(drawn:DrawnCard,question=''):ReadingSection[] {
@@ -20,5 +19,5 @@ export function cardReadingSections(drawn:DrawnCard,question=''):ReadingSection[
     {title:'À quoi la reconnaître',paragraphs:[f.signs??'']},
     {title:'Symboles',paragraphs:[c.visualSymbolism.summary,...c.visualSymbolism.keySymbols.map(s=>s.symbol+' — '+s.meaning)]},
     {title:'Correspondances',paragraphs:[c.correspondences.planetOrSign??'Hors planète',c.correspondences.numerology]},
-  ].map(section=>({...section,paragraphs:section.paragraphs.filter(Boolean)})).filter(s=>s.paragraphs.length>0);
+  ].map(section=>({...section,paragraphs:section.paragraphs.map(p=>p&&drawn.slotLabel===SINGLE?alone(p):p).filter(Boolean)})).filter(s=>s.paragraphs.length>0);
 }

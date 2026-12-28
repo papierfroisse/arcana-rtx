@@ -101,7 +101,8 @@ export function dealFrame(aspect:number,m:CardMetrics,plan:TablePlan,right=.97):
     }
     return fitFrame(points,aspect,.66,38,{left:.015,right:.985,top:.08,bottom:aspect>.52?.76:.81},.31);
   }
-  return fitFrame([...cards,...pile,[-.134,.20,-.326]],aspect,.66,38,{left:.02,right,top:.015,bottom:.915},.42);
+  // Top of her head when she stands straight, not only the bill.
+  return fitFrame([...cards,...pile,[-.134,.245,-.326]],aspect,.66,38,{left:.02,right,top:.03,bottom:.915},.42);
 }
 
 /** Cards laid, to be turned and read: the spread itself fills the free part of

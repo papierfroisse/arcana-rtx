@@ -109,7 +109,7 @@ test('closing view fills the area beside the reading with all the cards',()=>{
 test('the deal shows every card, the pile and the head of Squiky, close up',()=>{
   for(const s of small)for(const mm of decks)for(const a of [.42,390/844,.5625,.8,1.33,1.6,1.78,2.16]){
     const m=cardMetrics(mm),plan=tablePlan(s.id,m,a<1),camera=cameraFor(dealFrame(a,m,plan),a);
-    for(const p of [...cardCorners(plan.slots,m),[plan.stack.x,.02,plan.stack.z],[-.134,.20,-.326]]){
+    for(const p of [...cardCorners(plan.slots,m),[plan.stack.x,.02,plan.stack.z],[-.134,a<1?.20:.245,-.326]]){
       const [u,v]=screen(p,camera);
       assert.ok(u>.01&&u<.99&&v>.01&&v<.92,JSON.stringify([s.id,mm,a,u,v]));
     }

@@ -21,7 +21,11 @@ export async function loadReadings():Promise<void> {
   readings??=await import('../data/readings/index.ts');
 }
 /** Enough to know which side speaks. */
-type Side=Pick<DrawnCard,'card'|'orientation'>;
+type Side=Pick<DrawnCard,'card'|'orientation'>&Partial<Pick<DrawnCard,'slotLabel'>>;
+/** Label of the only place in a one-card draw. */
+export const SINGLE='Conseil';
+/** A card drawn alone has no neighbours to look at. */
+export const alone=(text:string)=>text.split(/(?<=[.!?…])\s+/).filter(s=>!/voisines?/i.test(s)).join(' ');
 export const isReversed=(d:Side)=>d.orientation==='reversed'&&d.card.meanings.reversedOrIllDignified.applicableAsReversed;
 
 const TONE={'très_favorable':2,favorable:1,neutre:0,'défi':-1,difficile:-2} as const;
@@ -40,6 +44,11 @@ function fromEntry(card:OfficialCardEntry,reversed:boolean):Face {
     advice:[u.advice,u.warning].join(' '),past:line,now:line,next:line};
 }
 export function faceOf(d:Side):Face {
+  const face=fullFace(d);
+  if(d.slotLabel!==SINGLE)return face;
+  return Object.fromEntries(Object.entries(face).map(([k,v])=>[k,typeof v==='string'?alone(v):v])) as unknown as Face;
+}
+function fullFace(d:Side):Face {
   const reversed=isReversed(d),entry=readings?.WRITTEN[d.card.id];
   if(!readings||!entry)return fromEntry(d.card,reversed);
   const [trap,worst,signs]=readings.DEPTH[d.card.id]!;
