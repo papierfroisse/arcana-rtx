@@ -3,7 +3,7 @@
  * side, their place, the question. Hard cards are said plainly.
  */
 import type { DrawnCard, ReadingAnalysisReport } from '../data/schema.ts';
-import { chainOf, faceOf, houseTheme, isReversed, lineAt, pairOf, placeOf, themeOf, THEME_TITLE, type Place } from './CardVoice.ts';
+import { chainOf, closedQuestion, faceOf, houseTheme, isReversed, lineAt, pairOf, placeOf, themeOf, THEME_TITLE, type Place } from './CardVoice.ts';
 
 export interface NarrativeSection { title: string; paragraphs: string[] }
 export interface SeerReadingNarrative {
@@ -58,7 +58,41 @@ function opening(cards: DrawnCard[], question: string): string {
   const count = hard.length ? ` ${hard.length} ${hard.length > 1 ? 'cartes difficiles' : 'carte difficile'} sur ${cards.length}, pour ${good} ${good > 1 ? 'favorables' : 'favorable'}.` : '';
   const worst = (heavy.length ? heavy : hard).slice(0, 3).map(named);
   const weigh = worst.length ? ` Ce qui pèse le plus : ${list(worst)}.` : '';
-  return start + mood + count + weigh;
+  return start + mood + count + weigh + movement(cards);
+}
+
+/** The way the spread goes, from what is behind to what comes. */
+function movement(cards: DrawnCard[]): string {
+  const mean = (place: Place) => {
+    const t = cards.filter((d) => placeOf(d.slotLabel) === place).map((d) => faceOf(d).tone);
+    return t.length ? t.reduce((a, b) => a + b, 0) / t.length : null;
+  };
+  const past = mean('past'), now = mean('now'), next = mean('next');
+  if (past === null || now === null || next === null || cards.length > 9) return '';
+  if (past < 0 && now < 0 && next < 0) return ' C’était dur, ça l’est encore, et la suite ne rattrape rien toute seule.';
+  if (past > 0 && now > 0 && next > 0) return ' Du passé à la suite, le fil tient. Tu es sur la bonne route.';
+  if (now < 0 && next > 0) return ' Le plus dur, c’est maintenant. La suite se dégage.';
+  if (now > 0 && next < 0) return ' Ça va mieux aujourd’hui que ça n’ira demain. Sers-toi de ce répit.';
+  if (next - past >= 1.5) return ' Ça partait mal, et ça remonte.';
+  if (past - next >= 1.5) return ' Ça partait bien, et ça se dégrade.';
+  return '';
+}
+
+/** Straight answer to a yes-or-no question. The issue weighs as much as all
+ * the other cards together. */
+function answer(cards: DrawnCard[], question: string): string {
+  const kind = closedQuestion(question);
+  if (!kind) return '';
+  const end = cards.filter((d) => placeOf(d.slotLabel) === 'next').at(-1) ?? cards.at(-1)!;
+  const rest = cards.filter((d) => d !== end).map((d) => faceOf(d).tone);
+  const last = faceOf(end).tone;
+  const score = rest.length ? (last + rest.reduce((a, b) => a + b, 0) / rest.length) / 2 : last;
+  const late = cards.some((d) => d.card.id === 'belline_51' && !isReversed(d));
+  if (kind === 'fear') return score >= 0.5 ? 'Non, les cartes ne confirment pas ta crainte.'
+    : score <= -0.5 ? 'Les cartes vont dans le sens de ta crainte. Cherche des faits avant d’agir.' : 'Rien ne confirme ta crainte, rien ne l’écarte non plus.';
+  return score >= 1 ? (late ? 'Oui, mais plus tard que tu ne l’espères.' : 'Oui.')
+    : score >= 0.4 ? (late ? 'Plutôt oui, avec du retard.' : 'Plutôt oui, si tu fais ta part.')
+      : score > -0.4 ? 'Ni oui ni non. Ce n’est pas encore décidé.' : score > -1 ? 'Plutôt non, en l’état.' : 'Non, pas comme ça.';
 }
 
 /** Grand Tableau: each life domain has its own card, read with its neighbours. */
@@ -152,6 +186,7 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
   }
 
   const told = story(cards);
+  const verdictNow = cards.length <= 13 ? answer(cards, question) : '';
   if (theme && cards.length <= 13) {
     // The issue answers first, then the heaviest card that is not already past.
     const last = cards.filter((d) => placeOf(d.slotLabel) === 'next').at(-1) ?? cards.at(-1)!;
@@ -159,9 +194,9 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
     const today = rest.filter((d) => placeOf(d.slotLabel) !== 'past');
     const other = (today.length ? today : rest)
       .sort((a, b) => Math.abs(faceOf(b).tone) - Math.abs(faceOf(a).tone))[0];
-    const answer = [last, other].flatMap((d) => d && faceOf(d)[theme] ? [`${named(d)} — ${faceOf(d)[theme]}`] : []);
-    if (answer.length) told.unshift({ title: `Ta question : ${THEME_TITLE[theme].toLowerCase()}`, paragraphs: answer });
-  }
+    const themed = [last, other].flatMap((d) => d && faceOf(d)[theme] ? [`${named(d)} — ${faceOf(d)[theme]}`] : []);
+    if (themed.length) told.unshift({ title: `Ta question : ${THEME_TITLE[theme].toLowerCase()}`, paragraphs: [verdictNow, ...themed].filter(Boolean) });
+  } else if (verdictNow) told.unshift({ title: 'Ta question', paragraphs: [verdictNow] });
 
   const end = cards.filter((d) => placeOf(d.slotLabel) === 'next').at(-1) ?? cards.at(-1);
   const endFace = end && faceOf(end);

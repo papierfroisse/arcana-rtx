@@ -94,6 +94,7 @@ L'ancienne cabane reste visible avec `?decor=libre`.
 Relevé sur l'alpha en ligne le 26/12. Le calcul du climat est inchangé dans `55e295e` ; revérifier le reste.
 
 - **Grand Tableau :** climat toujours « lumineux », puisque les 36 cartes sont toujours présentes. Le tirage testé affichait 90 associations, sans tenir compte de la distance. Se limiter aux cartes proches.
+- **Fait le 28/12 :** 139 associations Belline de plus (257), sens du tirage (passé, présent, suite), réponse directe aux questions fermées. Jamais de oui ou non sur la santé ou la mort.
 - **Climat trop optimiste :** `EsotericAnalyzer.ts` ignore les cartes renversées. Simulation sur 3 cartes : « lumineux » 76 % du temps en Belline, 84 % en Marseille.
 - **Renversées contradictoires :** amour, travail et spiritualité gardent le sens droit.
 - Textes plus courts, qui répondent à la question. Choisir entre « tu » et « vous ».

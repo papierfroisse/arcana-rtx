@@ -88,11 +88,24 @@ const ASKED:readonly [Theme,RegExp][]=[
   ['health',/\b(sante|malad\w*|medecin|docteur|hopital|operation|douleur\w*|mal au|grossesse|enceinte|guerir\w*|guerison|cancer|fatigue\w*|depression|deprime\w*|corps|traitement|examens? medica\w*)\b/],
   ['love',/\b(amour\w*|aime\w*|sentiment\w*|couple|mari|femme|copain|copine|ex|rupture|relation\w*|celibataire|rencontre\w*|mariage|divorce\w*|tromp\w*|infide\w*|coeur)\b/],
   ['money',/\b(argent|finance\w*|financier\w*|dette\w*|salaire|credit|loyer|banque|heritage|acheter|vendre|gagner|payer|euros?)\b/],
-  ['work',/\b(travail\w*|boulot|job|emploi|metier|carriere|patron|chef|collegue\w*|entretien|embauche\w*|entreprise|projets?|etudes?|examen|concours|diplome|client\w*)\b/],
+  ['work',/\b(travail\w*|boulot|job|emploi|metier|carriere|patron|chef|collegue\w*|entretien|embauche\w*|entreprise|projets?|etudes?|examen|concours|diplome|client\w*|graphis\w*|voie|vocation|freelance|clientele|boutique|commandes?|contrat|cdi|cdd|interim|formation|permis|reconversion|site|jeu|creation)\b/],
 ];
 export function themeOf(question:string):Theme|null {
   const text=plain(question);
   return ASKED.find(([,test])=>test.test(text))?.[0]??null;
+}
+const YES_NO=/^(est ce|vais je|va t|vas t|vont|ai je|as t|a t|dois je|puis je|peut on|peut il|peut elle|suis je|serai je|aurai je|il va|elle va|je vais|on va|est il|est elle|sera t|aura t|y a t|(\S+ ){1,3}t (il|elle|on)\b|\S+ (il|elle|je)\b)/;
+const FEARED=/\b(tromp\w*|ment|mentir|menti|trahi\w*|perdre|perd|quitt\w*|rupture|separ\w*|echou\w*|echec|rater|virer|vire|licenci\w*|voler|vole|contre moi|probleme\w*|peur)\b/;
+const OPEN=/^(comment|pourquoi|quand|ou|que|quoi|qui|quel\w*|combien)\b/;
+/** « Dois-je le quitter ? » is a choice to make, neither a wish nor a fear. */
+const CHOICE=/\b(quitter|separer|rompre|divorcer|demissionner)\b/;
+const NEVER=/\b(mort\w*|mourir|meurs|meurt|deces|deced\w*|tuer|suicid\w*|en finir|accident|poids|maigrir)\b/;
+/** A closed question expects a yes or a no. Fears are answered the other way
+ * round. Life and health never get one: chance must not settle them. */
+export function closedQuestion(question:string):'wish'|'fear'|null {
+  const text=plain(question).replace(/[-’']/g,' ').replace(/\s+/g,' ').trim();
+  if(!YES_NO.test(text)||OPEN.test(text)||(CHOICE.test(text)&&/\b(je|on|faut il)\b/.test(text))||NEVER.test(text)||themeOf(question)==='health')return null;
+  return FEARED.test(text)?'fear':'wish';
 }
 /** Life domain of an astrological house, when the label names one. */
 export function houseTheme(label:string):Theme|null {

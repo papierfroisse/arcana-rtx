@@ -5,7 +5,8 @@ import {BELLINE_1} from '../src/data/readings/belline1.ts';
 import {BELLINE_2,BELLINE_PAIRS} from '../src/data/readings/belline2.ts';
 import {BELLINE_DEPTH} from '../src/data/readings/belline3.ts';
 import {WRITTEN,DEPTH,LINKS,PAIRS} from '../src/data/readings/index.ts';
-import {faceOf,lineAt,loadReadings,placeOf,themeOf} from '../src/engine/CardVoice.ts';
+import {BELLINE_PAIRS_MORE} from '../src/data/readings/belline4.ts';
+import {closedQuestion,faceOf,lineAt,loadReadings,placeOf,themeOf} from '../src/engine/CardVoice.ts';
 import {composeSeerReading} from '../src/engine/SeerNarratorLocal.ts';
 import {analyzeReading} from '../src/engine/divination/EsotericAnalyzer.ts';
 import {SPREAD_CATALOG} from '../src/engine/divination/SpreadDefinitions.ts';
@@ -125,4 +126,31 @@ test('in the Grand Tableau the player may be The Woman',()=>{
   const open=lenormandSignificator=>composeSeerReading(analyzeReading({readingId:'t',deckId:'lenormand',spreadId:'grand_tableau',question:'',drawnCards,lenormandSignificator})).act1Opening;
   assert.match(open(29),/ta carte, La Femme, tombe dans la Maison 29/);
   assert.match(open(28),/ta carte, L.Homme, tombe dans la Maison 28/);
+});
+test('extra Belline pairs add to the first ones, never twice, always addressed as « tu »',()=>{
+  const seen=new Set(Object.values(BELLINE_PAIRS));
+  for(const [key,text] of Object.entries(BELLINE_PAIRS_MORE)){
+    const [a,b]=key.split('-').map(Number);
+    assert.ok(/^\d\d-\d\d$/.test(key)&&a<b&&card(a)&&card(b)&&!(key in BELLINE_PAIRS),key);
+    assert.match(text,/^[A-ZÀÉÊÇ].{8,}\.$/,key);
+    assert.doesNotMatch(text,/'|\b(vous|votre|vos)\b/i,key);
+    assert.ok(!seen.has(text),text);seen.add(text);
+  }
+});
+test('closed questions get a straight answer, fears are turned round, life and health never are',()=>{
+  for(const [q,kind] of [['Est-ce que je vais trouver ma voie dans le graphisme ?','wish'],['Vais-je avoir ce contrat ?','wish'],['Va-t-elle revenir ?','wish'],['M’aime-t-il ?','wish'],
+    ['Est-ce qu’il me trompe ?','fear'],['Va-t-il me quitter ?','fear'],
+    ['Dois-je le quitter ?',null],['Comment je peux avancer ?',null],['Où va-t-il ?',null],['Que dois-je savoir ?',null],['',null],
+    ['Est-ce que je vais mourir ?',null],['Vais-je guérir ?',null],['Est-ce que j’ai un cancer ?',null]])assert.equal(closedQuestion(q),kind,q);
+  assert.equal(themeOf('Est-ce que je vais trouver ma voie dans le graphisme ?'),'work');
+  const first=(list,q)=>draw('three_cards',list,q).story[0].paragraphs[0];
+  assert.equal(first([[5],[29],[45]],'Vais-je réussir ?'),'Oui.');
+  assert.equal(first([[5],[51],[45]],'Vais-je réussir ?'),'Plutôt oui, avec du retard.');
+  assert.equal(first([[11],[46],[50]],'Vais-je réussir ?'),'Non, pas comme ça.');
+  assert.match(first([[5],[29],[45]],'Est-ce qu’il me trompe ?'),/^Non/);
+  assert.match(first([[29],[27],[11]],'Est-ce qu’il me trompe ?'),/ta crainte/);
+});
+test('the opening tells which way the spread goes',()=>{
+  assert.match(draw('three_cards',[[46],[50],[5]]).act1Opening,/La suite se dégage/);
+  assert.match(draw('three_cards',[[5],[45],[50]]).act1Opening,/ce répit/);
 });
