@@ -1,3 +1,4 @@
+import {nestStage,nestUrl,papers} from './storage/Nest.ts';
 /**
  * ARCANA RTX — Narrative Game Entry Point ("La Colombe de Rhosgobel")
  * Clean video-game story flow guided step-by-step by the Animated 3D White Pigeon Oracle:
@@ -1206,11 +1207,18 @@ function openSpreadPicker(): void {
 async function renderJournalModal(): Promise<void> {
   await Promise.all([...pendingJournalWrites]);
   const items = await listJournalReadings();
+  const n=nestStage();
+  const nest=`<details class="journal-item nest">
+    <summary>Le nid de Squiky · ${n} / ${papers.length}</summary>
+    <div role="img" aria-label="Nid d’aiguilles de pin et oiseaux en papier" style="background-image:url('${nestUrl}');background-position:center ${(n-1)*25}%"></div>
+    <p>Squiky a glissé un oiseau en papier ${papers[n-1]} dans son nid.
+    ${n<papers.length?'Reviens un autre jour pour découvrir le prochain pliage.':'Les cinq oiseaux sont réunis.'}</p>
+  </details>`;
   if (items.length === 0) {
-    journalListEl.innerHTML = '<p class="empty-hint">Aucune consultation sauvegardée pour le moment.</p>';
+    journalListEl.innerHTML = nest+'<p class="empty-hint">Aucune consultation sauvegardée pour le moment.</p>';
     return;
   }
-  journalListEl.innerHTML = items
+  journalListEl.innerHTML = nest+items
     .map((r) => {
       const dateStr = new Date(r.timestampIso).toLocaleString('fr-FR');
       const cardsLine = r.drawnCards

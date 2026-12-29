@@ -1,3 +1,4 @@
+import {nestStage,nestUrl,paintNest} from '../storage/Nest.ts';
 import {linenLight} from './LinenLight.ts';
 /** Two native fixed-camera plates. Cover at the table line so a resize never
  * stretches the crystal sphere. Use the same pixels for GPU and CPU. */
@@ -45,7 +46,8 @@ export function placePlate(w:number,h:number,iw:number,ih:number,portrait:boolea
 }
 export async function loadRefuge(){
   const load=async(url:string)=>{const image=new Image();image.src=url;await image.decode();return image};
-  const [wide,tall]=await Promise.all([load('/refuge-wide.webp'),load('/refuge-tall.webp')]);
+  const [wide,tall,nest]=await Promise.all([load('/refuge-wide.webp'),load('/refuge-tall.webp'),
+    Promise.race([load(nestUrl).catch(()=>null),new Promise<null>(r=>setTimeout(()=>r(null),1200))])]);
   const overlays=new Map<boolean,HTMLCanvasElement>();
   function lightMap(tall:boolean){
     const cached=overlays.get(tall);
@@ -67,6 +69,7 @@ export async function loadRefuge(){
     }
     const {x,y,width:dw,height:dh}=placePlate(w,h,image.width,image.height,portrait,edge);
     ctx.drawImage(image,x,y,dw,dh);
+    if(nest)paintNest(ctx,nest,nestStage(),portrait,x,y,dw,dh);
     ctx.save();
     ctx.globalCompositeOperation='overlay';
     ctx.drawImage(lightMap(portrait),x,y,dw,dh);
