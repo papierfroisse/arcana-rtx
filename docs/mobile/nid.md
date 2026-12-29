@@ -27,3 +27,11 @@ Pour revoir la scène, depuis l’accueil en 3D, ouvre **Réglages → Journal d
 Le trajet vise la position de l’étagère dans le décor peint. La table reste jouable. Commencer une consultation, donner des graines ou quitter la vue Cabane interrompt la scène. Les animations réduites désactivent le vol.
 
 À vérifier sur appareil avec le son activé, en portrait et en paysage, puis en tournant le téléphone pendant le vol. Vérifier la lisibilité du pliage, la hauteur des ailes, la transition avec le nid peint et la fluidité du retour.
+
+## Graines et repos à l’accueil 3D
+
+Le bouton **Graines** apparaît en haut de l’accueil 3D. Squiky picore trois graines. La fin du repas ou d’un vol demandé dans le journal lance un nouveau délai de repos.
+
+Le vol spontané compte désormais dans les vingt secondes de calme. Si le retour est tardif, Squiky garde au moins deux secondes pour se stabiliser. Laisser la cabane affichée, sans carte sélectionnée ni survolée. Elle transfère son poids à partir de 20 s, tient la pose de 21,6 à 34 s puis repose la patte. Le cycle suivant change de côté après 45 s. Ces animations nécessitent le moteur 3D.
+
+[Capture de référence de la sieste](sieste.png) · [Capture du picorage](picorage.png)
