@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'feat/squiky-*']
-    paths: ['src/**', 'assets/**', 'index.html', 'package*.json', 'vite.config.ts', 'tools/phone-check.mjs', '.github/workflows/phone-check.yml']
+    paths: ['src/**', 'assets/**', 'index.html', 'package*.json', 'vite.config.ts', 'tools/phone-*', 'tests/phone-*', 'tools/serve-phone-bench.mjs', '.github/workflows/phone-check.yml']
 permissions:
   contents: read
 concurrency:
@@ -26,6 +26,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: node --test tests/phone-bench.test.mjs
       - run: npm run build:deploy
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium --only-shell
