@@ -22,17 +22,18 @@ async function capture(step){
     return {width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth-innerWidth,
       backend:v.dataset.renderBackend,placed:v.dataset.placedCards,revealed:v.dataset.revealedCards};
   });
-  report.steps.push({step,...state});
-  await page.screenshot({path:out+'/'+step+'.png',timeout:30000});
+  state.step=step;
+  report.steps.push(state);
+  const png=await page.screenshot({path:out+'/'+step+'.png',timeout:30000});
   if(step==='01-portrait'){
     // Check the central table away from menus, even if the backend appears ready.
-    const png=await page.screenshot({clip:{x:Math.floor(state.width*.25),y:Math.floor(state.height*.35),width:Math.floor(state.width*.5),height:Math.floor(state.height*.22)},timeout:30000});
     state.brightPixels=await page.evaluate(async data=>{
       const img=new Image();
       img.src='data:image/png;base64,'+data;
       await img.decode();
       const c=document.createElement('canvas').getContext('2d');
-      c.drawImage(img,0,0,64,64);
+      const w=img.naturalWidth,h=img.naturalHeight;
+      c.drawImage(img,w*.25,h*.35,w*.5,h*.22,0,0,64,64);
       const rgba=c.getImageData(0,0,64,64).data;
       let lit=0;
       for(let i=0;i<rgba.length;i+=4)if(Math.max(rgba[i],rgba[i+1],rgba[i+2])>40)lit++;
