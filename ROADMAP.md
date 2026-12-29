@@ -4,6 +4,8 @@
 
 Pistes de rendu, d’animation, de son et de lecture à explorer : [docs/PISTES.md](docs/PISTES.md).
 
+La fenêtre et la lumière extérieure suivent l’heure locale en 3D. [Comparer les ambiances en portrait et paysage](docs/mobile/heures.md). La pluie et le nid restent à explorer.
+
 La carte du jour partage maintenant la table du jeu, depuis l’accueil comme via `?scene=jour`. Une seule action lance la pose et le retournement. La date locale détermine la même carte droite parmi les 24 illustrations du cycle. Sa fiche commence par la question du jour. Rejouer ne crée pas de doublon dans le journal. Le tirage ordinaire à une carte reste indépendant. La scène de test `?scene=squiky` conserve sa propre mise en scène.
 
 Les roucoulements de Squiky et ses battements enregistrés sont intégrés. Le feu garde les petits craquements sans souffle grave continu. Pendant « Tout révéler », une deuxième pression ne relance plus le coup d’aile et le retour au perchoir attend la fin du geste.

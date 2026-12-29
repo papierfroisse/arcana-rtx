@@ -1,3 +1,4 @@
+import {cabinClock} from './CabinHours.ts';
 /**
  * ARCANA RTX — 100% REAL 3D Rhosgobel Forest Sanctuary Builder (Radagast-inspired)
  * ZERO flat JPEG background wallpaper! Every wall, stone, oak plank, tree trunk, window mullion,
@@ -408,12 +409,14 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   // Cool woodland at dusk, behind dimensional trunks and the lead lattice.
   const exteriorGroup = new THREE.Group();
+  let forestTint:THREE.Color|undefined;
   if (forestExtTex) {
     forestExtTex.colorSpace = THREE.SRGBColorSpace;
     const forestBackdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(6.8, 3.8),
       new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.80, .96, 1.08) }),
     );
+    forestTint=forestBackdrop.material.color;
     forestBackdrop.position.set(-1.72, .18, -4.45);
     exteriorGroup.add(forestBackdrop);
   }
@@ -849,7 +852,14 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   );
   root.add(dustPoints);
 
+  const forestBase=forestTint?.clone(),sunBase=forestSunSpot.color.clone();
+  const clock=cabinClock(({forest,light,power})=>{
+    if(forestBase&&forestTint)forestTint.setRGB(...forest).multiply(forestBase);
+    forestSunSpot.color.setRGB(...light).multiply(sunBase);
+    forestSunSpot.intensity=WINDOW_KEY.intensity*power;
+  });
   const update = (t: number,wind=0) => {
+    clock();
     // 1. Update live 3D volumetric fireplace fire, embers & dynamic shadow-casting firelight!
     hearthFire.update(t);
 

@@ -1,8 +1,9 @@
+import {cabinClock} from './CabinHours.ts';
 /** The painted cabin used by every consultation. One picture carries walls,
  * cloth and still life; its flames move inside the picture, and Squiky and the
  * cards receive real light and cast real shadows on an invisible table. */
 import * as THREE from 'three/webgpu';
-import {Fn,exp,float,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/tsl';
+import {Fn,exp,float,smoothstep,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/tsl';
 import type {loadRefuge,PlateView} from './RefugePlate.ts';
 import type {RhosgobelCabinHandles} from './RhosgobelCabin3D.ts';
 import {candleOutput,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
@@ -30,6 +31,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   plate.generateMipmaps=false;
   plate.minFilter=THREE.LinearFilter;
   const time=uniform(0),pulse=uniform(1),waxPulse=uniform(1),draft=uniform(0),glint=uniform(0);
+  const pane=uniform(new THREE.Vector4()),forest=uniform(new THREE.Vector3(1,1,1));
   const map=uniform(new THREE.Vector4(1,1,0,0));
   const fire=uniform(new THREE.Vector4()),wax=uniform(new THREE.Vector4()),ball=uniform(new THREE.Vector4());
 
@@ -56,7 +58,13 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
       lick.mul(hearth).mul(rise).mul(fire.w).mul(.20)
         .add(sin(time.mul(7.1)).sub(draft.abs().mul(3)).mul(flame).mul(waxRise).mul(wax.w).mul(.10)));
     const at=screenUV.add(shift.div(map.xy)).clamp(.001,.999);
-    const colour=texture(plate,vec2(at.x,float(1).sub(at.y))).rgb;
+    const original=texture(plate,vec2(at.x,float(1).sub(at.y))).rgb;
+    // The sill slopes in both paintings. Mask the cool glass, excluding
+    // warm reflections, the candle in front of it and the timber surround.
+    const inset=p.x.sub(pane.x).min(pane.y.sub(p.x)).min(pane.z.sub(p.x.mul(pane.w)).sub(p.y));
+    const glass=smoothstep(float(0),float(.009),inset)
+      .mul(smoothstep(float(.001),float(.022),original.b.sub(original.r.mul(.65))));
+    const colour=original.mul(forest.sub(1).mul(glass).add(1));
     // Firelight spreads around the hearth and candle with the same pulse.
     const far=(spot:typeof fire,reach:number)=>exp(p.sub(spot.xy).div(spot.zw.mul(reach)).length().mul(-1.6));
     const warm=far(fire,3.4).mul(pulse.sub(1)).mul(2.1).add(far(wax,7).mul(waxPulse.sub(1)).mul(1.35));
@@ -82,6 +90,12 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   window.shadow.camera.near=.4;window.shadow.camera.far=4;
   window.shadow.bias=-.0002;window.shadow.normalBias=.0011;
   window.shadow.radius=5;
+  const windowColour=window.color.clone();
+  const clock=cabinClock(({forest:rgb,light,power})=>{
+    forest.value.set(...rgb);
+    window.color.setRGB(...light).multiply(windowColour);
+    window.intensity=7.2*power;
+  });
   const hearth=new THREE.SpotLight('#FF9A4E',7.8,4.2,.8,.9,1.7);
   hearth.position.set(...PAINTED_HEARTH);
   hearth.target.position.set(-.08,.06,-.08);
@@ -100,6 +114,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
     root,crystalCore,linenMaterial:new THREE.MeshPhysicalNodeMaterial(),
     setNineLayout(){},
     update(t,wind=0){
+      clock();
       draft.value=wind;
       time.value=t%1000;
       pulse.value=hearthFlicker(t);
@@ -127,6 +142,9 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
         const r=paint(canvas.getContext('2d')!,w,h,view,edge);
         plate.needsUpdate=true;
         map.value.set(w/r.width,h/r.height,-r.x/r.width,-r.y/r.height);
+        if(view==='cloth')pane.value.set(2,-1,0,0);
+        else if(r.portrait)pane.value.set(.063,.348,.283,.064);
+        else pane.value.set(.078,.369,.318,.074);
         base=r.portrait?CANDLE_BASE.tall:CANDLE_BASE.wide;
         const spots:{fire:readonly number[];wax:readonly number[];ball:readonly number[]}=r.portrait?SPOTS.tall:SPOTS.wide;
         fire.value.fromArray(spots.fire);wax.value.fromArray(spots.wax);ball.value.fromArray(spots.ball);
