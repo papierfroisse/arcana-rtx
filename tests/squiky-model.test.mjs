@@ -919,3 +919,34 @@ test('nest flight keeps bill contact, reaches the projected shelf and yields to 
     assert.equal(engine.flightTime,null);
   }finally{delete globalThis.document}
 });
+
+test('ambient flight preserves the first nap, late landings settle and manual replay resets',t=>{
+  installCanvasStub();
+  try{
+    let now=1000;
+    t.mock.method(performance,'now',()=>now);
+    const engine=new MysticSceneEngine({}, {playContact(){},playWingClap(){}},{});
+    engine.scene=new THREE.Scene();
+    engine.whitePigeon=new WhitePigeonOracle(()=>.5,true);
+    engine.camera=new THREE.PerspectiveCamera(42,.5,.02,24);
+    engine.camera.position.set(0,.35,.8);
+    engine.camera.lookAt(0,.1,0);engine.camera.updateMatrixWorld();
+    engine.painted={nestPoint:()=>new THREE.Vector2(.32,.68)};
+    engine.cameraPreset='seer';
+    engine.setWelcome(true);
+    function runFlight(ambient,landing){
+      assert.ok(engine.flyPaper(ambient));
+      now=landing;
+      for(let i=0;i<180&&engine.flightTime!==null;i++)engine.advanceFlight(1/30);
+      assert.equal(engine.flightTime,null);
+    }
+    now=6000;
+    runFlight(true,11750);
+    assert.equal(engine.quietSince,1000);
+    assert.equal(napAt((23000-engine.quietSince)/1000),1);
+    runFlight(true,40000);
+    assert.equal(engine.quietSince,22000);
+    runFlight(false,50000);
+    assert.equal(engine.quietSince,50000);
+  }finally{delete globalThis.document}
+});

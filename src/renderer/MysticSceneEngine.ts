@@ -288,12 +288,13 @@ export class MysticSceneEngine {
   private paper?:ReturnType<typeof paperBird>;
   private flightTime:number|null=null;
   private flightSeen=false;
+  private ambientFlight=false;
   public canFlyPaper(){
     return !!(this.welcome&&this.whitePigeon?.root.visible&&this.painted?.nestPoint()&&
       this.cameraPreset==='seer'&&!this.meal&&!this.turnTest&&!this.pigeonDeal&&!this.homeWalk&&
       this.flightTime===null&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   }
-  public flyPaper(){
+  public flyPaper(ambient=false){
     if(!this.canFlyPaper())return false;
     if(!this.paper){
       this.paper=paperBird(nestStage());
@@ -305,6 +306,7 @@ export class MysticSceneEngine {
     this.paper.scale.setScalar(0);
     this.whitePigeon!.beginDeal();
     this.flightSeen=true;
+    this.ambientFlight=ambient;
     this.flightTime=0;
     // Keep the mobile idle frame cap during this ambient sequence.
     return true;
@@ -316,7 +318,11 @@ export class MysticSceneEngine {
     const bird=this.whitePigeon!;
     bird.applyDealPose(flight(6).pose);
     bird.resetAttention();
-    this.quietSince=performance.now();
+    // A spontaneous flight is part of idle time. Allow at least two seconds
+    // to settle after a slow landing, and a fresh cycle after a manual replay.
+    const now=performance.now();
+    this.quietSince=this.ambientFlight?Math.max(this.quietSince,now-18000):now;
+    this.ambientFlight=false;
   }
   private advanceFlight(dt:number){
     const target=this.painted?.nestPoint();
@@ -2410,7 +2416,7 @@ export class MysticSceneEngine {
       const focus=movingFocus??this.hoveredCard??this.selectedCard;
       if(this.gust)this.advanceGust(dt);
       if(this.welcome&&!this.flightSeen&&now-this.quietSince>5000&&!focus){
-        if(!document.querySelector('dialog[open]'))this.flyPaper();
+        if(!document.querySelector('dialog[open]'))this.flyPaper(true);
         this.flightSeen=true;
       }
       if(this.flightTime!==null)this.advanceFlight(dt);else if(this.meal)this.advanceMeal(dt);else if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
