@@ -2,6 +2,29 @@
 
 **État au 29 décembre 2026 · alpha**
 
+## Plan actuel (après l'audit du 29 décembre)
+
+Cette partie donne l'ordre. Le reste du document est gardé pour l'historique ; en cas de contradiction, c'est ici qui compte. État des dessins : Belline 45 sur 53, Marseille 22 sur 22, Lenormand 0 sur 36.
+
+1. **Justesse**
+   - [ ] Une crainte ne reçoit plus « Oui » avec de bonnes cartes ; aucun oui ou non sur la santé (`CardVoice.ts`, `closedQuestion`). Les questions de l'audit deviennent un test.
+   - [ ] Huit cartes Belline renversées qui annoncent un mieux ne comptent plus comme mauvaises ; ensuite, le carillon et la joie de Squiky suivent le sens de la carte.
+   - [ ] Couper puis tirer aussitôt ne déplace plus les cartes (`MysticSceneEngine.ts`).
+   - [ ] Aucun son en attente avant le premier toucher ; pause quand le jeu passe en arrière-plan (`MysticAudioEngine.ts`).
+   - [ ] « Lire la carte » commence par la première carte.
+   - [ ] Phrases fausses ou contradictoires corrigées ; gabarits d'autres jeux retirés du site.
+2. **Plaisir**
+   - [ ] Une phrase et une réaction de Squiky à chaque carte.
+   - [ ] Distribution plus rapide après la première carte.
+   - [ ] Une ligne pour présenter chaque jeu ; nom lisible sur les cartes Lenormand.
+3. **Vrai téléphone**
+   - [ ] Séance de 20 minutes avec `?perf=1` : au moins 30 images par seconde, p95 sous 50 ms, veille puis retour sans perte.
+   - [ ] Tirage repris après un rechargement ; bouton retour géré.
+4. **Avant de le montrer** : noms empruntés à remplacer, origine des dessins indiquée, documents à jour.
+5. **Selon les retours** : une seule mesure pour l'ambiance et la réponse, lecture plus courte, Grand Tableau, charte commune sur PC, journal relisible, hors ligne.
+
+Taille à surveiller : la construction échoue au-delà de 1 800 Ko de programmes, on est à 1 710.
+
 Pistes de rendu, d’animation, de son et de lecture à explorer : [docs/PISTES.md](docs/PISTES.md).
 
 La fenêtre et la lumière extérieure suivent l’heure locale en 3D. [Comparer les ambiances en portrait et paysage](docs/mobile/heures.md). [La pluie sur les vitres](docs/mobile/pluie.md) se règle indépendamment de l’heure. [Le nid de Squiky](docs/mobile/nid.md) accueille cinq oiseaux en papier. Squiky emporte le pliage au bec vers son nid. Validation visuelle et mesure sur téléphone à faire.
