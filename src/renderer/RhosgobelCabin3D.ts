@@ -21,7 +21,7 @@ import {
   createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
   makeBentTimber, makeCeramicBottle, makeHangingHerbs, makeTableHerbs, neutralizeTextile,
 } from './CabinArtDetails.ts';
-import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, CABIN_TABLE, candleFlicker } from './CabinLighting.ts';
+import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, CABIN_TABLE, candleOutput, candleFlicker } from './CabinLighting.ts';
 import {
   createAnimatedCandleFlameMesh,
   createAnimatedHearthFire,
@@ -36,7 +36,7 @@ export interface RhosgobelCabinHandles {
   linenMaterial: THREE.MeshPhysicalNodeMaterial;
   crystalCore: THREE.Mesh;
   setNineLayout: (active: boolean,portrait?:boolean) => void;
-  update(elapsedTime: number): void;
+  update(elapsedTime: number,wind?:number): void;
 }
 
 interface PBRTextureTriple {
@@ -641,7 +641,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   halo.scale.set(.144,.169,1);
   candle.add(dish,pillar,wick,flame,halo,cl);
   root.add(candle);
-  candleFlickerLights.push({light:cl,base:TABLE_CANDLE.intensity,phase:.9});
+
 
   // Recessed apothecary shelves. Deep backing and asymmetric curved timber
   // give the room architectural layering behind Squiky rather than a flat wall.
@@ -849,7 +849,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   );
   root.add(dustPoints);
 
-  const update = (t: number) => {
+  const update = (t: number,wind=0) => {
     // 1. Update live 3D volumetric fireplace fire, embers & dynamic shadow-casting firelight!
     hearthFire.update(t);
 
@@ -858,6 +858,11 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
       c.light.intensity=c.base*candleFlicker(t,c.phase);
     }
 
+    // The lathe starts at the wick. Only the table candle catches the gust.
+    flame.rotation.z=.49*wind;
+    flame.scale.y=1-.18*Math.abs(wind);
+    halo.position.x=cl.position.x=-.012*wind;
+    cl.intensity=TABLE_CANDLE.intensity*candleOutput(t,wind);
     halo.material.opacity=.36*cl.intensity/TABLE_CANDLE.intensity;
     // 3. Subtle wind sway on dappled oak-leaf canopy shadows streaming onto the table!
     forestSunSpot.target.position.set(...windowTarget(t));

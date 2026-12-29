@@ -41,6 +41,12 @@ test('the 3D candle projects back onto its saucer after portrait and landscape c
       room.update(3);
       assert.equal(paints,before+1);
       assert.equal(candle.intensity,.42*candleFlicker(3,.9));
+      const steady=candle.intensity;
+      room.update(3,1);
+      assert.ok(Math.abs(candle.intensity-steady*.76)<1e-8);
+      room.update(3,0);
+      assert.equal(candle.intensity,steady);
+      assert.equal(paints,before+1);
       const p=candle.position.clone().setY(0).project(cam);
       const h=Math.round(Math.min(1846,Math.sqrt(1800000/aspect))),w=Math.round(h*aspect);
       const base=aspect<1?CANDLE_BASE.tall:CANDLE_BASE.wide;

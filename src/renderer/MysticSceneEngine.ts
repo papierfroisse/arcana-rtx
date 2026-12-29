@@ -38,7 +38,7 @@ import type { PreparedCard } from '../engine/divination/CryptoShuffler.ts';
 import type { DeckDealLedger } from '../engine/divination/RitualEntropyEngine.ts';
 import { globalRitualEntropyPool } from '../engine/divination/RitualEntropyEngine.ts';
 import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
-import {CABIN_LOOK,crystalShimmer} from './CabinLighting.ts';
+import {CABIN_LOOK,crystalShimmer,wickResponse} from './CabinLighting.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
@@ -129,7 +129,7 @@ const CAMERA_PRESETS: Record<Exclude<CameraPreset, 'macro'>, { pos: THREE.Vector
 };
 
 /** Time for the lens to step back and show her before the wings open. */
-const GUST_LEAD=.42;
+const GUST_LEAD=.42,SECOND_BEAT_DELAY=.32;
 // Peak of assets/sons/aile.mp3 measured 58 ms after the sample starts.
 const CLAP_ATTACK=.058;
 export class MysticSceneEngine {
@@ -237,11 +237,24 @@ export class MysticSceneEngine {
   /** « Tout révéler »: one beat of her wings, and the air turns the cards from
    * her outwards. Runs on frame time, so a slow phone keeps wings and paper together. */
   private gust?:{time:number;todo:{card:CardEntity;at:number}[];beats:number};
+  private greetingAge=Infinity;
+  private candleWind(dt:number):number{
+    // Use the animation clock (including its slow-frame cap), not wall time.
+    if(this.gust){
+      const age=this.gust.time+dt-GUST_LEAD-SWEEP_BEAT;
+      return wickResponse(age)+.5*wickResponse(age-SECOND_BEAT_DELAY);
+    }
+    if(this.greetingAge>1.5)return 0;
+    this.greetingAge+=dt;
+    let wind=0;
+    for(const beat of JOY_CLAPS)wind+=.34*wickResponse(this.greetingAge-beat);
+    return wind;
+  }
   private advanceGust(dt:number):void {
     const gust=this.gust!,bird=this.whitePigeon!,prev=gust.time,time=gust.time=prev+dt;
     const crosses=(at:number)=>prev<at&&time>=at;
     if(crosses(GUST_LEAD))bird.triggerSweep();
-    for(const [at,force] of [[GUST_LEAD+SWEEP_BEAT,1],[GUST_LEAD+SWEEP_BEAT+.32,.5]] as const)
+    for(const [at,force] of [[GUST_LEAD+SWEEP_BEAT,1],[GUST_LEAD+SWEEP_BEAT+SECOND_BEAT_DELAY,.5]] as const)
       if(crosses(at-CLAP_ATTACK))this.audio.playWingClap(bird.getBillGrip().toArray(),0,force);
     gust.todo=gust.todo.filter(({card,at})=>{
       if(time<at)return true;
@@ -890,6 +903,7 @@ export class MysticSceneEngine {
     this.ritualAnimationRevision++;
     this.guidedShot=false;
     this.pigeonDeal=null;
+    this.greetingAge=Infinity;
     this.tableTurn=undefined;this.gust=undefined;
     this.watchedFlip=null;
     this.dealLedger = ledger;
@@ -1751,6 +1765,8 @@ export class MysticSceneEngine {
    * Lets the White Pigeon Oracle happily greet or react during narrative steps!
    */
   public triggerPigeonGreeting(mood:Mood='song'): void {
+    this.greetingAge=mood==='song'&&this.whitePigeon?.root.visible&&
+      !(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:Infinity;
     if(mood==='song')this.whitePigeon?.triggerJoy();else this.whitePigeon?.triggerCelebrate();
     const at=this.whitePigeon?.getBillGrip().toArray();
     // Her wings beat first, then she calls, as in the recording.
@@ -2300,7 +2316,7 @@ export class MysticSceneEngine {
       const m=this.crystalCore.material as THREE.MeshBasicNodeMaterial;
       m.opacity=.012+.067*crystalShimmer(t-this.crystalRevealTime);
     }
-    this.mysticRoom?.update(t);
+    this.mysticRoom?.update(t,this.candleWind(dt));
     if(this.painted){
       this.readingLight=THREE.MathUtils.lerp(this.readingLight,this.inspectedCard?1:this.compactProfile&&this.readingStageMode==='reveal'?.5:0,1-Math.exp(-dt*5));
       this.painted.setReading(this.readingLight,this.camera);

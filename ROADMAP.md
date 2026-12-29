@@ -1,12 +1,16 @@
 # Squiky Voyance — Roadmap de production
 
-**État au 28 décembre 2026 · alpha**
+**État au 29 décembre 2026 · alpha**
 
 Pistes de rendu, d’animation, de son et de lecture à explorer : [docs/PISTES.md](docs/PISTES.md).
 
 La carte du jour partage maintenant la table du jeu, depuis l’accueil comme via `?scene=jour`. Une seule action lance la pose et le retournement. La date locale détermine la même carte droite parmi les 24 illustrations du cycle. Sa fiche commence par la question du jour. Rejouer ne crée pas de doublon dans le journal. Le tirage ordinaire à une carte reste indépendant. La scène de test `?scene=squiky` conserve sa propre mise en scène.
 
 Les roucoulements de Squiky et ses battements enregistrés sont intégrés. Le feu garde les petits craquements sans souffle grave continu. Pendant « Tout révéler », une deuxième pression ne relance plus le coup d’aile et le retour au perchoir attend la fin du geste.
+
+Le raccourci de neuf cartes passe par la question. Le cadrage en paysage et la lecture d’une carte seule ont été ajustés. La bougie réagit désormais au salut de Squiky et au retournement groupé. [Comparer les trois instants du mouvement](docs/mobile/README.md#la-bougie-et-le-souffle-des-ailes).
+
+Les anomalies encore signalées le 29 décembre restent à reproduire lors de la prochaine passe de correction. Pour chaque cas, relever le jeu, le tirage, l’orientation, la dernière action et la version affichée par le serveur.
 
 À vérifier sur téléphone avec `?diagnostic=1` — carte du jour puis retour au carré de neuf, rotation pendant la lecture, son sur haut-parleur et écouteurs. Pour les ailes, filmer le passage de la prise au bec au retournement groupé, vérifier le contact des pattes et la synchronisation entre le second battement, le son et les cartes. Tester aussi les animations réduites.
 

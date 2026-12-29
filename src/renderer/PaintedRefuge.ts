@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu';
 import {Fn,exp,float,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/tsl';
 import type {loadRefuge,PlateView} from './RefugePlate.ts';
 import type {RhosgobelCabinHandles} from './RhosgobelCabin3D.ts';
-import {candleFlicker,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
+import {candleOutput,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
 import {PAINTED_HEARTH} from './TableContact.ts';
 import {CANDLE_BASE} from './LinenLight.ts';
 import {CLOTH_BACK,CLOTH_SURFACE} from './TableLayout.ts';
@@ -29,7 +29,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   plate.colorSpace=THREE.SRGBColorSpace;
   plate.generateMipmaps=false;
   plate.minFilter=THREE.LinearFilter;
-  const time=uniform(0),pulse=uniform(1),waxPulse=uniform(1),glint=uniform(0);
+  const time=uniform(0),pulse=uniform(1),waxPulse=uniform(1),draft=uniform(0),glint=uniform(0);
   const map=uniform(new THREE.Vector4(1,1,0,0));
   const fire=uniform(new THREE.Vector4()),wax=uniform(new THREE.Vector4()),ball=uniform(new THREE.Vector4());
 
@@ -52,9 +52,9 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
     const breeze=sin(time.mul(2.3)).mul(.6).add(sin(time.mul(5.9)).mul(.4));
     const shift=vec2(
       sway.mul(hearth).mul(rise).mul(fire.z).mul(.26)
-        .add(breeze.mul(flame).mul(waxRise).mul(waxRise).mul(wax.z).mul(.55)),
+        .add(breeze.add(draft.mul(4.2)).mul(flame).mul(waxRise).mul(waxRise).mul(wax.z).mul(.55)),
       lick.mul(hearth).mul(rise).mul(fire.w).mul(.20)
-        .add(sin(time.mul(7.1)).mul(flame).mul(waxRise).mul(wax.w).mul(.10)));
+        .add(sin(time.mul(7.1)).sub(draft.abs().mul(3)).mul(flame).mul(waxRise).mul(wax.w).mul(.10)));
     const at=screenUV.add(shift.div(map.xy)).clamp(.001,.999);
     const colour=texture(plate,vec2(at.x,float(1).sub(at.y))).rgb;
     // Firelight spreads around the hearth and candle with the same pulse.
@@ -99,11 +99,12 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   return {
     root,crystalCore,linenMaterial:new THREE.MeshPhysicalNodeMaterial(),
     setNineLayout(){},
-    update(t){
+    update(t,wind=0){
+      draft.value=wind;
       time.value=t%1000;
       pulse.value=hearthFlicker(t);
       hearth.intensity=7.8*(1+(pulse.value-1)*.75);
-      waxPulse.value=candleFlicker(t,.9);
+      waxPulse.value=candleOutput(t,wind);
       candle.intensity=.42*waxPulse.value;
       glint.value=Math.max(0,(crystalCore.material as THREE.MeshBasicNodeMaterial).opacity-.012)*17;
     },
