@@ -1,0 +1,38 @@
+name: Squiky mobile - simulation tactile
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'feat/squiky-*']
+    paths: ['src/**', 'assets/**', 'index.html', 'package*.json', 'vite.config.ts', 'tools/phone-check.mjs', '.github/workflows/phone-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: phone-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [galaxy, pixel, se, iphone]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:deploy
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: node tools/phone-check.mjs ${{ matrix.profile }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-${{ matrix.profile }}-${{ github.sha }}
+          path: qa-mobile/
+          retention-days: 7

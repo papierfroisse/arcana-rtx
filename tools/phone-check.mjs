@@ -1,0 +1,84 @@
+// Device descriptors reproduce layout and touch only. Never publish host FPS as phone FPS.
+import {chromium,devices} from 'playwright';
+import {preview} from 'vite';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const names={galaxy:'Galaxy S9+',pixel:'Pixel 5',se:'iPhone SE',iphone:'iPhone 13'};
+const id=process.argv[2];
+assert.ok(Object.hasOwn(names,id),'Profil inconnu');
+const device=devices[names[id]];
+const landscape=devices[names[id]+' landscape'];
+assert.ok(device?.hasTouch&&landscape);
+const out='qa-mobile/'+id;
+await mkdir(out,{recursive:true});
+const report={simulation:true,profile:names[id],engine:'Chromium / SwiftShader',
+  build:JSON.parse(await readFile('dist/build-info.json','utf8')).buildId,
+  dpr:device.deviceScaleFactor,steps:[],errors:[]};
+let server,browser,page;
+async function capture(step){
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const state=await page.evaluate(()=>{
+    const v=document.querySelector('#viewport');
+    return {width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth-innerWidth,
+      backend:v.dataset.renderBackend,placed:v.dataset.placedCards,revealed:v.dataset.revealedCards};
+  });
+  report.steps.push({step,...state});
+  await page.screenshot({path:out+'/'+step+'.png',timeout:30000});
+  assert.equal(state.backend,'WebGL2','Perte du rendu WebGL2');
+  assert.ok(state.overflow<=1,'Débordement horizontal');
+}
+try{
+  server=await preview({preview:{host:'127.0.0.1',port:4179,strictPort:true}});
+  browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  page=await browser.newPage({...device,locale:'fr-FR',reducedMotion:'no-preference'});
+  page.setDefaultTimeout(75000);
+  page.on('pageerror',e=>report.errors.push(e.message));
+  page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text())});
+  page.on('response',r=>{if(r.status()>=400)report.errors.push(r.status()+' '+new URL(r.url()).pathname)});
+  const tap=s=>page.locator(s).tap();
+  const wait=s=>page.locator(s).waitFor();
+  await page.goto('http://127.0.0.1:4179/?gpu=webgl2');
+  await wait('body[data-render-state="ready"] [data-day]');
+  await capture('01-portrait');
+  await tap('#btn-settings');
+  for(const mode of ['dry','sound','quiet']){
+    await tap('[data-rain="'+mode+'"]');
+    await wait('[data-rain="'+mode+'"][aria-pressed="true"]');
+  }
+  await capture('02-reglages');
+  await tap('#settings-dialog .close-btn');
+  await tap('[data-story-deck="belline"]');
+  await tap('[data-story-spread="box_of_nine"]');
+  await tap('#btn-skip-q');
+  await tap('#btn-start-picking');
+  await tap('#btn-pigeon-pick-all');
+  await wait('#viewport[data-placed-cards="9"]');
+  await wait('#btn-reveal-next');
+  await capture('03-neuf');
+  await tap('#btn-reveal-next');
+  await wait('#btn-macro-current');
+  await wait('#viewport[data-revealed-cards="1"]');
+  const surface=await page.locator('#viewport canvas').first().elementHandle();
+  for(const [size,label] of [[landscape.viewport,'04-paysage'],[device.viewport,'05-retour']]){
+    await page.setViewportSize(size);
+    await wait('#btn-macro-current');
+    await capture(label);
+    assert.ok(await surface.evaluate(el=>el.isConnected),'Surface remplacée');
+    assert.equal(report.steps.at(-1).placed,'9');
+    assert.equal(report.steps.at(-1).revealed,'1');
+  }
+  await tap('#btn-macro-current');
+  await page.locator('#reading-content section').first().waitFor();
+  await capture('06-lecture');
+  await tap('#btn-macro-exit');
+  await wait('#btn-macro-current');
+}catch(error){
+  report.errors.push(String(error));
+  await page?.screenshot({path:out+'/diagnostic.png',timeout:10000}).catch(()=>{});
+}finally{
+  await writeFile(out+'/report.json',JSON.stringify(report,null,2));
+  console.log(report);
+  await browser?.close();
+  await server?.httpServer.close();
+}
+if(report.errors.length)process.exitCode=1;
