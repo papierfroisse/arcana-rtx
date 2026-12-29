@@ -72,6 +72,19 @@ export function candleFlicker(t:number,phase:number):number{
     Math.sin(t*2.7+phase*.6)*.035;
 }
 
+/** Seconds since the downstroke. Air reaches the wick a little later,
+ * bends the tip away from the table, then lets it spring back once. */
+export function wickResponse(age:number):number{
+  if(age<=.045||age>=.64)return 0;
+  const u=(age-.045)/.595;
+  return Math.sin(2*Math.PI*u)*Math.sin(Math.PI*u)*Math.exp(-5*u)*4.8;
+}
+
+/** The wick stays lit even during the strongest stroke. */
+export function candleOutput(t:number,wind:number):number{
+  return candleFlicker(t,.9)*(1-.24*Math.abs(wind));
+}
+
 /** Short low-energy event, not an endlessly coloured/pulsating crystal. */
 export function crystalShimmer(age:number):number{
   if(age<0||age>=2.0)return 0;

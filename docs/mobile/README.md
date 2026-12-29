@@ -78,3 +78,13 @@ En 2D, vérifier aussi le lien direct `?scene=jour&decor=illustre`, puis « Rejo
 | ![Repos sur la table](sieste.png) | ![Graines sur la nappe](graines.png) | ![Squiky picore](picorage.png) |
 
 Accueil 3D, Chromium WebGL2 logiciel, 360 × 740. Après 20 secondes à l’accueil, Squiky déplace son poids puis replie une patte. Elle se redresse vers la 35e seconde et change d’appui à la sieste suivante. Elle reste sur la table. Le bouton « Graines » lance trois coups de bec et réveille Squiky. Choisir un tirage pendant le repas doit retirer toutes les graines immédiatement.
+
+## La bougie et le souffle des ailes
+
+| Au repos | Premier battement | Deuxième battement |
+|---|---|---|
+| ![Flamme droite](bougie-repos.png) | ![Flamme inclinée](bougie-souffle.png) | ![Seconde oscillation](bougie-reprise.png) |
+
+Détails du décor peint rendus dans Chromium en WebGL2 logiciel. Pour isoler le mouvement, la lumière ambiante est fixée au même instant dans les trois captures. La réaction est échantillonnée à 0, 175 et 505 ms après le premier battement. La mèche reste en place et la lumière de la bougie faiblit brièvement. Les trois petits battements quand on choisit un jeu produisent une réaction plus discrète.
+
+Sur téléphone, vérifier la bougie à gauche de la table lors du choix de Belline puis lors de « Tout révéler ». Les animations réduites conservent le scintillement habituel.

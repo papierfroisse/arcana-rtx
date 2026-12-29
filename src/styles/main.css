@@ -1890,3 +1890,8 @@ body #pigeon-stage .player-card .quick-chip[aria-pressed="true"] {border-color:v
 
 .settings-credits{margin:14px 0 0;font-size:12px;line-height:1.5;opacity:.75}
 .settings-credits a{color:inherit}
+
+.journal-list .nest {padding:0 12px}
+.nest summary {cursor:pointer;line-height:1.4;padding:13px 0;color:#ebce93}
+.nest [role="img"] {width:min(100%,360px);aspect-ratio:9/5;margin:auto;background-size:100% 500%;background-repeat:no-repeat}
+.nest p {font-size:1rem;line-height:1.45;margin:4px 0 16px}

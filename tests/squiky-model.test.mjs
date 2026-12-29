@@ -866,3 +866,56 @@ test('feeding a sleepy bird lowers the raised foot before the first peck',()=>{
     assert.ok(high>midway&&midway>y());
   }finally{delete globalThis.document}
 });
+
+import {flight,pickup,delivery,paperStart} from '../src/renderer/NestFlight.ts';
+test('nest flight keeps bill contact, reaches the projected shelf and yields to play',()=>{
+  installCanvasStub();
+  try{
+    const bird=new WhitePigeonOracle(()=>.5,true);
+    const sounds=[];
+    const engine=new MysticSceneEngine({}, {playContact:k=>sounds.push(k),playWingClap:()=>sounds.push('wing')},{});
+    engine.scene=new THREE.Scene();
+    engine.whitePigeon=bird;
+    engine.camera=new THREE.PerspectiveCamera(42,.5,.02,24);
+    engine.camera.position.set(0,.35,.8);
+    engine.camera.lookAt(0,.1,0);engine.camera.updateMatrixWorld();
+    const target=new THREE.Vector2(.32,.68);
+    engine.painted={nestPoint:()=>target};
+    engine.cameraPreset='seer';
+    engine.setWelcome(true);
+    assert.ok(engine.flyPaper());
+    assert.equal(engine.flyPaper(),false);
+    bird.applyDealPose(flight(pickup).pose);
+    assert.ok(bird.getBillGrip().distanceTo(paperStart())<.0001);
+    const paper=engine.paper;
+    assert.equal(paper.geometry.attributes.position.count,36);
+    for(let i=0;i<180&&engine.flightTime!==null;i++){
+      engine.advanceFlight(1/30);
+      const t=engine.flightTime;
+      if(t>=pickup&&t<delivery)assert.ok(bird.getBillGrip().distanceTo(paper.position)<.00001);
+      if(i===74){
+        engine.camera.aspect=2;engine.camera.updateProjectionMatrix();target.set(.2,.72);
+      }
+      if(t>3.23&&t<delivery){
+        const p=bird.getBillGrip().project(engine.camera);
+        assert.ok(Math.hypot(p.x-target.x,p.y-target.y)<1e-5);
+      }
+    }
+    assert.equal(engine.flightTime,null);
+    assert.equal(sounds.filter(x=>x==='bill').length,2);
+    assert.equal(paper.visible,false);
+    assert.ok(engine.flyPaper());
+    engine.advanceFlight(2.4);
+    assert.equal(bird.contact.group.visible,false);
+    engine.setWelcome(false);
+    assert.equal(bird.contact.group.visible,true);
+    assert.ok(bird.root.position.distanceTo(flight(0).pose.root)<.00001);
+    assert.equal(engine.flyPaper(),false);
+    assert.equal(paper.visible,false);
+    engine.setWelcome(true);
+    assert.ok(engine.flyPaper());
+    assert.equal(engine.paper,paper);
+    assert.ok(engine.offerGrains(()=>{}));
+    assert.equal(engine.flightTime,null);
+  }finally{delete globalThis.document}
+});

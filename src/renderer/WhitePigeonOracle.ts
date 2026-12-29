@@ -961,6 +961,7 @@ export class WhitePigeonOracle {
   public triggerJoy():void { this.motion.joy(); }
   public triggerSweep():void { this.motion.sweep(); }
   public resetAttention():void {
+    this.contact.group.visible=true;
     this.motion.resetAttention();
     this.guideHold=this.guideToIdle=0;
     this.dealEntry=null;
@@ -1013,7 +1014,7 @@ export class WhitePigeonOracle {
     this.skin.pose(this.headGroup,breath,ruffle,bellyRuffle);
   }
   /** Solve the neck against the actual bill-tip marker, not a floating card proxy. */
-  public applyDealPose(p:DealPose, billYaw=0):void {
+  public applyDealPose(p:DealPose, billYaw=0,flight?:{open:number;wave:number;lift:number}):void {
     this.root.position.copy(p.root);
     this.root.rotation.y=p.yaw;
     this.guideHold=.16;this.guideToIdle=.30;
@@ -1050,7 +1051,12 @@ export class WhitePigeonOracle {
     const blend=p.entryBlend??1,entry=this.dealEntry;
     this.tail.spread(entry?(1-blend)*entry.fan:0);
     // Wings caught open fold as she sets off.
-    this.wingRigs.forEach((rig,i)=>{const w=entry?.wings[i];rig.pose(w?w.open*Math.max(0,1-blend):0,w?.lift??0,w?.tip??0,w?.back??0);});
+    this.contact.group.visible=!flight?.lift;
+    if(flight?.open){
+      const {open,wave}=flight;
+      for(const wing of this.wingRigs)wing.pose(open,.53+.46*Math.sin(wave),.53+.46*Math.sin(wave-.72),0);
+      this.tail.spread(.45*open);
+    }else this.wingRigs.forEach((rig,i)=>{const w=entry?.wings[i];rig.pose(w?w.open*Math.max(0,1-blend):0,w?.lift??0,w?.tip??0,w?.back??0);});
     if(entry&&blend<1){
       for(const {group,position,quaternion,scale} of entry.parts){
         group.position.lerp(position,1-blend);

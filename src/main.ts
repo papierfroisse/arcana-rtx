@@ -1,3 +1,4 @@
+import {nestStage,nestUrl,papers} from './storage/Nest.ts';
 /**
  * ARCANA RTX — Narrative Game Entry Point ("La Colombe de Rhosgobel")
  * Clean video-game story flow guided step-by-step by the Animated 3D White Pigeon Oracle:
@@ -583,6 +584,12 @@ function resetReadingView():void {
 function squikySpreadComplete(): boolean {
   const { cardCount } = getSpreadById(activeSpreadId);
   return cardCount > 0 && cardCount < 13 && drawnCards.length >= cardCount;
+}
+let phone:ReturnType<typeof import('./ui/PhoneReport.ts').phoneReport>|undefined;
+function openSettings(){
+  phone?.refresh();
+  settingsDialog.showModal();
+  if(phone)settingsDialog.querySelector('.settings-body')!.scrollTop=0;
 }
 const sceneCallbacks: EngineCallbacks = {
   onSpreadSettled: () => {
@@ -1203,14 +1210,28 @@ function openSpreadPicker(): void {
   spreadPickerDialog.showModal();
 }
 
+journalListEl.addEventListener('click',event=>{
+  if(event.target instanceof Element&&event.target.closest('[data-nest-replay]')&&fullScene?.flyPaper()){
+    journalDialog.close();
+  }
+});
+
 async function renderJournalModal(): Promise<void> {
   await Promise.all([...pendingJournalWrites]);
   const items = await listJournalReadings();
+  const n=nestStage();
+  const nest=`<details class="journal-item nest">
+    <summary>Le nid de Squiky · ${n} / ${papers.length}</summary>
+    <div role="img" aria-label="Nid d’aiguilles de pin et oiseaux en papier" style="background-image:url('${nestUrl}');background-position:center ${(n-1)*25}%"></div>
+    <p>Squiky a glissé un oiseau en papier ${papers[n-1]} dans son nid.
+    ${n<papers.length?'Reviens un autre jour pour découvrir le prochain pliage.':'Les cinq oiseaux sont réunis.'}</p>
+    ${fullScene?.canFlyPaper()?'<button type="button" class="btn-game" data-nest-replay>Voir Squiky porter le pliage</button>':''}
+  </details>`;
   if (items.length === 0) {
-    journalListEl.innerHTML = '<p class="empty-hint">Aucune consultation sauvegardée pour le moment.</p>';
+    journalListEl.innerHTML = nest+'<p class="empty-hint">Aucune consultation sauvegardée pour le moment.</p>';
     return;
   }
-  journalListEl.innerHTML = items
+  journalListEl.innerHTML = nest+items
     .map((r) => {
       const dateStr = new Date(r.timestampIso).toLocaleString('fr-FR');
       const cardsLine = r.drawnCards
@@ -1281,9 +1302,43 @@ btnHomePill.addEventListener('click', () => {
   if (drawnCards.length === 0) {
     setStoryStep('welcome');
   } else {
-    settingsDialog.showModal();
+    openSettings();
   }
 });
+
+const rainSettings=document.getElementById('rain-settings')!;
+let rainMode='quiet';
+try{
+  const saved=localStorage.getItem('squiky-rain');
+  if(saved==='dry'||saved==='sound')rainMode=saved;
+}catch{ /* Session only */ }
+function showWeather(){
+  const available=sceneEngine===fullScene&&fullScene?.setRain(rainMode!=='dry');
+  rainSettings.hidden=!available;
+  for(const button of rainSettings.querySelectorAll<HTMLButtonElement>('[data-rain]')){
+    const selected=button.dataset.rain===rainMode;
+    button.classList.toggle('active',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  }
+  if(!available||rainMode!=='sound')audio.setRainSound(false);
+}
+for(const button of rainSettings.querySelectorAll<HTMLButtonElement>('[data-rain]')){
+  button.onclick=()=>{
+    rainMode=button.dataset.rain!;
+    try{localStorage.setItem('squiky-rain',rainMode)}catch{ /* Session only */ }
+    showWeather();
+    if(rainMode==='sound')audio.setRainSound(true);
+  };
+}
+// Restored sound must wait for a user gesture on mobile browsers.
+if(rainMode==='sound'){
+  const resume=()=>{
+    if(rainSettings.hidden)return;
+    document.removeEventListener('click',resume,true);
+    if(rainMode==='sound')audio.setRainSound(true);
+  };
+  document.addEventListener('click',resume,true);
+}
 
 btnAudio.addEventListener('click', () => {
   const next = !audio.isEnabled();
@@ -1293,15 +1348,13 @@ btnAudio.addEventListener('click', () => {
   if (!next) stopOracleSpeech();
 });
 
-btnSettings.addEventListener('click', () => {
-  settingsDialog.showModal();
-});
+btnSettings.addEventListener('click', openSettings);
 
 btnStepBack.addEventListener('click', () => {
   if (storyStep === 'choose_spread') setStoryStep('welcome');
   else if (storyStep === 'ask_question') setStoryStep('choose_spread');
   else if (storyStep === 'ritual_shuffle') setStoryStep('ask_question');
-  else if (storyStep === 'reveal_guide') settingsDialog.showModal();
+  else if (storyStep === 'reveal_guide') openSettings();
   else if (storyStep === 'synthesis') setStoryStep('reveal_guide');
 });
 
@@ -1451,6 +1504,9 @@ function setBootControls(enabled:boolean):void{
 }
 let switchingGraphics=false;
 async function activateCompatibilityMode(error:unknown):Promise<void>{
+  phone=undefined;
+  sceneCallbacks.onGestureFrame=undefined;
+  document.getElementById('phone-report')?.remove();
   viewportEl.classList.remove("refuge-lit");
   document.getElementById("turn-controls")?.remove();
   if(switchingGraphics||document.body.dataset.graphicsMode==='lite')return;
@@ -1469,6 +1525,7 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
     const lite=new AccessibleTableEngine(viewportEl,audio,sceneCallbacks);
     await lite.init();
     sceneEngine=lite;
+    showWeather();
     document.body.dataset.graphicsMode='lite';
     showQuality(null,'Mode 2D. La qualité 3D nécessite WebGPU ou WebGL2.');
     techBadgeEl.textContent='2D · Compatibilité';
@@ -1581,6 +1638,14 @@ async function bootRenderer(): Promise<void> {
       return;
     }
     await readings;
+    showWeather();
+    if(options.get('perf')==='1'){
+      try{
+        const {phoneReport}=await import('./ui/PhoneReport.ts');
+        phone=phoneReport(settingsDialog,viewportEl,()=>rainSettings.hidden?'sans météo':rainMode);
+        sceneCallbacks.onGestureFrame=phone.frame;
+      }catch(error){console.warn('Mesure indisponible',error);}
+    }
     if(options.get('scene')==='jour')startToday();
     else setStoryStep('welcome');
     document.body.dataset.graphicsMode='3d';

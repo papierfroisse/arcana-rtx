@@ -1,3 +1,6 @@
+import {flight,paperBird,paperStart,pickup,delivery} from './NestFlight.ts';
+import {nestStage} from '../storage/Nest.ts';
+import {RainBudget} from './WindowRain.ts';
 import {kernels,napAt,peckPose,seedPosition} from './SquikyBreak.ts';
 import {loadRefuge,type PlateView} from './RefugePlate.ts';
 import type {Mood} from '../audio/SquikyCall.ts';
@@ -38,7 +41,7 @@ import type { PreparedCard } from '../engine/divination/CryptoShuffler.ts';
 import type { DeckDealLedger } from '../engine/divination/RitualEntropyEngine.ts';
 import { globalRitualEntropyPool } from '../engine/divination/RitualEntropyEngine.ts';
 import { createMysticSalonEnvironment } from './ProceduralHDRI.ts';
-import {CABIN_LOOK,crystalShimmer} from './CabinLighting.ts';
+import {CABIN_LOOK,crystalShimmer,wickResponse} from './CabinLighting.ts';
 import { buildRhosgobelCabin3D, type RhosgobelCabinHandles } from './RhosgobelCabin3D.ts';
 import {buildCardGeometry} from './CardGeometry.ts';
 import {CONTACT_Y,cardContactShrink} from './TableContact.ts';
@@ -116,6 +119,7 @@ export interface EngineCallbacks {
   onCardInspected: (slotIndex: number, prepared: PreparedCard) => void;
   onFloatingTagUpdate?: (tag: FloatingCardTag | null) => void;
   onFrame?:(elapsed:number)=>void;
+  onGestureFrame?:(phase:import('./PhoneTrace.ts').Gesture|null,pixels:number)=>void;
   onQuality?: (quality:QualityPreset|null,message:string)=>void;
   onFpsUpdate?: (fps: number, backendLabel: string) => void;
   onRenderFailure?: (error:unknown) => void;
@@ -129,7 +133,7 @@ const CAMERA_PRESETS: Record<Exclude<CameraPreset, 'macro'>, { pos: THREE.Vector
 };
 
 /** Time for the lens to step back and show her before the wings open. */
-const GUST_LEAD=.42;
+const GUST_LEAD=.42,SECOND_BEAT_DELAY=.32;
 // Peak of assets/sons/aile.mp3 measured 58 ms after the sample starts.
 const CLAP_ATTACK=.058;
 export class MysticSceneEngine {
@@ -144,6 +148,7 @@ export class MysticSceneEngine {
   private quality: QualityPreset = 'balanced';
   private resources:{dispose():void}[]=[];
   private budget=new FrameBudget();
+  private rainBudget=new RainBudget();
   private effects:Effects='direct';
   private qualityPending=true;
   private fallback=false;
@@ -237,11 +242,24 @@ export class MysticSceneEngine {
   /** « Tout révéler »: one beat of her wings, and the air turns the cards from
    * her outwards. Runs on frame time, so a slow phone keeps wings and paper together. */
   private gust?:{time:number;todo:{card:CardEntity;at:number}[];beats:number};
+  private greetingAge=Infinity;
+  private candleWind(dt:number):number{
+    // Use the animation clock (including its slow-frame cap), not wall time.
+    if(this.gust){
+      const age=this.gust.time+dt-GUST_LEAD-SWEEP_BEAT;
+      return wickResponse(age)+.5*wickResponse(age-SECOND_BEAT_DELAY);
+    }
+    if(this.greetingAge>1.5)return 0;
+    this.greetingAge+=dt;
+    let wind=0;
+    for(const beat of JOY_CLAPS)wind+=.34*wickResponse(this.greetingAge-beat);
+    return wind;
+  }
   private advanceGust(dt:number):void {
     const gust=this.gust!,bird=this.whitePigeon!,prev=gust.time,time=gust.time=prev+dt;
     const crosses=(at:number)=>prev<at&&time>=at;
     if(crosses(GUST_LEAD))bird.triggerSweep();
-    for(const [at,force] of [[GUST_LEAD+SWEEP_BEAT,1],[GUST_LEAD+SWEEP_BEAT+.32,.5]] as const)
+    for(const [at,force] of [[GUST_LEAD+SWEEP_BEAT,1],[GUST_LEAD+SWEEP_BEAT+SECOND_BEAT_DELAY,.5]] as const)
       if(crosses(at-CLAP_ATTACK))this.audio.playWingClap(bird.getBillGrip().toArray(),0,force);
     gust.todo=gust.todo.filter(({card,at})=>{
       if(time<at)return true;
@@ -267,11 +285,76 @@ export class MysticSceneEngine {
     }
   }
 
+  private paper?:ReturnType<typeof paperBird>;
+  private flightTime:number|null=null;
+  private flightSeen=false;
+  public canFlyPaper(){
+    return !!(this.welcome&&this.whitePigeon?.root.visible&&this.painted?.nestPoint()&&
+      this.cameraPreset==='seer'&&!this.meal&&!this.turnTest&&!this.pigeonDeal&&!this.homeWalk&&
+      this.flightTime===null&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+  public flyPaper(){
+    if(!this.canFlyPaper())return false;
+    if(!this.paper){
+      this.paper=paperBird(nestStage());
+      this.scene.add(this.paper);
+    }
+    this.paper.visible=true;
+    this.paper.position.copy(paperStart());
+    this.paper.rotation.set(0,SQUIKY_PERCH.yaw,0);
+    this.paper.scale.setScalar(0);
+    this.whitePigeon!.beginDeal();
+    this.flightSeen=true;
+    this.flightTime=0;
+    // Keep the mobile idle frame cap during this ambient sequence.
+    return true;
+  }
+  private stopFlight(){
+    if(this.flightTime===null)return;
+    this.flightTime=null;
+    this.paper!.visible=false;
+    const bird=this.whitePigeon!;
+    bird.applyDealPose(flight(6).pose);
+    bird.resetAttention();
+    this.quietSince=performance.now();
+  }
+  private advanceFlight(dt:number){
+    const target=this.painted?.nestPoint();
+    if(!target){this.stopFlight();return;}
+    const bird=this.whitePigeon!,paper=this.paper!,prev=this.flightTime!;
+    const t=this.flightTime=prev+dt;
+    const f=flight(t);
+    bird.applyDealPose(f.pose,0,f);
+    if(f.lift){
+      // Move the entire rig. The bill meets the shelf in camera space,
+      // including after an orientation change on the way there.
+      const shelf=new THREE.Vector3(target.x,target.y,.5).unproject(this.camera)
+        .sub(this.camera.position).setLength(this.camera.position.distanceTo(f.pose.root)*2.25)
+        .add(this.camera.position);
+      const root=bird.root;
+      root.position.addScaledVector(shelf.sub(bird.getBillGrip()),f.away);
+      root.position.y+=f.lift*(1-f.away)*(.14+.009*Math.sin(f.wave));
+      root.updateMatrixWorld(true);
+    }
+    if(f.pose.attached){
+      paper.position.copy(bird.getBillGrip());
+      paper.rotation.set(.24*Math.sin(t*7),f.pose.yaw,.12*Math.sin(t*10),'YXZ');
+    }
+    paper.visible=!f.pose.placed;
+    paper.scale.setScalar(THREE.MathUtils.smoothstep(t,0,.26));
+    if(prev<pickup&&t>=pickup)this.audio.playContact('bill',paper.position.toArray());
+    if(prev<delivery&&t>=delivery)this.audio.playContact('bill',bird.getBillGrip().toArray());
+    for(const beat of [2.03,2.38,3.8,4.8]){
+      if(prev<beat&&t>=beat)this.audio.playWingClap(bird.getBillGrip().toArray(),0,.38);
+    }
+    if(f.pose.done)this.stopFlight();
+  }
   private welcome=false;
   private quietSince=0;
   private meal?:{time:number;finish:()=>void};
   private grains?:THREE.InstancedMesh<THREE.SphereGeometry,THREE.MeshStandardMaterial>;
   public setWelcome(active:boolean){
+    if(!active)this.stopFlight();
     this.welcome=active;
     this.quietSince=performance.now();
     if(!active&&this.meal){
@@ -284,6 +367,7 @@ export class MysticSceneEngine {
   public offerGrains(finish:()=>void):boolean{
     const bird=this.whitePigeon;
     if(!this.welcome||!bird?.root.visible||this.meal||this.turnTest||this.pigeonDeal||this.homeWalk)return false;
+    this.stopFlight();
     if(!this.grains){
       const seeds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),
         new THREE.MeshStandardMaterial({color:0xe9b45e,roughness:.83}),kernels.length);
@@ -411,6 +495,10 @@ export class MysticSceneEngine {
     };
   }
   private painted?:PaintedRoom;
+  public setRain(enabled:boolean):boolean{
+    this.painted?.setRain(enabled);
+    return !!this.painted;
+  }
   private readingLight=0;
   private frameTurn(){
     const frame=turnFrame(this.camera.aspect);
@@ -671,6 +759,8 @@ export class MysticSceneEngine {
   public setQuality(preset: QualityPreset): void {
     this.releaseEffects();
     this.quality=preset;
+    this.rainBudget=new RainBudget();
+    this.painted?.setStillRain(preset==='performance');
     this.fallback=false;
     this.budget=new FrameBudget(this.compactProfile&&preset==='balanced'?.85:1);
     this.effects=effectsFor(preset,this.compactProfile,this.backendLabel==='WebGPU');
@@ -890,6 +980,7 @@ export class MysticSceneEngine {
     this.ritualAnimationRevision++;
     this.guidedShot=false;
     this.pigeonDeal=null;
+    this.greetingAge=Infinity;
     this.tableTurn=undefined;this.gust=undefined;
     this.watchedFlip=null;
     this.dealLedger = ledger;
@@ -1751,6 +1842,8 @@ export class MysticSceneEngine {
    * Lets the White Pigeon Oracle happily greet or react during narrative steps!
    */
   public triggerPigeonGreeting(mood:Mood='song'): void {
+    this.greetingAge=mood==='song'&&this.whitePigeon?.root.visible&&
+      !(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:Infinity;
     if(mood==='song')this.whitePigeon?.triggerJoy();else this.whitePigeon?.triggerCelebrate();
     const at=this.whitePigeon?.getBillGrip().toArray();
     // Her wings beat first, then she calls, as in the recording.
@@ -1994,6 +2087,7 @@ export class MysticSceneEngine {
 
   public setCameraPreset(preset: CameraPreset): void {
     this.wakeMotion(800);
+    if(preset!=='seer')this.stopFlight();
     if (preset !== 'macro' && this.inspectedCard) {
       const c = this.inspectedCard;
       this.inspectedCard = null;
@@ -2268,6 +2362,11 @@ export class MysticSceneEngine {
     const now=performance.now();
     if(this.compactProfile&&!this.isMoving(now)&&now-this.lastFrame<30)return;
     this.lastFrame=now;
+    // Sample before advancing the final frame of a gesture. Opt-in only.
+    const phase=!this.callbacks.onGestureFrame?null:
+      this.cameraPreset==='macro'?'Lecture':this.gust?'Tout révéler':
+      this.riffleAge!==null?'Mélange':this.fanFrozenByRitual?'Coupe':
+      this.pigeonDeal?'Distribution':this.tableTurn?'Révélation':null;
     const elapsed = this.clock.getDelta();
     const dt = Math.min(0.05, elapsed);
     const t = this.clock.elapsedTime;
@@ -2300,7 +2399,7 @@ export class MysticSceneEngine {
       const m=this.crystalCore.material as THREE.MeshBasicNodeMaterial;
       m.opacity=.012+.067*crystalShimmer(t-this.crystalRevealTime);
     }
-    this.mysticRoom?.update(t);
+    this.mysticRoom?.update(t,this.candleWind(dt));
     if(this.painted){
       this.readingLight=THREE.MathUtils.lerp(this.readingLight,this.inspectedCard?1:this.compactProfile&&this.readingStageMode==='reveal'?.5:0,1-Math.exp(-dt*5));
       this.painted.setReading(this.readingLight,this.camera);
@@ -2310,7 +2409,11 @@ export class MysticSceneEngine {
       const movingFocus=this.watchedFlip?.flipping?this.watchedFlip:this.inspectedCard;
       const focus=movingFocus??this.hoveredCard??this.selectedCard;
       if(this.gust)this.advanceGust(dt);
-      if(this.meal)this.advanceMeal(dt);else if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
+      if(this.welcome&&!this.flightSeen&&now-this.quietSince>5000&&!focus){
+        if(!document.querySelector('dialog[open]'))this.flyPaper();
+        this.flightSeen=true;
+      }
+      if(this.flightTime!==null)this.advanceFlight(dt);else if(this.meal)this.advanceMeal(dt);else if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
         const deal=this.pigeonDeal;
         deal.elapsed+=dt;
         const pose=deal.plan.sample(deal.elapsed);
@@ -2640,13 +2743,17 @@ export class MysticSceneEngine {
     if(ds.revealedCards!==revealed)ds.revealedCards=revealed;
 
     // 9. FPS telemetry
+    this.callbacks.onGestureFrame?.(phase,this.renderer.domElement.width*this.renderer.domElement.height);
     this.callbacks.onFrame?.(elapsed);
     if(document.hidden||elapsed>1){this.fpsFrames=this.fpsAccum=0;return}
     this.fpsFrames += 1;
     this.fpsAccum += elapsed;
     if (this.fpsAccum >= 0.5) {
       const fps = Math.round(this.fpsFrames / this.fpsAccum);
-      if(this.compactProfile&&this.quality==='balanced'&&this.budget.sample(fps))this.resizeQuality();
+      if(this.compactProfile&&this.quality==='balanced'){
+        this.painted?.setStillRain(this.rainBudget.sample(fps));
+        if(this.budget.sample(fps))this.resizeQuality();
+      }
       this.callbacks.onFpsUpdate?.(fps, this.backendLabel);
       this.fpsFrames = 0;
       this.fpsAccum = 0;
@@ -2682,6 +2789,8 @@ export class MysticSceneEngine {
       set.albedo.dispose();set.normal.dispose();set.orm.dispose();
     }
     this.backTexturesByDeck.clear();
+    this.painted?.disposeRain();
+    this.paper?.geometry.dispose();this.paper?.material.dispose();
     this.grains?.geometry.dispose();this.grains?.material.dispose();this.grains?.dispose();
     this.whitePigeon?.disposeContact();
     if(this.cardContactShadows){

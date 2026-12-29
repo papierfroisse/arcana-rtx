@@ -1,3 +1,4 @@
+import {cabinClock} from './CabinHours.ts';
 /**
  * ARCANA RTX — 100% REAL 3D Rhosgobel Forest Sanctuary Builder (Radagast-inspired)
  * ZERO flat JPEG background wallpaper! Every wall, stone, oak plank, tree trunk, window mullion,
@@ -21,7 +22,7 @@ import {
   createQuarriedStoneMaterial, makeStoneBlock, makeArchWedge, mergeArtBatch,
   makeBentTimber, makeCeramicBottle, makeHangingHerbs, makeTableHerbs, neutralizeTextile,
 } from './CabinArtDetails.ts';
-import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, CABIN_TABLE, candleFlicker } from './CabinLighting.ts';
+import { backWallPanels, CABIN_WALL, WINDOW_OPENING, WINDOW_KEY, windowRayAt, windowTarget, FIREPLACE, TABLE_CANDLE, CABIN_TABLE, candleOutput, candleFlicker } from './CabinLighting.ts';
 import {
   createAnimatedCandleFlameMesh,
   createAnimatedHearthFire,
@@ -36,7 +37,7 @@ export interface RhosgobelCabinHandles {
   linenMaterial: THREE.MeshPhysicalNodeMaterial;
   crystalCore: THREE.Mesh;
   setNineLayout: (active: boolean,portrait?:boolean) => void;
-  update(elapsedTime: number): void;
+  update(elapsedTime: number,wind?:number): void;
 }
 
 interface PBRTextureTriple {
@@ -408,12 +409,14 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
 
   // Cool woodland at dusk, behind dimensional trunks and the lead lattice.
   const exteriorGroup = new THREE.Group();
+  let forestTint:THREE.Color|undefined;
   if (forestExtTex) {
     forestExtTex.colorSpace = THREE.SRGBColorSpace;
     const forestBackdrop = new THREE.Mesh(
       new THREE.PlaneGeometry(6.8, 3.8),
       new THREE.MeshBasicNodeMaterial({ map: forestExtTex, color: new THREE.Color(.80, .96, 1.08) }),
     );
+    forestTint=forestBackdrop.material.color;
     forestBackdrop.position.set(-1.72, .18, -4.45);
     exteriorGroup.add(forestBackdrop);
   }
@@ -641,7 +644,7 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   halo.scale.set(.144,.169,1);
   candle.add(dish,pillar,wick,flame,halo,cl);
   root.add(candle);
-  candleFlickerLights.push({light:cl,base:TABLE_CANDLE.intensity,phase:.9});
+
 
   // Recessed apothecary shelves. Deep backing and asymmetric curved timber
   // give the room architectural layering behind Squiky rather than a flat wall.
@@ -849,7 +852,14 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
   );
   root.add(dustPoints);
 
-  const update = (t: number) => {
+  const forestBase=forestTint?.clone(),sunBase=forestSunSpot.color.clone();
+  const clock=cabinClock(({forest,light,power})=>{
+    if(forestBase&&forestTint)forestTint.setRGB(...forest).multiply(forestBase);
+    forestSunSpot.color.setRGB(...light).multiply(sunBase);
+    forestSunSpot.intensity=WINDOW_KEY.intensity*power;
+  });
+  const update = (t: number,wind=0) => {
+    clock();
     // 1. Update live 3D volumetric fireplace fire, embers & dynamic shadow-casting firelight!
     hearthFire.update(t);
 
@@ -858,6 +868,11 @@ export async function buildRhosgobelCabin3D(assetRoot = '/rhosgobel', compactFor
       c.light.intensity=c.base*candleFlicker(t,c.phase);
     }
 
+    // The lathe starts at the wick. Only the table candle catches the gust.
+    flame.rotation.z=.49*wind;
+    flame.scale.y=1-.18*Math.abs(wind);
+    halo.position.x=cl.position.x=-.012*wind;
+    cl.intensity=TABLE_CANDLE.intensity*candleOutput(t,wind);
     halo.material.opacity=.36*cl.intensity/TABLE_CANDLE.intensity;
     // 3. Subtle wind sway on dappled oak-leaf canopy shadows streaming onto the table!
     forestSunSpot.target.position.set(...windowTarget(t));

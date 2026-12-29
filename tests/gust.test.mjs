@@ -125,3 +125,25 @@ test('both recorded peaks coincide with the wing beats within one frame',()=>{
     peaks.forEach((peak,i)=>assert.ok(Math.abs(peak-start-SWEEP_BEAT-i*.32)<=1/fps+1e-8));
   }
 });
+
+test('table candle catches both beats, falls back and settles on the animation clock',()=>{
+  const engine=new MysticSceneEngine({}, {}, {});
+  for(const fps of [20,30,60]){
+    const gust=engine.gust={time:0,todo:[]};
+    let first=0,second=0,rebound=0;
+    for(let i=1;i<=2*fps;i++){
+      const wind=engine.candleWind(1/fps);
+      gust.time=i/fps;
+      const age=gust.time-.42-SWEEP_BEAT;
+      if(age<=.045||age>=.96)assert.equal(wind,0);
+      if(age<.32)first=Math.max(first,wind);
+      else second=Math.max(second,wind);
+      rebound=Math.min(rebound,wind);
+    }
+    assert.ok(first>.88&&first<=1);
+    assert.ok(second>.3&&second<.55);
+    assert.ok(rebound<-.03);
+  }
+  engine.gust=undefined;
+  assert.equal(engine.candleWind(.05),0);
+});

@@ -10,6 +10,31 @@ export class MysticAudioEngine {
   private noiseBuffer: AudioBuffer | null = null;
   private ambientGain: GainNode | null = null;
   private enabled = true;
+  private rainEnabled=false;
+  private rainTimer?:ReturnType<typeof setTimeout>;
+  public setRainSound(on:boolean):void{
+    this.rainEnabled=on;
+    if(this.rainTimer!==undefined)clearTimeout(this.rainTimer);
+    this.rainTimer=undefined;
+    if(!on||!this.ensureContext())return;
+    const tap=()=>{
+      const ctx=this.ctx;
+      if(!ctx||!this.enabled||!this.rainEnabled)return;
+      if(ctx.state==='running'&&this.ambientGain&&this.noiseBuffer&&!document.hidden){
+        const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();
+        const now=ctx.currentTime;
+        src.buffer=this.noiseBuffer;
+        bp.type='bandpass';bp.frequency.value=1650+Math.random()*2450;bp.Q.value=4.5;
+        g.gain.setValueAtTime(.0001,now);
+        g.gain.exponentialRampToValueAtTime(.075+Math.random()*.09,now+.002);
+        g.gain.exponentialRampToValueAtTime(.0001,now+.048);
+        src.connect(bp).connect(g).connect(this.ambientGain);
+        src.start(now,Math.random()*.7,.05);
+      }
+      this.rainTimer=setTimeout(tap,85+Math.random()**2*420);
+    };
+    tap();
+  }
   private coos: Record<Mood, (AudioBuffer | null)[]> = { song: [], calm: [] };
   private wing: AudioBuffer | null = null;
   /** Settled once every bird recording is decoded, or known to be missing. */
@@ -30,6 +55,7 @@ export class MysticAudioEngine {
 
   public setEnabled(on: boolean): void {
     this.enabled = on;
+    if(this.rainEnabled)this.setRainSound(true);
     if (this.ambientGain && this.ctx) {
       this.ambientGain.gain.setTargetAtTime(on ? 0.045 : 0.0001, this.ctx.currentTime, 0.2);
     }
