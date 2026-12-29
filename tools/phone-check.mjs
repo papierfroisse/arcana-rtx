@@ -59,7 +59,7 @@ try{
   server=await preview({preview:{host:'127.0.0.1',port:4179,strictPort:true}});
   browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   page=await browser.newPage({...device,locale:'fr-FR',reducedMotion:'no-preference'});
-  page.setDefaultTimeout(75000);
+  page.setDefaultTimeout(150000);
   page.on('pageerror',e=>report.errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')report.errors.push(m.text())});
   page.on('response',r=>{if(r.status()>=400)report.errors.push(r.status()+' '+new URL(r.url()).pathname)});
@@ -80,6 +80,12 @@ try{
   await tap('#btn-skip-q');
   await tap('#btn-start-picking');
   await tap('#btn-pigeon-pick-all');
+  // Exercise an actual guided delivery before using the player's shortcut.
+  // SwiftShader render time is not a mobile benchmark.
+  await page.waitForFunction(()=>Number(document.querySelector('#viewport').dataset.placedCards)>0);
+  await capture('02b-distribution');
+  const skip=page.getByRole('button',{name:'Passer l’animation',exact:true});
+  if(await skip.isVisible())await skip.tap();
   await wait('#viewport[data-placed-cards="9"]');
   await wait('#btn-reveal-next');
   await capture('03-neuf');
