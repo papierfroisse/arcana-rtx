@@ -585,6 +585,12 @@ function squikySpreadComplete(): boolean {
   const { cardCount } = getSpreadById(activeSpreadId);
   return cardCount > 0 && cardCount < 13 && drawnCards.length >= cardCount;
 }
+let phone:ReturnType<typeof import('./ui/PhoneReport.ts').phoneReport>|undefined;
+function openSettings(){
+  phone?.refresh();
+  settingsDialog.showModal();
+  if(phone)settingsDialog.querySelector('.settings-body')!.scrollTop=0;
+}
 const sceneCallbacks: EngineCallbacks = {
   onSpreadSettled: () => {
     if (squikySpreadComplete() && storyStep === 'draw_cards') {
@@ -1296,7 +1302,7 @@ btnHomePill.addEventListener('click', () => {
   if (drawnCards.length === 0) {
     setStoryStep('welcome');
   } else {
-    settingsDialog.showModal();
+    openSettings();
   }
 });
 
@@ -1342,15 +1348,13 @@ btnAudio.addEventListener('click', () => {
   if (!next) stopOracleSpeech();
 });
 
-btnSettings.addEventListener('click', () => {
-  settingsDialog.showModal();
-});
+btnSettings.addEventListener('click', openSettings);
 
 btnStepBack.addEventListener('click', () => {
   if (storyStep === 'choose_spread') setStoryStep('welcome');
   else if (storyStep === 'ask_question') setStoryStep('choose_spread');
   else if (storyStep === 'ritual_shuffle') setStoryStep('ask_question');
-  else if (storyStep === 'reveal_guide') settingsDialog.showModal();
+  else if (storyStep === 'reveal_guide') openSettings();
   else if (storyStep === 'synthesis') setStoryStep('reveal_guide');
 });
 
@@ -1500,6 +1504,9 @@ function setBootControls(enabled:boolean):void{
 }
 let switchingGraphics=false;
 async function activateCompatibilityMode(error:unknown):Promise<void>{
+  phone=undefined;
+  sceneCallbacks.onGestureFrame=undefined;
+  document.getElementById('phone-report')?.remove();
   viewportEl.classList.remove("refuge-lit");
   document.getElementById("turn-controls")?.remove();
   if(switchingGraphics||document.body.dataset.graphicsMode==='lite')return;
@@ -1632,6 +1639,13 @@ async function bootRenderer(): Promise<void> {
     }
     await readings;
     showWeather();
+    if(options.get('perf')==='1'){
+      try{
+        const {phoneReport}=await import('./ui/PhoneReport.ts');
+        phone=phoneReport(settingsDialog,viewportEl,()=>rainSettings.hidden?'sans météo':rainMode);
+        sceneCallbacks.onGestureFrame=phone.frame;
+      }catch(error){console.warn('Mesure indisponible',error);}
+    }
     if(options.get('scene')==='jour')startToday();
     else setStoryStep('welcome');
     document.body.dataset.graphicsMode='3d';

@@ -66,7 +66,7 @@ try{
   page.on('response',r=>{if(r.status()>=400)report.errors.push(r.status()+' '+new URL(r.url()).pathname)});
   const tap=s=>page.locator(s).tap();
   const wait=s=>page.locator(s).waitFor();
-  await page.goto('http://127.0.0.1:4179/?gpu=webgl2');
+  await page.goto('http://127.0.0.1:4179/?gpu=webgl2&perf=1');
   await wait('body[data-render-state="ready"] [data-day]');
   await capture('01-portrait');
   await tap('#btn-settings');
@@ -117,6 +117,14 @@ try{
   await wait('#viewport[data-revealed-cards="9"]');
   await wait('#btn-go-synthesis');
   await capture('09-neuf-revelees');
+  await tap('#btn-settings');
+  const data=page.locator('#phone-data');
+  const summary=await data.inputValue();
+  for(const phase of ['Distribution','Tout révéler']){
+    assert.ok(summary.includes(phase+' · WebGL2'),phase+' absente du relevé');
+  }
+  await tap('#phone-reset');
+  assert.ok(!(await data.inputValue()).includes('FPS'),'Remise à zéro incomplète');
   assert.equal(report.steps.at(-1).placed,'9');
   assert.ok(await surface.evaluate(el=>el.isConnected),'Surface remplacée pendant la révélation');
 }catch(error){

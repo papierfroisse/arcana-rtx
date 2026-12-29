@@ -119,6 +119,7 @@ export interface EngineCallbacks {
   onCardInspected: (slotIndex: number, prepared: PreparedCard) => void;
   onFloatingTagUpdate?: (tag: FloatingCardTag | null) => void;
   onFrame?:(elapsed:number)=>void;
+  onGestureFrame?:(phase:import('./PhoneTrace.ts').Gesture|null,pixels:number)=>void;
   onQuality?: (quality:QualityPreset|null,message:string)=>void;
   onFpsUpdate?: (fps: number, backendLabel: string) => void;
   onRenderFailure?: (error:unknown) => void;
@@ -2361,6 +2362,11 @@ export class MysticSceneEngine {
     const now=performance.now();
     if(this.compactProfile&&!this.isMoving(now)&&now-this.lastFrame<30)return;
     this.lastFrame=now;
+    // Sample before advancing the final frame of a gesture. Opt-in only.
+    const phase=!this.callbacks.onGestureFrame?null:
+      this.cameraPreset==='macro'?'Lecture':this.gust?'Tout révéler':
+      this.riffleAge!==null?'Mélange':this.fanFrozenByRitual?'Coupe':
+      this.pigeonDeal?'Distribution':this.tableTurn?'Révélation':null;
     const elapsed = this.clock.getDelta();
     const dt = Math.min(0.05, elapsed);
     const t = this.clock.elapsedTime;
@@ -2737,6 +2743,7 @@ export class MysticSceneEngine {
     if(ds.revealedCards!==revealed)ds.revealedCards=revealed;
 
     // 9. FPS telemetry
+    this.callbacks.onGestureFrame?.(phase,this.renderer.domElement.width*this.renderer.domElement.height);
     this.callbacks.onFrame?.(elapsed);
     if(document.hidden||elapsed>1){this.fpsFrames=this.fpsAccum=0;return}
     this.fpsFrames += 1;
