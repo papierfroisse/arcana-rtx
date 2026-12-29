@@ -43,6 +43,18 @@ async function capture(step){
   assert.equal(state.backend,'WebGL2','Perte du rendu WebGL2');
   assert.ok(state.overflow<=1,'Débordement horizontal');
 }
+async function checkRevealButton(){
+  const button=page.locator('#btn-reveal-all-fast');
+  await button.waitFor();
+  const result=await button.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return {width:r.width,height:r.height,inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
+      reachable:el.contains(top)&&!el.disabled};
+  });
+  report.steps.at(-1).revealButton=result;
+  assert.ok(result.inside&&result.reachable,'Tout révéler hors écran ou couvert au centre');
+}
 try{
   server=await preview({preview:{host:'127.0.0.1',port:4179,strictPort:true}});
   browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -71,6 +83,7 @@ try{
   await wait('#viewport[data-placed-cards="9"]');
   await wait('#btn-reveal-next');
   await capture('03-neuf');
+  await checkRevealButton();
   await tap('#btn-reveal-next');
   await wait('#btn-macro-current');
   await wait('#viewport[data-revealed-cards="1"]');
@@ -79,6 +92,7 @@ try{
     await page.setViewportSize(size);
     await wait('#btn-macro-current');
     await capture(label);
+    await checkRevealButton();
     assert.ok(await surface.evaluate(el=>el.isConnected),'Surface remplacée');
     assert.equal(report.steps.at(-1).placed,'9');
     assert.equal(report.steps.at(-1).revealed,'1');
@@ -88,6 +102,16 @@ try{
   await capture('06-lecture');
   await tap('#btn-macro-exit');
   await wait('#btn-macro-current');
+  await capture('07-avant-tout');
+  await checkRevealButton();
+  await tap('#btn-reveal-all-fast');
+  // Sample after the tap. The exact animation phase depends on frame time.
+  await capture('08-apres-appui');
+  await wait('#viewport[data-revealed-cards="9"]');
+  await wait('#btn-go-synthesis');
+  await capture('09-neuf-revelees');
+  assert.equal(report.steps.at(-1).placed,'9');
+  assert.ok(await surface.evaluate(el=>el.isConnected),'Surface remplacée pendant la révélation');
 }catch(error){
   report.errors.push(String(error));
   await page?.screenshot({path:out+'/diagnostic.png',timeout:10000}).catch(()=>{});

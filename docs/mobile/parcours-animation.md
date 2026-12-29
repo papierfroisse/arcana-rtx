@@ -2,6 +2,14 @@
 
 **Étude préalable du prototype c8632f8.** Décision proposée, sans changement du jeu. Avant de financer un mouvement en temps de rendu, vérifier que le joueur peut voir son début, son contact et son résultat, et que le geste l’aide dans l’action en cours.
 
+## Vérification de « Tout révéler » sur 996e382
+
+La [capture archivée](revelation.png) montre le bouton à 320 × 568 après la première carte. Elle ne montre pas le battement. Sur le carré Belline, le plan rapproché peut cacher Squiky avant l’appui. Le moteur crée ensuite la rafale, réaffiche Squiky et élargit le cadre. Conserver ce geste. La visibilité avant l’appui ne permet pas de décider de le supprimer.
+
+Le test `node --test tests/phone-gust.test.mjs` vérifie 18 dimensions, une position de départ fixe et une carte déjà révélée. Il contrôle la projection d’un point de référence, les commandes d’animation et de son, les huit retournements demandés et le retour au plan serré. Les appels au modèle, au son et aux cartes sont simulés. Il ne prouve ni la visibilité des ailes entières ni la fluidité sur téléphone. Le Grand Tableau reste à vérifier séparément.
+
+Le scénario tactile `tools/phone-check.mjs` contrôle les limites du bouton et son centre en portrait, en paysage et après la lecture. Les captures 07 à 09 couvrent l’état avant appui, un instant après et la disponibilité de la synthèse. Vérifier la phase exacte sur les images avant de conclure.
+
 ## Le carré de neuf cartes
 
 | Moment | Ce que regarde le joueur | Mise en scène à essayer |
@@ -26,7 +34,7 @@
 - `src/main.ts` distingue tirage manuel, guidé et passage rapide. La distribution guidée redemande une prise à chaque carte. La raccourcir est une proposition à comparer.
 - Dans `MysticSceneEngine.syncShotVisibility`, la cabane peinte masque déjà l’oiseau en macro, en synthèse, dans les grands tirages et dans certains plans rapprochés. `WhitePigeonOracle.update` quitte immédiatement si la racine est invisible. Il serait inexact de compter toute l’animation au repos comme une dépense permanente.
 - Un toucher direct appelle déjà `revealCard(c,false)`. Le bouton « Suivante » rappelle la voie guidée via `revealNextPlacedCard`. Réserver ce geste à une demande explicite « Avec Squiky ». Le bouton de synthèse demande actuellement un salut juste avant le changement de plan. Retirer cette demande si le salut ne peut pas être vu.
-- La visibilité du modèle ne garantit ni le cadrage ni l’absence d’un panneau devant lui. Les chemins `homeWalk`, `advanceMeal`, `advanceFlight` et les poses guidées peuvent appeler le squelette en dehors de la mise à jour ordinaire. `revealAllPlaced` autorise un coup d’ailes quand l’objet existe, même si sa racine est cachée. `advanceGust` déclenche le son et les cartes ensemble. À vérifier par instrumentation, notamment sur le Grand Tableau.
+- La visibilité du modèle ne garantit ni le cadrage ni l’absence d’un panneau devant lui. Les chemins `homeWalk`, `advanceMeal`, `advanceFlight` et les poses guidées peuvent appeler le squelette en dehors de la mise à jour ordinaire. `revealAllPlaced` autorise un coup d’ailes quand l’objet existe, même si sa racine est cachée. `advanceGust` déclenche le son et les cartes ensemble. Ce constat sur le déclenchement seul ne décrit pas le cadrage pendant la rafale. Vérifier le Grand Tableau séparément.
 - Le test de dialogue ouvert à l’accueil évite certains départs. Il ne suspend pas à lui seul un vol déjà lancé. Le banc de performances actuel mesure le mélange, pas le coût de la lecture ni du vol.
 
 ## Règles à valider avant développement
