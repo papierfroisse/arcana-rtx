@@ -24,6 +24,22 @@ async function capture(step){
   });
   report.steps.push({step,...state});
   await page.screenshot({path:out+'/'+step+'.png',timeout:30000});
+  if(step==='01-portrait'){
+    // Check the central table away from menus, even if the backend appears ready.
+    const png=await page.screenshot({clip:{x:Math.floor(state.width*.25),y:Math.floor(state.height*.35),width:Math.floor(state.width*.5),height:Math.floor(state.height*.22)},timeout:30000});
+    state.brightPixels=await page.evaluate(async data=>{
+      const img=new Image();
+      img.src='data:image/png;base64,'+data;
+      await img.decode();
+      const c=document.createElement('canvas').getContext('2d');
+      c.drawImage(img,0,0,64,64);
+      const rgba=c.getImageData(0,0,64,64).data;
+      let lit=0;
+      for(let i=0;i<rgba.length;i+=4)if(Math.max(rgba[i],rgba[i+1],rgba[i+2])>40)lit++;
+      return lit;
+    },png.toString('base64'));
+    assert.ok(state.brightPixels>100,'Image presque noire');
+  }
   assert.equal(state.backend,'WebGL2','Perte du rendu WebGL2');
   assert.ok(state.overflow<=1,'Débordement horizontal');
 }
