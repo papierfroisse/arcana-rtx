@@ -1204,6 +1204,12 @@ function openSpreadPicker(): void {
   spreadPickerDialog.showModal();
 }
 
+journalListEl.addEventListener('click',event=>{
+  if(event.target instanceof Element&&event.target.closest('[data-nest-replay]')&&fullScene?.flyPaper()){
+    journalDialog.close();
+  }
+});
+
 async function renderJournalModal(): Promise<void> {
   await Promise.all([...pendingJournalWrites]);
   const items = await listJournalReadings();
@@ -1213,6 +1219,7 @@ async function renderJournalModal(): Promise<void> {
     <div role="img" aria-label="Nid d’aiguilles de pin et oiseaux en papier" style="background-image:url('${nestUrl}');background-position:center ${(n-1)*25}%"></div>
     <p>Squiky a glissé un oiseau en papier ${papers[n-1]} dans son nid.
     ${n<papers.length?'Reviens un autre jour pour découvrir le prochain pliage.':'Les cinq oiseaux sont réunis.'}</p>
+    ${fullScene?.canFlyPaper()?'<button type="button" class="btn-game" data-nest-replay>Voir Squiky porter le pliage</button>':''}
   </details>`;
   if (items.length === 0) {
     journalListEl.innerHTML = nest+'<p class="empty-hint">Aucune consultation sauvegardée pour le moment.</p>';

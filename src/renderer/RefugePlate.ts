@@ -82,6 +82,6 @@ export async function loadRefuge(){
       host.style.setProperty('--fire-y',100*(y+dh*(portrait?.24:.23))/h+'%');
       host.classList.add('refuge-lit');
     }
-    return {x,y,width:dw,height:dh,portrait};
+    return {x,y,width:dw,height:dh,portrait,hasNest:!!nest};
   };
 }

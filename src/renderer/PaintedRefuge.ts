@@ -22,6 +22,7 @@ const SPOTS={
 export interface PaintedRoom extends RhosgobelCabinHandles {
   /** Soft light on the card held up for reading, 0 to 1. */
   setReading(amount:number,camera:THREE.PerspectiveCamera):void;
+  nestPoint():THREE.Vector2|null;
   setRain(enabled:boolean):void;
   setStillRain(still:boolean):void;
   disposeRain():void;
@@ -136,10 +137,12 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   // carries the reveal glint to the painted sphere.
   const crystalCore=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicNodeMaterial({transparent:true,opacity:0}));
   let key='';
+  let nest:THREE.Vector2|null=null;
   let base:typeof CANDLE_BASE[keyof typeof CANDLE_BASE]=CANDLE_BASE.wide;
   return {
     root,crystalCore,linenMaterial:new THREE.MeshPhysicalNodeMaterial(),
     setNineLayout(){},
+    nestPoint:()=>nest,
     setRain(on){rainy=on;},
     setStillRain(still){stillRain=still;},
     disposeRain(){drops.dispose();},
@@ -173,6 +176,10 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
         // A resized canvas needs a new GPU texture, not an update in place.
         if(canvas.width!==w||canvas.height!==h){plate.dispose();canvas.width=w;canvas.height=h}
         const r=paint(canvas.getContext('2d')!,w,h,view,edge);
+        const nx=(r.x+r.width*(r.portrait?.657:.623))/w;
+        const ny=(r.y+r.height*(r.portrait?.158:.166)-r.width*(r.portrait?.204:.113)*.1)/h;
+        nest=view==='room'&&nx>.04&&nx<.96&&ny>.01&&ny<.8&&r.hasNest!==false?
+          new THREE.Vector2(nx*2-1,1-ny*2):null;
         plate.needsUpdate=true;
         map.value.set(w/r.width,h/r.height,-r.x/r.width,-r.y/r.height);
         if(view==='cloth')pane.value.set(2,-1,0,0);

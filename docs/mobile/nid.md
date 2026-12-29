@@ -14,6 +14,16 @@ Ces deux détails montrent la composition du décor à la cinquième étape, ava
 
 Chaque nouvelle journée de visite ajoute un oiseau, jusqu’à cinq. Seuls la dernière date locale et le nombre de pliages sont conservés dans le navigateur. Effacer les données du site réinitialise le nid. Si le stockage est bloqué, le premier état reste disponible.
 
-Les cinq étapes utilisent une seule image WebP de 92 696 octets, intégrée au décor lors de sa préparation. Aucun rendu supplémentaire par image. Les motifs sont provisoires. Le transport des origamis au bec reste à animer.
+Les cinq étapes utilisent une seule image WebP de 92 696 octets, intégrée au décor lors de sa préparation. Aucun rendu supplémentaire par image. Les motifs sont provisoires. Le pliage en vol utilise douze triangles réutilisés à chaque passage.
 
 [Voir les cinq étapes](../../src/renderer/nest.webp)
+
+## Voir le vol
+
+À l’accueil, garde la vue Cabane ouverte environ cinq secondes. Squiky observe le pliage, le prend au bec, s’envole et revient. Cette scène raconte le dépôt du jour. Le nid peint contient déjà ce pliage, même si on interrompt le vol.
+
+Pour revoir la scène, depuis l’accueil en 3D, ouvre **Réglages → Journal des séances → Le nid de Squiky → Voir Squiky porter le pliage**. Le bouton apparaît quand la table est libre, le nid visible et les animations autorisées. Rejouer ne fait pas progresser le nid.
+
+Le trajet vise la position de l’étagère dans le décor peint. La table reste jouable. Commencer une consultation, donner des graines ou quitter la vue Cabane interrompt la scène. Les animations réduites désactivent le vol.
+
+À vérifier sur appareil avec le son activé, en portrait et en paysage, puis en tournant le téléphone pendant le vol. Vérifier la lisibilité du pliage, la hauteur des ailes, la transition avec le nid peint et la fluidité du retour.

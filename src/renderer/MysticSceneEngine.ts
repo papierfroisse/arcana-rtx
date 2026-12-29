@@ -1,3 +1,5 @@
+import {flight,paperBird,paperStart,pickup,delivery} from './NestFlight.ts';
+import {nestStage} from '../storage/Nest.ts';
 import {RainBudget} from './WindowRain.ts';
 import {kernels,napAt,peckPose,seedPosition} from './SquikyBreak.ts';
 import {loadRefuge,type PlateView} from './RefugePlate.ts';
@@ -282,11 +284,76 @@ export class MysticSceneEngine {
     }
   }
 
+  private paper?:ReturnType<typeof paperBird>;
+  private flightTime:number|null=null;
+  private flightSeen=false;
+  public canFlyPaper(){
+    return !!(this.welcome&&this.whitePigeon?.root.visible&&this.painted?.nestPoint()&&
+      this.cameraPreset==='seer'&&!this.meal&&!this.turnTest&&!this.pigeonDeal&&!this.homeWalk&&
+      this.flightTime===null&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }
+  public flyPaper(){
+    if(!this.canFlyPaper())return false;
+    if(!this.paper){
+      this.paper=paperBird(nestStage());
+      this.scene.add(this.paper);
+    }
+    this.paper.visible=true;
+    this.paper.position.copy(paperStart());
+    this.paper.rotation.set(0,SQUIKY_PERCH.yaw,0);
+    this.paper.scale.setScalar(0);
+    this.whitePigeon!.beginDeal();
+    this.flightSeen=true;
+    this.flightTime=0;
+    // Keep the mobile idle frame cap during this ambient sequence.
+    return true;
+  }
+  private stopFlight(){
+    if(this.flightTime===null)return;
+    this.flightTime=null;
+    this.paper!.visible=false;
+    const bird=this.whitePigeon!;
+    bird.applyDealPose(flight(6).pose);
+    bird.resetAttention();
+    this.quietSince=performance.now();
+  }
+  private advanceFlight(dt:number){
+    const target=this.painted?.nestPoint();
+    if(!target){this.stopFlight();return;}
+    const bird=this.whitePigeon!,paper=this.paper!,prev=this.flightTime!;
+    const t=this.flightTime=prev+dt;
+    const f=flight(t);
+    bird.applyDealPose(f.pose,0,f);
+    if(f.lift){
+      // Move the entire rig. The bill meets the shelf in camera space,
+      // including after an orientation change on the way there.
+      const shelf=new THREE.Vector3(target.x,target.y,.5).unproject(this.camera)
+        .sub(this.camera.position).setLength(this.camera.position.distanceTo(f.pose.root)*2.25)
+        .add(this.camera.position);
+      const root=bird.root;
+      root.position.addScaledVector(shelf.sub(bird.getBillGrip()),f.away);
+      root.position.y+=f.lift*(1-f.away)*(.14+.009*Math.sin(f.wave));
+      root.updateMatrixWorld(true);
+    }
+    if(f.pose.attached){
+      paper.position.copy(bird.getBillGrip());
+      paper.rotation.set(.24*Math.sin(t*7),f.pose.yaw,.12*Math.sin(t*10),'YXZ');
+    }
+    paper.visible=!f.pose.placed;
+    paper.scale.setScalar(THREE.MathUtils.smoothstep(t,0,.26));
+    if(prev<pickup&&t>=pickup)this.audio.playContact('bill',paper.position.toArray());
+    if(prev<delivery&&t>=delivery)this.audio.playContact('bill',bird.getBillGrip().toArray());
+    for(const beat of [2.03,2.38,3.8,4.8]){
+      if(prev<beat&&t>=beat)this.audio.playWingClap(bird.getBillGrip().toArray(),0,.38);
+    }
+    if(f.pose.done)this.stopFlight();
+  }
   private welcome=false;
   private quietSince=0;
   private meal?:{time:number;finish:()=>void};
   private grains?:THREE.InstancedMesh<THREE.SphereGeometry,THREE.MeshStandardMaterial>;
   public setWelcome(active:boolean){
+    if(!active)this.stopFlight();
     this.welcome=active;
     this.quietSince=performance.now();
     if(!active&&this.meal){
@@ -299,6 +366,7 @@ export class MysticSceneEngine {
   public offerGrains(finish:()=>void):boolean{
     const bird=this.whitePigeon;
     if(!this.welcome||!bird?.root.visible||this.meal||this.turnTest||this.pigeonDeal||this.homeWalk)return false;
+    this.stopFlight();
     if(!this.grains){
       const seeds=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,7),
         new THREE.MeshStandardMaterial({color:0xe9b45e,roughness:.83}),kernels.length);
@@ -2018,6 +2086,7 @@ export class MysticSceneEngine {
 
   public setCameraPreset(preset: CameraPreset): void {
     this.wakeMotion(800);
+    if(preset!=='seer')this.stopFlight();
     if (preset !== 'macro' && this.inspectedCard) {
       const c = this.inspectedCard;
       this.inspectedCard = null;
@@ -2334,7 +2403,11 @@ export class MysticSceneEngine {
       const movingFocus=this.watchedFlip?.flipping?this.watchedFlip:this.inspectedCard;
       const focus=movingFocus??this.hoveredCard??this.selectedCard;
       if(this.gust)this.advanceGust(dt);
-      if(this.meal)this.advanceMeal(dt);else if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
+      if(this.welcome&&!this.flightSeen&&now-this.quietSince>5000&&!focus){
+        if(!document.querySelector('dialog[open]'))this.flyPaper();
+        this.flightSeen=true;
+      }
+      if(this.flightTime!==null)this.advanceFlight(dt);else if(this.meal)this.advanceMeal(dt);else if(this.turnTest)this.animateTurn(dt);else if(this.tableTurn)this.advanceTableTurn(dt);else if(this.pigeonDeal) {
         const deal=this.pigeonDeal;
         deal.elapsed+=dt;
         const pose=deal.plan.sample(deal.elapsed);
@@ -2710,6 +2783,7 @@ export class MysticSceneEngine {
     }
     this.backTexturesByDeck.clear();
     this.painted?.disposeRain();
+    this.paper?.geometry.dispose();this.paper?.material.dispose();
     this.grains?.geometry.dispose();this.grains?.material.dispose();this.grains?.dispose();
     this.whitePigeon?.disposeContact();
     if(this.cardContactShadows){
