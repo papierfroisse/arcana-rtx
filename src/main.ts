@@ -1285,6 +1285,40 @@ btnHomePill.addEventListener('click', () => {
   }
 });
 
+const rainSettings=document.getElementById('rain-settings')!;
+let rainMode='quiet';
+try{
+  const saved=localStorage.getItem('squiky-rain');
+  if(saved==='dry'||saved==='sound')rainMode=saved;
+}catch{ /* Session only */ }
+function showWeather(){
+  const available=sceneEngine===fullScene&&fullScene?.setRain(rainMode!=='dry');
+  rainSettings.hidden=!available;
+  for(const button of rainSettings.querySelectorAll<HTMLButtonElement>('[data-rain]')){
+    const selected=button.dataset.rain===rainMode;
+    button.classList.toggle('active',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  }
+  if(!available||rainMode!=='sound')audio.setRainSound(false);
+}
+for(const button of rainSettings.querySelectorAll<HTMLButtonElement>('[data-rain]')){
+  button.onclick=()=>{
+    rainMode=button.dataset.rain!;
+    try{localStorage.setItem('squiky-rain',rainMode)}catch{ /* Session only */ }
+    showWeather();
+    if(rainMode==='sound')audio.setRainSound(true);
+  };
+}
+// Restored sound must wait for a user gesture on mobile browsers.
+if(rainMode==='sound'){
+  const resume=()=>{
+    if(rainSettings.hidden)return;
+    document.removeEventListener('click',resume,true);
+    if(rainMode==='sound')audio.setRainSound(true);
+  };
+  document.addEventListener('click',resume,true);
+}
+
 btnAudio.addEventListener('click', () => {
   const next = !audio.isEnabled();
   audio.setEnabled(next);
@@ -1469,6 +1503,7 @@ async function activateCompatibilityMode(error:unknown):Promise<void>{
     const lite=new AccessibleTableEngine(viewportEl,audio,sceneCallbacks);
     await lite.init();
     sceneEngine=lite;
+    showWeather();
     document.body.dataset.graphicsMode='lite';
     showQuality(null,'Mode 2D. La qualité 3D nécessite WebGPU ou WebGL2.');
     techBadgeEl.textContent='2D · Compatibilité';
@@ -1581,6 +1616,7 @@ async function bootRenderer(): Promise<void> {
       return;
     }
     await readings;
+    showWeather();
     if(options.get('scene')==='jour')startToday();
     else setStoryStep('welcome');
     document.body.dataset.graphicsMode='3d';

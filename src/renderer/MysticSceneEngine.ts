@@ -424,6 +424,10 @@ export class MysticSceneEngine {
     };
   }
   private painted?:PaintedRoom;
+  public setRain(enabled:boolean):boolean{
+    this.painted?.setRain(enabled);
+    return !!this.painted;
+  }
   private readingLight=0;
   private frameTurn(){
     const frame=turnFrame(this.camera.aspect);
@@ -2698,6 +2702,7 @@ export class MysticSceneEngine {
       set.albedo.dispose();set.normal.dispose();set.orm.dispose();
     }
     this.backTexturesByDeck.clear();
+    this.painted?.disposeRain();
     this.grains?.geometry.dispose();this.grains?.material.dispose();this.grains?.dispose();
     this.whitePigeon?.disposeContact();
     if(this.cardContactShadows){

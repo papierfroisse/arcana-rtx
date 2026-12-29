@@ -1,3 +1,4 @@
+import {windowRain} from './WindowRain.ts';
 import {cabinClock} from './CabinHours.ts';
 /** The painted cabin used by every consultation. One picture carries walls,
  * cloth and still life; its flames move inside the picture, and Squiky and the
@@ -21,6 +22,8 @@ const SPOTS={
 export interface PaintedRoom extends RhosgobelCabinHandles {
   /** Soft light on the card held up for reading, 0 to 1. */
   setReading(amount:number,camera:THREE.PerspectiveCamera):void;
+  setRain(enabled:boolean):void;
+  disposeRain():void;
   layout(camera:THREE.PerspectiveCamera,view:PlateView,front?:number):void;
 }
 
@@ -31,6 +34,11 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   plate.generateMipmaps=false;
   plate.minFilter=THREE.LinearFilter;
   const time=uniform(0),pulse=uniform(1),waxPulse=uniform(1),draft=uniform(0),glint=uniform(0);
+  const rain=windowRain(),wet=uniform(0);
+  const drops=new THREE.CanvasTexture(rain.canvas);
+  drops.generateMipmaps=false;drops.minFilter=THREE.LinearFilter;
+  const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+  let rainy=false,roomVisible=false;
   const pane=uniform(new THREE.Vector4()),forest=uniform(new THREE.Vector3(1,1,1));
   const map=uniform(new THREE.Vector4(1,1,0,0));
   const fire=uniform(new THREE.Vector4()),wax=uniform(new THREE.Vector4()),ball=uniform(new THREE.Vector4());
@@ -64,7 +72,11 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
     const inset=p.x.sub(pane.x).min(pane.y.sub(p.x)).min(pane.z.sub(p.x.mul(pane.w)).sub(p.y));
     const glass=smoothstep(float(0),float(.009),inset)
       .mul(smoothstep(float(.001),float(.022),original.b.sub(original.r.mul(.65))));
-    const colour=original.mul(forest.sub(1).mul(glass).add(1));
+    const outside=original.mul(forest.sub(1).mul(glass).add(1));
+    const uv=vec2(p.x.sub(pane.x).div(pane.y.sub(pane.x)),float(1).sub(p.y.div(pane.z.max(.01))));
+    const water=texture(drops,uv);
+    const alpha=water.a.mul(glass).mul(wet);
+    const colour=outside.mul(float(1).sub(alpha)).add(water.rgb.mul(alpha));
     // Firelight spreads around the hearth and candle with the same pulse.
     const far=(spot:typeof fire,reach:number)=>exp(p.sub(spot.xy).div(spot.zw.mul(reach)).length().mul(-1.6));
     const warm=far(fire,3.4).mul(pulse.sub(1)).mul(2.1).add(far(wax,7).mul(waxPulse.sub(1)).mul(1.35));
@@ -113,8 +125,12 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   return {
     root,crystalCore,linenMaterial:new THREE.MeshPhysicalNodeMaterial(),
     setNineLayout(){},
+    setRain(on){rainy=on;},
+    disposeRain(){drops.dispose();},
     update(t,wind=0){
       clock();
+      wet.value=rainy&&roomVisible?.82:0;
+      if(wet.value&&rain.draw(t,reduced?.matches??false))drops.needsUpdate=true;
       draft.value=wind;
       time.value=t%1000;
       pulse.value=hearthFlicker(t);
@@ -128,6 +144,7 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
       reading.position.set(-.25,.35,1).applyQuaternion(camera.quaternion);
     },
     layout(camera,view,front){
+      roomVisible=view==='room';
       const canvas=plate.image as HTMLCanvasElement;
       const h=Math.round(Math.min(1846,Math.sqrt(1800000/camera.aspect))),w=Math.round(h*camera.aspect);
       // The painted cloth must end behind the pigeon, never under her feet.

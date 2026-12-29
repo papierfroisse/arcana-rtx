@@ -264,3 +264,6 @@
 #btn-grains[hidden]{display:none}
 #btn-grains{display:inline-flex;align-items:center;gap:4px;padding:0 10px;min-height:44px;font-size:14px}
 #btn-grains .ico{width:19px;height:19px;color:#edc980}
+
+#rain-settings[hidden]{display:none}
+#rain-settings button{min-height:44px;padding-inline:4px}
