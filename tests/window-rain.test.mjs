@@ -1,32 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {runnel,windowRain} from '../src/renderer/WindowRain.ts';
+import {RainBudget,rainOffset,windowRain} from '../src/renderer/WindowRain.ts';
 import {MysticAudioEngine} from '../src/audio/MysticAudioEngine.ts';
 
-test('drops travel down the pane and wrap only after their tails pass the sill',()=>{
-  for(let i=0;i<23;i++){
-    let last=runnel(i,0);
-    for(let frame=1;frame<300;frame++){
-      const d=runnel(i,frame/20);
-      assert.ok(d.x>d.r&&d.x<288-d.r);
-      if(d.y<last.y)assert.ok(last.y-last.trail>224&&d.y<10);
-      last=d;
+test('each strip flows down continuously across repeated atlas seams',()=>{
+  for(const fast of [true,false]){
+    let last=0;
+    for(let i=1;i<=3600;i++){
+      const now=rainOffset(i/60,fast);
+      assert.ok(now>=0&&now<1);
+      assert.ok((now-last+1)%1<.007);
+      last=now;
     }
   }
+  assert.notEqual(rainOffset(1,true),rainOffset(1,false));
 });
 
-test('one small texture, capped updates, still water for reduced motion',t=>{
-  const ctx={beginPath(){},ellipse(){},fill(){},fillRect(){},clearRect(){},drawImage(){},stroke(){},moveTo(){},quadraticCurveTo(){}};
+test('one bounded atlas keeps beads and both moving layers separate',t=>{
+  const counts=[0,0,0];
+  const ctx={beginPath(){},ellipse(x){counts[Math.floor(x/288)]++},fill(){},fillRect(){},stroke(){},moveTo(){},quadraticCurveTo(){}};
   globalThis.document={createElement:()=>({getContext:()=>ctx})};
   t.after(()=>delete globalThis.document);
-  const rain=windowRain();
-  assert.equal(rain.canvas.width*rain.canvas.height,288*224);
-  assert.ok(rain.draw(0,false));
-  assert.equal(rain.draw(.04,false),false);
-  assert.ok(rain.draw(.051,false));
-  assert.ok(rain.draw(2,true));
-  assert.equal(rain.draw(20,true),false);
-  assert.ok(rain.draw(21,false));
+  const atlas=windowRain();
+  assert.equal(atlas.width*atlas.height*4,774144);
+  assert.equal(counts[0],480);
+  assert.ok(counts[1]>=24&&counts[2]>=22);
 });
 
 test('rain drops respect global mute and the independent window switch',t=>{
@@ -48,4 +46,12 @@ test('rain drops respect global mute and the independent window switch',t=>{
   audio.setRainSound(false);t.mock.timers.tick(1000);
   assert.equal(sounds.length,2);
   assert.equal(audio.isEnabled(),true);
+});
+
+test('rain forgives a missed frame and recovers at the mobile idle cap',()=>{
+  const budget=new RainBudget();
+  for(const fps of [30,18,30,25])assert.equal(budget.sample(fps),false);
+  assert.equal(budget.sample(25),true);
+  for(const fps of [60,60,24,...Array(11).fill(30)])assert.equal(budget.sample(fps),true);
+  assert.equal(budget.sample(30),false);
 });

@@ -1,10 +1,10 @@
-import {windowRain} from './WindowRain.ts';
+import {rainOffset,windowRain} from './WindowRain.ts';
 import {cabinClock} from './CabinHours.ts';
 /** The painted cabin used by every consultation. One picture carries walls,
  * cloth and still life; its flames move inside the picture, and Squiky and the
  * cards receive real light and cast real shadows on an invisible table. */
 import * as THREE from 'three/webgpu';
-import {Fn,exp,float,smoothstep,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/tsl';
+import {Fn,If,exp,float,smoothstep,screenUV,sin,texture,uniform,vec2,vec3,vec4} from 'three/tsl';
 import type {loadRefuge,PlateView} from './RefugePlate.ts';
 import type {RhosgobelCabinHandles} from './RhosgobelCabin3D.ts';
 import {candleOutput,hearthFlicker,TABLE_CANDLE} from './CabinLighting.ts';
@@ -23,6 +23,7 @@ export interface PaintedRoom extends RhosgobelCabinHandles {
   /** Soft light on the card held up for reading, 0 to 1. */
   setReading(amount:number,camera:THREE.PerspectiveCamera):void;
   setRain(enabled:boolean):void;
+  setStillRain(still:boolean):void;
   disposeRain():void;
   layout(camera:THREE.PerspectiveCamera,view:PlateView,front?:number):void;
 }
@@ -34,8 +35,10 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
   plate.generateMipmaps=false;
   plate.minFilter=THREE.LinearFilter;
   const time=uniform(0),pulse=uniform(1),waxPulse=uniform(1),draft=uniform(0),glint=uniform(0);
-  const rain=windowRain(),wet=uniform(0);
-  const drops=new THREE.CanvasTexture(rain.canvas);
+  const wet=uniform(0),flow=uniform(new THREE.Vector2());
+  let stillRain=false;
+  const drops=new THREE.CanvasTexture(windowRain());
+  drops.wrapT=THREE.RepeatWrapping;
   drops.generateMipmaps=false;drops.minFilter=THREE.LinearFilter;
   const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
   let rainy=false,roomVisible=false;
@@ -73,10 +76,22 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
     const glass=smoothstep(float(0),float(.009),inset)
       .mul(smoothstep(float(.001),float(.022),original.b.sub(original.r.mul(.65))));
     const outside=original.mul(forest.sub(1).mul(glass).add(1));
-    const uv=vec2(p.x.sub(pane.x).div(pane.y.sub(pane.x)),float(1).sub(p.y.div(pane.z.max(.01))));
-    const water=texture(drops,uv);
-    const alpha=water.a.mul(glass).mul(wet);
-    const colour=outside.mul(float(1).sub(alpha)).add(water.rgb.mul(alpha));
+    const colour=outside.toVar();
+    // Explicit LOD keeps texture sampling valid inside divergent branches.
+    If(wet.greaterThan(0).and(inset.greaterThan(0)),()=>{
+      const u=p.x.sub(pane.x).div(pane.y.sub(pane.x)).clamp(.002,.998);
+      const v=float(1).sub(p.y.div(pane.z.max(.01)));
+      const layer=(index:number,offset:THREE.Node)=>{
+        const water=texture(drops,vec2(u.add(index).div(3),v.add(offset))).level(float(0));
+        const alpha=water.a.mul(glass).mul(.82);
+        colour.assign(colour.mul(float(1).sub(alpha)).add(water.rgb.mul(alpha)));
+      };
+      layer(0,float(0));
+      If(wet.greaterThan(1),()=>{
+        layer(1,flow.x);
+        layer(2,flow.y);
+      });
+    });
     // Firelight spreads around the hearth and candle with the same pulse.
     const far=(spot:typeof fire,reach:number)=>exp(p.sub(spot.xy).div(spot.zw.mul(reach)).length().mul(-1.6));
     const warm=far(fire,3.4).mul(pulse.sub(1)).mul(2.1).add(far(wax,7).mul(waxPulse.sub(1)).mul(1.35));
@@ -126,11 +141,12 @@ export function buildPaintedRoom(scene:THREE.Scene,paint:Awaited<ReturnType<type
     root,crystalCore,linenMaterial:new THREE.MeshPhysicalNodeMaterial(),
     setNineLayout(){},
     setRain(on){rainy=on;},
+    setStillRain(still){stillRain=still;},
     disposeRain(){drops.dispose();},
     update(t,wind=0){
       clock();
-      wet.value=rainy&&roomVisible?.82:0;
-      if(wet.value&&rain.draw(t,reduced?.matches??false))drops.needsUpdate=true;
+      wet.value=rainy&&roomVisible?(stillRain||reduced?.matches?1:2):0;
+      if(wet.value===2)flow.value.set(rainOffset(t,false),rainOffset(t,true));
       draft.value=wind;
       time.value=t%1000;
       pulse.value=hearthFlicker(t);

@@ -22,7 +22,7 @@ test('linen wash leaves the room alone and separates cool daylight from warm spi
 
 test('the 3D candle projects back onto its saucer after portrait and landscape changes',()=>{
   const saved=globalThis.document;
-  globalThis.document={createElement:()=>({getContext:()=>({})})};
+  globalThis.document={createElement:()=>({getContext:()=>({beginPath(){},ellipse(){},fill(){},fillRect(){},stroke(){},moveTo(){},quadraticCurveTo(){}})})};
   try{
     let paints=0,r;
     const room=buildPaintedRoom(new THREE.Scene(),(_,w,h,view,edge)=>{

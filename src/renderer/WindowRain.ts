@@ -1,18 +1,12 @@
-/** A small transparent pane shared by both camera orientations. Only this
- * pane changes, never the full-resolution painting. */
+/** One immutable atlas: condensation, slow trails, fast trails.
+ * The two moving strips tile vertically, with no frame-by-frame upload. */
 const W=288,H=224;
 const fract=(n:number)=>n-Math.floor(n);
 const hash=(n:number)=>fract(Math.sin(n*147.21+17)*4187.54);
-const drops=Array.from({length:23},(_,i)=>({
-  x:5+hash(i+1)*(W-10),phase:hash(i+40),speed:.09+.19*hash(i+90),
-  radius:1+hash(i+125)*1.12,trail:10+hash(i+155)*30,
-}));
 
-export function runnel(i:number,t:number){
-  const d=drops[i]!,u=fract(d.phase+t*d.speed);
-  // Briefly cling to the glass between runs. Wrap below the sill.
-  const v=u-.028*Math.sin(10*Math.PI*u);
-  return {x:d.x+1.6*Math.sin(v*17+i),y:v*(H+52)-5,r:d.radius,trail:d.trail};
+export function rainOffset(t:number,fast:boolean){
+  const u=fract(t/(fast?5.3:9.1));
+  return u-.028*Math.sin(10*Math.PI*u);
 }
 
 function bead(ctx:CanvasRenderingContext2D,x:number,y:number,r:number){
@@ -26,27 +20,36 @@ function bead(ctx:CanvasRenderingContext2D,x:number,y:number,r:number){
 
 export function windowRain(){
   const canvas=document.createElement('canvas');
-  canvas.width=W;canvas.height=H;
-  let still:HTMLCanvasElement|undefined;
-  let previous=-1;
-  return {canvas,draw(t:number,reduce:boolean){
-    const frame=reduce?0:1+Math.floor(t*20);
-    if(frame===previous)return false;
-    previous=frame;
-    if(!still){
-      still=document.createElement('canvas');still.width=W;still.height=H;
-      const bg=still.getContext('2d')!;
-      for(let i=0;i<240;i++)bead(bg,hash(i+300)*W,hash(i+600)*H,.33+hash(i+900)**3*.95);
-    }
-    const ctx=canvas.getContext('2d')!;
-    ctx.clearRect(0,0,W,H);ctx.drawImage(still,0,0);
-    ctx.lineCap='round';
-    for(let i=0;i<drops.length;i++){
-      const {x,y,r,trail}=runnel(i,reduce?0:t);
+  canvas.width=W*3;canvas.height=H;
+  const ctx=canvas.getContext('2d')!;
+  for(let i=0;i<240;i++)bead(ctx,hash(i+300)*W,hash(i+600)*H,.33+hash(i+900)**3*.95);
+  ctx.lineCap='round';
+  for(let i=0;i<23;i++){
+    const x=(1+i%2)*W+5+hash(i+1)*(W-10);
+    const y=hash(i+40)*H,r=1+hash(i+125)*1.12,trail=10+hash(i+155)*30;
+    // Include the wrapped portion of every trail crossing the seam.
+    for(const cy of [y-H,y,y+H]){
+      if(cy+4<0||cy-trail-2>H)continue;
       ctx.strokeStyle='rgba(174,209,231,.28)';ctx.lineWidth=r*.76;
-      ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-.6,y-trail*.4,x+1,y-trail);ctx.stroke();
-      bead(ctx,x,y,r);
+      ctx.beginPath();ctx.moveTo(x,cy);ctx.quadraticCurveTo(x-.6,cy-trail*.4,x+1,cy-trail);ctx.stroke();
+      bead(ctx,x,cy,r);
     }
-    return true;
-  }};
+  }
+  return canvas;
+}
+
+// Half-second samples. Idle phones are deliberately capped near 30 fps,
+// so recovery must not depend on reaching 60 or starting another gesture.
+export class RainBudget{
+  private still=false;
+  private streak=0;
+  sample(fps:number){
+    const sustained=this.still?fps>=28:fps<27;
+    this.streak=sustained?this.streak+1:0;
+    if(this.streak>=(this.still?12:2)){
+      this.still=!this.still;
+      this.streak=0;
+    }
+    return this.still;
+  }
 }

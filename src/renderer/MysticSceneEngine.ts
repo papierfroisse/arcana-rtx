@@ -1,3 +1,4 @@
+import {RainBudget} from './WindowRain.ts';
 import {kernels,napAt,peckPose,seedPosition} from './SquikyBreak.ts';
 import {loadRefuge,type PlateView} from './RefugePlate.ts';
 import type {Mood} from '../audio/SquikyCall.ts';
@@ -144,6 +145,7 @@ export class MysticSceneEngine {
   private quality: QualityPreset = 'balanced';
   private resources:{dispose():void}[]=[];
   private budget=new FrameBudget();
+  private rainBudget=new RainBudget();
   private effects:Effects='direct';
   private qualityPending=true;
   private fallback=false;
@@ -688,6 +690,8 @@ export class MysticSceneEngine {
   public setQuality(preset: QualityPreset): void {
     this.releaseEffects();
     this.quality=preset;
+    this.rainBudget=new RainBudget();
+    this.painted?.setStillRain(preset==='performance');
     this.fallback=false;
     this.budget=new FrameBudget(this.compactProfile&&preset==='balanced'?.85:1);
     this.effects=effectsFor(preset,this.compactProfile,this.backendLabel==='WebGPU');
@@ -2666,7 +2670,10 @@ export class MysticSceneEngine {
     this.fpsAccum += elapsed;
     if (this.fpsAccum >= 0.5) {
       const fps = Math.round(this.fpsFrames / this.fpsAccum);
-      if(this.compactProfile&&this.quality==='balanced'&&this.budget.sample(fps))this.resizeQuality();
+      if(this.compactProfile&&this.quality==='balanced'){
+        this.painted?.setStillRain(this.rainBudget.sample(fps));
+        if(this.budget.sample(fps))this.resizeQuality();
+      }
       this.callbacks.onFpsUpdate?.(fps, this.backendLabel);
       this.fpsFrames = 0;
       this.fpsAccum = 0;

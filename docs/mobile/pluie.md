@@ -17,6 +17,12 @@ Dans la cabane 3D principale, ouvre **Réglages → À la fenêtre**. La pluie e
 
 ## Vérification
 
-Captures locales avec Chromium tactile et WebGL2 logiciel, à 18 h simulées, en 360 × 740 et 844 × 390. Le compteur de performances de ce test logiciel ne prédit pas la fluidité sur téléphone.
+Captures de la version initiale avant optimisation, réalisées en local avec Chromium tactile et WebGL2 logiciel, à 18 h simulées, en 360 × 740 et 844 × 390. Le compteur de performances de ce test logiciel ne prédit pas la fluidité sur téléphone.
 
-La pluie est un choix d’ambiance indépendant de la météo réelle. La petite texture des gouttes est actualisée au maximum 20 fois par seconde. Avec les animations réduites, les gouttes restent immobiles. Sur appareil réel, vérifier le volume par rapport aux pas de Squiky et comparer la fluidité pendant le mélange avec et sans pluie.
+## Pluie adaptée au téléphone
+
+Une texture unique de 864 × 224 pixels contient les gouttelettes et deux bandes de traînées. Chaque bande glisse à son rythme. Le jeu ne redessine plus la texture à chaque mouvement. Le transfert initial représente 756 Kio en RGBA8, contre 252 Kio par mise à jour auparavant, jusqu’à 4,92 Mio/s théoriques. Ces chiffres décrivent les pixels à fournir au moteur, sans mesurer le trafic matériel ni les FPS.
+
+En mode Éco ou avec les animations réduites, seules les perles fixes restent visibles. En mode Équilibré mobile, deux relevés consécutifs sous 27 images/s suspendent les traînées. Douze relevés consécutifs à 28 images/s ou plus les relancent. Chaque relevé dure environ une demi-seconde. Le son reste indépendant.
+
+Pour comparer sur le téléphone, utiliser **Mesurer la fluidité · 30 s** en mode Équilibré. Comparer trois tirages identiques de neuf cartes en temps sec puis sous la pluie, sans changer l’orientation. Noter les saccades et la durée des images les plus lentes pendant le mélange. Vérifier aussi la reprise de la pluie au repos et le niveau sonore face aux pas de Squiky.
