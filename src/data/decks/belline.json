@@ -164,7 +164,7 @@
             "meaning": "Possibilité à saisir"
           },
           {
-            "symbol": "Chemin forestier (réinterprétation)",
+            "symbol": "Chemin forestier",
             "meaning": "Direction personnelle"
           },
           {
@@ -436,7 +436,7 @@
             "meaning": "Naissance ou apparition d'une situation"
           },
           {
-            "symbol": "Roue zodiacale (réinterprétation)",
+            "symbol": "Roue zodiacale",
             "meaning": "Cycle et départ"
           },
           {
@@ -804,7 +804,7 @@
             "meaning": "Pensées et affection"
           },
           {
-            "symbol": "Posture paisible (réinterprétation)",
+            "symbol": "Posture paisible",
             "meaning": "Soutien et tranquillité"
           },
           {
@@ -1612,7 +1612,7 @@
         "timingIndication": "Phase de ralentissement passagère demandant repos et soin"
       },
       "visualSymbolism": {
-        "summary": "Un rapace fond sur un crapaud au bord de l'eau, sans violence explicite.",
+        "summary": "Un rapace fond sur un crapaud au bord de l'eau.",
         "keySymbols": [
           {
             "symbol": "Rapace",

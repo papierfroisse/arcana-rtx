@@ -79,3 +79,32 @@ test('repeat shuffle retains the physical pack, refreshes card orientations, and
     assert.equal(engine.fanFrozenByRitual,false);
   }
 });
+
+test('a card drawn during a cut keeps its place: the late steps of the cut are called off',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  globalThis.matchMedia=()=>({matches:false});
+  t.after(()=>delete globalThis.matchMedia);
+  const {MysticSceneEngine}=await import('../src/renderer/MysticSceneEngine.ts');
+  for(const wait of [0,400,700,1000,1300]){
+    const engine=Object.create(MysticSceneEngine.prototype);
+    const cards=Array.from({length:12},(_,i)=>({
+      prepared:{card:{id:'card_'+i},orientation:'upright'},state:'fan',mesh:new THREE.Object3D(),
+      vel:new THREE.Vector3(),flightStartPos:new THREE.Vector3(),
+      targetPos:new THREE.Vector3(),targetQuat:new THREE.Quaternion(),targetBend:0
+    }));
+    const left=cards.map(c=>c.prepared),place=new THREE.Vector3(.2,.001,.15);
+    Object.assign(engine,{alive:true,readingStageMode:'draw',activeSpread:{slots:[{},{}]},nextSlotToFill:0,cards,
+      ritualAnimationRevision:0,riffleAge:null,pigeonDeal:null,metrics:{width:.058,height:.098,thickness:.00035},spreadCardScale:1,
+      slotMarkersGroup:new THREE.Group(),audio:{playCardSlide(){}},callbacks:{},
+      ritualSpot:()=>({x:0,z:.2}),arrangeFan(){},prefetchCardFront(){},updateCardCount(){},
+      getSlotWorldTransform:()=>({pos:place,rotY:0}),
+      dealLedger:{getRemainingCount:()=>left.length,getRemainingSnapshot:()=>left,isCardStillAvailable:()=>true,dealCard:()=>left.shift()}});
+    engine.playCutAnimation();
+    t.mock.timers.tick(wait);
+    try{engine.drawCardIntoNextSlot();}catch(error){if(cards[0].state!=='placed')throw error;}
+    t.mock.timers.tick(2000);
+    assert.equal(cards[0].state,'placed');
+    assert.ok(cards[0].targetPos.equals(place),'après '+wait+' ms');
+    assert.equal(engine.fanFrozenByRitual,false);
+  }
+});

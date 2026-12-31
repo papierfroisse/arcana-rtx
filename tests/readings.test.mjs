@@ -105,7 +105,7 @@ test('the question brings its own subject to the front',()=>{
   assert.match(draw('three_cards',[[11],[29],[12]],'Est-ce qu’il m’aime ?').story[0].title,/amour/);
 });
 test('a disaster on the way is not hidden by a kind last card',()=>{
-  assert.match(draw('box_of_nine',[[29],[27,true],[14],[11],[17],[48],[16],[39,true],[12]]).act4Synthesis,/Fatalité est sur le chemin/);
+  assert.match(draw('box_of_nine',[[29],[27,true],[14],[11],[17],[48],[16],[39,true],[12]]).act4Synthesis,/sur le chemin il y a Fatalité/);
 });
 test('it is a game: no text sends the player to a doctor or a helpline',()=>{
   const all=JSON.stringify([WRITTEN,DEPTH,PAIRS,draw('three_cards',[[17],[5],[26]],'Ma santé ?')]).replace('On ne te consulte plus.','');
@@ -148,7 +148,30 @@ test('closed questions get a straight answer, fears are turned round, life and h
   assert.equal(first([[5],[51],[45]],'Vais-je réussir ?'),'Oui, mais plus tard que tu ne l’espères.');
   assert.equal(first([[11],[46],[50]],'Vais-je réussir ?'),'Non, pas comme ça.');
   assert.match(first([[5],[29],[45]],'Est-ce qu’il me trompe ?'),/^Non/);
-  assert.match(first([[29],[27],[11]],'Est-ce qu’il me trompe ?'),/ta crainte/);
+  assert.match(first([[29],[27],[50]],'Est-ce qu’il me trompe ?'),/ta crainte/);
+  // A card which speaks of a lie forbids « non »; already behind, it no longer does.
+  assert.match(first([[29],[27],[11]],'Est-ce qu’il me trompe ?'),/^Je ne peux pas te dire non : il y a Trahison/);
+  assert.match(first([[11],[29],[45]],'Est-ce qu’il me trompe ?'),/^Non/);
+  // Nobody can tell which way this one is meant: neither yes nor no.
+  for(const list of [[[5],[29],[45]],[[11],[46],[50]]])assert.match(first(list,'Est-ce que Paul va monter à Paris ?'),/^Les cartes sont/);
+  const one=(n,r)=>draw('daily_single',[[n,r]],'Vais-je réussir ?').story[0].paragraphs[0];
+  assert.match(one(12),/^Plutôt oui/);assert.match(one(5),/^Oui/);assert.match(one(51),/^Plutôt non/);assert.match(one(48),/^Non/);
+});
+test('a reversed card that announces a relief is no longer counted as a bad omen',()=>{
+  for(const n of [17,21,32,34,35,38,46,50])assert.ok(faceOf({card:card(n),orientation:'reversed'}).tone>=0,String(n));
+  assert.doesNotMatch(JSON.stringify(all),/mal au cœur|sans piège/);
+  assert.doesNotMatch(JSON.stringify(deck),/réinterprétation|violence explicite/);
+});
+test('what a card is recognised by is only told on its written side',()=>{
+  assert.ok(faceOf({card:card(46),orientation:'upright'}).signs);
+  assert.equal(faceOf({card:card(46),orientation:'reversed'}).signs,undefined);
+});
+test('two arcana face each other only side by side, as drawn, and turn away when reversed',()=>{
+  const gazes=(spread,list)=>table('marseille',spread,list).act3Synergies.filter(s=>/se font face|se tournent le dos/.test(s));
+  // Le Mat looks right, L’Ermite looks left.
+  assert.match(gazes('three_cards',[[0],[9],[8]])[0],/Le Mat.*L.Ermite.*se font face/);
+  assert.match(gazes('three_cards',[[0,true],[9,true],[8]])[0],/se tournent le dos/);
+  assert.deepEqual(gazes('box_of_nine',[[8],[1],[0],[9],[2],[3],[5],[6],[7]]),[]);
 });
 test('the opening tells which way the spread goes',()=>{
   assert.match(draw('three_cards',[[46],[50],[5]]).act1Opening,/La suite se dégage/);

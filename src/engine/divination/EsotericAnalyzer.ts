@@ -338,11 +338,19 @@ export function analyzeReading(params: AnalyzeReadingParams): ReadingAnalysisRep
     const synthesisArcanumNumber = reduceTheosophical(theosophicalRawSum);
     const gazeInteractions: string[] = [];
 
-    for (let i = 0; i < drawnCards.length - 1; i++) {
+    // Only cards that truly lie side by side can look at each other.
+    const row = spreadId === 'box_of_nine' ? 3 : spreadId === 'three_cards' ? 3 : 0;
+    const gaze = (d: DrawnCard) => {
+      const side = d.card.directionality?.gazeOrFlow;
+      if (d.orientation !== 'reversed') return side;
+      return side === 'left' ? 'right' : side === 'right' ? 'left' : side;
+    };
+    for (let i = 0; row && i < drawnCards.length - 1; i++) {
+      if ((i + 1) % row === 0) continue;
       const left = drawnCards[i];
       const right = drawnCards[i + 1];
-      const gL = left.card.directionality?.gazeOrFlow;
-      const gR = right.card.directionality?.gazeOrFlow;
+      const gL = gaze(left);
+      const gR = gaze(right);
       if (gL === 'right' && gR === 'left') {
         gazeInteractions.push(`« ${left.card.nameFr} » et « ${right.card.nameFr} » se font face : ils se parlent, ou ils s’affrontent.`);
       } else if (gL === 'left' && gR === 'right') {

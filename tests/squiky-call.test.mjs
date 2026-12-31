@@ -31,7 +31,7 @@ test('the hearth only plays short wood pops, with no looping wind',t=>{
   t.mock.timers.enable({apis:['setTimeout']});
   const sounds=[];
   const node=()=>({connect(){},gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},frequency:{},Q:{}});
-  const ctx={currentTime:0,createGain:node,createBiquadFilter:node,
+  const ctx={currentTime:0,state:'running',createGain:node,createBiquadFilter:node,
     createBufferSource(){return {...node(),start(time,offset,duration){sounds.push({loop:this.loop,duration});}};}};
   const audio=new MysticAudioEngine();
   audio.ctx=ctx;audio.noiseBuffer={};
@@ -40,4 +40,36 @@ test('the hearth only plays short wood pops, with no looping wind',t=>{
   t.mock.timers.tick(400);
   assert.equal(sounds.length,1);
   assert.ok(!sounds[0].loop&&sounds[0].duration<=.06);
+});
+
+test('nothing piles up before the first tap, nor while the game is out of sight',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const touch={hasBeenActive:false,isActive:false},nav=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{userActivation:touch}});
+  globalThis.document={hidden:false};
+  let started=0,made=0;const calls=[];
+  const node=()=>({connect(n){return n??node()},gain:{value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){}},frequency:{},Q:{}});
+  globalThis.window={AudioContext:class{
+    constructor(){made++;this.state='running';this.currentTime=0;this.sampleRate=100;}
+    createGain(){return node()} createBiquadFilter(){return node()}
+    createBuffer(){return {getChannelData:()=>new Float32Array(120)}}
+    createBufferSource(){return {...node(),start(){started++}}}
+    resume(){calls.push('resume');return Promise.resolve()} suspend(){calls.push('suspend');this.state='suspended';return Promise.resolve()}
+  }};
+  t.after(()=>{delete globalThis.window;delete globalThis.document;Object.defineProperty(globalThis,'navigator',nav);});
+  const audio=new MysticAudioEngine();
+  audio.loadBird=()=>{};
+  audio.setRainSound(true);
+  for(let i=0;i<20;i++){audio.playContact('foot',[0,0,0]);t.mock.timers.tick(1000);}
+  assert.deepEqual([made,started],[0,0]);
+  // The first tap opens the sound: the fire and the rain start by themselves.
+  touch.hasBeenActive=touch.isActive=true;audio.wake();
+  for(let i=0;i<20;i++)t.mock.timers.tick(100);
+  assert.equal(made,1);assert.ok(started>3);
+  touch.isActive=false;document.hidden=true;audio.setAway(true);
+  const before=started;
+  for(let i=0;i<20;i++){audio.playContact('foot',[0,0,0]);t.mock.timers.tick(1000);}
+  assert.equal(started,before);
+  document.hidden=false;audio.setAway(false);
+  assert.deepEqual(calls,['suspend','resume']);
 });

@@ -3,7 +3,7 @@
  * side, their place, the question. Hard cards are said plainly.
  */
 import type { DrawnCard, ReadingAnalysisReport } from '../data/schema.ts';
-import { chainOf, closedQuestion, faceOf, houseTheme, isReversed, lineAt, pairOf, placeOf, themeOf, THEME_TITLE, type Place } from './CardVoice.ts';
+import { chainOf, closedQuestion, faceOf, fearsBetrayal, tellsBetrayal, houseTheme, isReversed, lineAt, pairOf, placeOf, themeOf, THEME_TITLE, type Place } from './CardVoice.ts';
 
 export interface NarrativeSection { title: string; paragraphs: string[] }
 export interface SeerReadingNarrative {
@@ -88,6 +88,15 @@ function answer(cards: DrawnCard[], question: string): string {
   const last = faceOf(end).tone;
   const score = rest.length ? (last + rest.reduce((a, b) => a + b, 0) / rest.length) / 2 : last;
   const late = cards.some((d) => d.card.id === 'belline_51' && !isReversed(d));
+  // True both ways round, whatever was hoped or dreaded.
+  if (kind === 'unsure') return score >= 1 ? 'Les cartes sont bonnes pour toi.' : score >= 0.4 ? 'Les cartes sont plutôt bonnes pour toi.'
+    : score > -0.4 ? 'Les cartes sont partagées. Ce n’est pas encore décidé.' : score > -1 ? 'Les cartes sont plutôt dures.' : 'Les cartes sont dures, et je ne vais pas te dire le contraire.';
+  if (kind === 'fear' && score > -0.5 && fearsBetrayal(question)) {
+    const witness = cards.find((d) => placeOf(d.slotLabel) !== 'past' && tellsBetrayal(d));
+    if (witness) return `Je ne peux pas te dire non : il y a ${named(witness)} sur la table, et on te cache quelque chose.`;
+  }
+  // One card alone keeps its shades: « sous conditions » is not a plain yes.
+  if (kind === 'wish' && !rest.length && Math.abs(last) === 1) return last > 0 ? 'Plutôt oui, si tu fais ta part.' : 'Plutôt non, en l’état.';
   if (kind === 'fear') return score >= 0.5 ? 'Non, les cartes ne confirment pas ta crainte.'
     : score <= -0.5 ? 'Les cartes vont dans le sens de ta crainte. Cherche des faits avant d’agir.' : 'Rien ne confirme ta crainte, rien ne l’écarte non plus.';
   return score >= 1 ? (late ? 'Oui, mais plus tard que tu ne l’espères.' : 'Oui.')
@@ -134,7 +143,7 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
 
   let act1Opening = opening(cards, question);
   const dominant = report.bellineMetrics?.dominantPlanet;
-  if (dominant && PLANET[dominant]) act1Opening += ' ' + PLANET[dominant];
+  if (dominant && PLANET[dominant]) act1Opening += ' ' + (theme === 'love' ? PLANET[dominant].replace(', même si ta question parle d’autre chose', '') : PLANET[dominant]);
   if (report.marseilleMetrics && cards.length > 1) {
     act1Opening += ` L’arcane de synthèse, celui qui résume le tirage, porte le numéro ${report.marseilleMetrics.synthesisArcanumNumber}.`;
   }
@@ -205,7 +214,7 @@ export function composeSeerReading(report: ReadingAnalysisReport): SeerReadingNa
     // A disaster on the way counts, even when the very last card smiles.
     const storm = cards.find((d) => d !== end && placeOf(d.slotLabel) === 'next' && faceOf(d).tone <= -2);
     const verdict = cards.length === 1 ? ''
-      : storm && endFace.tone > 0 ? `Le tirage finit sur ${named(end)}, mais ${named(storm)} est sur le chemin : il y aura des dégâts avant. ` : endFace.tone <= -2 ? `Le tirage finit sur ${named(end)} : si rien ne change, ça finit mal. `
+      : storm && endFace.tone > 0 ? `Le tirage finit sur ${named(end)}, mais sur le chemin il y a ${named(storm)} : il y aura des dégâts avant. ` : endFace.tone <= -2 ? `Le tirage finit sur ${named(end)} : si rien ne change, ça finit mal. `
       : endFace.tone < 0 ? `Le tirage finit sur ${named(end)}, et ce n’est pas une bonne sortie. `
         : endFace.tone === 0 ? `Le tirage finit sur ${named(end)} : rien n’est joué. `
           : `Le tirage finit sur ${named(end)}, et c’est une sortie favorable. `;

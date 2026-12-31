@@ -16,11 +16,13 @@ export class MysticAudioEngine {
     this.rainEnabled=on;
     if(this.rainTimer!==undefined)clearTimeout(this.rainTimer);
     this.rainTimer=undefined;
-    if(!on||!this.ensureContext())return;
+    if(!on)return;
+    // Before the first tap there is no sound yet: the loop simply waits for it.
+    this.ensureContext();
     const tap=()=>{
       const ctx=this.ctx;
-      if(!ctx||!this.enabled||!this.rainEnabled)return;
-      if(ctx.state==='running'&&this.ambientGain&&this.noiseBuffer&&!document.hidden){
+      if(!this.enabled||!this.rainEnabled)return;
+      if(ctx?.state==='running'&&this.ambientGain&&this.noiseBuffer&&!document.hidden){
         const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();
         const now=ctx.currentTime;
         src.buffer=this.noiseBuffer;
@@ -61,9 +63,23 @@ export class MysticAudioEngine {
     }
   }
 
+  /** To call on every tap: the first one opens the sound, later ones bring it
+   * back after a phone call or a locked screen. */
+  public wake(): void { this.ensureContext(); }
+
+  /** Nothing plays, and no battery is spent, while the game is out of sight. */
+  public setAway(away: boolean): void {
+    if (!this.ctx) return;
+    if (away) void this.ctx.suspend(); else if (this.enabled) void this.ctx.resume();
+  }
+
+  /** Null while the browser holds the sound back. Its clock stands still then:
+   * everything scheduled would pile up and burst out on the first tap. */
   private ensureContext(): AudioContext | null {
-    if (!this.enabled) return null;
+    if (!this.enabled || globalThis.document?.hidden) return null;
+    const touch = globalThis.navigator?.userActivation;
     if (!this.ctx) {
+      if (touch && !touch.hasBeenActive) return null;
       const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtor) return null;
       this.ctx = new AudioCtor();
@@ -71,8 +87,9 @@ export class MysticAudioEngine {
       this.startSubtleAmbience(this.ctx);
       this.loadBird(this.ctx);
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running') {
       void this.ctx.resume();
+      if (touch && !touch.isActive) return null;
     }
     return this.ctx;
   }
@@ -113,7 +130,7 @@ export class MysticAudioEngine {
 
     // Periodic gentle hearth fire crackles
     const scheduleCrackle = () => {
-      if (this.ctx && this.enabled && this.noiseBuffer && this.ambientGain) {
+      if (this.ctx?.state === 'running' && this.enabled && this.noiseBuffer && this.ambientGain) {
         const now = this.ctx.currentTime;
         const pop = this.ctx.createBufferSource();
         pop.buffer = this.noiseBuffer;

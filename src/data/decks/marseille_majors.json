@@ -11,11 +11,11 @@
     "directionality": { "gazeOrFlow": "right", "directionalRule": "Le Mat marche résolument vers la droite (l'avenir) en portant son baluchon sur l'épaule." },
     "correspondences": { "element": "Air", "planetOrSign": "Uranus / Air primordial", "kabbalah": "Aleph / Souffle libre", "numerology": "Sans numéro (0 / 22) — Liberté absolue, énergie pure hors cycle", "polarity": "favorable", "timingIndication": "Départ spontané, imprévu libérateur" },
     "visualSymbolism": {
-      "summary": "Un marcheur barbu en habit de fou à grelots d'or s'avance vers la droite, bâton en main et baluchon sur l'épaule, stimulé par un petit animal couleur chair qui pousse sa jambe.",
+      "summary": "Un marcheur barbu en habit de fou à grelots d'or s'avance vers la droite, bâton en main et baluchon sur l'épaule, poussé par un petit chien blanc qui s’accroche à sa jambe.",
       "keySymbols": [
         { "symbol": "Absence de numéro", "meaning": "Énergie libre qui circule partout sans être enfermée" },
         { "symbol": "Baluchon rouge/or", "meaning": "Expérience passée portée légèrement vers l'inconnu" },
-        { "symbol": "Animal couleur chair", "meaning": "Instinct vital qui pousse vers l'avant" },
+        { "symbol": "Chien blanc", "meaning": "Instinct vital qui pousse vers l'avant" },
         { "symbol": "Grelots d'or", "meaning": "Légèreté, détachement et confiance dans la route" }
       ]
     },
@@ -49,13 +49,13 @@
     "nameOriginal": "LE BATELEUR",
     "category": "major",
     "groupOrSuit": "Arcane Majeur",
-    "directionality": { "gazeOrFlow": "left", "directionalRule": "Le Bateleur regarde vers la gauche (le passé/ses ressources) tandis que sa main agit dans le présent." },
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "Le Bateleur regarde vers la gauche (le passé/ses ressources) tandis que sa main agit dans le présent." },
     "correspondences": { "element": "Feu", "planetOrSign": "Mercure", "kabbalah": "Beth", "numerology": "1 — Commencement, potentiel, initiative", "polarity": "très_favorable", "timingIndication": "Démarrage immédiat ; tout est prêt pour agir" },
     "visualSymbolism": {
-      "summary": "Un jeune magicien coiffé d'un chapeau en forme de lemniscate (infini) se tient devant une table à trois pieds chargée d'outils symbolisant les 4 éléments.",
+      "summary": "Un jeune magicien coiffé d'un chapeau en forme de lemniscate (infini) se tient devant une table chargée d'outils symbolisant les 4 éléments.",
       "keySymbols": [
         { "symbol": "Chapeau lemniscate ∞", "meaning": "Potentiel illimité de l'esprit créatif" },
-        { "symbol": "Table aux 4 éléments", "meaning": "Vous avez déjà tous les outils en main (denier, coupe, couteau, baguette)" },
+        { "symbol": "Table aux 4 éléments", "meaning": "Tu as déjà tous les outils en main (denier, coupe, couteau, baguette)" },
         { "symbol": "Baguette levée", "meaning": "Volonté active et pouvoir de manifestation" },
         { "symbol": "Pieds ouverts", "meaning": "Disponibilité totale pour commencer" }
       ]
@@ -90,7 +90,7 @@
     "nameOriginal": "LA PAPESSE",
     "category": "major",
     "groupOrSuit": "Arcane Majeur",
-    "directionality": { "gazeOrFlow": "left", "directionalRule": "La Papesse regarde vers la gauche : elle médite, étudie et couve en silence avant d'agir." },
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "La Papesse regarde vers la gauche : elle médite, étudie et couve en silence avant d'agir." },
     "correspondences": { "element": "Eau", "planetOrSign": "Lune", "kabbalah": "Guimel", "numerology": "2 — Gestation, intuition, savoir secret", "polarity": "favorable", "timingIndication": "Maturation lente et discrète ; patience féconde" },
     "visualSymbolism": {
       "summary": "Une figure féminine couronnée de la tiare tient sur ses genoux un livre ouvert devant un voile tendu : savoir intérieur, gestation silencieuse et intuition.",
@@ -131,7 +131,7 @@
     "nameOriginal": "L'IMPÉRATRICE",
     "category": "major",
     "groupOrSuit": "Arcane Majeur",
-    "directionality": { "gazeOrFlow": "right", "directionalRule": "L'Impératrice regarde vers la droite (l'avenir), rayonnant sa créativité vers le monde." },
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "L'Impératrice regarde vers la droite (l'avenir), rayonnant sa créativité vers le monde." },
     "correspondences": { "element": "Terre", "planetOrSign": "Vénus", "kabbalah": "Daleth", "numerology": "3 — Création féconde, expression, abondance", "polarity": "très_favorable", "timingIndication": "Éclosion rapide et abondante ; printemps" },
     "visualSymbolism": {
       "summary": "Souveraine couronnée tenant un sceptre d'or et un écu à l'aigle, vêtue de rouge et de bleu : intelligence créatrice, fécondité, communication brillante et charme.",
@@ -213,7 +213,7 @@
     "nameOriginal": "LE PAPE",
     "category": "major",
     "groupOrSuit": "Arcane Majeur",
-    "directionality": { "gazeOrFlow": "right", "directionalRule": "Le Pape bénit vers la droite (l'avenir), servant de pont entre l'idéal et le concret." },
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "Le Pape bénit vers la droite (l'avenir), servant de pont entre l'idéal et le concret." },
     "correspondences": { "element": "Air", "planetOrSign": "Taureau / Jupiter", "kabbalah": "Vav", "numerology": "5 — Pont, transmission, conseil sage et union", "polarity": "favorable", "timingIndication": "Conseil précieux, accord officiel ou mariage" },
     "visualSymbolism": {
       "summary": "Un sage vénérable bénissant deux disciples face à lui, tenant la croix triple d'or : transmission, médiation bienveillante, éthique et union sacrée.",
@@ -221,7 +221,7 @@
         { "symbol": "Main bénissante", "meaning": "Protection morale, bénédiction et médiation" },
         { "symbol": "Croix triple", "meaning": "Pont entre le corps, le cœur et l'esprit" },
         { "symbol": "Deux disciples", "meaning": "Enseignement, conseil et réconciliation" },
-        { "symbol": "Gants blancs", "meaning": "Intégrité, diplomatie et droiture" }
+        { "symbol": "Croix du manteau", "meaning": "Intégrité, diplomatie et droiture" }
       ]
     },
     "meanings": {
@@ -260,7 +260,7 @@
       "summary": "Un jeune homme entouré de deux figures féminines sous un ange ailé bandant son arc dans un soleil rayonnant : le choix dicté par l'amour vrai et la joie.",
       "keySymbols": [
         { "symbol": "Ange solaire à l'arc", "meaning": "Flèche de l'amour vrai et intuition du cœur" },
-        { "symbol": "Position centrale", "meaning": "Carrefour décisionnel fondé sur vos désirs authentiques" },
+        { "symbol": "Position centrale", "meaning": "Carrefour décisionnel fondé sur tes vrais désirs" },
         { "symbol": "Trois personnages", "meaning": "Alliance harmonieuse ou arbitrage entre devoir et désir" },
         { "symbol": "Rayons d'or", "meaning": "Bénédiction des choix sincères" }
       ]
@@ -298,10 +298,10 @@
     "directionality": { "gazeOrFlow": "front", "directionalRule": "Le conducteur avance droit devant lui avec détermination tout en maîtrisant ses deux chevaux opposés." },
     "correspondences": { "element": "Feu", "planetOrSign": "Cancer / Mars", "kabbalah": "Heth", "numerology": "7 — Triomphe actif, conquête, mouvement rapide", "polarity": "très_favorable", "timingIndication": "Avancée rapide, voyage ou victoire proche" },
     "visualSymbolism": {
-      "summary": "Un prince couronné debout dans son char étoilé tiré par deux chevaux bleu et rouge regardant en sens opposés : maîtrise des contraires, voyage et triomphe.",
+      "summary": "Un prince couronné debout dans son char tiré par deux chevaux bleu et rouge regardant en sens opposés : maîtrise des contraires, voyage et triomphe.",
       "keySymbols": [
         { "symbol": "Deux chevaux bleu et rouge", "meaning": "Alignement de la raison et de la passion vers un seul but" },
-        { "symbol": "Dais étoilé", "meaning": "Protection céleste sur votre trajectoire" },
+        { "symbol": "Dais et fleurs de lys", "meaning": "Protection d’en haut sur ta route" },
         { "symbol": "Sceptre & couronne", "meaning": "Victoire méritée et confiance souveraine" },
         { "symbol": "Roues en marche", "meaning": "Voyage, déménagement ou progression fulgurante" }
       ]
@@ -418,14 +418,14 @@
     "nameOriginal": "LA ROUE DE FORTUNE",
     "category": "major",
     "groupOrSuit": "Arcane Majeur",
-    "directionality": { "gazeOrFlow": "right", "directionalRule": "La roue tourne vers un nouveau cycle : fin d'une étape, ouverture d'un tournant de chance." },
+    "directionality": { "gazeOrFlow": "front", "directionalRule": "La roue tourne vers un nouveau cycle : fin d'une étape, ouverture d'un tournant de chance." },
     "correspondences": { "element": "Feu", "planetOrSign": "Jupiter", "kabbalah": "Kaph", "numerology": "10 — Fin de cycle, destin en mouvement, opportunité", "polarity": "très_favorable", "timingIndication": "Changement rapide et imprévu ; saisir l'instant" },
     "visualSymbolism": {
       "summary": "Une grande roue à six rayons flanquée de deux animaux (l'un montant, l'autre descendant) et couronnée d'un sphinx ailé tenant une épée : cycles du destin et chance mobile.",
       "keySymbols": [
-        { "symbol": "Roue tournante", "meaning": "Impernance heureuse, mouvement et renouvellement" },
+        { "symbol": "Roue tournante", "meaning": "Impermanence heureuse, mouvement et renouvellement" },
         { "symbol": "Sphinx au sommet", "meaning": "Rester centré et lucide pendant que les circonstances changent" },
-        { "symbol": "Manivelle", "meaning": "Une impulsion extérieure ou votre choix relance le cycle" },
+        { "symbol": "Manivelle", "meaning": "Une impulsion extérieure ou ton choix relance le cycle" },
         { "symbol": "Nombre X", "meaning": "Passage à une octave supérieure" }
       ]
     },
@@ -507,7 +507,7 @@
       "keySymbols": [
         { "symbol": "Position inversée sereine", "meaning": "Voir le monde sous un angle totalement neuf" },
         { "symbol": "Pied attaché sans souffrance", "meaning": "Pause temporaire porteuse d'une révélation" },
-        { "symbol": "Deux arbres à 12 branches", "meaning": "Sève vivante même pendant l'immobilisation apparente" },
+        { "symbol": "Deux arbres aux branches coupées", "meaning": "Sève vivante même pendant l'immobilisation apparente" },
         { "symbol": "Mains derrière le dos", "meaning": "Lâcher-prise sur le contrôle et accueil" }
       ]
     },
@@ -544,12 +544,12 @@
     "directionality": { "gazeOrFlow": "right", "directionalRule": "Le squelette fauche résolument vers la droite (l'avenir), labourant la terre noire pour la renaissance (cartouche titre vierge au Tarot de Marseille)." },
     "correspondences": { "element": "Eau", "planetOrSign": "Scorpion / Pluton", "kabbalah": "Noun", "numerology": "13 — Transformation radicale, nettoyage, renaissance", "polarity": "défi", "timingIndication": "Mutation rapide et irréversible ouvrant une page neuve" },
     "visualSymbolism": {
-      "summary": "Une figure squelettique couleur chair manie une grande faux sur une terre sombre d'où jaillissent des herbes neuves, têtes couronnées et mains : métamorphose profonde et renouveau.",
+      "summary": "Un squelette manie une grande faux sur une terre sombre d'où sortent des herbes neuves, deux têtes et des os : métamorphose profonde et renouveau.",
       "keySymbols": [
         { "symbol": "Cartouche inférieur sans nom", "meaning": "Transformation trop profonde pour être figée dans un seul mot" },
         { "symbol": "Faux qui coupe", "meaning": "Élaguer radicalement le passé devenu stérile" },
-        { "symbol": "Herbes vertes qui poussent", "meaning": "Renaissance immédiate sur un terrain assaini" },
-        { "symbol": "Os couleur chair", "meaning": "Force vivante de restructuration essentielle" }
+        { "symbol": "Herbes qui poussent", "meaning": "Renaissance immédiate sur un terrain assaini" },
+        { "symbol": "Os clairs", "meaning": "Force vivante de restructuration essentielle" }
       ]
     },
     "meanings": {
@@ -582,7 +582,7 @@
     "nameOriginal": "TEMPÉRANCE",
     "category": "major",
     "groupOrSuit": "Arcane Majeur",
-    "directionality": { "gazeOrFlow": "left", "directionalRule": "L'ange transvase harmonieusement le fluide entre deux vases : guérison, circulation et juste mesure." },
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "L'ange transvase harmonieusement le fluide entre deux vases : guérison, circulation et juste mesure." },
     "correspondences": { "element": "Eau", "planetOrSign": "Sagittaire / Verseau", "kabbalah": "Samekh", "numerology": "14 — Alchimie douce, guérison, équilibre vivant", "polarity": "très_favorable", "timingIndication": "Apaisement progressif et harmonisation durable" },
     "visualSymbolism": {
       "summary": "Un ange ailé vêtu de bleu et rouge fait circuler un flux vivant d'un vase bleu vers un vase rouge sans en perdre une goutte : guérison, modération et protection douce.",
@@ -710,7 +710,7 @@
     "visualSymbolism": {
       "summary": "Une femme aux cheveux dénoués, agenouillée au bord de l'eau verse deux amphores d'eau vive sous un ciel parsemé de huit étoiles rayonnantes et un oiseau perché : confiance, pureté et grâce.",
       "keySymbols": [
-        { "symbol": "Grande étoile centrale à 16 rayons", "meaning": "Protection céleste, chance pure et guidance sûre" },
+        { "symbol": "Grande étoile centrale", "meaning": "Protection céleste, chance pure et guidance sûre" },
         { "symbol": "Deux amphores versées", "meaning": "Don généreux, guérison et abondance qui se renouvelle" },
         { "symbol": "Cheveux dénoués", "meaning": "Authenticité totale, vérité sans masque" },
         { "symbol": "Oiseau noir sur l'arbre", "meaning": "Messager spirituel et harmonie avec la nature" }
@@ -746,7 +746,7 @@
     "nameOriginal": "LA LUNE",
     "category": "major",
     "groupOrSuit": "Arcane Majeur",
-    "directionality": { "gazeOrFlow": "left", "directionalRule": "La Lune regarde vers la gauche (le passé, la mémoire, l'inconscient) tandis que l'écrevisse monte des profondeurs." },
+    "directionality": { "gazeOrFlow": "right", "directionalRule": "La Lune regarde vers la gauche (le passé, la mémoire, l'inconscient) tandis que l'écrevisse monte des profondeurs." },
     "correspondences": { "element": "Eau", "planetOrSign": "Poissons (♓) / Lune", "kabbalah": "Qoph", "numerology": "18 — Inconscient, rêves, foyer, mystère et intuition", "polarity": "neutre", "timingIndication": "Cycle lunaire (~1 mois) ; zone encore voilée demandant intuition" },
     "visualSymbolism": {
       "summary": "Un grand astre lunaire rayonne sur deux tours, deux chiens hurlant et un bassin d'où remonte une écrevisse : imaginaire fertile, profondeurs psychiques, foyer et illusions à traverser.",
@@ -790,7 +790,7 @@
     "directionality": { "gazeOrFlow": "front", "directionalRule": "Le Soleil rayonne frontalement sur deux jeunes jumeaux unis devant un mur construit : amour fraternel, clarté totale et triomphe." },
     "correspondences": { "element": "Feu", "planetOrSign": "Soleil (☉)", "kabbalah": "Resh", "numerology": "19 — Bonheur radieux, réussite, vérité et fraternité", "polarity": "très_favorable", "timingIndication": "Été ; réussite rapide, visible et chaleureuse" },
     "visualSymbolism": {
-      "summary": "Un grand soleil anthropomorphe aux rayons d'or et vermillon réchauffe deux enfants harmonieux qui s'entraident devant un muret de briques : joie, réussite et amour sincère.",
+      "summary": "Un grand soleil anthropomorphe aux rayons d'or et vermillon réchauffe deux jeunes gens qui s'entraident devant un muret de briques : joie, réussite et amour sincère.",
       "keySymbols": [
         { "symbol": "Soleil rayonnant", "meaning": "Clarté absolue, triomphe et chaleur de vie" },
         { "symbol": "Deux jumeaux unis", "meaning": "Amour réciproque, amitié vraie et entraide fraternelle" },
@@ -831,11 +831,11 @@
     "directionality": { "gazeOrFlow": "up", "directionalRule": "Les personnages s'élèvent vers l'appel céleste de la trompette : réveil, renaissance et vocation irrésistible." },
     "correspondences": { "element": "Air", "planetOrSign": "Pluton / Feu spirituel", "kabbalah": "Shin", "numerology": "20 — Renaissance, appel vocationnel, grande nouvelle", "polarity": "très_favorable", "timingIndication": "Annonce décisive et réveil soudain" },
     "visualSymbolism": {
-      "summary": "Un ange dans les nuées sonne de la trompette d'or au-dessus d'une famille qui renaît joyeusement d'un tombeau : appel profond, délivrance, nouvelle retentissante et résurrection.",
+      "summary": "Un ange dans les nuées sonne de la trompette d'or au-dessus d'un tombeau ouvert, d'où une forme voilée se relève entre deux personnes en prière : appel profond, délivrance, nouvelle retentissante et résurrection.",
       "keySymbols": [
         { "symbol": "Trompette de l'ange", "meaning": "Annonce décisive, appel de vocation et révélation" },
         { "symbol": "Personnage qui s'élève", "meaning": "Renaissance personnelle et délivrance du passé" },
-        { "symbol": "Union familiale", "meaning": "Réconciliation profonde et pardon" },
+        { "symbol": "Deux personnes en prière", "meaning": "Réconciliation profonde et pardon" },
         { "symbol": "Nuées rayonnantes", "meaning": "Grâce soudaine qui renouvelle la vie" }
       ]
     },

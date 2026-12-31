@@ -94,7 +94,7 @@
       "keySymbols": [
         {"symbol": "Clé ancienne", "meaning": "Accès, solution ou décision"},
         {"symbol": "Anneau ouvragé", "meaning": "Possibilité à saisir"},
-        {"symbol": "Chemin forestier (réinterprétation)", "meaning": "Direction personnelle"},
+        {"symbol": "Chemin forestier", "meaning": "Direction personnelle"},
         {"symbol": "Absence de planète", "meaning": "Carte hors-série"}
       ]
     },
@@ -273,7 +273,7 @@
       "summary": "Un parchemin astrologique déployé évoque le thème natal et un nouveau commencement.",
       "keySymbols": [
         {"symbol": "Parchemin du thème natal", "meaning": "Naissance ou apparition d'une situation"},
-        {"symbol": "Roue zodiacale (réinterprétation)", "meaning": "Cycle et départ"},
+        {"symbol": "Roue zodiacale", "meaning": "Cycle et départ"},
         {"symbol": "Diagramme astrologique", "meaning": "Fonder un nouveau projet"},
         {"symbol": "Soleil ☉", "meaning": "Vitalité et élan"}
       ]
@@ -482,7 +482,7 @@
       "keySymbols": [
         {"symbol": "Chien", "meaning": "Loyauté et confiance"},
         {"symbol": "Fleur à visage humain", "meaning": "Pensées et affection"},
-        {"symbol": "Posture paisible (réinterprétation)", "meaning": "Soutien et tranquillité"},
+        {"symbol": "Posture paisible", "meaning": "Soutien et tranquillité"},
         {"symbol": "Soleil ☉", "meaning": "Chaleur relationnelle"}
       ]
     },
@@ -1018,7 +1018,7 @@
       "timingIndication": "Phase de ralentissement passagère demandant repos et soin"
     },
     "visualSymbolism": {
-      "summary": "Un rapace fond sur un crapaud au bord de l'eau, sans violence explicite.",
+      "summary": "Un rapace fond sur un crapaud au bord de l'eau.",
       "keySymbols": [
         {
           "symbol": "Rapace",

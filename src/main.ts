@@ -141,6 +141,7 @@ type GrimoireSubTab = 'climat' | 'lames' | 'synergies' | 'conseil';
 const audio = new MysticAudioEngine();
 // Her voice comes in quietly after the first image, before any tap needs it.
 setTimeout(() => audio.preloadBird(), 1500);
+for(const type of ['pointerup','keydown'])document.addEventListener(type,()=>audio.wake(),{capture:true,passive:true});
 let storyStep: StoryStep = 'welcome';
 let activeDeckId: DeckId = 'belline';
 let pickerDeckId: DeckId = activeDeckId;
@@ -344,7 +345,6 @@ function renderGrimoire(): void {
   const narrative = composeSeerReading(latestReport);
   const bm = latestReport.bellineMetrics;
   const telemetry = dealLedger?.telemetry;
-  const totalDeckCards = getActiveDeck().cards.length;
 
   if (activeGrimoireSubTab === 'climat') {
     grimoireBodyEl.innerHTML = `
@@ -385,8 +385,7 @@ function renderGrimoire(): void {
   } else {
     const entropyBanner = telemetry
       ? `<div class="domain-box" style="margin-top:8px;">
-          <b>Tirage Certifié Sans Remise</b>
-          SHA-256 <code>#${escapeHtml(telemetry.entropyFingerprintHex)}</code> · ${telemetry.gsrPassesApplied} GSR · Reste ${dealLedger?.getRemainingCount() ?? 0}/${totalDeckCards}
+          Chaque carte ne sort qu’une fois. Même Squiky ne sait pas laquelle vient.
         </div>`
       : '';
     grimoireBodyEl.innerHTML = `
@@ -423,6 +422,7 @@ measure.onclick=()=>{
   document.querySelector<HTMLDialogElement>('#settings-dialog')!.close();
 };
 document.addEventListener('visibilitychange',()=>{
+  audio.setAway(document.hidden);
   if(sample&&document.hidden){resetSample();report.textContent='Mesure interrompue en arrière-plan.'}
 });
 function showQuality(q:QualityPreset|null,message:string){
@@ -435,6 +435,8 @@ function showQuality(q:QualityPreset|null,message:string){
   }
 }
 
+/** First card of a « Tout révéler » still under way. */
+let batchFirst:number|null=null;
 let todayReading:ReturnType<typeof dailyCard>|null=null;
 
 function startToday():void {
@@ -451,6 +453,7 @@ function leaveToday():void {
 
 function prepareFresh3DDeal(spreadId: SpreadId, today:ReturnType<typeof dailyCard>|null=null): void {
   todayReading=today;
+  batchFirst=null;
   drawRevision++;
   const deck = getActiveDeck();
   let safeSpreadId = spreadId;
@@ -633,6 +636,8 @@ const sceneCallbacks: EngineCallbacks = {
     if (switchingGraphics || storyStep !== 'reveal_guide' || !drawnCards.some(d => d.slotIndex === slotIndex) || revealedSlots.has(slotIndex)) return;
     revealedSlots.add(slotIndex);
     if(inMacroMode){recomputeReadingReport(true);renderStoryStage();return;}
+    // Turned all at once, the cards are read from the first one, not from the last.
+    if(batchFirst!==null&&revealedSlots.size===drawnCards.length){slotIndex=batchFirst;batchFirst=null;}
     lastExplainedSlot = slotIndex;
     selectedSlotForSheet = slotIndex;
     dialogueFolded = false;
@@ -1091,6 +1096,7 @@ function renderStoryStage(): void {
       sceneEngine.revealNextPlacedCard();
     });
     document.getElementById('btn-reveal-all-fast')?.addEventListener('click', () => {
+      batchFirst=drawnCards.map(d=>d.slotIndex).filter(s=>!revealedSlots.has(s)).sort((a,b)=>a-b)[0]??null;
       sceneEngine.revealAllPlaced();
     });
     document.getElementById('btn-macro-current')?.addEventListener('click', () => {

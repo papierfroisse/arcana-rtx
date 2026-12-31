@@ -58,7 +58,7 @@ test('real scene lifecycle reserves once, publishes only on landing, batches rea
     state:'placed',slotIndex:slot,revealed:false,flipping:false,flying:false,
     targetPos:position.clone(),targetQuat:cardRotationForYaw(0),
     mesh:new THREE.Object3D(),bendUniform:{value:0},
-    prepared:{orientation:'upright',card:{id:'test-'+slot,correspondences:{polarity:'neutre'}}}
+    prepared:{orientation:'upright',card:{id:'test-'+slot,correspondences:{polarity:'neutre'},meanings:{upright:{generalEssence:'Test.'},reversedOrIllDignified:{}}}}
   });
   const a=makeCard(0),b=makeCard(1),stale=makeCard(2),events=[];
   for(const c of [a,b,stale]){c.mesh.position.copy(c.targetPos);c.mesh.quaternion.copy(c.targetQuat);}
@@ -104,5 +104,21 @@ test('reversed cards share the back, the turn and its side; only the hidden face
     const origin={position,rotation:cardRotationForYaw(s.yaw+jitter,jitter)};
     const right=new THREE.Vector3(1,0,0).applyQuaternion(sampleCardReveal(origin,target,m,1,.5).rotation);
     assert.ok(right.y>.98,'slot '+slot+' turns to the other side');
+  }
+});
+
+test('Squiky and the chime celebrate a good card upright, never reversed',async()=>{
+  const {MysticSceneEngine}=await import('../src/renderer/MysticSceneEngine.ts');
+  const {default:deck}=await import('../src/data/decks/belline.json',{with:{type:'json'}});
+  const card=deck.cards.find(c=>c.id==='belline_05');
+  for(const [orientation,happy] of [['upright',true],['reversed',false]]){
+    const events=[],engine=Object.create(MysticSceneEngine.prototype);
+    const c={slotIndex:0,flipping:true,targetPos:new THREE.Vector3(),targetQuat:new THREE.Quaternion(),
+      mesh:new THREE.Object3D(),bendUniform:{value:0},prepared:{orientation,card}};
+    Object.assign(engine,{cards:[c],watchedFlip:null,spreadCardScale:1,clock:{elapsedTime:0},callbacks:{onCardRevealed(){}},
+      audio:{playMysticChime:()=>events.push('chime'),playPigeonCoo:()=>events.push('coo')},
+      whitePigeon:{getBillGrip:()=>new THREE.Vector3(),triggerCardReveal:(_,mood)=>events.push(mood)}});
+    engine.completeCardReveal(c);
+    assert.deepEqual(events,happy?['chime',true,'coo']:[false],orientation);
   }
 });

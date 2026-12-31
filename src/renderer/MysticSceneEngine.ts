@@ -1608,7 +1608,9 @@ export class MysticSceneEngine {
   }
   public drawCardIntoNextSlot(cardEntity?: CardEntity,guided=false): boolean {
     if(this.pigeonDeal)return false;
-    if(this.riffleAge!==null && this.readingStageMode==='draw'){
+    if((this.riffleAge!==null||this.fanFrozenByRitual) && this.readingStageMode==='draw'){
+      // Also calls off the pending steps of a cut: they would move this card back.
+      this.ritualAnimationRevision++;
       this.riffleAge=null;
       this.fanFrozenByRitual=false;
       this.arrangeFan();
@@ -1795,11 +1797,12 @@ export class MysticSceneEngine {
     // The interpretation is published once per card. In a rapid batch,
     // finish watching the remaining paper before performing a reaction.
     this.callbacks.onCardRevealed(c.slotIndex,c.prepared);
-    const special=c.prepared.card.id==='belline_00'||c.prepared.card.correspondences.polarity==='très_favorable';
+    // The side counts: a reversed Success is no reason to rejoice.
+    const tone=faceOf(c.prepared).tone,special=tone>=2;
     if(special)this.audio.playMysticChime([c.targetPos.x,c.targetPos.y,c.targetPos.z]);
     if(this.tableTurn?.card===c){this.crystalRevealTime=this.clock.elapsedTime;return}
     if(this.watchedFlip?.flipping)return;
-    this.whitePigeon?.triggerCardReveal(c.targetPos,special?true:c.prepared.card.correspondences.polarity==='difficile'?'study':false);
+    this.whitePigeon?.triggerCardReveal(c.targetPos,special?true:tone<=-2?'study':false);
     if(special)this.audio.playPigeonCoo(this.whitePigeon?.getBillGrip().toArray());
     this.crystalRevealTime=this.clock.elapsedTime;
   }

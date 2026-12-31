@@ -58,7 +58,7 @@
         "timingIndication": "Départ spontané, imprévu libérateur"
       },
       "visualSymbolism": {
-        "summary": "Un marcheur barbu en habit de fou à grelots d'or s'avance vers la droite, bâton en main et baluchon sur l'épaule, stimulé par un petit animal couleur chair qui pousse sa jambe.",
+        "summary": "Un marcheur barbu en habit de fou à grelots d'or s'avance vers la droite, bâton en main et baluchon sur l'épaule, poussé par un petit chien blanc qui s’accroche à sa jambe.",
         "keySymbols": [
           {
             "symbol": "Absence de numéro",
@@ -69,7 +69,7 @@
             "meaning": "Expérience passée portée légèrement vers l'inconnu"
           },
           {
-            "symbol": "Animal couleur chair",
+            "symbol": "Chien blanc",
             "meaning": "Instinct vital qui pousse vers l'avant"
           },
           {
@@ -143,7 +143,7 @@
       "category": "major",
       "groupOrSuit": "Arcane Majeur",
       "directionality": {
-        "gazeOrFlow": "left",
+        "gazeOrFlow": "front",
         "directionalRule": "Le Bateleur regarde vers la gauche (le passé/ses ressources) tandis que sa main agit dans le présent."
       },
       "correspondences": {
@@ -155,7 +155,7 @@
         "timingIndication": "Démarrage immédiat ; tout est prêt pour agir"
       },
       "visualSymbolism": {
-        "summary": "Un jeune magicien coiffé d'un chapeau en forme de lemniscate (infini) se tient devant une table à trois pieds chargée d'outils symbolisant les 4 éléments.",
+        "summary": "Un jeune magicien coiffé d'un chapeau en forme de lemniscate (infini) se tient devant une table chargée d'outils symbolisant les 4 éléments.",
         "keySymbols": [
           {
             "symbol": "Chapeau lemniscate ∞",
@@ -163,7 +163,7 @@
           },
           {
             "symbol": "Table aux 4 éléments",
-            "meaning": "Vous avez déjà tous les outils en main (denier, coupe, couteau, baguette)"
+            "meaning": "Tu as déjà tous les outils en main (denier, coupe, couteau, baguette)"
           },
           {
             "symbol": "Baguette levée",
@@ -240,7 +240,7 @@
       "category": "major",
       "groupOrSuit": "Arcane Majeur",
       "directionality": {
-        "gazeOrFlow": "left",
+        "gazeOrFlow": "front",
         "directionalRule": "La Papesse regarde vers la gauche : elle médite, étudie et couve en silence avant d'agir."
       },
       "correspondences": {
@@ -336,7 +336,7 @@
       "category": "major",
       "groupOrSuit": "Arcane Majeur",
       "directionality": {
-        "gazeOrFlow": "right",
+        "gazeOrFlow": "front",
         "directionalRule": "L'Impératrice regarde vers la droite (l'avenir), rayonnant sa créativité vers le monde."
       },
       "correspondences": {
@@ -529,7 +529,7 @@
       "category": "major",
       "groupOrSuit": "Arcane Majeur",
       "directionality": {
-        "gazeOrFlow": "right",
+        "gazeOrFlow": "front",
         "directionalRule": "Le Pape bénit vers la droite (l'avenir), servant de pont entre l'idéal et le concret."
       },
       "correspondences": {
@@ -556,7 +556,7 @@
             "meaning": "Enseignement, conseil et réconciliation"
           },
           {
-            "symbol": "Gants blancs",
+            "symbol": "Croix du manteau",
             "meaning": "Intégrité, diplomatie et droiture"
           }
         ]
@@ -645,7 +645,7 @@
           },
           {
             "symbol": "Position centrale",
-            "meaning": "Carrefour décisionnel fondé sur vos désirs authentiques"
+            "meaning": "Carrefour décisionnel fondé sur tes vrais désirs"
           },
           {
             "symbol": "Trois personnages",
@@ -733,15 +733,15 @@
         "timingIndication": "Avancée rapide, voyage ou victoire proche"
       },
       "visualSymbolism": {
-        "summary": "Un prince couronné debout dans son char étoilé tiré par deux chevaux bleu et rouge regardant en sens opposés : maîtrise des contraires, voyage et triomphe.",
+        "summary": "Un prince couronné debout dans son char tiré par deux chevaux bleu et rouge regardant en sens opposés : maîtrise des contraires, voyage et triomphe.",
         "keySymbols": [
           {
             "symbol": "Deux chevaux bleu et rouge",
             "meaning": "Alignement de la raison et de la passion vers un seul but"
           },
           {
-            "symbol": "Dais étoilé",
-            "meaning": "Protection céleste sur votre trajectoire"
+            "symbol": "Dais et fleurs de lys",
+            "meaning": "Protection d’en haut sur ta route"
           },
           {
             "symbol": "Sceptre & couronne",
@@ -1011,7 +1011,7 @@
       "category": "major",
       "groupOrSuit": "Arcane Majeur",
       "directionality": {
-        "gazeOrFlow": "right",
+        "gazeOrFlow": "front",
         "directionalRule": "La roue tourne vers un nouveau cycle : fin d'une étape, ouverture d'un tournant de chance."
       },
       "correspondences": {
@@ -1027,7 +1027,7 @@
         "keySymbols": [
           {
             "symbol": "Roue tournante",
-            "meaning": "Impernance heureuse, mouvement et renouvellement"
+            "meaning": "Impermanence heureuse, mouvement et renouvellement"
           },
           {
             "symbol": "Sphinx au sommet",
@@ -1035,7 +1035,7 @@
           },
           {
             "symbol": "Manivelle",
-            "meaning": "Une impulsion extérieure ou votre choix relance le cycle"
+            "meaning": "Une impulsion extérieure ou ton choix relance le cycle"
           },
           {
             "symbol": "Nombre X",
@@ -1227,7 +1227,7 @@
             "meaning": "Pause temporaire porteuse d'une révélation"
           },
           {
-            "symbol": "Deux arbres à 12 branches",
+            "symbol": "Deux arbres aux branches coupées",
             "meaning": "Sève vivante même pendant l'immobilisation apparente"
           },
           {
@@ -1312,7 +1312,7 @@
         "timingIndication": "Mutation rapide et irréversible ouvrant une page neuve"
       },
       "visualSymbolism": {
-        "summary": "Une figure squelettique couleur chair manie une grande faux sur une terre sombre d'où jaillissent des herbes neuves, têtes couronnées et mains : métamorphose profonde et renouveau.",
+        "summary": "Un squelette manie une grande faux sur une terre sombre d'où sortent des herbes neuves, deux têtes et des os : métamorphose profonde et renouveau.",
         "keySymbols": [
           {
             "symbol": "Cartouche inférieur sans nom",
@@ -1323,11 +1323,11 @@
             "meaning": "Élaguer radicalement le passé devenu stérile"
           },
           {
-            "symbol": "Herbes vertes qui poussent",
+            "symbol": "Herbes qui poussent",
             "meaning": "Renaissance immédiate sur un terrain assaini"
           },
           {
-            "symbol": "Os couleur chair",
+            "symbol": "Os clairs",
             "meaning": "Force vivante de restructuration essentielle"
           }
         ]
@@ -1396,7 +1396,7 @@
       "category": "major",
       "groupOrSuit": "Arcane Majeur",
       "directionality": {
-        "gazeOrFlow": "left",
+        "gazeOrFlow": "right",
         "directionalRule": "L'ange transvase harmonieusement le fluide entre deux vases : guérison, circulation et juste mesure."
       },
       "correspondences": {
@@ -1700,7 +1700,7 @@
         "summary": "Une femme aux cheveux dénoués, agenouillée au bord de l'eau verse deux amphores d'eau vive sous un ciel parsemé de huit étoiles rayonnantes et un oiseau perché : confiance, pureté et grâce.",
         "keySymbols": [
           {
-            "symbol": "Grande étoile centrale à 16 rayons",
+            "symbol": "Grande étoile centrale",
             "meaning": "Protection céleste, chance pure et guidance sûre"
           },
           {
@@ -1781,7 +1781,7 @@
       "category": "major",
       "groupOrSuit": "Arcane Majeur",
       "directionality": {
-        "gazeOrFlow": "left",
+        "gazeOrFlow": "right",
         "directionalRule": "La Lune regarde vers la gauche (le passé, la mémoire, l'inconscient) tandis que l'écrevisse monte des profondeurs."
       },
       "correspondences": {
@@ -1889,7 +1889,7 @@
         "timingIndication": "Été ; réussite rapide, visible et chaleureuse"
       },
       "visualSymbolism": {
-        "summary": "Un grand soleil anthropomorphe aux rayons d'or et vermillon réchauffe deux enfants harmonieux qui s'entraident devant un muret de briques : joie, réussite et amour sincère.",
+        "summary": "Un grand soleil anthropomorphe aux rayons d'or et vermillon réchauffe deux jeunes gens qui s'entraident devant un muret de briques : joie, réussite et amour sincère.",
         "keySymbols": [
           {
             "symbol": "Soleil rayonnant",
@@ -1985,7 +1985,7 @@
         "timingIndication": "Annonce décisive et réveil soudain"
       },
       "visualSymbolism": {
-        "summary": "Un ange dans les nuées sonne de la trompette d'or au-dessus d'une famille qui renaît joyeusement d'un tombeau : appel profond, délivrance, nouvelle retentissante et résurrection.",
+        "summary": "Un ange dans les nuées sonne de la trompette d'or au-dessus d'un tombeau ouvert, d'où une forme voilée se relève entre deux personnes en prière : appel profond, délivrance, nouvelle retentissante et résurrection.",
         "keySymbols": [
           {
             "symbol": "Trompette de l'ange",
@@ -1996,7 +1996,7 @@
             "meaning": "Renaissance personnelle et délivrance du passé"
           },
           {
-            "symbol": "Union familiale",
+            "symbol": "Deux personnes en prière",
             "meaning": "Réconciliation profonde et pardon"
           },
           {
