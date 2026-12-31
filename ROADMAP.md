@@ -6,13 +6,13 @@
 
 Cette partie donne l'ordre. Le reste du document est gardé pour l'historique ; en cas de contradiction, c'est ici qui compte. État des dessins : Belline 45 sur 53, Marseille 22 sur 22, Lenormand 0 sur 36.
 
-1. **Justesse**
-   - [ ] Une crainte ne reçoit plus « Oui » avec de bonnes cartes ; aucun oui ou non sur la santé (`CardVoice.ts`, `closedQuestion`). Les questions de l'audit deviennent un test.
-   - [ ] Huit cartes Belline renversées qui annoncent un mieux ne comptent plus comme mauvaises ; ensuite, le carillon et la joie de Squiky suivent le sens de la carte.
-   - [ ] Couper puis tirer aussitôt ne déplace plus les cartes (`MysticSceneEngine.ts`).
-   - [ ] Aucun son en attente avant le premier toucher ; pause quand le jeu passe en arrière-plan (`MysticAudioEngine.ts`).
-   - [ ] « Lire la carte » commence par la première carte.
-   - [ ] Phrases fausses ou contradictoires corrigées ; gabarits d'autres jeux retirés du site.
+1. **Justesse** (en ligne le 31 décembre)
+   - [x] Une crainte ne reçoit plus « Oui » avec de bonnes cartes ; aucun oui ou non sur la santé (`CardVoice.ts`, `closedQuestion`). Les questions de l'audit deviennent un test.
+   - [x] Huit cartes Belline renversées qui annoncent un mieux ne comptent plus comme mauvaises ; ensuite, le carillon et la joie de Squiky suivent le sens de la carte.
+   - [x] Couper puis tirer aussitôt ne déplace plus les cartes (`MysticSceneEngine.ts`).
+   - [x] Aucun son en attente avant le premier toucher ; pause quand le jeu passe en arrière-plan (`MysticAudioEngine.ts`).
+   - [x] « Lire la carte » commence par la première carte.
+   - [x] Phrases fausses ou contradictoires corrigées ; gabarits d'autres jeux retirés du site.
 2. **Plaisir**
    - [ ] Une phrase et une réaction de Squiky à chaque carte.
    - [ ] Distribution plus rapide après la première carte.
